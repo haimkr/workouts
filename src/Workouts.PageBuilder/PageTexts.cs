@@ -232,7 +232,7 @@ public static class PageTexts
         ["editKeeps"] = new("A saved workout doesn't change: saving makes a new one.", "אימון שמור לא משתנה: שמירה יוצרת אימון חדש."),
         ["back"] = new("Back", "חזרה"),
         ["music"] = new("Which songs?", "אילו שירים?"),
-        ["musicHelp"] = new("A tap on ▶ plays a little of a song, and a tap on a genre marks all of its songs. The songs that are marked are heard in turn. With none marked there is no music.", "לחיצה על ▶ משמיעה קטע מהשיר, ולחיצה על ז׳אנר מסמנת את כל השירים שלו. השירים המסומנים מתנגנים בתורות. בלי אף סימון אין מוזיקה."),
+        ["musicHelp"] = new("A tap on ▶ plays a little of a song, and a tap on a genre marks all of its songs. The songs that are marked are mixed, in another order each time. With none marked there is no music.", "לחיצה על ▶ משמיעה קטע מהשיר, ולחיצה על ז׳אנר מסמנת את כל השירים שלו. השירים המסומנים מתערבבים, בכל פעם בסדר אחר. בלי אף סימון אין מוזיקה."),
         ["samplePlay"] = new("Hear {0}", "לשמוע את {0}"),
         ["sampleStop"] = new("Stop {0}", "לעצור את {0}"),
         ["songNext"] = new("Next song", "שיר הבא"),

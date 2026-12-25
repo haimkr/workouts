@@ -1,7 +1,7 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import list, { folder } from './sounds.js';
-import { changeAt, everyThird, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { changeAt, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
 /** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
@@ -81,13 +81,12 @@ async function musicOf(names, seconds, kept) {
 }
 
 const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
-const beginAnywhere = names => beginWith(names, Math.floor(Math.random() * names.length));
 
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
- * @param {string[]} chosen some of SONGS, in turn; each time another one is first.
+ * @param {string[]} chosen some of SONGS; each time in another order.
  * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<Blob>}>} */
 export async function makeTrack(workout, parts, chosen) {
-    const turns = everyThird(beginAnywhere(chosen.filter(name => !ONE_SINGER.includes(name))), beginAnywhere(chosen.filter(name => ONE_SINGER.includes(name))));
+    const turns = mixed(chosen, genreOf, name => ONE_SINGER.includes(name));
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'in-30', 'in-40', 'in-50', 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));

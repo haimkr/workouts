@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { changeAt, everyThird, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
+import { changeAt, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
@@ -129,8 +129,19 @@ test('a clock that follows the sound knows its place', () => {
     assert.equal(beginning(parts, parts.length), 350_000);
 });
 
-test('songs of one singer come every third time, and no song is lost', () => {
-    assert.deepEqual(everyThird(['a', 'b', 'c', 'd', 'e'], ['1', '2', '3', '4']), ['a', 'b', '1', 'c', 'd', '2', 'e', '3', '4']);
-    assert.deepEqual(everyThird([], ['1', '2']), ['1', '2']);
-    assert.deepEqual(everyThird(['a', 'b', 'c'], []), ['a', 'b', 'c']);
+test('songs are mixed each time, no song is lost, and the start has no genre twice in a row and no singer twice in three', () => {
+    // The name says all: the genre, and * for the singer who comes seldom.
+    const names = ['a1', 'a2*', 'a3', 'b1', 'b2*', 'b3*', 'c1', 'c2', 'c3*', 'd1', 'd2', 'd3*'];
+    const [genre, seldom] = [name => name[0], name => name.endsWith('*')];
+    const orders = Array.from({ length: 300 }, () => mixed(names, genre, seldom));
+    for (const order of orders) {
+        assert.deepEqual([...order].sort(), [...names].sort());
+        const start = order.slice(0, 6);
+        assert.ok(start.every((name, i) => i === 0 || genre(name) !== genre(start[i - 1])), order.join(' '));
+        assert.ok(start.every((name, i) => !seldom(name) || !start.slice(Math.max(0, i - 2), i).some(seldom)), order.join(' '));
+    }
+    assert.ok(new Set(orders.map(order => order.join())).size > 250);
+    assert.equal(new Set(orders.map(order => order[0])).size, names.length);
+    assert.deepEqual(mixed(['a1', 'a3'], genre, seldom, () => 0), ['a1', 'a3']);
+    assert.deepEqual(mixed([], genre, seldom), []);
 });

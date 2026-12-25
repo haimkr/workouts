@@ -255,11 +255,15 @@ export function wavHeader(samples) {
     return view.buffer;
 }
 
-/** Two of the first list and then one of the second, until one list ends. Each name comes once. */
-export function everyThird(often, seldom) {
-    const [left, rest, all] = [[...often], [...seldom], []];
-    while (left.length + rest.length > 0) {
-        all.push(...left.splice(0, 2), ...rest.splice(0, 1));
+/** The songs in another order each time, each once. As long as there is a choice, a genre doesn't come twice in a row, and a seldom one has at least two others before it. */
+export function mixed(names, genreOf, isSeldom, random = Math.random) {
+    const left = [...names];
+    const all = [];
+    const cost = name => (isSeldom(name) && all.slice(-2).some(isSeldom) ? 1 : 0) + (all.length > 0 && genreOf(all.at(-1)) === genreOf(name) ? 2 : 0);
+    while (left.length > 0) {
+        const least = Math.min(...left.map(cost));
+        const fit = left.filter(name => cost(name) === least);
+        all.push(...left.splice(left.indexOf(fit[Math.floor(random() * fit.length)]), 1));
     }
     return all;
 }
