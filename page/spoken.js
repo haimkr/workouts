@@ -20,7 +20,8 @@ export function canSpeak(workout, parts) {
     return workout.steps.every(s => list.includes(`${language}/${s.exercise}`)) && parts.reduce((sum, p) => sum + p.ms, 0) <= MAX_SECONDS * 1000;
 }
 
-async function bring(name) {
+/** The file of a sound, as it is. */
+export async function bringFile(name) {
     const load = async () => {
         const response = await fetch(file(name), { signal: AbortSignal.timeout(45_000) }); // a connection that stopped would never answer
         if (!response.ok) {
@@ -28,7 +29,11 @@ async function bring(name) {
         }
         return await response.arrayBuffer();
     };
-    const bytes = await load().catch(load); // a phone loses the connection for a moment
+    return await load().catch(load); // a phone loses the connection for a moment
+}
+
+async function bring(name) {
+    const bytes = await bringFile(name);
     const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
     return decoded.getChannelData(0);
 }

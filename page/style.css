@@ -103,6 +103,9 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .share { flex: none; min-width: 3rem; padding: .3rem; border-color: transparent; background: none; color: var(--accent); font-size: .8rem; }
 .shareable .share { min-width: 3.25rem; }
 .titled { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.turns { display: flex; align-items: center; justify-content: space-between; }
+.turn { width: 3rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; border-color: transparent; background: var(--soft); color: var(--accent); }
+[dir="rtl"] .nextWorkout svg, [dir="ltr"] .previousWorkout svg { transform: scaleX(-1); }
 .player { position: relative; }
 .player .share { position: absolute; inset-inline-end: .5rem; top: 1.4rem; color: inherit; }
 .only { display: contents; }
@@ -129,6 +132,10 @@ ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .speaker .gear legend { font-weight: 700; }
 .speaker .gear span span { display: block; min-height: 0; padding: .3rem 0; border: 0; background: none; color: inherit; line-height: 1.25; }
 .speaker .gear span span::before { content: none; }
+.song { display: flex; align-items: center; gap: .15rem; }
+.sample { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; border-color: transparent; background: none; color: var(--accent); }
+.sample.is-waiting { opacity: .5; }
+.speaker .gear .sample .icon { display: grid; min-height: 0; padding: 0; border: 0; background: none; }
 .speaker .gear small { display: block; font-weight: 400; }
 .playing { display: flex; align-items: center; justify-content: center; gap: .5rem 1rem; flex-wrap: wrap; margin: .75rem 0 0; font-weight: 600; }
 .playing button { min-height: 2.75rem; border-color: currentColor; background: none; }

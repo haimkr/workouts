@@ -78,7 +78,7 @@ public class WorkoutTests
     }
 
     [Fact]
-    public void The_workout_of_the_day_changes_every_day_and_needs_nothing()
+    public void The_workout_of_the_day_changes_every_day_and_needs_nothing_at_home()
     {
         var day = new DateOnly(2027, 1, 1);
         foreach (var goal in Enum.GetValues<WorkoutGoal>())
@@ -89,7 +89,7 @@ public class WorkoutTests
                 {
                     var ready = ReadyWorkouts.On(day.AddDays(i), goal, level);
                     var given = goal == WorkoutGoal.Release ? WorkoutLevel.Easy : level; // it has one level only
-                    Assert.Equal((goal, given, 0), (ready.Goal, ready.Level, ready.Needs.Count));
+                    Assert.Equal((goal, given, goal == WorkoutGoal.Park), (ready.Goal, ready.Level, ready.Needs.Count > 0)); // an outdoor gym always needs its bars
                     Assert.NotEqual(ready, ReadyWorkouts.On(day.AddDays(i + 1), goal, level));
                 }
             }

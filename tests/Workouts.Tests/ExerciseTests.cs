@@ -11,7 +11,7 @@ public class ExerciseTests
         11 Clamshell, 12 PelvicDrop, 13 PelvicFloor, 14 Plank, 15 SidePlank, 16 BirdDog, 17 AnkleRock, 18 HipFlexor, 19 LegSwing, 20 CatCow,
         21 KneePlank, 22 KneeSidePlank, 23 SidePlankDip, 24 HeelTap, 25 CurlUp, 26 DeadBug, 27 LegLower, 28 HollowHold, 29 MountainClimber, 30 BackExtension,
         31 Crunch, 32 LegsUpCrunch, 33 ObliqueCrunch, 34 HeelReach, 35 Bicycle, 36 KneeTuck, 37 ReverseCrunch, 38 SingleLegLower, 39 Scissors, 40 HeelRaiseBoth,
-        41 HipHingeTwo, 42 SingleLegBridge, 43 StepUp, 44 ReverseLunge, 45 SeatedTwist, 46 GobletSquat, 47 WeightedHinge, 48 BandSideWalk, 49 ToeReach, 50 BallLegCurl, 51 BallCrunch, 52 WeightedBridge, 53 WeightedHeelRaise, 54 WeightedTwist, 55 WeightedCrunch, 56 BandBridge, 57 BandSquat, 58 BallBridge, 59 BallPlank, 60 WallPushUp, 61 KneePushUp, 62 PushUp, 63 ShoulderTap, 64 PronePull, 65 PikePushUp, 66 BandPullApart, 67 BandRow, 68 BandPress, 69 BandCurl, 70 DumbbellRow, 71 DumbbellPress, 72 DumbbellCurl, 73 FloorPress, 74 SingleLegStand, 75 DiscBalance, 76 DiscSquat, 77 DiscBridge, 78 DiscPlank, 79 ChairBridge, 80 ChairCrunch, 81 ChairSingleBridge, 82 SitToStand, 83 ChairSplitSquat, 84 StepDown, 85 RollCalf, 86 RollThighBack, 87 RollThighFront, 88 RollGlute, 89 RollUpperBack, 90 BallFoot, 91 BallGlute, 92 BallUpperBack, 93 HamstringStretch, 94 ChildPose, 95 RopeBeside, 96 RopeRun, 97 RopeFrontBack, 98 RopeHighKnees, 99 RopeOneLeg
+        41 HipHingeTwo, 42 SingleLegBridge, 43 StepUp, 44 ReverseLunge, 45 SeatedTwist, 46 GobletSquat, 47 WeightedHinge, 48 BandSideWalk, 49 ToeReach, 50 BallLegCurl, 51 BallCrunch, 52 WeightedBridge, 53 WeightedHeelRaise, 54 WeightedTwist, 55 WeightedCrunch, 56 BandBridge, 57 BandSquat, 58 BallBridge, 59 BallPlank, 60 WallPushUp, 61 KneePushUp, 62 PushUp, 63 ShoulderTap, 64 PronePull, 65 PikePushUp, 66 BandPullApart, 67 BandRow, 68 BandPress, 69 BandCurl, 70 DumbbellRow, 71 DumbbellPress, 72 DumbbellCurl, 73 FloorPress, 74 SingleLegStand, 75 DiscBalance, 76 DiscSquat, 77 DiscBridge, 78 DiscPlank, 79 ChairBridge, 80 ChairCrunch, 81 ChairSingleBridge, 82 SitToStand, 83 ChairSplitSquat, 84 StepDown, 85 RollCalf, 86 RollThighBack, 87 RollThighFront, 88 RollGlute, 89 RollUpperBack, 90 BallFoot, 91 BallGlute, 92 BallUpperBack, 93 HamstringStretch, 94 ChildPose, 95 RopeBeside, 96 RopeRun, 97 RopeFrontBack, 98 RopeHighKnees, 99 RopeOneLeg, 100 DeadHang, 101 ScapularPull, 102 LowBarRow, 103 NegativePullUp, 104 ChinUp, 105 PullUp, 106 HangingKneeRaise, 107 BarSupport, 108 NegativeDip, 109 Dip, 110 SupportKneeRaise, 111 BenchPushUp, 112 BenchStepUp
         """;
 
     [Fact]
@@ -69,6 +69,7 @@ public class ExerciseTests
             var svg = XDocument.Parse(Drawing.Svg(e.Id)).Root!;
             var moving = svg.Descendants("animate").ToList();
             Assert.NotEmpty(moving);
+            var frame = svg.Attribute("viewBox")!.Value.Split(' ').Select(Number).ToList();
             foreach (var a in moving)
             {
                 var times = a.Attribute("keyTimes")!.Value.Split(';').Select(Number).ToList();
@@ -90,7 +91,7 @@ public class ExerciseTests
                     }
                     foreach (var p in values.SelectMany(v => v.Split(' ')).Select(p => p.Split(',')))
                     {
-                        Assert.InRange(Number(p[0]), 0, 200);
+                        Assert.InRange(Number(p[0]), frame[0], frame[0] + frame[2]);
                         Assert.InRange(Number(p[1]), -30, 146);
                     }
                 }

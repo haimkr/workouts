@@ -1574,6 +1574,218 @@ public static class Exercises
             Watch = new("Stop at any pain in the foot, ankle or calf.", "עוצרים בכל כאב בכף הרגל, בקרסול או בשוק."),
             MakeEasier = new("Two jumps on each leg in turn.", "שתי קפיצות על כל רגל לסירוגין."),
         },
+        new(ExerciseId.DeadHang, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 15, IsTime = true, IsHeld = true, Needs = [Equipment.PullUpBar], Harder = ExerciseId.ScapularPull,
+            Name = new("Hanging from a bar", "תלייה על מתח"),
+            Why = new("Works the grip and gets the shoulders used to carrying the body.", "מחזק את האחיזה, ומרגיל את הכתפיים לשאת את הגוף."),
+            Who = new("A first step towards pull-ups, for those whose shoulders are comfortable over the head. Needs a firm bar.", "צעד ראשון בדרך למתח, למי שנוח להם עם ידיים מעל הראש. צריך מוט מתח יציב."),
+            How =
+            [
+                new("Hold the bar a little wider than the shoulders, thumbs around it.", "לאחוז במוט קצת יותר רחב מהכתפיים, והאגודל סביב המוט."),
+                new("Bend the knees until the feet leave the floor, and hang with straight arms.", "לכופף ברכיים עד שהרגליים עוזבות את הרצפה, ולהיתלות בידיים ישרות."),
+                new("Keep the shoulders a little away from the ears, and breathe.", "להרחיק מעט את הכתפיים מהאוזניים, ולנשום."),
+                new("Put the feet on the floor or on a step at the end. Don't jump down.", "בסוף מניחים רגליים על הרצפה או על מדרגה. לא קופצים למטה."),
+            ],
+            Watch = new("The body stays still and doesn't swing.", "הגוף יציב ולא מתנדנד."),
+            MakeEasier = new("Leave the toes on the floor, to carry part of the weight.", "להשאיר את קצות האצבעות על הרצפה, שיישאו חלק מהמשקל."),
+            MakeHarder = new("Hang a few seconds longer.", "להיתלות עוד כמה שניות."),
+        },
+        new(ExerciseId.ScapularPull, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 6, Needs = [Equipment.PullUpBar], Easier = ExerciseId.DeadHang, Harder = ExerciseId.NegativePullUp,
+            Name = new("Shoulder pulls on a bar", "הרמת שכמות בתלייה"),
+            Why = new("Teaches the first part of a pull-up: the shoulder blades go down and back.", "מלמד את החלק הראשון של המתח: השכמות יורדות ונאספות."),
+            Who = new("Those who hang for 15 seconds with ease. Needs a firm bar.", "למי שנתלים 15 שניות בקלות. צריך מוט מתח יציב."),
+            How =
+            [
+                new("Hang from the bar with straight arms.", "להיתלות על המוט בידיים ישרות."),
+                new("Without bending the elbows, pull the shoulders down, away from the ears. The body rises a little.", "בלי לכופף מרפקים, למשוך את הכתפיים למטה, הרחק מהאוזניים. הגוף עולה מעט."),
+                new("Go back down slowly to the hang.", "לחזור לאט לתלייה."),
+            ],
+            Watch = new("A small movement, only a few centimetres, and the arms stay straight.", "תנועה קטנה, כמה סנטימטרים בלבד, והידיים נשארות ישרות."),
+            MakeEasier = new("Toes on the floor.", "קצות האצבעות על הרצפה."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.LowBarRow, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 8, Needs = [Equipment.ParallelBars], Easier = ExerciseId.PronePull, Harder = ExerciseId.NegativePullUp,
+            Name = new("Row under a low bar", "משיכה מתחת למוט נמוך"),
+            Why = new("Works the back and the front of the arms, with part of the weight on the feet.", "מחזק את הגב ואת היד הקדמית, כשחלק מהמשקל על הרגליים."),
+            Who = new("Those who can't do a pull-up yet, and also those who can. Needs a low firm bar, or one of the parallel bars.", "למי שעוד לא עושים מתח, וגם למי שכן. צריך מוט נמוך ויציב, או אחד המוטות של המקבילים."),
+            How =
+            [
+                new("Hold the bar and walk the feet forward until you lean back under it, with straight arms.", "לאחוז במוט ולצעוד קדימה, עד שנשענים אחורה מתחתיו בידיים ישרות."),
+                new("Body in one line, heels on the floor.", "הגוף בקו אחד, והעקבים על הרצפה."),
+                new("Pull the chest to the bar, elbows close to the body.", "למשוך את החזה אל המוט, והמרפקים קרובים לגוף."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The pelvis doesn't sink.", "האגן לא שוקע."),
+            MakeEasier = new("Stand more upright, or bend the knees.", "לעמוד זקוף יותר, או לכופף ברכיים."),
+            MakeHarder = new("Walk the feet further forward.", "להרחיק את הרגליים קדימה."),
+        },
+        new(ExerciseId.NegativePullUp, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 3, Needs = [Equipment.PullUpBar], Easier = ExerciseId.LowBarRow, Harder = ExerciseId.ChinUp,
+            Name = new("Slow way down from a pull-up", "ירידה איטית ממתח"),
+            Why = new("The way down is the part most people can do first, and it builds the strength for a whole pull-up.", "הירידה היא החלק שמצליחים בו קודם, והיא בונה את הכוח למתח מלא."),
+            Who = new("Those who row under a bar with ease, and can't do a pull-up yet. Needs a firm bar and something firm to step up on.", "למי שהמשיכה מתחת למוט קלה להם, ועוד לא עושים מתח. צריך מוט יציב, ומשהו יציב לעלות עליו."),
+            How =
+            [
+                new("Step up on a bench or a step until the chin is over the bar.", "לעלות על ספסל או מדרגה, עד שהסנטר מעל המוט."),
+                new("Take the feet off, and go down as slowly as you can, about 3 to 5 seconds.", "להוריד את הרגליים מהספסל, ולרדת הכי לאט שאפשר, בערך 3 עד 5 שניות."),
+                new("When the arms are straight, step up again. Don't pull up.", "כשהידיים ישרות, עולים שוב על הספסל. לא מושכים למעלה."),
+            ],
+            Watch = new("The whole way down is slow, also the end. No sudden drop.", "כל הירידה איטית, גם בסוף. בלי נפילה פתאומית."),
+            MakeEasier = new("Keep one foot on the bench to help.", "להשאיר רגל אחת על הספסל, שתעזור."),
+            MakeHarder = new("Go down in 5 to 8 seconds.", "לרדת ב-5 עד 8 שניות."),
+        },
+        new(ExerciseId.ChinUp, ExerciseGroup.Upper, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 4, Needs = [Equipment.PullUpBar], Easier = ExerciseId.NegativePullUp, Harder = ExerciseId.PullUp,
+            Name = new("Chin-up, palms towards you", "מתח באחיזה הפוכה"),
+            Why = new("Works the back and the front of the arms.", "מחזק את הגב ואת היד הקדמית."),
+            Who = new("Those who go down slowly from a pull-up three times with ease. For many it is a little easier than an ordinary pull-up. Needs a firm bar.", "למי שיורדים לאט ממתח שלוש פעמים בקלות. להרבה אנשים זה קצת יותר קל ממתח רגיל. צריך מוט יציב."),
+            How =
+            [
+                new("Hold the bar at the width of the shoulders, palms towards you.", "לאחוז במוט ברוחב הכתפיים, וכפות הידיים אליכם."),
+                new("Pull the shoulders down, and then the elbows, until the chin is over the bar.", "למשוך את הכתפיים למטה ואז את המרפקים, עד שהסנטר מעל המוט."),
+                new("Go down slowly until the arms are straight.", "לרדת לאט עד שהידיים ישרות."),
+            ],
+            Watch = new("No swinging and no kicking with the legs.", "בלי תנופה ובלי בעיטות."),
+            MakeEasier = new("A foot on a bench helps on the way up.", "רגל על ספסל עוזרת בעלייה."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.PullUp, ExerciseGroup.Upper, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 3, Needs = [Equipment.PullUpBar], Easier = ExerciseId.ChinUp,
+            Name = new("Pull-up", "מתח"),
+            Why = new("Works the back, the arms and the grip, with the weight of the whole body.", "מחזק את הגב, הידיים והאחיזה, עם כל משקל הגוף."),
+            Who = new("Those who do a few chin-ups with ease. Needs a firm bar.", "למי שעושים כמה עליות מתח באחיזה הפוכה בקלות. צריך מוט יציב."),
+            How =
+            [
+                new("Hold the bar a little wider than the shoulders, palms away from you.", "לאחוז במוט קצת יותר רחב מהכתפיים, וכפות הידיים הרחק מכם."),
+                new("Pull the shoulders down, and then the elbows towards the ribs, until the chin is over the bar.", "למשוך את הכתפיים למטה, ואז את המרפקים אל הצלעות, עד שהסנטר מעל המוט."),
+                new("Go down slowly until the arms are straight.", "לרדת לאט עד שהידיים ישרות."),
+            ],
+            Watch = new("Stop one repetition before the form breaks.", "עוצרים חזרה אחת לפני שהתנועה מתקלקלת."),
+            MakeEasier = new("Only the slow way down, or a foot on a bench.", "רק ירידה איטית, או רגל על ספסל."),
+            MakeHarder = new("Go down in 4 seconds.", "לרדת ב-4 שניות."),
+        },
+        new(ExerciseId.HangingKneeRaise, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 6, Needs = [Equipment.PullUpBar], Easier = ExerciseId.SupportKneeRaise,
+            Name = new("Knee raises, hanging", "הרמת ברכיים בתלייה"),
+            Why = new("Works the belly, the front of the hips and the grip.", "מפעיל את הבטן, את קדמת הירך ואת האחיזה."),
+            Who = new("Those who hang for 20 seconds with ease. Needs a firm bar.", "למי שנתלים 20 שניות בקלות. צריך מוט מתח יציב."),
+            How =
+            [
+                new("Hang from the bar, shoulders a little away from the ears.", "להיתלות על המוט, והכתפיים מעט רחוקות מהאוזניים."),
+                new("Lift both knees to the height of the hips, and round the lower back a little at the end.", "להרים את שתי הברכיים לגובה האגן, ובסוף לעגל מעט את הגב התחתון."),
+                new("Go down slowly and wait until the body is still.", "לרדת לאט, ולחכות שהגוף יתייצב."),
+            ],
+            Watch = new("No swinging: a slow way down stops it.", "בלי תנופה: ירידה איטית עוצרת אותה."),
+            MakeEasier = new("One knee at a time.", "ברך אחת בכל פעם."),
+            MakeHarder = new("Legs straighter.", "רגליים ישרות יותר."),
+        },
+        new(ExerciseId.BarSupport, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 15, IsTime = true, IsHeld = true, Needs = [Equipment.ParallelBars], Harder = ExerciseId.NegativeDip,
+            Name = new("Holding yourself on parallel bars", "החזקה על מקבילים"),
+            Why = new("Gets the arms and the shoulders used to carrying the whole body.", "מרגיל את הידיים והכתפיים לשאת את כל הגוף."),
+            Who = new("A first step towards dips. Needs firm parallel bars.", "צעד ראשון בדרך למקבילים. צריך מקבילים יציבים."),
+            How =
+            [
+                new("Stand between the bars and hold one in each hand.", "לעמוד בין המוטות ולאחוז אחד בכל יד."),
+                new("Push down until the arms are straight and the feet leave the floor.", "לדחוף למטה עד שהידיים ישרות והרגליים באוויר."),
+                new("Shoulders away from the ears, back tall, and breathe.", "כתפיים רחוקות מהאוזניים, גב זקוף, ולנשום."),
+                new("Put the feet on the floor or on a step at the end. Don't jump down.", "בסוף מניחים רגליים על הרצפה או על מדרגה. לא קופצים למטה."),
+            ],
+            Watch = new("The shoulders don't climb up to the ears.", "הכתפיים לא עולות לאוזניים."),
+            MakeEasier = new("Toes on the floor, to carry part of the weight.", "קצות האצבעות על הרצפה, שיישאו חלק מהמשקל."),
+            MakeHarder = new("Bend the knees and lift them a little.", "לכופף ברכיים ולהרים אותן מעט."),
+        },
+        new(ExerciseId.NegativeDip, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 4, Needs = [Equipment.ParallelBars], Easier = ExerciseId.BarSupport, Harder = ExerciseId.Dip,
+            Name = new("Slow way down on parallel bars", "ירידה איטית במקבילים"),
+            Why = new("Builds the strength for a whole dip: the chest, the shoulders and the back of the arms.", "בונה את הכוח למקבילים מלאים: חזה, כתפיים ויד אחורית."),
+            Who = new("Those who hold themselves on the bars for 20 seconds and do push-ups. Not with a painful shoulder. Needs firm parallel bars.", "למי שמחזיקים את עצמם על המוטות 20 שניות ועושים שכיבות סמיכה. לא עם כתף כואבת. צריך מקבילים יציבים."),
+            How =
+            [
+                new("Get up to straight arms with the help of the feet.", "לעלות לידיים ישרות בעזרת הרגליים."),
+                new("Lean forward a little, and go down slowly, about 3 to 5 seconds.", "להישען מעט קדימה, ולרדת לאט, בערך 3 עד 5 שניות."),
+                new("Stop when the elbows are at a right angle, put the feet down and go up with their help.", "לעצור כשהמרפקים בזווית ישרה, להניח רגליים ולעלות בעזרתן."),
+            ],
+            Watch = new("No deeper than a right angle at the elbows.", "לא יורדים מתחת לזווית ישרה במרפקים."),
+            MakeEasier = new("Feet on the floor all the way.", "הרגליים על הרצפה כל הדרך."),
+            MakeHarder = new("Go down in 5 to 8 seconds.", "לרדת ב-5 עד 8 שניות."),
+        },
+        new(ExerciseId.Dip, ExerciseGroup.Upper, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 4, Needs = [Equipment.ParallelBars], Easier = ExerciseId.NegativeDip,
+            Name = new("Dips on parallel bars", "מקבילים"),
+            Why = new("Works the chest, the shoulders and the back of the arms, with the weight of the whole body.", "מחזק את החזה, הכתפיים והיד האחורית, עם כל משקל הגוף."),
+            Who = new("Those who go down slowly on the bars with ease. Not with a painful shoulder. Needs firm parallel bars.", "למי שיורדים לאט במקבילים בקלות. לא עם כתף כואבת. צריך מקבילים יציבים."),
+            How =
+            [
+                new("Hold yourself on straight arms, shoulders away from the ears.", "להחזיק את הגוף בידיים ישרות, וכתפיים רחוקות מהאוזניים."),
+                new("Lean forward a little, and go down until the elbows are at a right angle.", "להישען מעט קדימה, ולרדת עד שהמרפקים בזווית ישרה."),
+                new("Push the bars down and come up.", "לדחוף את המוטות למטה ולעלות."),
+            ],
+            Watch = new("No deeper than a right angle, and no swinging.", "לא יורדים מתחת לזווית ישרה, ובלי תנופה."),
+            MakeEasier = new("A foot on the floor or on a bench helps on the way up.", "רגל על הרצפה או על ספסל עוזרת בעלייה."),
+            MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
+        },
+        new(ExerciseId.SupportKneeRaise, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.ParallelBars], Harder = ExerciseId.HangingKneeRaise,
+            Name = new("Knee raises on parallel bars", "הרמת ברכיים על מקבילים"),
+            Why = new("Works the belly and the front of the hips, while the arms hold the body.", "מפעיל את הבטן ואת קדמת הירך, כשהידיים מחזיקות את הגוף."),
+            Who = new("Those who hold themselves on the bars for 20 seconds with ease. Needs firm parallel bars.", "למי שמחזיקים את עצמם על המוטות 20 שניות בקלות. צריך מקבילים יציבים."),
+            How =
+            [
+                new("Hold yourself on straight arms between the bars.", "להחזיק את הגוף בידיים ישרות בין המוטות."),
+                new("Lift both knees to the height of the hips.", "להרים את שתי הברכיים לגובה האגן."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The shoulders stay away from the ears.", "הכתפיים נשארות רחוקות מהאוזניים."),
+            MakeEasier = new("One knee at a time.", "ברך אחת בכל פעם."),
+            MakeHarder = new("Legs straighter.", "רגליים ישרות יותר."),
+        },
+        new(ExerciseId.BenchPushUp, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 8, Needs = [Equipment.Bench], Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
+            Name = new("Push-up with hands on a bench", "שכיבות סמיכה על ספסל"),
+            Why = new("Works the chest, the shoulders and the back of the arms, with less weight than on the floor.", "מחזק את החזה, הכתפיים והיד האחורית, עם פחות משקל מאשר על הרצפה."),
+            Who = new("Those who find the wall easy and the floor hard. Needs a firm bench.", "למי שהקיר קל להם והרצפה עוד קשה. צריך ספסל יציב."),
+            How =
+            [
+                new("Hands on the edge of the bench, a little wider than the shoulders, and the feet back.", "כפות הידיים על שפת הספסל, קצת יותר רחב מהכתפיים, והרגליים אחורה."),
+                new("Go down in one straight line until the chest is close to the bench.", "לרדת בקו ישר אחד, עד שהחזה קרוב לספסל."),
+                new("Push and come up.", "לדחוף ולעלות."),
+            ],
+            Watch = new("The pelvis doesn't sink.", "האגן לא שוקע."),
+            MakeEasier = new("On something higher, such as a rail or a wall.", "על משהו גבוה יותר, כמו מעקה או קיר."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.BenchStepUp, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.Bench], Easier = ExerciseId.StepUp,
+            Name = new("Step-up on a bench", "עלייה על ספסל"),
+            Why = new("Works the thigh and the buttock, one leg at a time.", "מחזק את הירך והישבן, כל רגל לבד."),
+            Who = new("Those who climb stairs with ease and without knee pain. Needs a firm bench, not higher than the knee.", "למי שעולים במדרגות בקלות ובלי כאב בברך. צריך ספסל יציב, לא גבוה מהברך."),
+            How =
+            [
+                new("Put one whole foot on the bench.", "להניח כף רגל שלמה על הספסל."),
+                new("Push through its heel and come up to stand.", "לדחוף דרך העקב שלה, ולעלות לעמידה."),
+                new("Go down slowly with the other foot. The first one stays on the bench.", "לרדת לאט עם הרגל השנייה. הראשונה נשארת על הספסל."),
+                new("Change legs in the middle.", "להחליף רגל באמצע."),
+            ],
+            Watch = new("The knee points where the toes point, and the lower foot doesn't push off.", "הברך בכיוון האצבעות, והרגל התחתונה לא דוחפת."),
+            MakeEasier = new("On a lower step.", "על מדרגה נמוכה יותר."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

@@ -108,6 +108,19 @@ public enum ExerciseId
     RopeFrontBack = 97,
     RopeHighKnees = 98,
     RopeOneLeg = 99,
+    DeadHang = 100,
+    ScapularPull = 101,
+    LowBarRow = 102,
+    NegativePullUp = 103,
+    ChinUp = 104,
+    PullUp = 105,
+    HangingKneeRaise = 106,
+    BarSupport = 107,
+    NegativeDip = 108,
+    Dip = 109,
+    SupportKneeRaise = 110,
+    BenchPushUp = 111,
+    BenchStepUp = 112,
 }
 
 public enum ExerciseGroup
@@ -141,6 +154,12 @@ public enum Equipment
     Roller,
     /// <summary>A tennis ball, or another small one.</summary>
     SmallBall,
+    /// <summary>A firm bar to hang from.</summary>
+    PullUpBar,
+    /// <summary>Two firm bars, or a low one to lie under.</summary>
+    ParallelBars,
+    /// <summary>A firm one outside, about as high as the knee.</summary>
+    Bench,
 }
 
 public enum SideRule

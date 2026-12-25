@@ -7,7 +7,7 @@ import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
-import { canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
+import { bringFile, canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
 
@@ -76,6 +76,9 @@ function show() {
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.toggle('has-menu', !isEditor);
     app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page(), ...(isEditor ? [] : [footer()]));
+    if (sample && !document.querySelector('.sample')) {
+        stopSample(); // a page without songs
+    }
 }
 
 const header = () => el('header', {},
@@ -147,7 +150,7 @@ const note = () => message ? el('p', { class: 'message', role: 'status' }, messa
 /** A workout with all that is needed to start it. */
 const hero = (label, workout, about) => el('section', { class: 'card hero' },
     stage(workout.steps[0].exercise),
-    el('p', { class: 'label' }, label),
+    typeof label === 'string' ? el('p', { class: 'label' }, label) : label,
     el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
@@ -191,11 +194,26 @@ function readyCard(ready) {
 const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
 const levels = () => ['1', '2', '3'].map(l => [l, t('level' + l)]);
 
+/** To the workout before or after this one, without scrolling. */
+const stepper = (at, count) => {
+    const turn = (name, by) => el('button', {
+        type: 'button', class: `turn ${name}`, 'aria-label': t(name), onclick: () => {
+            shift += by;
+            message = null;
+            show();
+            document.querySelector('.turn.' + name).focus({ preventScroll: true });
+            announce(document.querySelector('.hero h2').textContent);
+        },
+    }, icon('next'));
+    return el('div', { class: 'turns' }, turn('previousWorkout', -1), el('p', { class: 'label' }, at === 0 ? t('today') : t('workoutOf', at + 1, count)), turn('nextWorkout', 1));
+};
+
 function daily() {
     const plain = data.ready.filter(r => r.goal === goal && needsOf(readyWorkout(r)).length === 0);
     const hasLevels = new Set(plain.map(r => r.level)).size > 1;
     const all = hasLevels ? plain.filter(r => String(r.level) === level) : plain;
-    const place = (placeInCycle(new Date(), all.length) + shift) % all.length;
+    const at = ((shift % all.length) + all.length) % all.length; // from that of today
+    const place = (placeInCycle(new Date(), all.length) + at) % all.length;
     const workout = readyWorkout(all[place]);
     const other = data.ready.filter(r => r.goal !== goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
     const hour = new Date().getHours();
@@ -204,12 +222,10 @@ function daily() {
         el('section', { class: 'intro' },
             el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
-        segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
+        segments('goal', t('goal'), goals().filter(([g]) => data.ready.some(r => r.goal === g && needsOf(readyWorkout(r)).length === 0)), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
-        hero(t('today'), workout, say(all[place].about)),
-        ...actions(workout,
-            all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
-            orders(all[place])),
+        hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about)),
+        ...actions(workout, orders(all[place])),
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
         el('section', {},
@@ -472,9 +488,65 @@ function send(event) {
 // ---- a workout that is heard ----
 
 /** A workout for a speaker: its button and what it says, and a card with the music. First the sound is made, and then a second tap starts it, because a phone plays only in a tap. */
+// ---- hearing a song before choosing it ----
+
+const SAMPLE_FROM = 30; // seconds: after the opening of the song
+let sample = null; // {name, audio}: the song that is heard, or on its way
+
+function stopSample() {
+    sample?.audio.pause();
+    sample = null;
+    showSample();
+}
+
+function showSample() {
+    for (const button of document.querySelectorAll('.sample')) {
+        const isOn = button.value === sample?.name;
+        button.replaceChildren(icon(isOn ? 'stop' : 'play'));
+        button.setAttribute('aria-label', t(isOn ? 'sampleStop' : 'samplePlay', titleOf(button.value)));
+        button.classList.toggle('is-waiting', isOn && sample.audio.paused);
+    }
+}
+
+async function playSample(name) {
+    stopSample();
+    const audio = new Audio();
+    const mine = sample = { name, audio };
+    showSample();
+    let url = null;
+    try {
+        url = URL.createObjectURL(new Blob([await bringFile(name)], { type: 'audio/mpeg' }));
+        if (sample !== mine) {
+            return; // stopped, or another song was chosen meanwhile
+        }
+        audio.addEventListener('ended', () => sample === mine && stopSample());
+        audio.src = url;
+        audio.currentTime = SAMPLE_FROM;
+        await audio.play();
+        showSample();
+    } catch (error) {
+        if (sample === mine) {
+            console.error(error);
+            stopSample();
+            announce(t('songFailed'));
+        }
+    } finally {
+        url && audio.addEventListener('pause', () => URL.revokeObjectURL(url), { once: true });
+        url && audio.paused && URL.revokeObjectURL(url);
+    }
+}
+
+const sampleButton = name => {
+    const isOn = sample?.name === name;
+    return el('button', {
+        type: 'button', class: 'sample', value: name, 'aria-label': t(isOn ? 'sampleStop' : 'samplePlay', titleOf(name)),
+        onclick: () => sample?.name === name ? stopSample() : playSample(name),
+    }, icon(isOn ? 'stop' : 'play'));
+};
+
 function speaker(workout, parts) {
     const status = el('p', { class: 'small', role: 'status' });
-    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...SONGS.map(name => el('label', {},
+    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...SONGS.map(name => el('div', { class: 'song' }, el('label', {},
         el('input', {
             type: 'checkbox', value: name, checked: !silent.has(name), onchange: e => {
                 e.target.checked ? silent.delete(name) : silent.add(name);
@@ -482,7 +554,7 @@ function speaker(workout, parts) {
                 show(); // a sound that is ready has the songs from before
                 document.querySelector(`.speaker [value="${name}"]`).focus();
             },
-        }), el('span', {}, el('span', {}, el('bdi', {}, titleOf(name)), el('small', {}, t('music-' + name)))))));
+        }), el('span', {}, el('span', {}, el('bdi', {}, titleOf(name)), el('small', {}, t('music-' + name))))), sampleButton(name))));
     const button = el('button', {
         type: 'button', onclick: async () => {
             button.disabled = choose.disabled = true;
@@ -534,6 +606,7 @@ function startTrack(workout, { sound, parts, songAt, nextSong }) {
     }
     listen(true);
     message = null;
+    stopSample();
     document.body.classList.remove('has-menu');
     const track = {
         audio,
@@ -721,6 +794,7 @@ document.addEventListener('visibilitychange', () => {
         return; // the sound goes on, and the clock follows it
     }
     if (document.hidden) {
+        stopSample();
         send('pause'); // a locked phone makes no sound, so the clock waits for a tap
     } else if (!running && new Date().toDateString() !== shownDay) {
         shift = 0;

@@ -61,6 +61,10 @@ export function still(number) {
     box.className = 'still is-still';
     box.setAttribute('aria-hidden', 'true');
     box.querySelector('.ex-move').remove();
+    const svg = box.querySelector('svg');
+    if (svg.viewBox.baseVal.width > 200) {
+        svg.setAttribute('viewBox', '0 -30 200 192'); // the second figure is outside it: two are too small here
+    }
     return box;
 }
 
@@ -69,6 +73,9 @@ const ICONS = {
     ready: '<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',
     mine: '<path d="M7 4h10v16l-5-4-5 4z"/>',
     share: '<path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.2" r="3"/><circle cx="18" cy="18.8" r="3"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    stop: '<path d="M7 7h10v10H7z"/>',
     sound: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
 };
 

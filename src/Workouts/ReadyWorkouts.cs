@@ -15,6 +15,8 @@ public enum WorkoutGoal
     Upper,
     /// <summary>Easy movement, stretches and rolling. All of it is of one level.</summary>
     Release,
+    /// <summary>With what is found outside: a pull-up bar, parallel bars and a bench. All of it needs some of them.</summary>
+    Park,
 }
 
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
@@ -177,13 +179,36 @@ public static class ReadyWorkouts
             new(ExerciseId.BallFoot, 60), new(ExerciseId.BallGlute, 60), new(ExerciseId.BallUpperBack, 60), new(ExerciseId.AnkleRock, 60), ExerciseId.CatCow),
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Full release", "שחרור מלא"), new("A roller and a tennis ball, for the whole body.", "גליל וכדור טניס, לכל הגוף."), 45, 15, 1,
             new(ExerciseId.BallFoot, 60), new(ExerciseId.BallUpperBack, 60), ExerciseId.RollCalf, ExerciseId.RollThighBack, ExerciseId.RollThighFront, new(ExerciseId.RollGlute, 60), ExerciseId.RollUpperBack, new(ExerciseId.HamstringStretch, 60), ExerciseId.ChildPose),
+        Of(WorkoutGoal.Park, WorkoutLevel.Easy, new("First time at the outdoor gym", "גינת כושר להתחלה"), new("A little of everything: a bar, parallel bars, a bench and legs.", "קצת מהכול: מתח, מקבילים, ספסל ורגליים."), 30, 30, 2,
+            ExerciseId.Squat, new(ExerciseId.DeadHang, 15), ExerciseId.BenchPushUp, new(ExerciseId.LowBarRow, 20), ExerciseId.HeelRaiseBoth, new(ExerciseId.BarSupport, 15)),
+        Of(WorkoutGoal.Park, WorkoutLevel.Easy, new("Getting to know the bars", "להכיר את המוטות"), new("Hanging and holding, with the toes on the floor when it is hard.", "תלייה והחזקה, וכשקשה קצות האצבעות על הרצפה."), 20, 30, 3,
+            new(ExerciseId.DeadHang, 15), ExerciseId.LowBarRow, new(ExerciseId.BarSupport, 15), new(ExerciseId.SingleLegStand, 40)),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("Only a bench", "רק ספסל"), new("For a garden without bars: legs and push-ups.", "לגינה בלי מתח: רגליים ושכיבות סמיכה."), 30, 20, 2,
+            new(ExerciseId.BenchStepUp, 60), ExerciseId.BenchPushUp, new(ExerciseId.SplitSquat, 60), ExerciseId.PushUp, ExerciseId.HeelRaiseBoth),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("A stop in the middle of a run", "עצירה באמצע ריצה"), new("Five exercises, once each, and on with the run.", "חמישה תרגילים, פעם אחת כל אחד, וממשיכים לרוץ."), 30, 20, 1,
+            new(ExerciseId.BenchStepUp, 60), new(ExerciseId.DeadHang, 20), ExerciseId.BenchPushUp, ExerciseId.LowBarRow, new(ExerciseId.SupportKneeRaise, 20)),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("On the way to the first pull-up", "בדרך למתח הראשון"), new("For those who can't do a pull-up yet.", "למי שעוד לא עושים מתח אחד."), 20, 45, 2,
+            ExerciseId.DeadHang, ExerciseId.ScapularPull, ExerciseId.NegativePullUp, new(ExerciseId.LowBarRow, 30), ExerciseId.HangingKneeRaise),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("On the way to dips", "בדרך למקבילים"), new("For those who can't do dips yet.", "למי שעוד לא עושים מקבילים."), 20, 45, 2,
+            ExerciseId.BarSupport, ExerciseId.NegativeDip, new(ExerciseId.BenchPushUp, 30), ExerciseId.SupportKneeRaise, new(ExerciseId.PushUp, 30)),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("Bars and legs", "מוטות ורגליים"), new("The arms rest while the legs work.", "הידיים נחות כשהרגליים עובדות."), 40, 30, 2,
+            new(ExerciseId.NegativePullUp, 20), ExerciseId.Squat, new(ExerciseId.NegativeDip, 20), ExerciseId.ReverseLunge, new(ExerciseId.LowBarRow, 30), ExerciseId.HeelRaiseBoth),
+        Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("Belly on the bars", "בטן על המוטות"), new("Knee raises, and a plank to finish.", "הרמות ברכיים, ופלאנק לסיום."), 20, 40, 2,
+            ExerciseId.HangingKneeRaise, ExerciseId.BarSupport, ExerciseId.SupportKneeRaise, new(ExerciseId.ShoulderTap, 30), new(ExerciseId.Plank, 40)),
+        Of(WorkoutGoal.Park, WorkoutLevel.Hard, new("Short and strong on the bars", "מוטות קצר וחזק"), new("Once through, for those who already do pull-ups and dips.", "סיבוב אחד, למי שכבר עושים מתח ומקבילים."), 20, 45, 1,
+            ExerciseId.ChinUp, ExerciseId.Dip, ExerciseId.PullUp, new(ExerciseId.PushUp, 40), ExerciseId.HangingKneeRaise),
+        Of(WorkoutGoal.Park, WorkoutLevel.Hard, new("Pull-ups and dips", "מתח ומקבילים"), new("Pulling and pushing in turn, with a long rest.", "משיכה ודחיפה בתורות, עם מנוחה ארוכה."), 20, 60, 2,
+            ExerciseId.PullUp, ExerciseId.Dip, new(ExerciseId.LowBarRow, 40), new(ExerciseId.PushUp, 40), ExerciseId.HangingKneeRaise),
+        Of(WorkoutGoal.Park, WorkoutLevel.Hard, new("The whole outdoor gym", "גינת כושר מלאה"), new("Everything: a bar, parallel bars, a bench and legs.", "הכול: מתח, מקבילים, ספסל ורגליים."), 20, 45, 2,
+            ExerciseId.ChinUp, new(ExerciseId.BenchStepUp, 60), ExerciseId.Dip, new(ExerciseId.SplitSquat, 60), ExerciseId.NegativePullUp, ExerciseId.SupportKneeRaise),
     ];
 
-    /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without that level gives what it has.</summary>
+    /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without that level gives what it has, and one that always needs equipment gives a workout with it.</summary>
     /// <param name="day">The day by the person's own clock.</param>
     public static ReadyWorkout On(DateOnly day, WorkoutGoal goal, WorkoutLevel level)
     {
         var all = All.Where(w => w.Goal == goal && w.Needs.Count == 0).ToList();
+        all = all.Count > 0 ? all : [.. All.Where(w => w.Goal == goal)];
         var fitting = all.Exists(w => w.Level == level) ? all.FindAll(w => w.Level == level) : all;
         return fitting[day.DayNumber % fitting.Count];
     }
