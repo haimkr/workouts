@@ -1,0 +1,11 @@
+bin/
+obj/
+out/
+dist/
+TestResults/
+.vs/
+.idea/
+*.user
+*.log
+.env
+.claude/settings.local.json
