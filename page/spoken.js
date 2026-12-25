@@ -1,16 +1,20 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import list, { folder } from './sounds.js';
-import { changeAt, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { changeAt, everyThird, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
 /** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
 const MUSIC = {
+    'song-14': ['Paper Lanterns', 126, 'club'], 'song-16': ['Lions and Dogs', 150, 'party'], 'song-15': ['Second Wind', 145, 'power'],
+    'song-17': ['Northern Line', 138, 'trance'], 'song-19': ['Mirror Ball', 150, 'club'], 'song-18': ['Safari Lap', 132, 'party'],
     song: ['Electric Light', 150, 'club'], 'song-7': ['Night Current', 140, 'trance'], 'song-5': ['Glass Hearts', 150, 'club'], 'song-10': ['Power Push', 150, 'power'],
     'song-8': ['Open Road', 155, 'trance'], 'song-9': ['Steady Centre', 124, 'steady'], 'song-13': ['Rise Again Louder', 134, 'power'], 'song-6': ['Underground', 128, 'club'],
     'song-2': ['Weekend In', 140, 'party'], 'song-11': ['Run and Climb', 150, 'power'], 'song-3': ['Summer Stay', 128, 'party'], 'song-12': ['Iron Hours', 128, 'power'],
     'song-4': ['Lost Here', 160, 'party'], drive: ['Drive', 140, 'steady'], calm: ['Long Exhale', 60, 'calm'],
 };
+/** One woman alone leads these, and she sounds alike in all of them, so they come less often. */
+const ONE_SINGER = ['song', 'song-3', 'song-5', 'song-7', 'song-8', 'song-9', 'song-10', 'song-13'];
 /** The genres, as they are shown. */
 export const GENRES = ['calm', 'trance', 'club', 'power', 'steady', 'party'];
 export const genreOf = name => MUSIC[name][2];
@@ -77,11 +81,13 @@ async function musicOf(names, seconds, kept) {
 }
 
 const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
+const beginAnywhere = names => beginWith(names, Math.floor(Math.random() * names.length));
 
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
  * @param {string[]} chosen some of SONGS, in turn; each time another one is first.
  * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<Blob>}>} */
 export async function makeTrack(workout, parts, chosen) {
+    const turns = everyThird(beginAnywhere(chosen.filter(name => !ONE_SINGER.includes(name))), beginAnywhere(chosen.filter(name => ONE_SINGER.includes(name))));
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'in-30', 'in-40', 'in-50', 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
@@ -91,7 +97,7 @@ export async function makeTrack(workout, parts, chosen) {
     const longer = withTimeToExplain(parts, lengths);
     const heard = plan(longer, lengths);
     const kept = new Map();
-    let music = await musicOf(beginWith(chosen, Math.floor(Math.random() * chosen.length)), heard.seconds, kept);
+    let music = await musicOf(turns, heard.seconds, kept);
     const pieces = [];
     /** Makes the pieces from this one to the end, and changes nothing until all of them are there. */
     const make = async (play, first) => {
@@ -114,7 +120,7 @@ export async function makeTrack(workout, parts, chosen) {
         async nextSong(seconds) {
             const at = Math.round(seconds * RATE);
             const before = music;
-            const names = beginWith(chosen, chosen.indexOf(before.nameAt(at)) + 1);
+            const names = beginWith(turns, turns.indexOf(before.nameAt(at)) + 1);
             const after = await musicOf(names, heard.seconds - seconds, kept);
             const sound = await make(changeAt(at, before.play, after.play), Math.floor(at / PIECE));
             music = { play: changeAt(at, before.play, after.play), nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at) };

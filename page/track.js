@@ -254,3 +254,12 @@ export function wavHeader(samples) {
     view.setUint32(40, samples * 2, true);
     return view.buffer;
 }
+
+/** Two of the first list and then one of the second, until one list ends. Each name comes once. */
+export function everyThird(often, seldom) {
+    const [left, rest, all] = [[...often], [...seldom], []];
+    while (left.length + rest.length > 0) {
+        all.push(...left.splice(0, 2), ...rest.splice(0, 1));
+    }
+    return all;
+}

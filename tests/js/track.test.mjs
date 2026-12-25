@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { changeAt, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
+import { changeAt, everyThird, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
@@ -127,4 +127,10 @@ test('a clock that follows the sound knows its place', () => {
     assert.deepEqual([place(parts, 350_000, now).status, place(parts, 350_000, now).isWhole], ['over', true]);
     assert.equal(place(parts, 400_000, { status: 'running', skipped: 1 }).isWhole, false);
     assert.equal(beginning(parts, parts.length), 350_000);
+});
+
+test('songs of one singer come every third time, and no song is lost', () => {
+    assert.deepEqual(everyThird(['a', 'b', 'c', 'd', 'e'], ['1', '2', '3', '4']), ['a', 'b', '1', 'c', 'd', '2', 'e', '3', '4']);
+    assert.deepEqual(everyThird([], ['1', '2']), ['1', '2']);
+    assert.deepEqual(everyThird(['a', 'b', 'c'], []), ['a', 'b', 'c']);
 });
