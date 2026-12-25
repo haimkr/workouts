@@ -8,6 +8,7 @@ import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
+import { versionIn } from './version.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
@@ -99,6 +100,7 @@ function show() {
 const header = () => el('header', {},
     el('a', { href: '#', class: 'brand' }, t('title')),
     installButton(),
+    reportLink(),
     el('button', {
         type: 'button', class: 'plain', lang: language === 'he' ? 'en' : 'he', onclick: () => {
             setLanguage(language === 'he' ? 'en' : 'he');
@@ -107,17 +109,40 @@ const header = () => el('header', {},
         },
     }, language === 'he' ? 'English' : 'עברית'));
 
+/** A form of Google in the language of the page, in its own tab. The place in it is only what the page itself wrote, never a name that a person gave. */
+const FORMS = { he: '1FAIpQLScj7MmuQCHNuXJ1_48BJflb69e8_XZHOgsSbrpd4eYndN2kAA', en: '1FAIpQLSd_0VY-GuvyeG-D2vVyvD7eBmFkoGZggMs32YHLVDOWtghl2A' };
+function reportLink() {
+    const form = `https://docs.google.com/forms/d/e/${FORMS[language]}/viewform`;
+    const fill = () => {
+        const code = tidy(location.hash);
+        const page = document.querySelector('nav [aria-current]')?.textContent;
+        const ready = data.ready.find(r => r.code === code)?.name[language];
+        const exercise = document.querySelector('.on-stage')?.firstChild.textContent;
+        link.href = `${form}?usp=pp_url&entry.1918908386=${encodeURIComponent([page, ready, exercise, VERSION].filter(x => x).join(' · '))}`;
+    };
+    const link = el('a', { class: 'report', href: form, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('report'), title: t('report'), onclick: fill }, icon('bug'));
+    return link;
+}
+
+const VERSION = versionIn(import.meta.url)?.slice(2, 8) ?? '';
+/** When this version was published, and its sign, so a person can say which one is on the screen. */
+function versionLine() {
+    const built = new Date(document.querySelector('meta[name=built]')?.content);
+    const day = isNaN(built) ? '' : built.toLocaleString(language === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return el('p', { class: 'small muted version' }, t('version', day, VERSION));
+}
+
 /** An installed page shows no address, so the way to pass the page on is here. */
 const footer = () => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: t('shareSiteText'), url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
     return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
-        el('p', { class: 'small muted' }, t('counting')));
+        el('p', { class: 'small muted' }, t('counting')), versionLine());
 };
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
-const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
+const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
     el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code === 'exercises' ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
@@ -150,13 +175,13 @@ const turns = (count, go) => count < 2 ? [] : [['previousExercise', -1], ['nextE
 
 const placeOf = (numbers, at) => numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
 
-/** A small workout of one exercise, with as many sets as fit it. A side at a time needs longer, and a hard hold is shorter. */
+/** A small workout of one exercise, with the sets and the time that fit it. A few hard repetitions need a longer rest. */
 function workoutOf(number) {
-    const { group, sets, side, isHeld, level, revision } = data.exercises[number];
-    const amount = side === 'halfway' ? 60 : isHeld && level === 3 ? 30 : 40;
+    const { group, sets, seconds: amount, side, level, revision } = data.exercises[number];
+    const rest = amount <= 20 && level > 1 && side === 'none' ? 45 : 20;
     return {
-        kind: { Core: 'c', Mobility: 'm' }[group] ?? 's', name: nameOf(number), unit: 's', amount, rest: 20, rounds: 1,
-        steps: Array.from({ length: sets }, () => ({ exercise: number, revision, unit: 's', amount, rest: 20 })),
+        kind: { Core: 'c', Mobility: 'm' }[group] ?? 's', name: nameOf(number), unit: 's', amount, rest, rounds: 1,
+        steps: Array.from({ length: sets }, () => ({ exercise: number, revision, unit: 's', amount, rest })),
     };
 }
 const alone = (number, text) => el('a', { class: 'button alone', href: '#' + writeCode(workoutOf(number)), 'aria-label': `${text}: ${nameOf(number)}` }, text);
@@ -714,6 +739,7 @@ const sampleButton = name => {
     }, icon(isOn ? 'stop' : 'play'));
 };
 
+let isMusicOpen = false; // the page is drawn again at each mark, and the list stays as it was
 function speaker(workout, parts) {
     const status = el('p', { class: 'small', role: 'status' });
     const mark = (names, isWanted, place) => {
@@ -727,7 +753,7 @@ function speaker(workout, parts) {
         input.indeterminate = heard > 0 && heard < names.length;
         return el('label', {}, input, el('span', {}, title));
     };
-    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...GENRES.map(genre => {
+    const choose = el('fieldset', { class: 'gear', 'aria-label': t('music') }, ...GENRES.map(genre => {
         const names = songsFor(workout).filter(name => genreOf(name) === genre);
         return names.length === 0 ? null : el('div', { class: 'genre', role: 'group', 'aria-label': t('genre-' + genre) },
             el('div', { class: 'whole' }, box('genre-' + genre, names, t('genre-' + genre))),
@@ -756,8 +782,10 @@ function speaker(workout, parts) {
         },
     }, icon('sound'), t('speaker'));
     const card = el('section', { class: 'card speaker' },
-        choose,
-        el('p', { class: 'small muted' }, t('musicHelp')),
+        el('details', { class: 'songs', open: isMusicOpen, ontoggle: e => isMusicOpen = e.currentTarget.open },
+            el('summary', {}, el('strong', {}, t('music')), ' ', el('span', { class: 'muted' }, t('musicChosen', songsFor(workout).filter(name => isHeard(workout, name)).length, songsFor(workout).length))),
+            el('p', { class: 'small muted' }, t('musicHelp')),
+            choose),
         el('details', {}, el('summary', {}, t('speakerTitle')), el('p', {}, t('speakerHelp')), el('p', { class: 'small muted' }, t('speakerAi'))));
     return { button, status, card };
 }
@@ -954,7 +982,7 @@ function player(parts, workout, track = null) {
 /** A new version loads at once when nothing is lost by it; else when the person goes to another page. */
 async function update(isForced = false) {
     await lookForUpdate(isForced);
-    const isBusy = running || message || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-ready, .actions :disabled');
+    const isBusy = running || message || building || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-ready, .actions :disabled');
     if (!isBusy && !document.hidden) {
         loadUpdate();
     }
@@ -1009,6 +1037,7 @@ addEventListener('hashchange', () => {
     show();
     scrollTo(0, isNewPage ? 0 : places.get(location.hash) ?? 0);
     isNewPage = false;
+    update(); // a page that stays open for hours gets the new version here
 });
 
 const chosen = choice();

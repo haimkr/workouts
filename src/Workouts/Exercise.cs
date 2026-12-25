@@ -184,6 +184,8 @@ public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, Sid
     /// <summary>Seconds when <see cref="IsTime"/>, else repetitions (of each side, when there are sides).</summary>
     public required int Amount { get; init; }
     public bool IsTime { get; init; }
+    /// <summary>One set by the clock, both sides together. Repetitions become a time in which they are done slowly, and a few hard ones a short time.</summary>
+    public int Seconds => (IsTime ? Amount : Amount switch { <= 4 => 20, <= 6 => 30, _ => Side == SideRule.Halfway ? 30 : 40 }) * (Side == SideRule.Halfway ? 2 : 1);
     /// <summary>Held without moving, so a drawing that goes up and down would mislead while the clock runs.</summary>
     public bool IsHeld { get; init; }
     /// <summary>What it can't be done without.</summary>

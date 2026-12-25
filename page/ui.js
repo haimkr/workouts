@@ -78,6 +78,7 @@ const ICONS = {
     make: '<path d="M12 5v14M5 12h14"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    bug: '<path d="M8 11a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0zM12 11v8M9.5 7.6a2.5 2.5 0 0 1 5 0M8 13H4M20 13h-4M8.4 9.6L5 7.5M15.6 9.6L19 7.5M8.4 16.5L5 19M15.6 16.5L19 19"/>',
     stop: '<path d="M7 7h10v10H7z"/>',
     sound: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
 };

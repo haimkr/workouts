@@ -17,7 +17,10 @@ export function inARow(workout, times, seconds, about) {
             const { sets, hasSides } = about(step.exercise);
             let count = times === 'auto' ? (workout.rounds === 1 ? 1 : sets) : Number(times);
             let amount = times === 'auto' ? step.amount : step.amount < workout.amount ? Math.min(step.amount, seconds) : seconds;
-            if (hasSides) {
+            if (hasSides && step.amount < workout.amount) {
+                count = times === 'auto' ? count : count - 1; // short on purpose, so the sides don't grow
+                amount = step.amount;
+            } else if (hasSides) {
                 const all = times === 'auto' ? amount * count : 2 * seconds * (count - 1);
                 count = all > 2 * LONGEST_SIDE || (times !== 'auto' && count > 2) ? 2 : 1;
                 amount = all / count;

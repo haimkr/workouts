@@ -31,7 +31,8 @@ main > section:not(.card) > h2 { margin-top: 1.75rem; }
 main > section > p:last-child a { display: inline-block; padding: .6rem 0; font-weight: 600; }
 
 /* ---- the top and the menu ---- */
-header { display: flex; align-items: center; min-height: 3rem; }
+header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; min-height: 3rem; margin: 0 -1rem .5rem; padding: 0 1rem; background: var(--bg); }
+.report { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--muted); }
 .brand { margin-inline-end: auto; color: inherit; font-weight: 700; font-size: 1.15rem; text-decoration: none; padding: .6rem 0; }
 nav { position: fixed; inset: auto 0 0; z-index: 2; display: flex; justify-content: center; background: var(--card); box-shadow: 0 -1px 0 var(--line); padding: 0 .5rem env(safe-area-inset-bottom); }
 nav a { flex: 1; max-width: 13rem; min-height: 3.9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: .82rem; font-weight: 600; }
@@ -151,15 +152,16 @@ html:has(.sheet[open]) { overflow: hidden; }
 .tabs button { flex: 1; min-height: 2.75rem; padding: .25rem .3rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: .95rem; }
 .tabs [aria-selected="true"] { border-bottom-color: var(--accent); }
 ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
-/* The buttons that start are right under the picture and stay at the top of the screen, and on a wide one they are beside the workout. */
-.actions { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem 1rem; background: var(--card); }
+/* The buttons that start are always on the screen: above the menu, and on a wide one beside the workout. */
+.actions { position: fixed; inset: auto 0 calc(3.9rem + env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 -1px 0 var(--line); display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem 1rem; background: var(--card); }
+.has-menu:has(.actions) #app { padding-bottom: calc(13rem + env(safe-area-inset-bottom)); }
 .actions button { flex: 1; min-width: 0; min-height: 3.5rem; padding-inline: .5rem; display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 1.1rem; line-height: 1.2; }
 .actions button:not(.main) { border-color: var(--accent); color: var(--accent); }
 .actions .icon { flex: none; }
 .actions:has(.is-ready) .main:not(.is-ready) { flex: .6; border-color: var(--accent); background: var(--card); color: var(--accent); }
 .actions p { flex: 100%; margin: 0; text-align: center; }
 .actions p:empty { display: none; }
-.speaker .gear legend { font-weight: 700; }
+.speaker summary { min-height: 2.75rem; align-content: center; }
 .genre { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; padding-bottom: .5rem; }
 .genre .whole { flex: 1 0 100%; }
 .genre .whole span, .genre .whole input:checked + span { padding: 0; border-color: transparent; background: none; color: inherit; }
@@ -221,13 +223,16 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 
 .only-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
+@media (max-height: 30rem) { header { position: static; } } /* a phone on its side has no room to spare */
 
 @media (min-width: 700px) {
   nav { position: static; background: none; box-shadow: none; margin-bottom: .5rem; }
   .has-menu #app { padding-bottom: 2rem; }
+  .actions { bottom: 0; }
+  .has-menu:has(.actions) #app { padding-bottom: 8rem; }
 }
 @media (min-width: 1100px) {
-  .actions { position: fixed; top: 7rem; inset-inline-start: calc(50% + 20.5rem); width: 12.5rem; flex-direction: column; margin: 0; padding: 1rem; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  .actions { top: 7rem; bottom: auto; inset-inline: calc(50% + 20.5rem) auto; width: 12.5rem; flex-direction: column; margin: 0; padding: 1rem; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
   .actions button, .actions:has(.is-ready) .main:not(.is-ready) { flex: none; width: 100%; }
   .actions p { flex: none; }
 }

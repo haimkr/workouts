@@ -24,4 +24,10 @@ test('two or three times for as long as was chosen', () => {
     assert.deepEqual(short(inARow({ ...workout, rounds: 1 }, '3', 30, about).steps), ['3x4:20', '3x24:30', '2x7:60', '3x14:30']);
 });
 
+test('one side at a time that is short on purpose stays short', () => {
+    const w = { ...workout, steps: [step(1, 20)] };
+    assert.deepEqual(short(inARow(w, 'auto', 60, about).steps), ['3x1:20']);
+    assert.deepEqual(short(inARow(w, '3', 60, about).steps), ['2x1:20']);
+});
+
 test('steps that differ are not put together', () => assert.equal(together(workout.steps).length, 5));

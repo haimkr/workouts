@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -53,7 +54,8 @@ public static class Page
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllBytes(file, content);
         }
-        File.WriteAllText(Path.Combine(output, "index.html"), WithVersion("index.html"));
+        // The day is only here and not in what the version is made of, so the same page has the same version on any day.
+        File.WriteAllText(Path.Combine(output, "index.html"), WithVersion("index.html").Replace("{built}", DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm'Z'", CultureInfo.InvariantCulture), StringComparison.Ordinal));
         // These keep their address: an installed page asks for them again by name.
         foreach (var file in Directory.GetFiles(Path.Combine(source, "root")))
         {
@@ -84,7 +86,7 @@ public static class Page
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
-            Group = e.Group.ToString(), e.Level, e.Sets, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Main = Parts(Muscles.Of(e.Id).Main), Also = Parts(Muscles.Of(e.Id).Also), Svg = Drawing.Svg(e.Id),
+            Group = e.Group.ToString(), e.Level, e.Sets, e.Seconds, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Main = Parts(Muscles.Of(e.Id).Main), Also = Parts(Muscles.Of(e.Id).Also), Svg = Drawing.Svg(e.Id),
         }),
         Moves = Enum.GetValues<MoveWord>().ToDictionary(w => w.ToString(), PageTexts.Of),
         Groups = Enum.GetValues<ExerciseGroup>().ToDictionary(g => g.ToString(), PageTexts.Of),
