@@ -1,7 +1,7 @@
 // Puts a workout together. It never changes a saved one: what comes out is a new code.
 import data from './data.js';
 import { tidyName, writeCode } from './code.js';
-import { announce, el, exerciseCard, nameOf, say, t } from './ui.js';
+import { announce, el, exerciseCard, load, nameOf, save, say, t } from './ui.js';
 
 const SECONDS = [10, 15, 20, 30, 40, 45, 60, 75, 90, 120, 180, 300];
 const RESTS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -94,10 +94,23 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
         onchange: () => { name.value = draft.name ?? ''; },
     });
 
+    // What the person has at home. The exercises that need something else are not offered.
+    const kinds = [...new Set(Object.values(data.exercises).flatMap(e => e.needs))];
+    const have = new Set((load('gear') ?? '').split(',').filter(n => kinds.includes(n)));
+    const gear = el('fieldset', { class: 'gear' }, el('legend', {}, t('gear')), ...kinds.map(kind => el('label', {},
+        el('input', {
+            type: 'checkbox', value: kind, checked: have.has(kind), onchange: e => {
+                e.target.checked ? have.add(kind) : have.delete(kind);
+                save('gear', [...have].join(','));
+                pick(shownGroup);
+            },
+        }), el('span', {}, t('needs-' + kind)))));
+
     const picker = el('div');
     const groups = Object.keys(data.groups);
+    let shownGroup = null;
     const pick = group => picker.replaceChildren(...Object.keys(data.exercises).map(Number)
-        .filter(number => data.exercises[number].group === group && !data.exercises[number].notRecommended)
+        .filter(number => data.exercises[number].group === (shownGroup = group) && !data.exercises[number].notRecommended && data.exercises[number].needs.every(n => have.has(n)))
         .map(number => el('div', { class: 'pick' },
             exerciseCard(number, nameOf(number)),
             el('button', {
@@ -126,6 +139,8 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
             el('div', { class: 'buttons' }, buttons.start, buttons.save, buttons.send, el('a', { href: '#mine', class: 'button' }, t('back')))),
         el('section', {},
             el('h2', {}, t('choose')),
+            gear,
+            el('p', { class: 'small muted' }, t('gearHelp')),
             select({ id: 'group', 'aria-label': t('choose') }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick),
             picker));
     pick(firstGroup);

@@ -18,22 +18,26 @@ public static class Page
             files.Add(Path.GetFileName(script), Read(Path.GetFileName(script)));
         }
         var sounds = Sounds(source).ToDictionary(name => name, name => File.ReadAllBytes(Path.Combine(source, "sound", name + ".mp3")));
-        files.Add("sounds.js", "export default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
+        // The sounds have a folder of their own, named by their content: a page of an older version, still open somewhere, finds them after a new one is published.
+        using var soundHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var name in sounds.Keys.Order(StringComparer.Ordinal))
+        {
+            soundHash.AppendData(Encoding.UTF8.GetBytes(name + "\0"));
+            soundHash.AppendData(sounds[name]);
+        }
+        var soundFolder = "s-" + Convert.ToHexStringLower(soundHash.GetHashAndReset())[..10];
+        files.Add("sounds.js", $"export const folder = \"{soundFolder}\";\nexport default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (var (name, text) in files)
         {
             hash.AppendData(Encoding.UTF8.GetBytes(name + "\0" + text + "\0"));
         }
-        foreach (var name in sounds.Keys.Order(StringComparer.Ordinal))
-        {
-            hash.AppendData(sounds[name]);
-        }
         var version = Convert.ToHexStringLower(hash.GetHashAndReset())[..10];
 
         if (Directory.Exists(output))
         {
-            foreach (var old in Directory.GetDirectories(output, "v-*"))
+            foreach (var old in Directory.GetDirectories(output, "?-*"))
             {
                 Directory.Delete(old, recursive: true);
             }
@@ -45,7 +49,7 @@ public static class Page
         }
         foreach (var (name, content) in sounds)
         {
-            var file = Path.Combine(folder, "sound", name + ".mp3");
+            var file = Path.Combine(output, soundFolder, name + ".mp3");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllBytes(file, content);
         }
@@ -55,7 +59,7 @@ public static class Page
         {
             File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
         }
-        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{sounds}", soundFolder, StringComparison.Ordinal).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
         return version;
 
         string WithVersion(string name) => Read(name).Replace("{version}", "v-" + version, StringComparison.Ordinal);

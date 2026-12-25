@@ -2,6 +2,8 @@
 const VERSION = '{version}';
 const PREFIX = 'workouts-'; // other pages at this address may keep things too
 const CACHE = PREFIX + VERSION;
+const SOUNDS = '{sounds}'; // they stay when only the page changes
+const SOUND_CACHE = PREFIX + SOUNDS;
 const FILES = ['./', ...{files}.map(name => `${VERSION}/${name}`)];
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -11,7 +13,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
-    const old = (await caches.keys()).filter(name => name.startsWith(PREFIX) && name !== CACHE);
+    const old = (await caches.keys()).filter(name => name.startsWith(PREFIX) && name !== CACHE && name !== SOUND_CACHE);
     await Promise.all(old.map(name => caches.delete(name)));
     await self.clients.claim();
 })()));
@@ -25,13 +27,15 @@ self.addEventListener('fetch', event => {
         // The newest page when there is a connection.
         event.respondWith(fetch(request.url, { cache: 'no-cache' }).catch(async () => await caches.match('./') ?? Response.error()));
     } else if (request.url.includes(`/${VERSION}/`)) {
-        event.respondWith(kept(request));
+        event.respondWith(kept(request, CACHE));
+    } else if (request.url.includes(`/${SOUNDS}/`)) {
+        event.respondWith(kept(request, SOUND_CACHE));
     }
 });
 
-/** Files in the folder of a version never change. A sound is kept from its first use. */
-async function kept(request) {
-    const cache = await caches.open(CACHE);
+/** Files in these folders never change. A sound is kept from its first use. */
+async function kept(request, name) {
+    const cache = await caches.open(name);
     const found = await cache.match(request);
     if (found) {
         return found;

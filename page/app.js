@@ -209,7 +209,7 @@ function sent(code) {
     return el('main', {},
         note(),
         updates(code, workout),
-        hero(t(isMine ? 'menuMine' : 'sent'), workout, null,
+        hero(t(isMine ? 'menuMine' : data.ready.some(r => writeCode(readyWorkout(r)) === code) ? 'readyOne' : 'sent'), workout, null,
             el('div', { class: 'pair' },
                 el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, code) }, t('send')),
                 isMine ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('save')))),
@@ -429,6 +429,10 @@ function speaker(workout) {
                 status.textContent = t('speakerReady', minutes(made.parts));
             } catch (error) {
                 console.error(error);
+                await lookForUpdate(true); // perhaps this page is an old one, whose sounds are gone
+                if (loadUpdate()) {
+                    return;
+                }
                 button.disabled = false;
                 status.textContent = t('speakerFailed');
             } finally {

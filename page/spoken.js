@@ -1,12 +1,12 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
-import list from './sounds.js';
+import list, { folder } from './sounds.js';
 import { mixer, plan, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language } from './ui.js';
 
 /** The music there is, with its beats a minute. Each file is cut to whole bars, and four beats of its end melt into its beginning. */
 export const MUSIC = { song: 150, 'song-2': 150, drive: 140 };
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
-const file = name => new URL(`./sound/${name}.mp3`, import.meta.url);
+const file = name => new URL(`../${folder}/${name}.mp3`, import.meta.url);
 
 /** Whether the voice knows all the exercises of this workout, in the language of the page. */
 export function canSpeak(workout, parts) {
@@ -14,7 +14,7 @@ export function canSpeak(workout, parts) {
 }
 
 async function bring(name) {
-    const response = await fetch(file(name));
+    const response = await fetch(file(name)).catch(() => fetch(file(name))); // a phone loses the connection for a moment
     if (!response.ok) {
         throw new Error(`${name}: ${response.status}`);
     }

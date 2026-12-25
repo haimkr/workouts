@@ -90,6 +90,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.
 - **The ready workouts** are chosen by goal, length, level and equipment.
 - **A new version loads by itself.** Whenever the page is opened, comes back to the screen or comes back from the history, it asks the server for its version and loads the new one. It waits while someone trains, makes a workout or has a spoken workout ready, and loads it on the next page. An old page whose files are gone asks for itself again, once.
+- **The recorded sounds have their own address,** which changes only when a sound does. So a page that is still open from before a publish finds them, and a phone doesn't bring them again. If they are gone all the same, the page looks for a new version of itself.
+- **While making a workout the person marks the equipment they have,** and only exercises that fit are offered. It is kept in the browser.
 - **An install button at the top of every page** until it is opened as an app. Where the browser gives no offer, it explains how to do it from the menu.
 - **Colours:** warm paper and white cards, teal for what is tapped, a light stage behind the figure in both themes. Orange is the working muscle, and only small marks besides it.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
