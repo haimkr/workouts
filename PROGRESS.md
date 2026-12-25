@@ -40,3 +40,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | A workout opens at its top, and going back returns to the same place in the list. The start buttons are right under the picture. The drawing of a running workout leaves its buttons in sight. |
 | 2026-12-26 | Building a workout has its own place in the menu, and a new one is kept while the page is open. |
 | 2026-12-26 | A list of all the exercises, and each can be practised alone with the clock, the voice and the music. The front view of a squat is drawn again: the knees stay over the feet. |
+| 2026-12-26 | All the drawings were reviewed against their texts, and about forty were corrected. Two chase songs in trance with a few spoken words. The songs are mixed in another order each time, and a genre doesn't come twice in a row. |
