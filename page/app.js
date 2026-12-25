@@ -7,7 +7,7 @@ import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
-import { canSpeak, makeTrack, MUSIC } from './spoken.js';
+import { canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
 
@@ -22,7 +22,7 @@ let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready work
 let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
-let music = oneOf(load('music'), MUSIC, 'mix');
+const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => SONGS.includes(name))); // so a song that is new is heard
 let shift = 0;
 let shownDay = '';
 let message = null;
@@ -145,16 +145,27 @@ const care = () => el('div', { class: 'care' },
 const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
 
 /** A workout with all that is needed to start it. */
-const hero = (label, workout, about, ...more) => el('section', { class: 'card hero' },
+const hero = (label, workout, about) => el('section', { class: 'card hero' },
     stage(workout.steps[0].exercise),
     el('p', { class: 'label' }, label),
     el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
-    care(),
-    isTimed(workout) ? el('button', { type: 'button', class: 'main wide', onclick: () => start(workout) }, t('start')) : null,
-    ...more);
+    care());
+
+/** What can be done with the workout in sight, right under it: to start, alone or with a voice, and then what can be chosen. */
+function actions(workout, ...more) {
+    const parts = isTimed(workout) ? timeline(workout, changesHalfway) : null;
+    const chosen = more.filter(x => x);
+    const { button, status, card } = parts && canSpeak(workout, parts) ? speaker(workout, parts) : { button: null, status: null, card: null };
+    return [
+        parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start') },
+            el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
+        card,
+        chosen.length ? el('section', { class: 'card' }, ...chosen) : null,
+    ];
+}
 
 /** What a friend sees above the link: the name of the workout and what it takes. */
 const shared = workout => `${workout.name ?? t('defaultName')}\n${facts(workout)}`;
@@ -195,10 +206,10 @@ function daily() {
             el('p', {}, t('welcomeHelp'))),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
-        hero(t('today'), workout, say(all[place].about),
+        hero(t('today'), workout, say(all[place].about)),
+        ...actions(workout,
             all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
             orders(all[place])),
-        speaker(workout),
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
         el('section', {},
@@ -261,10 +272,10 @@ function sent(code) {
     return el('main', {},
         note(),
         updates(code, workout),
-        hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
+        hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null),
+        ...actions(workout,
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
-        isTimed(workout) ? speaker(workout) : null,
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')));
 }
@@ -460,28 +471,25 @@ function send(event) {
 
 // ---- a workout that is heard ----
 
-/** The offer of a workout for a speaker: first the sound is made, and then a second tap starts it, because a phone plays only in a tap. */
-function speaker(workout) {
-    const parts = timeline(workout, changesHalfway);
-    if (!canSpeak(workout, parts)) {
-        return null;
-    }
+/** A workout for a speaker: its button and what it says, and a card with the music. First the sound is made, and then a second tap starts it, because a phone plays only in a tap. */
+function speaker(workout, parts) {
     const status = el('p', { class: 'small', role: 'status' });
-    const choose = el('select', {
-        id: 'music', onchange: e => {
-            save('music', music = e.target.value);
-            box.replaceWith(speaker(workout)); // a sound that is ready has the music from before
-            document.getElementById('music').focus();
-        },
-    }, ...MUSIC.map(name => el('option', { value: name, selected: name === music }, t('music-' + name))));
+    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...SONGS.map(name => el('label', {},
+        el('input', {
+            type: 'checkbox', value: name, checked: !silent.has(name), onchange: e => {
+                e.target.checked ? silent.delete(name) : silent.add(name);
+                save('songsOff', [...silent].join(','));
+                show(); // a sound that is ready has the songs from before
+                document.querySelector(`.speaker [value="${name}"]`).focus();
+            },
+        }), el('span', {}, el('span', {}, el('bdi', {}, titleOf(name)), el('small', {}, t('music-' + name)))))));
     const button = el('button', {
-        type: 'button', class: 'wide', onclick: async () => {
+        type: 'button', onclick: async () => {
             button.disabled = choose.disabled = true;
             status.textContent = t('speakerWait');
             try {
-                const made = await makeTrack(workout, parts, music);
-                const url = URL.createObjectURL(made.sound);
-                const ready = el('button', { type: 'button', class: 'main wide', onclick: () => startTrack(workout, made.parts, url) }, t('speakerStart'));
+                const made = await makeTrack(workout, parts, SONGS.filter(name => !silent.has(name)));
+                const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
                 button.replaceWith(ready);
                 status.textContent = t('speakerReady', minutes(made.parts));
             } catch (error) {
@@ -496,17 +504,16 @@ function speaker(workout) {
                 choose.disabled = false;
             }
         },
-    }, t('speaker'));
-    const box = el('section', { class: 'card speaker' },
-        el('h2', {}, icon('sound'), t('speakerTitle')),
-        el('p', {}, t('speakerHelp')),
-        el('p', {}, el('label', { for: 'music' }, t('music')), ' ', choose),
-        button, status,
-        el('p', { class: 'small muted' }, t('speakerAi')));
-    return box;
+    }, icon('sound'), t('speaker'));
+    const card = el('section', { class: 'card speaker' },
+        choose,
+        el('p', { class: 'small muted' }, t('musicHelp')),
+        el('details', {}, el('summary', {}, t('speakerTitle')), el('p', {}, t('speakerHelp')), el('p', { class: 'small muted' }, t('speakerAi'))));
+    return { button, status, card };
 }
 
-function startTrack(workout, parts, url) {
+function startTrack(workout, { sound, parts, songAt, nextSong }) {
+    let url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const session = navigator.mediaSession;
     audio.addEventListener('ended', () => { send('tick'); URL.revokeObjectURL(url); });
@@ -530,6 +537,33 @@ function startTrack(workout, parts, url) {
     document.body.classList.remove('has-menu');
     const track = {
         audio,
+        isChanging: false, // for the moment in which the sound is replaced its clock says nothing
+        song: () => songAt(audio.currentTime),
+        hasMore: SONGS.length - silent.size > 1,
+        /** Makes the rest of the sound with the next song, while this one is still heard, and goes on from the same place. */
+        async next() {
+            const longer = await nextSong(audio.currentTime + 1);
+            if (running?.track !== track || audio.ended) {
+                return;
+            }
+            const [at, isPaused, old] = [audio.currentTime, audio.paused, url];
+            track.isChanging = true;
+            try {
+                url = URL.createObjectURL(longer);
+                await new Promise((done, failed) => {
+                    audio.addEventListener('loadedmetadata', done, { once: true });
+                    audio.addEventListener('error', failed, { once: true });
+                    audio.src = url;
+                });
+                audio.currentTime = at;
+                if (!isPaused && running?.track === track) {
+                    audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
+                }
+            } finally {
+                track.isChanging = false;
+                URL.revokeObjectURL(old);
+            }
+        },
         /** When it is finished the last words are still heard; when the person ended it, silence. */
         leave(isFinished) {
             listen(false);
@@ -539,7 +573,7 @@ function startTrack(workout, parts, url) {
             }
         },
     };
-    running = { parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
+    running = { parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout, track) };
     audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
     running.show();
     scrollTo(0, 0);
@@ -550,6 +584,9 @@ function sendToTrack(event) {
     let { skipped } = running.state;
     if (event === 'stop') {
         end('ended');
+        return;
+    }
+    if (running.track.isChanging) {
         return;
     }
     if (event === 'pause') {
@@ -583,7 +620,7 @@ function end(text) {
 }
 
 /** Builds the page of the clock once, and returns what brings it up to date. */
-function player(parts, workout) {
+function player(parts, workout, track = null) {
     const [place, phase, name, clock, coming, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'div', 'details'].map(tag => el(tag));
     place.className = 'muted';
     phase.className = 'phase';
@@ -593,8 +630,24 @@ function player(parts, workout) {
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
     const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
     const sharing = share(workout);
+    const song = el('bdi');
+    const nextSong = el('button', {
+        type: 'button', onclick: async () => {
+            nextSong.disabled = true;
+            nextSong.textContent = t('songWait');
+            try {
+                await track.next();
+                nextSong.textContent = t('songNext');
+            } catch (error) {
+                console.error(error); // the song that is heard goes on
+                nextSong.textContent = t('songFailed');
+            }
+            nextSong.disabled = false;
+        },
+    }, t('songNext'));
     const box = el('main', { class: 'player' }, progress, sharing, place, phase, clock, name, picture, coming,
         el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
+        track?.song() ? el('p', { class: 'playing' }, el('span', {}, '♪ ', song), track.hasMore ? nextSong : null) : null,
         details,
         el('details', {}, el('summary', {}, t('noBeep')), el('p', {}, t('sound'))),
         el('p', { class: 'stop' }, el('button', { type: 'button', class: 'quiet', onclick: () => send('stop') }, t('stop'))));
@@ -621,6 +674,7 @@ function player(parts, workout) {
         put(clock, String(v.left));
         put(name, v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise)));
         put(coming, v.next ? t('next', nameOf(v.next)) : '\u00a0');
+        track?.song() && put(song, titleOf(track.song()));
         put(pause, isPaused ? t('goOn') : t('pause'));
         sharing.hidden = !isPaused; // while it runs a wrong tap would take the person away
         if (state.index !== shownIndex) {
@@ -648,7 +702,7 @@ function player(parts, workout) {
 /** A new version loads at once when nothing is lost by it; else when the person goes to another page. */
 async function update(isForced = false) {
     await lookForUpdate(isForced);
-    const isBusy = running || message || isEditing(tidy(location.hash)) || document.querySelector('.speaker .main, .speaker :disabled');
+    const isBusy = running || message || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-ready, .actions :disabled');
     if (!isBusy && !document.hidden) {
         loadUpdate();
     }

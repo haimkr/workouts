@@ -118,8 +118,21 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .tabs button { flex: 1; min-height: 2.75rem; padding: .25rem .3rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: .95rem; }
 .tabs [aria-selected="true"] { border-bottom-color: var(--accent); }
 ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
-.speaker h2 { display: flex; align-items: center; gap: .5rem; }
-.speaker .icon { color: var(--accent); }
+/* The buttons that start stay in sight: above the menu of a phone or under the top of its screen, and beside the workout on a wide one. */
+.actions { position: sticky; top: 0; bottom: calc(3.9rem + env(safe-area-inset-bottom)); z-index: 1; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 -.5rem; padding: .5rem; border-radius: 0 0 20px 20px; background: var(--bg); }
+.actions button { flex: 1; min-width: 0; min-height: 3.5rem; padding-inline: .5rem; display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: 1.1rem; line-height: 1.2; }
+.actions button:not(.main) { border-color: var(--accent); color: var(--accent); }
+.actions .icon { flex: none; }
+.actions:has(.is-ready) .main:not(.is-ready) { flex: .6; border-color: var(--accent); background: var(--card); color: var(--accent); }
+.actions p { flex: 100%; margin: 0; text-align: center; }
+.actions p:empty { display: none; }
+.speaker .gear legend { font-weight: 700; }
+.speaker .gear span span { display: block; min-height: 0; padding: .3rem 0; border: 0; background: none; color: inherit; line-height: 1.25; }
+.speaker .gear span span::before { content: none; }
+.speaker .gear small { display: block; font-weight: 400; }
+.playing { display: flex; align-items: center; justify-content: center; gap: .5rem 1rem; flex-wrap: wrap; margin: .75rem 0 0; font-weight: 600; }
+.playing button { min-height: 2.75rem; border-color: currentColor; background: none; }
+.card > .orders:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .install { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 
 /* ---- an old link, my workouts, and making one ---- */
@@ -167,6 +180,12 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 [hidden] { display: none !important; }
 
 @media (min-width: 700px) {
+  .actions { bottom: 0; }
   nav { position: static; background: none; box-shadow: none; margin-bottom: .5rem; }
   .has-menu #app { padding-bottom: 2rem; }
+}
+@media (min-width: 1100px) {
+  .actions { position: fixed; top: 7rem; bottom: auto; inset-inline-start: calc(50% + 20.5rem); width: 12.5rem; flex-direction: column; margin: 0; padding: 1rem; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  .actions button, .actions:has(.is-ready) .main:not(.is-ready) { flex: none; width: 100%; }
+  .actions p { flex: none; }
 }

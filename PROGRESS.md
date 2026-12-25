@@ -31,3 +31,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | The voice says how long each exercise is, "ten seconds more" in every one (it was every second one), and "done" at its end. |
 | 2026-12-25 | Three new songs, and all four in turn in one workout. The voice opens with the kind and the name of the workout and when it starts. |
 | 2026-12-25 | Five more kinds of rope jumping and three workouts with them. At the bottom of the page: sharing the site, and a link to the project. |
+| 2026-12-25 | The buttons that start a workout, alone or with the voice, stay in sight. The name of the song is shown, with a button for the next song, and the person marks which songs are heard. |

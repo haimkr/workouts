@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
+import { changeAt, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
@@ -67,7 +67,7 @@ test('the track is the same in any pieces, never too loud, and as long as the wo
     const short = timeline({ rounds: 1, steps: [step(15, 10, 0)] }, () => true);
     const tone = (seconds, volume) => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => volume * Math.sin(i / 9));
     const p = plan(short, { side: 0.5, end: 0.5, 15: 0.5 });
-    const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, [{ samples: tone(5, 1), melt: 2 * RATE }]);
+    const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, playlist([{ samples: tone(5, 1), melt: 2 * RATE }]));
     assert.equal(total, 25 * RATE);
     const whole = mix(0, total);
     const pieces = [];
@@ -94,6 +94,15 @@ test('the songs come one after the other, each melts into the next, and then fro
     const at = playlist([song(0.1, 10), song(0.5, 12), song(0.9, 14)]); // 8, 10 and 12 seconds without their ends
     const heard = [0, 7.9, 9, 10.1, 17.9, 19, 20.1, 29.9, 31, 32.1, 39, 0].map(s => Math.round(at(Math.round(s * RATE)) * 100) / 100);
     assert.deepEqual(heard, [0.1, 0.1, 0.3, 0.5, 0.5, 0.7, 0.9, 0.9, 0.5, 0.1, 0.3, 0.1]);
+});
+
+test('it knows which song is heard, and the next song begins from its beginning', () => {
+    const song = (level, seconds) => ({ samples: new Float32Array(seconds * RATE).fill(level), melt: 0 });
+    const before = playlist([song(0.1, 10), song(0.5, 12)]);
+    assert.deepEqual([0, 9, 11, 21, 23, 5].map(s => before.which(s * RATE)), [0, 0, 1, 1, 0, 0]);
+    const rising = { samples: Float32Array.from({ length: 10 * RATE }, (_, i) => i / RATE / 10), melt: 0 };
+    const play = changeAt(5 * RATE, before, playlist([rising]));
+    assert.deepEqual([4, 4.99, 6, 9, 2].map(s => Math.round(play(Math.round(s * RATE)) * 100) / 100), [0.1, 0.1, 0.1, 0.4, 0.1]);
 });
 
 test('a WAV header says how long it is', () => {

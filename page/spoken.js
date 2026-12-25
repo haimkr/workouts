@@ -1,15 +1,18 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import list, { folder } from './sounds.js';
-import { mixer, plan, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { changeAt, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
-/** The music there is, with its beats a minute. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
-const BEATS = { song: 150, 'song-2': 140, 'song-3': 128, 'song-4': 160, drive: 140 };
-const SONGS = Object.keys(BEATS).filter(name => name !== 'drive');
-/** What a person can choose. The first is all the songs in turn. */
-export const MUSIC = ['mix', ...Object.keys(BEATS), 'none'];
+/** The music there is: its name, and its beats a minute. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
+const MUSIC = {
+    song: ['Electric Light', 150], 'song-2': ['Weekend In', 140], 'song-3': ['Summer Stay', 128], 'song-4': ['Lost Here', 160], drive: ['Drive', 140],
+};
+/** What a person can choose from. */
+export const SONGS = Object.keys(MUSIC);
+export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
+const PIECE = 10 * RATE;
 const file = name => new URL(`../${folder}/${name}.mp3`, import.meta.url);
 
 /** Whether the voice knows all the exercises of this workout, in the language of the page. */
@@ -37,26 +40,35 @@ function openingOf({ name, kind }) {
     return list.includes(`${language}/${own}`) ? own : `open-${kind}`;
 }
 
-/** The songs of this choice, as many as so long a workout needs. A mix begins with another song each time. */
-async function songsFor(choice, seconds, first = Math.floor(Math.random() * SONGS.length)) {
-    if (choice === 'none') {
-        return [{ samples: new Float32Array(RATE), melt: 0 }];
+/**
+ * These songs one after the other, as many as so long a workout needs, and which of them is heard at each sample.
+ * @param {Map} kept the songs that were already brought.
+ */
+async function musicOf(names, seconds, kept) {
+    if (names.length === 0) {
+        return { play: playlist([{ samples: new Float32Array(RATE), melt: 0 }]), nameAt: () => null };
     }
-    const names = choice === 'mix' ? SONGS.map((_, i) => SONGS[(first + i) % SONGS.length]) : [choice];
     const songs = [];
-    for (let name = names.shift(); name && seconds > 0; name = names.shift()) {
-        const samples = await bring(name);
-        const melt = Math.round(4 * 60 / BEATS[name] * RATE);
+    for (const name of names) {
+        if (songs.length > 0 && seconds <= 0) {
+            break;
+        }
+        kept.has(name) || kept.set(name, await bring(name));
+        const samples = kept.get(name);
+        const melt = Math.round(4 * 60 / MUSIC[name][1] * RATE);
         songs.push({ samples, melt });
         seconds -= (samples.length - melt) / RATE;
     }
-    return songs;
+    const play = playlist(songs);
+    return { play, nameAt: sample => names[play.which(sample)] };
 }
 
+const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
+
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
- * @param musicName one of MUSIC.
- * @returns {Promise<{sound: Blob, parts: object[]}>} */
-export async function makeTrack(workout, parts, musicName) {
+ * @param {string[]} chosen some of SONGS, in turn; each time another one is first.
+ * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<Blob>}>} */
+export async function makeTrack(workout, parts, chosen) {
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'in-30', 'in-40', 'in-50', 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
@@ -65,11 +77,35 @@ export async function makeTrack(workout, parts, musicName) {
     const lengths = Object.fromEntries(Object.entries(sounds).map(([name, samples]) => [name, samples.length / RATE]));
     const longer = withTimeToExplain(parts, lengths);
     const heard = plan(longer, lengths);
-    const { total, mix } = mixer(heard, sounds, await songsFor(musicName, heard.seconds));
-    const pieces = [wavHeader(total)];
-    for (let from = 0; from < total; from += 10 * RATE) {
-        pieces.push(new Blob([mix(from, 10 * RATE)])); // the browser may keep a Blob outside the memory
-        await new Promise(done => setTimeout(done)); // so the page doesn't freeze
-    }
-    return { sound: new Blob(pieces, { type: 'audio/wav' }), parts: longer };
+    const kept = new Map();
+    let music = await musicOf(beginWith(chosen, Math.floor(Math.random() * chosen.length)), heard.seconds, kept);
+    const pieces = [];
+    /** Makes the pieces from this one to the end, and changes nothing until all of them are there. */
+    const make = async (play, first) => {
+        const { total, mix } = mixer(heard, sounds, play);
+        const made = [];
+        for (let from = first * PIECE; from < total; from += PIECE) {
+            made.push(new Blob([mix(from, PIECE)])); // the browser may keep a Blob outside the memory
+            if (!document.hidden) { // a locked phone makes every wait a long one
+                await new Promise(done => setTimeout(done)); // so the page doesn't freeze
+            }
+        }
+        pieces.splice(first, pieces.length, ...made);
+        return new Blob([wavHeader(total), ...pieces], { type: 'audio/wav' });
+    };
+    return {
+        sound: await make(music.play, 0),
+        parts: longer,
+        songAt: seconds => music.nameAt(Math.round(seconds * RATE)),
+        /** The same sound with the next song from this moment on. What was heard before it stays as it was. */
+        async nextSong(seconds) {
+            const at = Math.round(seconds * RATE);
+            const before = music;
+            const names = beginWith(chosen, chosen.indexOf(before.nameAt(at)) + 1);
+            const after = await musicOf(names, heard.seconds - seconds, kept);
+            const sound = await make(changeAt(at, before.play, after.play), Math.floor(at / PIECE));
+            music = { play: changeAt(at, before.play, after.play), nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at) };
+            return sound;
+        },
+    };
 }

@@ -155,23 +155,40 @@ export function playlist(songs) {
     });
     let start = 0;
     let n = 0;
-    return i => {
+    const find = i => {
         if (i < start) {
             start = n = 0;
         }
         while (i >= start + all[n % all.length].length) {
             start += all[n++ % all.length].length;
         }
+    };
+    const play = i => {
+        find(i);
         const at = i - start;
         const now = all[n % all.length].samples[at];
         const before = all[(n + all.length - 1) % all.length];
         return n > 0 && at < before.fade ? before.samples[before.length + at] * (1 - at / before.fade) + now * (at / before.fade) : now;
     };
+    /** Which of the songs is heard at this sample. */
+    play.which = i => {
+        find(i);
+        return n % all.length;
+    };
+    return play;
 }
 
-/** Gives the samples of any stretch of the track, so a long one is made in small pieces. */
-export function mixer({ beeps, voice, seconds }, sounds, songs) {
-    const musicAt = playlist(songs);
+/** One music until this sample, and from there another one from its beginning: when the person asks for the next song. */
+export function changeAt(sample, before, after) {
+    const play = i => {
+        const into = (i - sample) / (RATE / 2);
+        return into < 0 ? before(i) : into < 1 ? before(i) * (1 - into) + after(i - sample) * into : after(i - sample);
+    };
+    return play;
+}
+
+/** Gives the samples of any stretch of the track, so a long one is made in small pieces. The music is a playlist, or a change from one to another. */
+export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
     const total = Math.round(seconds * RATE);
     return {
         total,
