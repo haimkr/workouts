@@ -13,7 +13,7 @@ public class PageTests
         {
             root = root.Parent;
         }
-        var script = File.ReadAllText(Path.Combine(root.FullName, "page", "app.js"));
+        var script = string.Concat(Directory.GetFiles(Path.Combine(root.FullName, "page"), "*.js").Select(File.ReadAllText));
         var asked = Regex.Matches(script, @"\bt\('([a-zA-Z0-9]+)'\s*[,)]").Select(m => m.Groups[1].Value).ToHashSet();
         Assert.True(asked.Count > 20);
         Assert.Empty(asked.Except(PageTexts.Texts.Keys));

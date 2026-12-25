@@ -90,6 +90,8 @@ public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, Sid
 
     public required Text Name { get; init; }
     public required Text Why { get; init; }
+    /// <summary>For whom it fits, and what it needs.</summary>
+    public required Text Who { get; init; }
     public required IReadOnlyList<Text> How { get; init; }
     public required Text Watch { get; init; }
     /// <summary>How to make this exercise easier, and harder when there is a point in it.</summary>

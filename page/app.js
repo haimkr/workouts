@@ -1,74 +1,25 @@
 import data from './data.js';
-import { changeExercises, readCode, tidy } from './code.js';
+import { changeExercises, readCode, tidy, writeCode } from './code.js';
 import { begin, minutes, next, timeline, view } from './clock.js';
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
+import { editor } from './editor.js';
+import { add, bringBack, parse } from './mine.js';
+import { about, announce, drawing, el, exerciseCard, language, load, nameOf, save, say, setLanguage, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
 const changesHalfway = number => data.exercises[number].side === 'halfway';
 
-// ---- what is kept in this browser (other pages may share the same storage, so the keys have a prefix) ----
-
-function load(key) {
-    try {
-        return localStorage.getItem('workouts.' + key);
-    } catch {
-        return null;
-    }
-}
-
-function save(key, value) {
-    try {
-        localStorage.setItem('workouts.' + key, value);
-    } catch {
-        // Only this visit has the choice then.
-    }
-}
-
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
-let language = oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en');
+setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 let level = oneOf(load('level'), ['1', '2', '3'], '1');
 let rounds = oneOf(load('rounds'), ['1', '2', '3'], '1');
 let shift = 0;
 let shownDay = '';
 let message = null;
-let isUpdated = false; // the link was just changed by updates()
+let keptMessage = null; // for the page that the address goes to
 let running = null; // {parts, state, timer, show}
-
-// ---- small helpers ----
-
-const say = (text, ...values) => text[language].replace(/\{(\d)\}/g, (_, i) => values[i]);
-const t = (key, ...values) => say(data.texts[key], ...values);
-const nameOf = number => say(data.exercises[number].name);
-
-/** Texts go in as text only. The one place that takes markup is drawing(). */
-function el(tag, properties = {}, ...children) {
-    const element = document.createElement(tag);
-    for (const [key, value] of Object.entries(properties)) {
-        if (key.startsWith('on')) {
-            element.addEventListener(key.slice(2), value);
-        } else if (value !== null && value !== false) {
-            element.setAttribute(key, value === true ? '' : value);
-        }
-    }
-    element.append(...children.filter(c => c !== null));
-    return element;
-}
-
-/** The drawing of an exercise, from our own data only: never from a link. */
-function drawing(number, isStill) {
-    const box = el('div', { class: isStill ? 'drawing is-still' : 'drawing' });
-    box.innerHTML = data.exercises[number].svg;
-    for (const word of box.querySelectorAll('[data-word]')) {
-        word.prepend(say(data.moves[word.dataset.word]));
-    }
-    return box;
-}
-
-function announce(text) {
-    document.getElementById('say').textContent = text;
-}
 
 // ---- the pages ----
 
@@ -83,14 +34,14 @@ function show() {
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
     const code = tidy(location.hash);
-    app.replaceChildren(header(), code ? sent(code) : daily());
+    app.replaceChildren(header(), code === 'new' ? edit(null) : code.startsWith('edit.') ? edit(code.slice(5)) : code ? sent(code) : daily());
 }
 
 const header = () => el('header', {},
     el('h1', {}, t('title')),
     el('button', {
         type: 'button', class: 'quiet', lang: language === 'he' ? 'en' : 'he', onclick: () => {
-            language = language === 'he' ? 'en' : 'he';
+            setLanguage(language === 'he' ? 'en' : 'he');
             save('language', language);
             show();
         },
@@ -114,9 +65,11 @@ function daily() {
             el('p', { class: 'muted' }, t('each', amount, rest)),
             el('div', { class: 'buttons' },
                 el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
-                el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other'))),
+                el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other')),
+                el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit'))),
             el('p', { class: 'small muted' }, t('sound'))),
         care(),
+        mine(),
         list(workout, false));
 }
 
@@ -138,7 +91,9 @@ function sent(code) {
                 : el('p', {}, `${t('rounds')}: ${workout.rounds}. ${t('repetitions')}`),
             el('div', { class: 'buttons' },
                 isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
-                el('button', { type: 'button', onclick: copyLink }, t('copy')),
+                el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, location.href) }, t('copy')),
+                el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit')),
+                parse(load('mine')).includes(code) ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('saveMine')),
                 home),
             isTimed ? el('p', { class: 'small muted' }, t('sound')) : null),
         care(),
@@ -155,24 +110,7 @@ const list = (workout, hasAmounts) => el('section', {},
     ...workout.steps.map((step, i) => {
         const exercise = data.exercises[step.exercise];
         const amount = `${t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount)} · ${t('stepRest', step.rest)}`;
-        const more = el('details', {
-            class: 'card', ontoggle: () => {
-                // Only an open one has a drawing: thirty moving ones at once would tire a phone.
-                more.querySelector('.drawing')?.remove();
-                if (more.open) {
-                    more.querySelector('summary').after(drawing(step.exercise, false));
-                }
-            },
-        },
-            el('summary', {}, el('strong', {}, `${i + 1}. ${say(exercise.name)}`), ' ',
-                el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
-                hasAmounts ? el('span', { class: 'muted small amount' }, amount) : null),
-            exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
-            el('p', {}, say(exercise.why)),
-            how(exercise),
-            el('p', { class: 'small' }, el('strong', {}, t('easier')), ' ', say(exercise.makeEasier)),
-            exercise.makeHarder ? el('p', { class: 'small' }, el('strong', {}, t('harder')), ' ', say(exercise.makeHarder)) : null);
-        return more;
+        return exerciseCard(step.exercise, `${i + 1}. ${say(exercise.name)}`, hasAmounts ? el('span', { class: 'muted small amount' }, amount) : null);
     }),
     el('p', { class: 'small muted' }, t('levels')));
 
@@ -187,7 +125,7 @@ function updates(code, workout) {
     const choice = (number, other, text) => el('label', { class: 'choice' },
         el('input', { type: 'radio', name: `update-${number}`, checked: chosen.get(number) === other, onchange: () => chosen.set(number, other) }), ' ', text);
     const update = () => {
-        isUpdated = true;
+        keptMessage = t('updated');
         // The new code has the revisions of today, so this is asked again only when an exercise changes again.
         location.hash = changeExercises(code, step => {
             const exercise = isOld(step) ? chosen.get(step.exercise) : step.exercise;
@@ -208,17 +146,107 @@ function updates(code, workout) {
         el('button', { type: 'button', class: 'main', onclick: update }, t('update')));
 }
 
-async function copyLink(e) {
-    const button = e.currentTarget;
+async function copyLink(button, text) {
     try {
-        await navigator.clipboard.writeText(location.href);
+        await navigator.clipboard.writeText(text);
         button.textContent = t('copied');
     } catch {
-        prompt(t('copyYourself'), location.href);
+        prompt(t('copyYourself'), text);
     }
 }
 
-const how = exercise => el('div', {}, el('ol', {}, ...exercise.how.map(line => el('li', {}, say(line)))), el('p', {}, say(exercise.watch)));
+// ---- my workouts ----
+
+const linkOf = code => `${location.origin}${location.pathname}#${code}`;
+
+/** Changes what is kept. It is read again first: another tab may have added something. */
+function change(how) {
+    const result = how(parse(load('mine')));
+    return save('mine', JSON.stringify(result.codes)) ? result : null;
+}
+
+function keep(workout) {
+    const result = change(codes => add(codes, workout, t('defaultName')));
+    message = result ? t('saved', readCode(result.code, isKnown).workout?.name) : t('notSaved');
+    if (result) {
+        location.hash === '#' + result.code ? show() : go(result.code);
+    } else {
+        show();
+    }
+    scrollTo(0, 0);
+}
+
+function mine() {
+    const codes = parse(load('mine'));
+    const box = el('textarea', { id: 'paste', rows: 3, dir: 'ltr' });
+    const refresh = text => {
+        message = text;
+        show();
+    };
+    return el('section', { class: 'card' },
+        el('h2', {}, t('mine')),
+        codes.length === 0 ? el('p', { class: 'muted' }, t('mineNone')) : el('ul', { class: 'mine' }, ...codes.map(code => {
+            const { result, workout } = readCode(code, isKnown);
+            const name = workout?.name ?? t(result === 'ok' ? 'defaultName' : 'sent');
+            const about = workout && workout.steps.every(s => s.unit === 's') ? t('roundsMany', workout.rounds, minutes(timeline(workout, changesHalfway))) : '';
+            return el('li', {},
+                el('a', { href: '#' + code }, el('strong', {}, el('bdi', {}, name)), el('span', { class: 'small muted amount' }, workout?.rounds === 1 && about ? t('roundsOne', minutes(timeline(workout, changesHalfway))) : about)),
+                el('button', {
+                    type: 'button', 'aria-label': `${t('delete')}: ${name}`, onclick: () => {
+                        if (confirm(t('deleteAsk', name))) {
+                            refresh(change(all => ({ codes: all.filter(c => c !== code) })) ? null : t('notSaved'));
+                        }
+                    },
+                }, t('delete')));
+        })),
+        el('p', {}, el('a', { href: '#new', class: 'button main' }, t('make'))),
+        el('details', {},
+            el('summary', {}, t('backup')),
+            el('p', { class: 'small' }, t('mineWhere')),
+            codes.length === 0 ? null : el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, codes.map(linkOf).join('\n')) }, t('copyAll')),
+            el('p', {}, el('label', { for: 'paste' }, t('paste')), box),
+            el('button', {
+                type: 'button', onclick: () => {
+                    const result = change(all => bringBack(all, box.value));
+                    refresh(result ? t('brought', result.found, result.added) : t('notSaved'));
+                    scrollTo(0, 0);
+                },
+            }, t('bring'))));
+}
+
+/** Goes to another page of this one, with its message. */
+function go(hash) {
+    keptMessage = message;
+    location.hash = hash;
+}
+
+function openEditor(workout) {
+    const code = writeCode(workout);
+    message = null;
+    go(code ? 'edit.' + code : 'new');
+    scrollTo(0, 0);
+}
+
+const edit = code => editor({
+    workout: code ? readCode(code, isKnown).workout : null,
+    note: note(), care: care(), start, keep,
+    minutesOf: workout => minutes(timeline(workout, changesHalfway)),
+    // The address holds the draft, so a refresh doesn't lose it.
+    onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new')),
+    send: async (button, draft) => {
+        const url = linkOf(draft);
+        if (!navigator.share) {
+            return copyLink(button, url);
+        }
+        try {
+            await navigator.share({ url });
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                await copyLink(button, url);
+            }
+        }
+    },
+});
 
 // ---- the clock ----
 
@@ -307,7 +335,7 @@ function player(parts, workout) {
             const exercise = data.exercises[v.exercise];
             picture.replaceChildren(drawing(v.exercise, exercise.isHeld && v.part === 'work'));
             if (v.exercise !== shownExercise) {
-                details.replaceChildren(el('summary', {}, t('how')), how(exercise));
+                details.replaceChildren(el('summary', {}, t('how')), about(exercise));
             }
         }
         if (state.index !== shownIndex || v.side !== shownSide) {
@@ -341,8 +369,8 @@ addEventListener('hashchange', () => {
         end(null);
         return;
     }
-    message = isUpdated ? t('updated') : null;
-    isUpdated = false;
+    message = keptMessage;
+    keptMessage = null;
     show();
 });
 

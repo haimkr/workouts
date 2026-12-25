@@ -20,6 +20,27 @@ public static class PageTexts
         _ => throw new ArgumentOutOfRangeException(nameof(word), word, null),
     };
 
+    public static Text Of(ExerciseGroup group) => group switch
+    {
+        ExerciseGroup.Calf => new("Calf and ankle", "שוק וקרסול"),
+        ExerciseGroup.Legs => new("Legs", "רגליים"),
+        ExerciseGroup.Pelvis => new("Pelvis and buttocks", "אגן וישבן"),
+        ExerciseGroup.Core => new("Belly and back", "בטן וגב"),
+        ExerciseGroup.Mobility => new("Mobility", "מוביליטי"),
+        _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
+    };
+
+    /// <summary>The kinds of a workout by their letter in the code. A letter keeps its meaning forever.</summary>
+    public static readonly IReadOnlyDictionary<char, Text> Kinds = new Dictionary<char, Text>
+    {
+        ['c'] = new("Belly and core", "בטן וליבה"),
+        ['s'] = new("Strength", "כוח"),
+        ['m'] = new("Mobility", "מוביליטי"),
+        ['w'] = new("Warm-up", "חימום"),
+        ['j'] = new("Jumping", "קפיצות"),
+        ['a'] = new("After a run", "אחרי ריצה"),
+    };
+
     public static readonly IReadOnlyDictionary<string, Text> Texts = new Dictionary<string, Text>
     {
         ["title"] = new("Workouts", "אימונים"),
@@ -51,6 +72,46 @@ public static class PageTexts
         ["copied"] = new("Copied", "הועתק"),
         ["copyYourself"] = new("Copy this link:", "להעתיק את הקישור הזה:"),
         ["how"] = new("How to do it", "איך עושים"),
+        ["whyWho"] = new("Why and for whom", "למה ולמי"),
+        ["change"] = new("Easier or harder", "קל או קשה יותר"),
+        ["watch"] = new("Watch:", "לשים לב:"),
+        ["why"] = new("Why it is good:", "למה זה טוב:"),
+        ["who"] = new("For whom:", "למי זה מתאים:"),
+        ["mine"] = new("My workouts", "האימונים שלי"),
+        ["mineNone"] = new("Nothing here yet. Make a workout, or start from today's and change it.", "עוד אין כאן כלום. אפשר להרכיב אימון, או להתחיל מהאימון של היום ולשנות אותו."),
+        ["mineWhere"] = new("They are kept only in this browser. Clearing its data deletes them, so keep a copy.", "הם נשמרים רק בדפדפן הזה. מחיקת הנתונים שלו מוחקת גם אותם, ולכן כדאי לשמור עותק."),
+        ["make"] = new("Make a workout", "להרכיב אימון"),
+        ["edit"] = new("Change it", "לשנות את האימון"),
+        ["save"] = new("Save", "לשמור"),
+        ["saveMine"] = new("Save to my workouts", "לשמור באימונים שלי"),
+        ["saved"] = new("Saved in my workouts: {0}", "נשמר באימונים שלי: {0}"),
+        ["notSaved"] = new("This browser didn't let the page save. Copy the link instead.", "הדפדפן לא אפשר לשמור. אפשר להעתיק את הקישור במקום."),
+        ["send"] = new("Send", "לשלוח"),
+        ["delete"] = new("Delete", "למחוק"),
+        ["deleteAsk"] = new("Delete \"{0}\"? This can't be undone, but its link still works.", "למחוק את \"{0}\"? אי אפשר לבטל, אבל הקישור אליו ימשיך לעבוד."),
+        ["backup"] = new("Backup, or bring in workouts", "גיבוי, או הוספת אימונים"),
+        ["copyAll"] = new("Copy all my workouts", "להעתיק את כל האימונים שלי"),
+        ["paste"] = new("Paste here links of workouts", "להדביק כאן קישורים של אימונים"),
+        ["bring"] = new("Add them", "להוסיף"),
+        ["brought"] = new("Found: {0}. Added: {1}.", "נמצאו: {0}. נוספו: {1}."),
+        ["name"] = new("Name", "שם"),
+        ["defaultName"] = new("My workout", "האימון שלי"),
+        ["kind"] = new("Kind", "סוג"),
+        ["workFor"] = new("Work", "עבודה"),
+        ["restFor"] = new("Rest", "מנוחה"),
+        ["likeAll"] = new("as set: {0}", "רגיל: {0}"),
+        ["chosen"] = new("In the workout", "באימון"),
+        ["chosenNone"] = new("Tap \"Add\" beside an exercise below.", "לוחצים על \"להוסיף\" ליד תרגיל ברשימה למטה."),
+        ["add"] = new("Add", "להוסיף"),
+        ["added"] = new("Added: {0}", "נוסף: {0}"),
+        ["addName"] = new("Add {0}", "להוסיף {0}"),
+        ["up"] = new("Move up: {0}", "להזיז למעלה: {0}"),
+        ["down"] = new("Move down: {0}", "להזיז למטה: {0}"),
+        ["remove"] = new("Remove: {0}", "להסיר: {0}"),
+        ["choose"] = new("Choose exercises", "לבחור תרגילים"),
+        ["tooMuch"] = new("Too long: up to 30 exercises and 2 hours in all.", "ארוך מדי: עד 30 תרגילים ושעתיים בסך הכול."),
+        ["editKeeps"] = new("A saved workout doesn't change: saving makes a new one.", "אימון שמור לא משתנה: שמירה יוצרת אימון חדש."),
+        ["back"] = new("Back", "חזרה"),
         ["easier"] = new("Easier:", "קל יותר:"),
         ["harder"] = new("Harder:", "קשה יותר:"),
         ["safety"] = new(

@@ -2,7 +2,7 @@ namespace Workouts;
 
 /// <summary>
 /// The texts of the exercises, for a healthy adult. The levels and the amounts are our own judgement. "Why" says only what
-/// works in the exercise: a claim about health or performance needs a source.
+/// works in the exercise, and "Who" only for whom it is a fitting step and what it needs: a claim about health or performance needs a source.
 /// </summary>
 public static class Exercises
 {
@@ -13,6 +13,7 @@ public static class Exercises
             Sets = 3, Amount = 10, Easier = ExerciseId.HeelHold, Harder = ExerciseId.Hops,
             Name = new("Heel raise on one leg", "עליית עקב על רגל אחת"),
             Why = new("Works the calf.", "מחזק את השוק."),
+            Who = new("Those who walk, run or stand a lot and want stronger calves, and already rise on both legs with ease. Needs a step and a wall.", "למי שהולכים, רצים או עומדים הרבה ורוצים שוקיים חזקים, וכבר עולים בקלות על שתי הרגליים. צריך מדרגה וקיר."),
             How =
             [
                 new("Stand on the edge of a step on the front half of one foot, a hand on the wall for balance only.", "לעמוד על שפת מדרגה עם החצי הקדמי של כף רגל אחת, ויד על הקיר רק לאיזון."),
@@ -29,6 +30,7 @@ public static class Exercises
             Sets = 3, Amount = 12, Easier = ExerciseId.HeelHold,
             Name = new("Heel raise with a bent knee", "עליית עקב בברך כפופה"),
             Why = new("Works the calf, and more of its deep muscle (soleus) than with a straight knee.", "מחזק את השוק, ויותר את השריר העמוק שלו (הסוליה) מאשר בברך ישרה."),
+            Who = new("Those who already do the heel raise with a straight knee and want to add to it. Needs a step and a wall.", "למי שכבר עושים עליית עקב בברך ישרה ורוצים להוסיף עליה. צריך מדרגה וקיר."),
             How =
             [
                 new("Stand on the edge of a step on the front half of one foot, the knee a little bent, a hand on the wall for balance.", "לעמוד על שפת מדרגה עם החצי הקדמי של כף רגל אחת, הברך כפופה מעט, ויד על הקיר לאיזון."),
@@ -44,6 +46,7 @@ public static class Exercises
             Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.HeelRaise,
             Name = new("Holding on the toes", "החזקה על קצות האצבעות"),
             Why = new("Works the calf without moving.", "מחזק את השוק בלי תנועה."),
+            Who = new("Those who start with the calves, or prefer to work without moving. Needs only a wall.", "למי שמתחילים לחזק את השוקיים, או מעדיפים לעבוד בלי תנועה. צריך רק קיר."),
             How =
             [
                 new("On one leg, on a step or on the floor, rise onto the toes with a hand on the wall.", "על רגל אחת, על מדרגה או על הרצפה, לעלות על קצות האצבעות עם יד על הקיר."),
@@ -59,6 +62,7 @@ public static class Exercises
             Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.HeelRaise, Harder = ExerciseId.JumpRope,
             Name = new("Small hops in place", "קפיצות קטנות במקום"),
             Why = new("Works the calves in quick, light landings.", "מפעיל את השוקיים בנחיתות מהירות וקלות."),
+            Who = new("Those who want to get used to jumping, and rise on one leg with ease and without pain. It is noisy for neighbours below.", "למי שרוצים להתרגל לקפיצות, וכבר עולים על רגל אחת בקלות ובלי כאב. השכנים מלמטה עלולים לשמוע."),
             How =
             [
                 new("Stand on both feet, knees soft.", "לעמוד על שתי הרגליים, ברכיים רכות."),
@@ -74,6 +78,7 @@ public static class Exercises
             Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.Hops,
             Name = new("Jump rope", "קפיצה בחבל"),
             Why = new("Works the calves and feet, and takes rhythm and coordination.", "מפעיל את השוקיים וכפות הרגליים, ודורש קצב וקואורדינציה."),
+            Who = new("Those who already hop with ease and want rhythm and more effort. Needs a rope and room above the head.", "למי שכבר קופצים בקלות ורוצים קצב ומאמץ גדול יותר. צריך חבל ומקום מעל הראש."),
             How =
             [
                 new("Stand tall with a jump rope, elbows close to the body, the handles at hip height.", "לעמוד זקוף עם חבל קפיצה, המרפקים קרובים לגוף והידיות בגובה הירך."),
@@ -89,6 +94,7 @@ public static class Exercises
             Sets = 3, Amount = 10, Harder = ExerciseId.SplitSquat,
             Name = new("Squat", "סקוואט"),
             Why = new("Works the thighs and buttocks together.", "מחזק יחד את הירכיים והישבן."),
+            Who = new("Almost everyone who wants stronger legs: it is the movement of sitting down and getting up.", "כמעט לכל מי שרוצים רגליים חזקות: זו התנועה של לשבת ולקום."),
             How =
             [
                 new("Feet at shoulder width, toes a little outward.", "כפות הרגליים ברוחב הכתפיים, האצבעות מעט החוצה."),
@@ -104,6 +110,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Easier = ExerciseId.Squat,
             Name = new("Split squat", "סקוואט מפוצל"),
             Why = new("Works the thigh and buttock of each leg almost alone.", "מחזק את הירך והישבן של כל רגל כמעט לבד."),
+            Who = new("Those who squat with ease and want each leg to work by itself.", "למי שעושים סקוואט בקלות ורוצים שכל רגל תעבוד לבד."),
             How =
             [
                 new("A long step forward; the back heel is up.", "צעד גדול קדימה, העקב האחורי מורם."),
@@ -119,6 +126,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Easier = ExerciseId.Bridge,
             Name = new("Hip hinge on one leg", "כפיפה מהירך על רגל אחת"),
             Why = new("Works the buttock and the back of the thigh, and balance on one leg.", "מחזק את הישבן ואת הירך האחורית, ומתרגל שיווי משקל על רגל אחת."),
+            Who = new("Those who already have good balance and want harder work for the back of the leg.", "למי שכבר יש שיווי משקל טוב ורוצים עבודה קשה יותר לחלק האחורי של הרגל."),
             How =
             [
                 new("Stand on one leg, its knee a little bent.", "לעמוד על רגל אחת, הברך כפופה מעט."),
@@ -134,6 +142,7 @@ public static class Exercises
             Sets = 3, Amount = 10, Harder = ExerciseId.HipHinge,
             Name = new("Bridge", "גשר"),
             Why = new("Works the buttocks and the back of the body, lying down.", "מחזק את הישבן ואת החלק האחורי של הגוף, בשכיבה."),
+            Who = new("Those who are starting, or who sit a lot and want to work the buttocks without standing.", "למי שמתחילים, או יושבים הרבה ורוצים להפעיל את הישבן בלי לעמוד."),
             How =
             [
                 new("Lie on your back, knees bent, feet on the floor.", "לשכב על הגב, ברכיים כפופות וכפות הרגליים על הרצפה."),
@@ -149,6 +158,7 @@ public static class Exercises
             Sets = 2, Amount = 12, Easier = ExerciseId.Clamshell, Harder = ExerciseId.PelvicDrop,
             Name = new("Side leg raise", "הרמת רגל בצד"),
             Why = new("Works the side of the buttock.", "מחזק את צד הישבן."),
+            Who = new("Those who want to work the side of the hip, which most everyday movement forward uses less.", "למי שרוצים לחזק את צד האגן, שעובד פחות ברוב התנועות קדימה של היומיום."),
             How =
             [
                 new("Lie on your side in a straight line, the bottom leg may bend.", "לשכב על הצד בקו ישר. את הרגל התחתונה אפשר לכופף."),
@@ -164,6 +174,7 @@ public static class Exercises
             Sets = 2, Amount = 12, Harder = ExerciseId.SideLegRaise,
             Name = new("Clamshell", "צדפה"),
             Why = new("Works the muscles in the buttock that turn the thigh outwards.", "מחזק את שרירי הישבן שמסובבים את הירך החוצה."),
+            Who = new("Those who start with the side of the buttock, before the side leg raise.", "למי שמתחילים לחזק את צד הישבן, לפני הרמת רגל בצד."),
             How =
             [
                 new("Lie on your side, knees bent, feet together.", "לשכב על הצד, ברכיים כפופות וכפות הרגליים צמודות."),
@@ -179,6 +190,7 @@ public static class Exercises
             Sets = 2, Amount = 10, Easier = ExerciseId.SideLegRaise,
             Name = new("Pelvic drop on a step", "הורדת אגן על מדרגה"),
             Why = new("Works the side of the buttock of the standing leg.", "מחזק את צד הישבן של הרגל העומדת."),
+            Who = new("Those who stand steadily on one leg and find the side leg raise easy. Needs a step and a wall.", "למי שעומדים יציב על רגל אחת, והרמת רגל בצד כבר קלה להם. צריך מדרגה וקיר."),
             How =
             [
                 new("Stand sideways on a step on one straight leg, near a wall to hold; the other leg hangs in the air.", "לעמוד בצד מדרגה על רגל אחת ישרה, ליד קיר שאפשר להיעזר בו, והרגל השנייה באוויר."),
@@ -194,6 +206,7 @@ public static class Exercises
             Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Easier = ExerciseId.KneePlank, Harder = ExerciseId.SidePlank,
             Name = new("Plank", "פלאנק"),
             Why = new("The belly holds the body straight.", "הבטן מחזיקה את הגוף ישר."),
+            Who = new("Those who hold a plank on the knees with ease and want the full one.", "למי שמחזיקים בקלות פלאנק על הברכיים ורוצים את המלא."),
             How =
             [
                 new("Forearms on the floor, elbows under the shoulders.", "אמות על הרצפה, מרפקים מתחת לכתפיים."),
@@ -209,6 +222,7 @@ public static class Exercises
             Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.KneeSidePlank, Harder = ExerciseId.SidePlankDip,
             Name = new("Side plank", "פלאנק צד"),
             Why = new("Works the sides of the belly and the side of the buttock.", "מחזק את צדי הבטן ואת צד הישבן."),
+            Who = new("Those who hold a side plank on the knees with ease. It loads the shoulder too.", "למי שמחזיקים בקלות פלאנק צד על הברכיים. הוא מעמיס גם על הכתף."),
             How =
             [
                 new("Lie on your side, the elbow under the shoulder.", "לשכב על הצד, המרפק מתחת לכתף."),
@@ -224,6 +238,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Harder = ExerciseId.Plank,
             Name = new("Opposite arm and leg", "יד ורגל נגדיות"),
             Why = new("The back stays steady while the opposite arm and leg move.", "הגב נשאר יציב בזמן שיד ורגל נגדיות זזות."),
+            Who = new("Those who are starting, and anyone who wants to practise balance and a steady back.", "למי שמתחילים, ולכל מי שרוצים לתרגל שיווי משקל וגב יציב."),
             How =
             [
                 new("On hands and knees, the back flat.", "על ידיים וברכיים, הגב ישר."),
@@ -239,6 +254,7 @@ public static class Exercises
             Sets = 2, Amount = 10,
             Name = new("Knee to wall", "ברך לקיר"),
             Why = new("Moves the ankle through its range.", "מניע את הקרסול לכל הטווח שלו."),
+            Who = new("Those who feel stiff in the ankle, for example when squatting low. Needs a wall.", "למי שמרגישים קרסול נוקשה, למשל כשיורדים נמוך בסקוואט. צריך קיר."),
             How =
             [
                 new("Stand facing a wall, one foot in front, a few centimetres from it.", "לעמוד מול קיר, רגל אחת מלפנים, כמה סנטימטרים מהקיר."),
@@ -254,6 +270,7 @@ public static class Exercises
             Sets = 2, Amount = 30, IsTime = true, IsHeld = true,
             Name = new("Front of the hip stretch", "מתיחת קדמת הירך"),
             Why = new("Stretches the front of the hip.", "מותח את קדמת הירך."),
+            Who = new("Those who sit a lot and feel the front of the hip tight. Kneeling needs something soft.", "למי שיושבים הרבה ומרגישים שקדמת הירך מתוחה. צריך משהו רך מתחת לברך."),
             How =
             [
                 new("Kneel on one knee, on something soft, with the other foot in front.", "לכרוע על ברך אחת, על משהו רך, והרגל השנייה מלפנים."),
@@ -269,6 +286,7 @@ public static class Exercises
             Sets = 1, Amount = 12,
             Name = new("Leg swing", "נדנוד רגל"),
             Why = new("Moves the hip loosely, forward and back.", "מניע את הירך בחופשיות, קדימה ואחורה."),
+            Who = new("Those who want a short warm-up before walking, running or training the legs.", "למי שרוצים חימום קצר לפני הליכה, ריצה או אימון רגליים."),
             How =
             [
                 new("Stand on one leg, with a hand on a wall or a rail beside you.", "לעמוד על רגל אחת, עם יד על קיר או מעקה בצד."),
@@ -284,6 +302,7 @@ public static class Exercises
             Sets = 2, Amount = 8,
             Name = new("Cat-cow", "חתול-פרה"),
             Why = new("A gentle movement for the whole back. It loosens; it doesn't strengthen.", "תנועה עדינה לכל הגב. זה שחרור, לא חיזוק."),
+            Who = new("Those who want an easy start, or a break from long sitting.", "למי שרוצים התחלה קלה, או הפסקה מישיבה ארוכה."),
             How =
             [
                 new("On hands and knees, hands under the shoulders.", "על ידיים וברכיים, הידיים מתחת לכתפיים."),
@@ -298,6 +317,7 @@ public static class Exercises
             Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.Plank,
             Name = new("Plank on the knees", "פלאנק על הברכיים"),
             Why = new("The first step to a full plank: the belly holds the body straight.", "הצעד הראשון לפלאנק מלא: הבטן מחזיקה את הגוף ישר."),
+            Who = new("Those who start with the belly, or for whom the full plank is still hard.", "למי שמתחילים לחזק את הבטן, או שהפלאנק המלא עוד קשה להם."),
             How =
             [
                 new("Forearms and knees on the floor, elbows under the shoulders.", "אמות וברכיים על הרצפה, מרפקים מתחת לכתפיים."),
@@ -313,6 +333,7 @@ public static class Exercises
             Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Harder = ExerciseId.SidePlank,
             Name = new("Side plank on the knees", "פלאנק צד על הברכיים"),
             Why = new("Works the sides of the belly with less load than a full side plank.", "מחזק את צדי הבטן בעומס קטן יותר מפלאנק צד מלא."),
+            Who = new("Those who start with the sides of the belly, or for whom the full side plank is still hard.", "למי שמתחילים לחזק את צדי הבטן, או שפלאנק צד מלא עוד קשה להם."),
             How =
             [
                 new("Lie on your side, knees bent, the elbow under the shoulder.", "לשכב על הצד, ברכיים כפופות, המרפק מתחת לכתף."),
@@ -328,6 +349,7 @@ public static class Exercises
             Sets = 2, Amount = 10, Easier = ExerciseId.SidePlank,
             Name = new("Side plank with pelvis dips", "פלאנק צד עם הורדת אגן"),
             Why = new("The sides of the belly work while moving, and not only in a hold.", "צדי הבטן עובדים בתנועה, ולא רק בהחזקה."),
+            Who = new("Those who hold a side plank steadily and want more.", "למי שמחזיקים פלאנק צד יציב ורוצים אתגר נוסף."),
             How =
             [
                 new("Start in a side plank, on the forearm and the feet.", "להתחיל בפלאנק צד, על האמה וכפות הרגליים."),
@@ -343,6 +365,7 @@ public static class Exercises
             Sets = 2, Amount = 10, Harder = ExerciseId.DeadBug,
             Name = new("Heel taps", "נגיעות עקב"),
             Why = new("The belly holds the pelvis still while a leg moves.", "הבטן מחזיקה את האגן יציב בזמן שרגל זזה."),
+            Who = new("Those who start with the belly and want to learn to keep the lower back on the floor.", "למי שמתחילים לחזק את הבטן ורוצים ללמוד להשאיר את הגב התחתון צמוד לרצפה."),
             How =
             [
                 new("On your back, knees over the hips and shins level with the floor.", "על הגב, הברכיים מעל האגן והשוקיים מקבילות לרצפה."),
@@ -358,6 +381,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Harder = ExerciseId.HollowHold,
             Name = new("Small curl-up", "הרמת ראש וכתפיים"),
             Why = new("Works the front of the belly with less bending of the back than a full sit-up.", "מפעיל את הבטן הקדמית, עם פחות כיפוף של הגב מאשר בכפיפת בטן מלאה."),
+            Who = new("Those who want to work the front of the belly without full sit-ups.", "למי שרוצים לחזק את הבטן הקדמית בלי כפיפות בטן מלאות."),
             How =
             [
                 new("On your back, one knee bent and one leg straight, hands under the lower back.", "על הגב, ברך אחת כפופה ורגל אחת ישרה, הידיים מתחת לגב התחתון."),
@@ -373,6 +397,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Easier = ExerciseId.HeelTap, Harder = ExerciseId.LegLower,
             Name = new("Dead bug", "חיפושית הפוכה"),
             Why = new("The belly keeps the back steady while opposite arm and leg move.", "הבטן שומרת על הגב יציב בזמן שיד ורגל נגדיות זזות."),
+            Who = new("Those who do heel taps with ease and want to add the arms.", "למי שעושים נגיעות עקב בקלות ורוצים להוסיף את הידיים."),
             How =
             [
                 new("On your back, arms up, knees over the hips.", "על הגב, ידיים למעלה, ברכיים מעל האגן."),
@@ -388,6 +413,7 @@ public static class Exercises
             Sets = 2, Amount = 8, Easier = ExerciseId.DeadBug,
             Name = new("Straight leg lowering", "הורדת רגליים ישרות"),
             Why = new("Hard work for the belly, which holds the pelvis against the weight of the legs.", "עבודה קשה לבטן, שמחזיקה את האגן מול משקל הרגליים."),
+            Who = new("Those with a strong belly, who keep the lower back on the floor in the dead bug.", "למי שיש בטן חזקה, ושומרים על גב תחתון צמוד בחיפושית הפוכה."),
             How =
             [
                 new("On your back, both legs straight up, hands beside the body.", "על הגב, שתי הרגליים ישרות למעלה, הידיים לצד הגוף."),
@@ -403,6 +429,7 @@ public static class Exercises
             Sets = 3, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.CurlUp,
             Name = new("Hollow hold", "הולו הולד"),
             Why = new("All of the front of the belly works together, in one hold.", "כל הבטן הקדמית עובדת יחד, בהחזקה אחת."),
+            Who = new("Those with a strong belly who want a hard hold.", "למי שיש בטן חזקה ורוצים החזקה קשה."),
             How =
             [
                 new("On your back, press the lower back to the floor.", "על הגב, להצמיד את הגב התחתון לרצפה."),
@@ -418,6 +445,7 @@ public static class Exercises
             Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.Plank,
             Name = new("Mountain climber", "מטפס הרים"),
             Why = new("The belly holds the body in a plank while the knees come up in turn.", "הבטן מחזיקה את הגוף בפלאנק בזמן שהברכיים עולות לסירוגין."),
+            Who = new("Those who hold a plank with ease and want a movement that also raises the pulse.", "למי שמחזיקים פלאנק בקלות ורוצים תנועה שמעלה גם את הדופק."),
             How =
             [
                 new("Hands on the floor under the shoulders, the body in one line.", "ידיים על הרצפה מתחת לכתפיים, הגוף בקו אחד."),
@@ -433,6 +461,7 @@ public static class Exercises
             Sets = 2, Amount = 10,
             Name = new("Lying back raise", "הרמת גב בשכיבה"),
             Why = new("Works the back, the other side of the core.", "מחזק את הגב, הצד השני של הליבה."),
+            Who = new("Those who train the belly and want the back to work too. Lying on the belly has to be comfortable.", "למי שמחזקים את הבטן ורוצים שגם הגב יעבוד. צריך שיהיה נוח לשכב על הבטן."),
             How =
             [
                 new("Lie on your belly, arms beside the body, eyes to the floor.", "לשכב על הבטן, ידיים לצד הגוף, המבט לרצפה."),

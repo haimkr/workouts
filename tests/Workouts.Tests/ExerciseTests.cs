@@ -26,7 +26,7 @@ public class ExerciseTests
         foreach (var e in Exercises.All)
         {
             Assert.InRange(e.How.Count, 3, 5);
-            Text?[] texts = [e.Name, e.Why, e.Watch, e.MakeEasier, e.MakeHarder, e.Changed, e.NotRecommended, .. e.How];
+            Text?[] texts = [e.Name, e.Why, e.Who, e.Watch, e.MakeEasier, e.MakeHarder, e.Changed, e.NotRecommended, .. e.How];
             foreach (var text in texts.OfType<Text>())
             {
                 Assert.True(text.En.Any(char.IsAsciiLetter) && !text.En.Any(IsHebrew), $"{e.Id}: {text.En}");

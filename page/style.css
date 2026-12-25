@@ -56,3 +56,21 @@ ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .player .buttons button { flex: 1; min-height: 4.5rem; font-size: 1.4rem; }
 .player details { text-align: start; margin-top: 1rem; }
 .stop { margin-top: 2.5rem; }
+
+[hidden] { display: none !important; }
+button:disabled { opacity: .45; cursor: default; }
+input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; }
+.field { display: inline-flex; flex-direction: column; font-size: .9rem; max-width: 100%; }
+.field:has(input[type="text"]) { display: flex; margin-bottom: .6rem; }
+.field select, .field input { font-size: 1.05rem; }
+.tabs { display: flex; gap: .25rem; margin-top: .75rem; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; min-height: 2.75rem; padding: .25rem .3rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: .95rem; }
+.tabs [aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 700; }
+.mine { list-style: none; margin: 0; padding: 0; }
+.mine li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.mine a { color: inherit; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.step { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.step .choices { margin: .4rem 0; display: grid; grid-template-columns: 1fr 1fr; }
+.step select { width: 100%; }
+.pick { display: flex; align-items: flex-start; gap: .6rem; margin: .5rem 0; }
+.pick .card { flex: 1; min-width: 0; margin: 0; }

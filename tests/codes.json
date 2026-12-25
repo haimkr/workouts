@@ -36,7 +36,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -76,7 +79,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -102,7 +108,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "r",
+   "amount": 10,
+   "rest": 0
   }
  },
  {
@@ -128,7 +137,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -147,7 +159,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -166,7 +181,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -185,7 +203,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 5,
+   "rest": 0
   }
  },
  {
@@ -204,7 +225,10 @@
      "rest": 600,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "r",
+   "amount": 200,
+   "rest": 600
   }
  },
  {
@@ -223,7 +247,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 1800,
+   "rest": 0
   }
  },
  {
@@ -242,7 +269,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 5,
+   "rest": 0
   }
  },
  {
@@ -464,7 +494,10 @@
      "rest": 0,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 5,
+   "rest": 0
   }
  },
  {
@@ -483,7 +516,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {
@@ -516,7 +552,10 @@
      "rest": 20,
      "revision": 0
     }
-   ]
+   ],
+   "unit": "s",
+   "amount": 40,
+   "rest": 20
   }
  },
  {

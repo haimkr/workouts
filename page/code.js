@@ -51,7 +51,24 @@ export function readCode(code, isKnown) {
         return { result: 'bad' };
     }
     const unknown = steps.findIndex(s => !isKnown(s.exercise));
-    return unknown >= 0 ? { result: 'unknown', at: unknown + 1 } : { result: 'ok', workout: { kind, name, rounds, steps } };
+    return unknown >= 0 ? { result: 'unknown', at: unknown + 1 } : { result: 'ok', workout: { kind, name, unit, amount, rest, rounds, steps } };
+}
+
+/** The code of a workout, as readCode gives it, or null when it is outside the limits. */
+export function writeCode({ kind, name, unit, amount, rest, rounds, steps }) {
+    const parts = steps.map(s => String(s.exercise)
+        + (s.unit === unit && s.amount === amount ? '' : s.unit + s.amount) + (s.rest === rest ? '' : 'p' + s.rest) + (s.revision > 0 ? 'v' + s.revision : ''));
+    const code = `1.${kind}.${unit}${amount}p${rest}.${rounds}.${name ? `n${encodeName(name)}.` : ''}${parts.join('-')}.z`;
+    return readCode(code, () => true).result === 'ok' ? code : null;
+}
+
+const encodeName = name => btoa(String.fromCharCode(...new TextEncoder().encode(name))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
+/** What a person typed, as a name that a link can hold; null when nothing is left. */
+export function tidyName(text) {
+    const plain = text.normalize('NFKD').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replaceAll('\u2014', '\u2013').replace(/\s+/g, ' ')
+        .replace(/[^ -~\u05D0-\u05EA\u05F3\u05F4\u05BE\u2013]/g, '').replace(/ +/g, ' ').trim();
+    return plain.slice(0, MAX.name).trim() || null;
 }
 
 /**
