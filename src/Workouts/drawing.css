@@ -11,6 +11,7 @@
 .ex-head { stroke-width: 20; }
 .ex-rope { stroke-width: 2.5; }
 .ex-ball { stroke-width: 38; }
+.ex-disc { stroke: #a99bd0; stroke-width: 9; }
 .ex-weight { stroke-width: 9; }
 .ex-band { stroke-width: 5; }
 .ex-far { filter: brightness(.78); }

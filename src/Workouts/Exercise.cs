@@ -82,6 +82,17 @@ public enum ExerciseId
     DumbbellPress = 71,
     DumbbellCurl = 72,
     FloorPress = 73,
+    SingleLegStand = 74,
+    DiscBalance = 75,
+    DiscSquat = 76,
+    DiscBridge = 77,
+    DiscPlank = 78,
+    ChairBridge = 79,
+    ChairCrunch = 80,
+    ChairSingleBridge = 81,
+    SitToStand = 82,
+    ChairSplitSquat = 83,
+    StepDown = 84,
 }
 
 public enum ExerciseGroup
@@ -94,7 +105,7 @@ public enum ExerciseGroup
     Upper,
 }
 
-/// <summary>What has to be at home for an exercise. A wall, a chair and a mat don't count.</summary>
+/// <summary>What has to be at home for an exercise. A wall and a mat don't count.</summary>
 public enum Equipment
 {
     /// <summary>One low step that doesn't move.</summary>
@@ -107,6 +118,10 @@ public enum Equipment
     Rope,
     /// <summary>A long band, open or closed, for the arms.</summary>
     Band,
+    /// <summary>A round cushion with air in it, for balance.</summary>
+    Disc,
+    /// <summary>One that doesn't move, against a wall.</summary>
+    Chair,
 }
 
 public enum SideRule

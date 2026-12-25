@@ -84,6 +84,8 @@ public static class PageTexts
         ["needs-dumbbells"] = new("Dumbbells", "משקולות יד"),
         ["needs-loop"] = new("Loop band", "גומיית לולאה"),
         ["needs-band"] = new("Long band", "גומייה ארוכה"),
+        ["needs-disc"] = new("Balance disc", "פיתה (כרית שיווי משקל)"),
+        ["needs-chair"] = new("Chair", "כיסא"),
         ["needs-rope"] = new("Jump rope", "חבל קפיצה"),
         ["stage"] = new("{0}: stop or move the drawing", "{0}: לעצור או להפעיל את הציור"),
         ["safetyShort"] = new(

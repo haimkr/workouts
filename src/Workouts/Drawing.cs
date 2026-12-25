@@ -116,6 +116,9 @@ public static class Drawing
 
     private static string Box(double x, double y, double w, double h) => $"<rect class=\"ex-prop\" x=\"{N(x)}\" y=\"{N(y)}\" width=\"{N(w)}\" height=\"{N(h)}\" rx=\"2\"/>";
 
+    /// <summary>A balance disc on the floor, by its middle.</summary>
+    private static string Disc(double x) => Line(new P(x - 17, Floor - 2), new P(x + 17, Floor - 2), "ex-disc");
+
     private static readonly string FloorLine = Line(Ground[0], Ground[1], "ex-floor");
     private static readonly string Mat = FloorLine + Box(14, Floor, 172, 4);
     private static readonly string StepAndWall = FloorLine + Box(103, 127, 45, 15) + Box(143, -24, 5, 151);
@@ -377,6 +380,8 @@ public static class Drawing
 
     private static readonly Foot Standing = OnToe(new P(140, Floor), 0), StandingFar = OnToe(new P(136, Floor), 0);
     private static readonly Foot InTheAir = Short(LyingHip + new P(32, -32), new P(4, -8));
+
+    private static readonly Foot OnChair = Short(new P(131, Seat - 7), new P(4, -9));
 
     private static Body HeelReach(double t)
     {
@@ -762,6 +767,93 @@ public static class Drawing
         return Lying(Standing, StandingFar) with { ElbowN = elbow, ElbowF = elbow, HandN = hand, HandF = hand, Weight = [hand + new P(-7, -2), hand + new P(7, -2)] };
     }
 
+    private const double DiscHeight = 9;
+
+    /// <summary>One foot stays, the other one comes up in front. On a disc all of it is higher.</summary>
+    private static Body OneLegStand(double t, double height)
+    {
+        var up = new P(0, -height);
+        var hip = new P(101, 69) + up;
+        var far = OnToe(Lerp(new P(109, Floor), new P(124, 116), t) + up, Lerp(0, 12, t));
+        return Side(hip, 2, OnToe(new P(114, Floor) + up, 0), far, hip + new P(9, -9), hip + new P(5, -9));
+    }
+
+    private static Body Raised(Body b, double height)
+    {
+        var up = new P(0, -height);
+        Foot F(Foot f) => new(f.Heel + up, f.Ankle + up, f.Toe + up);
+        return b with
+        {
+            Head = b.Head + up, Shoulder = b.Shoulder + up, Hip = b.Hip + up, KneeN = b.KneeN + up, FootN = F(b.FootN), KneeF = b.KneeF + up, FootF = F(b.FootF),
+            ElbowN = b.ElbowN + up, HandN = b.HandN + up, ElbowF = b.ElbowF + up, HandF = b.HandF + up,
+        };
+    }
+
+    private static Body DiscBridge(double t)
+    {
+        var body = Bridge(t);
+        var (near, far) = (OnToe(new P(138, Floor - DiscHeight), 0), OnToe(new P(133, Floor - DiscHeight), 0));
+        return body with { FootN = near, FootF = far, KneeN = Joint(body.Hip, near.Ankle, Thigh, Shin, 1), KneeF = Joint(body.Hip, far.Ankle, Thigh, Shin, 1) };
+    }
+
+    private static Body DiscPlank(double t)
+    {
+        var body = Plank(t);
+        var shoulder = new P(140, 102);
+        var hip = Lerp(new P(100, 121), Lerp(shoulder, body.FootN.Ankle, Torso / (Torso + 64)), t);
+        var knee = Joint(hip, body.FootN.Ankle, Thigh, Shin, 1);
+        return body with
+        {
+            Head = shoulder + new P(16, -6), Shoulder = shoulder, Hip = hip, KneeN = knee, KneeF = knee,
+            ElbowN = new P(140, 124), HandN = new P(160, 126), ElbowF = new P(138, 124), HandF = new P(157, 126),
+        };
+    }
+
+    private const double Seat = 103;
+    private static readonly string ChairAhead = Box(112, Seat, 44, 5) + Box(114, Seat + 3, 4, Floor - Seat) + Box(152, 66, 5, Floor - 63);
+    private static readonly string ChairBehind = Box(42, Seat, 44, 5) + Box(80, Seat + 3, 4, Floor - Seat) + Box(41, 60, 5, Floor - 57);
+
+    /// <summary>The heels on the seat.</summary>
+    private static Body ChairBridge(double t)
+    {
+        var shoulder = new P(48, 130);
+        var hip = shoulder + Up(Lerp(91, 57, t), Torso);
+        var foot = Short(new P(124, Seat - 7), new P(4, -9));
+        var knee = Joint(hip, foot.Ankle, Thigh, Shin, 1);
+        return Bridge(1) with { Shoulder = shoulder, Hip = hip, KneeN = knee, KneeF = knee, FootN = foot, FootF = foot };
+    }
+
+    private static Body ChairSingleBridge(double t)
+    {
+        var body = ChairBridge(t);
+        var way = Up(Lerp(28, 12, t), 1);
+        return body with { KneeF = body.Hip + (way * Thigh), FootF = Short(body.Hip + (way * 63), new P(8, 3)) };
+    }
+
+    private static Body SitToStand(double t)
+    {
+        var sit = 1 - t;
+        var hip = Lerp(new P(100, 69), new P(74, Seat - 8), sit);
+        var lean = 2 + (4 * sit) + (30 * Math.Sin(Math.PI * sit));
+        var hand = hip + Up(lean, Torso) + Lerp(new P(5, 38), new P(35, 12), sit);
+        return Side(hip, lean, OnToe(new P(114, Floor), 0), OnToe(new P(108, Floor), 0), hand, hand + new P(-3, 2));
+    }
+
+    private static Body ChairSplitSquat(double t)
+    {
+        var hip = Lerp(new P(100, 73), new P(97, 98), t);
+        return Side(hip, Lerp(4, 12, t), OnToe(new P(131, Floor), 0), Short(new P(66, Seat - 5), new P(-11, 2)), hip + new P(9, -6), hip + new P(4, -6));
+    }
+
+    /// <summary>The far heel goes down to the floor in front of the step, and back.</summary>
+    private static Body StepDown(double t)
+    {
+        var near = OnToe(new P(106, Floor - StepHeight), 0);
+        var far = OnToe(Lerp(new P(102, Floor - StepHeight), new P(133, Floor - 4), t) + new P(0, -5 * Math.Sin(Math.PI * t)), Lerp(0, -18, t));
+        var hip = Lerp(new P(94, 50), new P(93, 74), t);
+        return Side(hip, Lerp(2, 14, t), near, far, hip + new P(9, -8), hip + new P(4, -8));
+    }
+
     private static Phase[] SideBySide(double out_, MoveWord word, double hold, double back, MoveWord backWord) =>
     [
         new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
@@ -850,6 +942,17 @@ public static class Drawing
         ExerciseId.DumbbellPress => new(DumbbellPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Muscle.Arm, FloorLine),
         ExerciseId.DumbbellCurl => new(DumbbellCurl, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Muscle.Arm, FloorLine),
         ExerciseId.FloorPress => new(FloorPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Muscle.Chest | Muscle.Arm, Mat),
+        ExerciseId.SingleLegStand => new(t => OneLegStand(t, 0), Hold, Muscle.Calf | Muscle.Glute, FloorLine),
+        ExerciseId.DiscBalance => new(t => OneLegStand(t, DiscHeight), Hold, Muscle.Calf | Muscle.Glute, FloorLine + Disc(105)),
+        ExerciseId.DiscSquat => new(t => Raised(Squat(0.75 * t), DiscHeight), LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine + Disc(102)),
+        ExerciseId.DiscBridge => new(DiscBridge, RaiseAndLower, Muscle.Glute, Mat + Disc(129)),
+        ExerciseId.DiscPlank => new(DiscPlank, Hold, Muscle.Core, Mat + Disc(148)),
+        ExerciseId.ChairBridge => new(ChairBridge, RaiseAndLower, Muscle.Thigh | Muscle.Glute, Mat + ChairAhead),
+        ExerciseId.ChairCrunch => new(t => Curled(t, 0, OnChair, OnChair), Crunches, Muscle.Core, Mat + ChairAhead),
+        ExerciseId.ChairSingleBridge => new(ChairSingleBridge, RaiseAndLower, Muscle.Thigh | Muscle.Glute, Mat + ChairAhead),
+        ExerciseId.SitToStand => new(SitToStand, RaiseAndLower, Muscle.Thigh | Muscle.Glute, FloorLine + ChairBehind),
+        ExerciseId.ChairSplitSquat => new(ChairSplitSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine + ChairBehind),
+        ExerciseId.StepDown => new(StepDown, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine + Box(62, Floor - StepHeight + 3, 48, StepHeight)),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Muscle.Core | Muscle.Glute, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };

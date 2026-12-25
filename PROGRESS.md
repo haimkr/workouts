@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (72 exercises), 53 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (83 exercises), 62 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next:** try the spoken workout (built for all the ready workouts, in Hebrew) on a locked iPhone and on Android. If it works: the other exercises and English. Also installing on a real phone.
@@ -26,3 +26,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | First try on a real Android phone: the voice failed because the open page was from before a publish. The sounds now keep their address. Marking the equipment one has while making a workout. |
 | 2026-12-25 | The voice works on a real Android phone. A reminder each time an exercise comes back, and a choice: each exercise a few times in a row (the default, two or three times by the exercise), or in rounds. |
 | 2026-12-25 | 29 more ready workouts: 16 with equipment for belly and running, and 13 for the upper body, a new goal. 22 more exercises with drawings and voice, a long band as equipment, and a small share icon wherever a workout is seen. |
+| 2026-12-25 | 11 exercises with a balance disc, a chair or a step, and 9 ready workouts with them. |

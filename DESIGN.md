@@ -44,11 +44,11 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
 - **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
 - **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
-- **Ready workouts** (`ReadyWorkouts`): 53, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
-  - **Belly** (18): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish.
-  - **Strength for running** (22): standing first and then on the floor, so nobody gets up and lies down all the time. One of them is light movement before a run.
+- **Ready workouts** (`ReadyWorkouts`): 62, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
+  - **Belly** (20): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish.
+  - **Strength for running** (29): standing first and then on the floor, so nobody gets up and lies down all the time. One of them is light movement before a run.
   - **Upper body** (13): push-ups on the wall, on the knees, in full and in a pike, and after a push usually comes work for the back. Without equipment there is little to pull with, so there it is pulls lying on the belly; a long band or dumbbells give more.
-  - No exercise is harder than the level of the workout. 27 need equipment: a ball, a loop band, a long band, a step, dumbbells or a rope.
+  - No exercise is harder than the level of the workout. 35 need equipment: a ball, a loop band, a long band, a step, dumbbells, a rope, a balance disc or a chair. Balance and step exercises are for healthy adults too: they are not a treatment, and the page doesn't say so.
   - The workout of the day is one of those that need nothing, in turn, for the goal and the level that were chosen.
   - The choice, the order and the times are our judgement, with the advice of an AI in the role of a coach. The page says that no professional checked them, and promises nothing about injuries or speed: what we found about that is mixed, and we read only summaries of it.
 - **A focus is only more of one kind.** Two small studies with electrodes found no exercise that works only the upper or the lower part of the belly muscle ([4 men, 1993](https://pubmed.ncbi.nlm.nih.gov/16558218/); [8 adults, 2003](https://pubmed.ncbi.nlm.nih.gov/12930172/)), and other studies differ. Six weeks of belly exercises alone didn't reduce belly fat ([24 adults, 2011](https://pubmed.ncbi.nlm.nih.gov/21804427/)). The page says both.

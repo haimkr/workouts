@@ -1098,7 +1098,7 @@ public static class Exercises
         },
         new(ExerciseId.DumbbellRow, ExerciseGroup.Upper, 1, SideRule.Halfway)
         {
-            Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.PronePull,
+            Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells, Equipment.Chair], Easier = ExerciseId.PronePull,
             Name = new("One-arm dumbbell row", "חתירה ביד אחת עם משקולת"),
             Why = new("Works the back and the front of the arm, one side at a time.", "מחזק את הגב ואת היד הקדמית, כל צד בנפרד."),
             Who = new("Those who want pulling work, beside push-ups. Needs one dumbbell and a chair that doesn't move.", "למי שרוצים תרגיל משיכה, לצד שכיבות סמיכה. צריך משקולת אחת וכיסא יציב."),
@@ -1159,6 +1159,182 @@ public static class Exercises
             Watch = new("The weights stay above the elbows, and never above the face.", "המשקולות מעל המרפקים, ולא מעל הפנים."),
             MakeEasier = new("A lighter weight.", "משקל קל יותר."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.SingleLegStand, ExerciseGroup.Legs, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.DiscBalance,
+            Name = new("One leg stand", "עמידה על רגל אחת"),
+            Why = new("Works balance, and the small muscles that keep the ankle and hip steady.", "מתרגל שיווי משקל, ומפעיל את השרירים הקטנים שמייצבים את הקרסול ואת האגן."),
+            Who = new("Those who want to start with balance. Stand beside a wall.", "למי שרוצים להתחיל עם שיווי משקל. עומדים ליד קיר."),
+            How =
+            [
+                new("Stand tall beside a wall.", "לעמוד זקוף ליד קיר."),
+                new("Lift one foot off the floor, and keep the knee of the standing leg soft.", "להרים כף רגל אחת מהרצפה, והברך של הרגל העומדת נשארת רכה."),
+                new("Look at one point ahead and keep breathing.", "להסתכל על נקודה אחת קדימה, ולהמשיך לנשום."),
+            ],
+            Watch = new("The pelvis stays level.", "האגן נשאר ישר."),
+            MakeEasier = new("A finger on the wall.", "אצבע על הקיר."),
+            MakeHarder = new("Turn the head slowly from side to side.", "לסובב לאט את הראש מצד לצד."),
+        },
+        new(ExerciseId.DiscBalance, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Needs = [Equipment.Disc], Easier = ExerciseId.SingleLegStand,
+            Name = new("One leg stand on a disc", "עמידה על רגל אחת על פיתה"),
+            Why = new("Works balance on a surface that moves, and the muscles around the ankle.", "מתרגל שיווי משקל על משטח שזז, ומפעיל את השרירים סביב הקרסול."),
+            Who = new("Those who stand on one leg on the floor with ease. Needs a balance disc on a floor that isn't slippery, beside a wall.", "למי שעומדים בקלות על רגל אחת על הרצפה. צריך פיתה על רצפה לא חלקה, ליד קיר."),
+            How =
+            [
+                new("Put the disc beside a wall, and one foot on its middle.", "להניח את הפיתה ליד קיר, וכף רגל אחת באמצע שלה."),
+                new("Lift the other foot, with a soft knee in the standing leg.", "להרים את הרגל השנייה, כשהברך של הרגל העומדת רכה."),
+                new("Let the ankle make small corrections, and keep breathing.", "לתת לקרסול לתקן בתנועות קטנות, ולהמשיך לנשום."),
+            ],
+            Watch = new("The knee goes in the direction of the toes, and doesn't fall inward.", "הברך בכיוון האצבעות, ולא נופלת פנימה."),
+            MakeEasier = new("A hand on the wall, or both feet on the disc.", "יד על הקיר, או שתי הרגליים על הפיתה."),
+            MakeHarder = new("Turn the head slowly from side to side.", "לסובב לאט את הראש מצד לצד."),
+        },
+        new(ExerciseId.DiscSquat, ExerciseGroup.Legs, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.Disc], Easier = ExerciseId.Squat,
+            Name = new("Squat on a disc", "סקוואט על פיתה"),
+            Why = new("Works the thighs and buttocks, together with balance.", "מחזק את הירכיים והישבן, יחד עם שיווי משקל."),
+            Who = new("Those who squat with ease on the floor. Needs a balance disc wide enough for both feet, beside a wall.", "למי שעושים סקוואט בקלות על הרצפה. צריך פיתה רחבה מספיק לשתי הרגליים, ליד קיר."),
+            How =
+            [
+                new("Step on the disc beside a wall, with both feet on it.", "לעלות על הפיתה ליד קיר, עם שתי הרגליים עליה."),
+                new("Sit back and down slowly, only as far as it is steady.", "להתיישב לאט אחורה ולמטה, רק עד איפה שיציב."),
+                new("Stand up slowly.", "לקום לאט."),
+            ],
+            Watch = new("Small and slow is better than deep.", "קטן ולאט עדיף על עמוק."),
+            MakeEasier = new("A hand on the wall, or without the disc.", "יד על הקיר, או בלי הפיתה."),
+            MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
+        },
+        new(ExerciseId.DiscBridge, ExerciseGroup.Pelvis, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 8, Needs = [Equipment.Disc], Easier = ExerciseId.Bridge, Harder = ExerciseId.SingleLegBridge,
+            Name = new("Bridge on a disc", "גשר עם רגליים על פיתה"),
+            Why = new("Works the buttocks and the back of the thighs, while the feet keep the disc steady.", "מחזק את הישבן ואת הירך האחורית, כשכפות הרגליים מייצבות את הפיתה."),
+            Who = new("Those who find the bridge on the floor easy. Needs a balance disc.", "למי שהגשר על הרצפה כבר קל להם. צריך פיתה."),
+            How =
+            [
+                new("Lie on your back with bent knees, both feet on the disc.", "לשכב על הגב עם ברכיים כפופות, ושתי כפות הרגליים על הפיתה."),
+                new("Push the feet down and lift the pelvis.", "לדחוף את כפות הרגליים למטה ולהרים את האגן."),
+                new("Stop for a second, and go down slowly.", "לעצור שנייה, ולרדת לאט."),
+            ],
+            Watch = new("The disc doesn't tilt to one side.", "הפיתה לא נוטה לצד אחד."),
+            MakeEasier = new("Feet on the floor.", "כפות הרגליים על הרצפה."),
+            MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
+        },
+        new(ExerciseId.DiscPlank, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Needs = [Equipment.Disc], Easier = ExerciseId.KneePlank,
+            Name = new("Plank on a disc", "פלאנק על פיתה"),
+            Why = new("Works the belly, which keeps the body steady over a surface that moves.", "מפעיל את הבטן, ששומרת על גוף יציב מעל משטח שזז."),
+            Who = new("Those who hold a plank with ease. Needs a balance disc.", "למי שמחזיקים פלאנק בקלות. צריך פיתה."),
+            How =
+            [
+                new("Put the forearms on the disc, elbows under the shoulders.", "להניח את האמות על הפיתה, מרפקים מתחת לכתפיים."),
+                new("Straighten the legs back, on the toes, into one straight line.", "ליישר את הרגליים אחורה, על האצבעות, לקו ישר אחד."),
+                new("Hold, and keep breathing.", "להחזיק, ולהמשיך לנשום."),
+            ],
+            Watch = new("The lower back doesn't sink.", "הגב התחתון לא שוקע."),
+            MakeEasier = new("Knees on the floor.", "ברכיים על הרצפה."),
+            MakeHarder = new("Feet closer together.", "רגליים קרובות יותר."),
+        },
+        new(ExerciseId.ChairBridge, ExerciseGroup.Pelvis, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.Bridge, Harder = ExerciseId.ChairSingleBridge,
+            Name = new("Bridge with the feet on a chair", "גשר עם רגליים על כיסא"),
+            Why = new("Works the back of the thighs and the buttocks.", "מחזק את הירך האחורית ואת הישבן."),
+            Who = new("Those who know the bridge and want more work for the back of the thighs. Needs a chair that doesn't move, against a wall.", "למי שמכירים את הגשר ורוצים עוד עבודה לירך האחורית. צריך כיסא יציב, צמוד לקיר."),
+            How =
+            [
+                new("Lie on your back, heels on the seat and knees bent.", "לשכב על הגב, עקבים על המושב וברכיים כפופות."),
+                new("Press the heels into the seat and lift the pelvis.", "ללחוץ את העקבים למושב ולהרים את האגן."),
+                new("Stop for a second, and go down slowly.", "לעצור שנייה, ולרדת לאט."),
+            ],
+            Watch = new("The chair stands against a wall and doesn't slide.", "הכיסא צמוד לקיר ולא מחליק."),
+            MakeEasier = new("Lift only half way.", "להרים רק חצי דרך."),
+            MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
+        },
+        new(ExerciseId.ChairCrunch, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Needs = [Equipment.Chair], Easier = ExerciseId.HeelTap, Harder = ExerciseId.LegsUpCrunch,
+            Name = new("Crunch with the legs on a chair", "כפיפת בטן עם רגליים על כיסא"),
+            Why = new("Works the belly while the legs rest.", "מפעיל את הבטן כשהרגליים נחות."),
+            Who = new("Those who are more comfortable with the legs up and supported. Needs a chair.", "למי שנוח להם יותר כשהרגליים למעלה ונתמכות. צריך כיסא."),
+            How =
+            [
+                new("Lie on your back with the calves resting on the seat, fingertips beside the ears.", "לשכב על הגב כשהשוקיים מונחות על המושב, וקצות האצבעות ליד האוזניים."),
+                new("Breathe out, and lift the head and shoulders a little.", "לנשוף, ולהרים מעט את הראש ואת הכתפיים."),
+                new("Stop for a moment, and go down slowly.", "לעצור רגע, ולרדת לאט."),
+            ],
+            Watch = new("The hands don't pull the head.", "הידיים לא מושכות את הראש."),
+            MakeEasier = new("Hands crossed on the chest.", "ידיים משולבות על החזה."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.ChairSingleBridge, ExerciseGroup.Pelvis, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.ChairBridge,
+            Name = new("One leg bridge on a chair", "גשר על רגל אחת עם כיסא"),
+            Why = new("Works the back of the thigh and the buttock of one leg at a time.", "מחזק את הירך האחורית ואת הישבן של כל רגל בנפרד."),
+            Who = new("Those who do the bridge on a chair with both legs with ease. Needs a chair that doesn't move, against a wall.", "למי שהגשר על כיסא בשתי רגליים כבר קל להם. צריך כיסא יציב, צמוד לקיר."),
+            How =
+            [
+                new("Lie on your back, one heel on the seat and the other leg up in the air.", "לשכב על הגב, עקב אחד על המושב והרגל השנייה למעלה באוויר."),
+                new("Press the heel into the seat and lift the pelvis.", "ללחוץ את העקב למושב ולהרים את האגן."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("Both sides of the pelvis stay at the same height.", "שני צדי האגן נשארים באותו גובה."),
+            MakeEasier = new("Both heels on the seat.", "שני העקבים על המושב."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.SitToStand, ExerciseGroup.Legs, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Needs = [Equipment.Chair], Harder = ExerciseId.Squat,
+            Name = new("Stand up from a chair", "קימה מכיסא"),
+            Why = new("Works the thighs and buttocks in a movement of every day.", "מחזק את הירכיים והישבן בתנועה של יום-יום."),
+            Who = new("Those who are starting, or find the squat hard. Needs a chair that doesn't move, against a wall.", "למי שמתחילים, או שהסקוואט קשה להם. צריך כיסא יציב, צמוד לקיר."),
+            How =
+            [
+                new("Sit on the front of the seat, feet at hip width and a little back.", "לשבת בקדמת המושב, כפות הרגליים ברוחב האגן ומעט אחורה."),
+                new("Lean forward and stand up, without the hands.", "להישען קדימה ולקום, בלי עזרת הידיים."),
+                new("Sit down again slowly, without falling into the chair.", "להתיישב שוב לאט, בלי ליפול לכיסא."),
+            ],
+            Watch = new("The knees go in the direction of the toes.", "הברכיים בכיוון האצבעות."),
+            MakeEasier = new("Push with the hands on the thighs, or a higher chair.", "לדחוף עם הידיים על הירכיים, או כיסא גבוה יותר."),
+            MakeHarder = new("Only touch the seat, and go up again.", "רק לגעת במושב, ולעלות שוב."),
+        },
+        new(ExerciseId.ChairSplitSquat, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.SplitSquat,
+            Name = new("Split squat with a foot on a chair", "מכרע עם רגל אחורית על כיסא"),
+            Why = new("Works the thigh and buttock of the front leg, with balance.", "מחזק את הירך והישבן של הרגל הקדמית, יחד עם שיווי משקל."),
+            Who = new("Those who do the split squat on the floor with ease. Needs a low chair that doesn't move, against a wall.", "למי שהמכרע על הרצפה כבר קל להם. צריך כיסא נמוך ויציב, צמוד לקיר."),
+            How =
+            [
+                new("Stand a step in front of the chair, and put the top of one foot on the seat behind you.", "לעמוד צעד לפני הכיסא, ולהניח את גב כף הרגל האחת על המושב מאחור."),
+                new("Go down slowly on the front leg.", "לרדת לאט על הרגל הקדמית."),
+                new("Push the front foot into the floor and go up.", "לדחוף את כף הרגל הקדמית לרצפה ולעלות."),
+            ],
+            Watch = new("Most of the weight is on the front leg.", "רוב המשקל על הרגל הקדמית."),
+            MakeEasier = new("Go down only a little, or keep both feet on the floor.", "לרדת רק מעט, או להשאיר את שתי הרגליים על הרצפה."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.StepDown, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Needs = [Equipment.Step], Easier = ExerciseId.StepUp,
+            Name = new("Step down", "ירידה ממדרגה"),
+            Why = new("Works the thigh and buttock of the leg that stays on the step, in a slow way down.", "מחזק את הירך והישבן של הרגל שנשארת על המדרגה, בירידה איטית."),
+            Who = new("Those who do the step up with ease, and want control on stairs and downhill. Needs a low step that doesn't move, beside a wall.", "למי שהעלייה על מדרגה כבר קלה להם, ורוצים שליטה במדרגות ובירידות. צריך מדרגה נמוכה ויציבה, ליד קיר."),
+            How =
+            [
+                new("Stand on the step with both feet, close to its edge.", "לעמוד על המדרגה עם שתי הרגליים, קרוב לקצה."),
+                new("Bend one knee slowly, until the heel of the other foot touches the floor in front.", "לכופף לאט ברך אחת, עד שהעקב של הרגל השנייה נוגע ברצפה מלפנים."),
+                new("Push with the leg on the step and go back up.", "לדחוף עם הרגל שעל המדרגה ולחזור למעלה."),
+            ],
+            Watch = new("The knee goes in the direction of the toes, and the pelvis stays level.", "הברך בכיוון האצבעות, והאגן נשאר ישר."),
+            MakeEasier = new("A lower step, or a hand on the wall.", "מדרגה נמוכה יותר, או יד על הקיר."),
+            MakeHarder = new("Only touch the floor, without putting weight on it.", "רק לגעת ברצפה, בלי להעביר אליה משקל."),
         },
     ];
 
