@@ -39,6 +39,8 @@ public static class PageTexts
         ["exercises"] = new("The exercises", "התרגילים"),
         ["difficulty"] = new("Difficulty {0} of 3", "רמת קושי {0} מתוך 3"),
         ["levels"] = new("★ easy, ★★ medium, ★★★ hard. The levels and the times are our own judgement.", "★ קל, ★★ בינוני, ★★★ קשה. הרמות והזמנים הם הערכה שלנו."),
+        ["notRecommended"] = new("Not recommended any more:", "כבר לא מומלץ:"),
+        ["instead"] = new("Better instead: {0}", "עדיף במקומו: {0}"),
         ["how"] = new("How to do it", "איך עושים"),
         ["easier"] = new("Easier:", "קל יותר:"),
         ["harder"] = new("Harder:", "קשה יותר:"),

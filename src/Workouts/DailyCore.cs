@@ -48,9 +48,10 @@ public static class DailyCore
     }
 
     /// <summary>The exercises of the level and the one below it, so there is something to change.</summary>
-    private static List<ExerciseId> Fitting(ExerciseId[] kind, WorkoutLevel level)
+    private static List<ExerciseId> Fitting(ExerciseId[] all, WorkoutLevel level)
     {
+        var kind = all.Where(e => Exercises.Get(e).NotRecommended is null).ToList();
         var fitting = kind.Where(e => Exercises.Get(e).Level is var l && (l == (int)level || l == (int)level - 1)).ToList();
-        return fitting.Count > 0 ? fitting : [.. kind];
+        return fitting.Count > 0 ? fitting : kind;
     }
 }

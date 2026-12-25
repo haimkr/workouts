@@ -168,9 +168,14 @@ const list = (workout, hasAmounts) => el('section', {},
             how(exercise),
             el('p', { class: 'small' }, el('strong', {}, t('easier')), ' ', say(exercise.makeEasier)),
             exercise.makeHarder ? el('p', { class: 'small' }, el('strong', {}, t('harder')), ' ', say(exercise.makeHarder)) : null);
-        return more;
+        return exercise.notRecommended ? el('div', {}, warning(exercise), more) : more;
     }),
     el('p', { class: 'small muted' }, t('levels')));
+
+/** For an old link with an exercise that has a better one by now. It is seen without opening anything. */
+const warning = exercise => el('p', { class: 'warning' },
+    el('strong', {}, `${say(exercise.name)}. ${t('notRecommended')}`), ' ', say(exercise.notRecommended),
+    exercise.replacedBy ? ` ${t('instead', nameOf(exercise.replacedBy))}.` : null);
 
 const how = exercise => el('div', {}, el('ol', {}, ...exercise.how.map(line => el('li', {}, say(line)))), el('p', {}, say(exercise.watch)));
 

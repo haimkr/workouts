@@ -21,6 +21,7 @@ p { margin: .5rem 0; }
 .muted { color: var(--muted); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; margin: .75rem 0; }
 .message { background: var(--work); border-radius: 12px; padding: .85rem 1rem; font-weight: 700; }
+.warning { background: var(--side2); border-radius: 12px; padding: .75rem 1rem; }
 .choices, .buttons { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 button, select, .button { font: inherit; min-height: 3rem; padding: .4rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; }
 select { padding-inline: .6rem; }

@@ -3,7 +3,8 @@ namespace Workouts;
 /// <summary>
 /// The exercises. The value is the public number that is written in links: it never changes and is never given to another
 /// exercise. The names are stored by programs that use the library, so they don't change either. An exercise that was
-/// published is never deleted, only marked <see cref="Exercise.IsRetired"/>.
+/// published is never deleted: its texts, level, amounts and drawing may be corrected, and it may be marked
+/// <see cref="Exercise.NotRecommended"/>. A different exercise gets a new number.
 /// </summary>
 public enum ExerciseId
 {
@@ -73,8 +74,10 @@ public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, Sid
     public bool IsTime { get; init; }
     /// <summary>Held without moving, so a drawing that goes up and down would mislead while the clock runs.</summary>
     public bool IsHeld { get; init; }
-    /// <summary>Not offered any more, but links that have it still work.</summary>
-    public bool IsRetired { get; init; }
+    /// <summary>Why it isn't recommended any more; null for all the others. It is not proposed, but links that have it still work and show this.</summary>
+    public Text? NotRecommended { get; init; }
+    /// <summary>The newer exercise to do instead of one that isn't recommended.</summary>
+    public ExerciseId? ReplacedBy { get; init; }
 
     public required Text Name { get; init; }
     public required Text Why { get; init; }
