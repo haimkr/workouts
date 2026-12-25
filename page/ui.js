@@ -157,6 +157,33 @@ export function about(exercise) {
     return el('div', { class: 'about' }, list, ...panels);
 }
 
+/** What it needs, a small tag for each thing. */
+export const needTags = needs => needs.length === 0 ? null : el('span', { class: 'tags' }, ...needs.map(n => el('span', { class: 'tag' }, t('needs-' + n))));
+
+/**
+ * Equipment as tags to mark, as many as one wants, and two buttons that mark all or none.
+ * @param {Set} marked is changed here.
+ */
+export function equipment(title, kinds, marked, changed) {
+    const boxes = kinds.map(kind => el('input', { type: 'checkbox', value: kind, checked: marked.has(kind), onchange: e => { e.target.checked ? marked.add(kind) : marked.delete(kind); update(); } }));
+    const mark = isWanted => {
+        boxes.forEach(box => { box.checked = isWanted; });
+        kinds.forEach(kind => isWanted ? marked.add(kind) : marked.delete(kind));
+        update();
+    };
+    const all = el('button', { type: 'button', class: 'plain', onclick: () => mark(true) }, t('markAll'));
+    const none = el('button', { type: 'button', class: 'plain', onclick: () => mark(false) }, t('clear'));
+    const show = () => {
+        all.disabled = boxes.every(box => box.checked);
+        none.disabled = !boxes.some(box => box.checked);
+    };
+    const update = () => { show(); changed(); };
+    show();
+    return el('fieldset', { class: 'gear' }, el('legend', {}, title),
+        ...boxes.map((box, i) => el('label', {}, box, el('span', {}, t('needs-' + kinds[i])))),
+        el('div', { class: 'mark' }, all, none));
+}
+
 /** An exercise that opens. Only an open one has a drawing: thirty moving ones at once would tire a phone. */
 export function exerciseCard(number, title, extra = '') {
     const exercise = data.exercises[number];
@@ -171,7 +198,7 @@ export function exerciseCard(number, title, extra = '') {
     },
         el('summary', {}, still(number), el('span', {}, el('strong', {}, title), ' ',
             el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
-            el('span', { class: 'facts' }, [extra, exercise.needs.map(n => t('needs-' + n)).join(', ')].filter(x => x).join(' · ')))),
+            extra ? el('span', { class: 'facts' }, extra) : null, needTags(exercise.needs))),
         exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
         about(exercise));
     return more;

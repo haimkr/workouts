@@ -10,7 +10,7 @@ import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -233,9 +233,8 @@ const care = () => el('div', { class: 'care' },
 
 const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
 
-/** A workout with all that is needed to start it. */
-const hero = (label, workout, about) => el('section', { class: 'card hero' },
-    stage(workout),
+/** What is said of a workout, under its picture and the buttons that start it. */
+const words = (label, workout, about) => el('section', { class: 'card hero' },
     typeof label === 'string' ? el('p', { class: 'label' }, label) : label,
     el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
     about ? el('p', {}, about) : null,
@@ -243,14 +242,16 @@ const hero = (label, workout, about) => el('section', { class: 'card hero' },
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
     care());
 
-/** What can be done with the workout in sight, right under it: to start, alone or with a voice, and then what can be chosen. */
-function actions(workout, ...more) {
+/** A workout: its picture, right under it the buttons that start it, alone or with a voice, and then the words and what can be chosen. */
+function hero(label, workout, about, ...more) {
     const parts = isTimed(workout) ? timeline(workout, changesHalfway) : null;
     const chosen = more.filter(x => x);
     const { button, status, card } = parts && canSpeak(workout, parts) ? speaker(workout, parts) : { button: null, status: null, card: null };
     return [
+        el('section', { class: 'card hero-top' }, stage(workout)),
         parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start') },
             el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
+        words(label, workout, about),
         card,
         chosen.length ? el('section', { class: 'card' }, ...chosen) : null,
     ];
@@ -273,7 +274,7 @@ function readyCard(ready) {
         el('span', {},
             el('strong', {}, say(ready.name)),
             el('span', { class: 'line' }, say(ready.about)),
-            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), ...needsOf(workout).map(n => t('needs-' + n))].join(' · ')))),
+            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), t('exercisesMany', together(workout.steps).length)].join(' · ')), needTags(needsOf(workout)))),
         share(workout));
 }
 
@@ -310,8 +311,7 @@ function daily() {
             el('p', {}, t('welcomeHelp'))),
         segments('goal', t('goal'), goals().filter(([g]) => data.ready.some(r => r.goal === g && needsOf(readyWorkout(r)).length === 0)), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
-        hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about)),
-        ...actions(workout, orders(all[place])),
+        ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place])),
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
         el('section', {},
@@ -322,22 +322,25 @@ function daily() {
 }
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
-const filters = { goal: '', length: '', level: '', needs: '' };
+const filters = { goal: '', length: '', level: '' };
+const gearShown = new Set(); // the equipment that was marked, and 'None'
 
 function readyWorkouts() {
     const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
     const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
         && (!filters.level || String(ready.level) === filters.level)
         && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
-        && (!filters.needs || (filters.needs === 'none' ? needs.length === 0 : needs.includes(filters.needs)));
+        && (gearShown.size === 0 || (needs.length === 0 ? gearShown.has('None') : needs.every(n => gearShown.has(n))));
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
-    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); show(); } }, t('clear'));
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
         const chosen = all.filter(fits);
         found.replaceChildren(...byGoal(chosen));
-        count.textContent = chosen.length === 0 ? t('foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
-        clear.hidden = Object.values(filters).every(f => !f);
+        count.textContent = chosen.length === 0 ? t(gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
+        clear.hidden = Object.values(filters).every(f => !f) && gearShown.size === 0;
+        gearButton.textContent = gearShown.size === 0 ? t('needs') : `${t('needs')} (${gearShown.size})`;
+        gearButton.classList.toggle('is-on', gearShown.size > 0);
         for (const select of row.querySelectorAll('select')) {
             select.classList.toggle('is-on', select.value !== '');
         }
@@ -351,15 +354,24 @@ function readyWorkouts() {
     const pill = (name, options) => el('select', { 'aria-label': t(name), onchange: e => { filters[name] = e.target.value; refresh(); } },
         el('option', { value: '' }, t(name)), ...options.map(([v, text]) => el('option', { value: v, selected: v === filters[name] }, text)));
     const used = [...new Set(all.flatMap(x => x.needs))];
+    const tags = el('div', { class: 'card', id: 'gear-tags', hidden: gearShown.size === 0 },
+        equipment(t('needsWhich'), ['None', ...used], gearShown, () => refresh()), el('p', { class: 'small muted' }, t('needsHelp')));
+    const gearButton = el('button', {
+        type: 'button', 'aria-controls': 'gear-tags', 'aria-expanded': String(!tags.hidden), onclick: () => {
+            tags.hidden = !tags.hidden;
+            gearButton.setAttribute('aria-expanded', String(!tags.hidden));
+        },
+    });
     const row = el('div', { class: 'pills' },
         pill('length', Object.keys(LENGTHS).map(l => [l, t('length' + l)])),
         pill('level', levels()),
-        pill('needs', [['none', t('needsNone')], ...used.map(n => [n, t('needs-' + n)])]));
+        gearButton);
     refresh();
     return el('main', {},
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
         row,
+        tags,
         el('div', { class: 'found' }, count, clear),
         found);
 }
@@ -374,8 +386,7 @@ function sent(code) {
     return el('main', {},
         note(),
         updates(code, workout),
-        hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null),
-        ...actions(workout,
+        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
         list(workout),
@@ -899,6 +910,17 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
+// A page opens at its top, and the one that a person goes back to opens where it was left.
+history.scrollRestoration = 'manual';
+const places = new Map();
+let isNewPage = false;
+document.addEventListener('click', e => {
+    if (e.target.closest?.('a[href^="#"]')) {
+        places.set(location.hash, scrollY);
+        isNewPage = true;
+    }
+}, true);
+
 addEventListener('hashchange', () => {
     const chosen = !running && choice();
     keptMessage = chosen ? t(chosen) : keptMessage;
@@ -913,6 +935,8 @@ addEventListener('hashchange', () => {
     message = keptMessage;
     keptMessage = null;
     show();
+    scrollTo(0, isNewPage ? 0 : places.get(location.hash) ?? 0);
+    isNewPage = false;
 });
 
 const chosen = choice();

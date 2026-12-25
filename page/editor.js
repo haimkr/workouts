@@ -1,7 +1,7 @@
 // Puts a workout together. It never changes a saved one: what comes out is a new code.
 import data from './data.js';
 import { tidyName, writeCode } from './code.js';
-import { announce, el, exerciseCard, load, nameOf, save, say, t } from './ui.js';
+import { announce, el, equipment, exerciseCard, load, nameOf, save, say, t } from './ui.js';
 
 const SECONDS = [10, 15, 20, 30, 40, 45, 60, 75, 90, 120, 180, 300];
 const RESTS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -97,14 +97,10 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
     // What the person has at home. The exercises that need something else are not offered.
     const kinds = [...new Set(Object.values(data.exercises).flatMap(e => e.needs))];
     const have = new Set((load('gear') ?? '').split(',').filter(n => kinds.includes(n)));
-    const gear = el('fieldset', { class: 'gear' }, el('legend', {}, t('gear')), ...kinds.map(kind => el('label', {},
-        el('input', {
-            type: 'checkbox', value: kind, checked: have.has(kind), onchange: e => {
-                e.target.checked ? have.add(kind) : have.delete(kind);
-                save('gear', [...have].join(','));
-                pick(shownGroup);
-            },
-        }), el('span', {}, t('needs-' + kind)))));
+    const gear = equipment(t('gear'), kinds, have, () => {
+        save('gear', [...have].join(','));
+        pick(shownGroup);
+    });
 
     const picker = el('div');
     const groups = Object.keys(data.groups);
