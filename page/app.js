@@ -304,10 +304,11 @@ function speaker(workout) {
             button.disabled = true;
             status.textContent = t('speakerWait');
             try {
-                const url = URL.createObjectURL(await makeTrack(workout, parts));
-                const ready = el('button', { type: 'button', class: 'main', onclick: () => startTrack(workout, parts, url) }, t('speakerStart'));
+                const made = await makeTrack(workout, parts);
+                const url = URL.createObjectURL(made.sound);
+                const ready = el('button', { type: 'button', class: 'main', onclick: () => startTrack(workout, made.parts, url) }, t('speakerStart'));
                 button.replaceWith(ready);
-                status.textContent = t('speakerReady');
+                status.textContent = t('speakerReady', minutes(made.parts));
             } catch (error) {
                 console.error(error);
                 button.disabled = false;

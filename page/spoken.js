@@ -1,8 +1,9 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import list from './sounds.js';
-import { mixer, plan, RATE, wavHeader } from './track.js';
+import { mixer, plan, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language } from './ui.js';
 
+const FOUR_BEATS = Math.round(4 * 60 / 140 * RATE); // of song.mp3
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const file = name => new URL(`./sound/${name}.mp3`, import.meta.url);
 
@@ -20,17 +21,20 @@ async function bring(name) {
     return decoded.getChannelData(0);
 }
 
-/** @returns {Promise<Blob>} */
+/** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
+ * @returns {Promise<{sound: Blob, parts: object[]}>} */
 export async function makeTrack(workout, parts) {
-    const wanted = new Set(['side', 'end', 'ten', 'starting', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-tip`])]);
+    const wanted = new Set(['side', 'end', 'ten', 'half', 'starting', 'go', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
-    const [music, ...voices] = await Promise.all([bring('core-power'), ...names.map(name => bring(`${language}/${name}`))]);
+    const [music, ...voices] = await Promise.all([bring('song'), ...names.map(name => bring(`${language}/${name}`))]);
     const sounds = Object.fromEntries(names.map((name, i) => [name, voices[i]]));
-    const { total, mix } = mixer(plan(parts, Object.fromEntries(names.map(name => [name, sounds[name].length / RATE]))), sounds, music);
+    const lengths = Object.fromEntries(names.map(name => [name, sounds[name].length / RATE]));
+    const longer = withTimeToExplain(parts, lengths);
+    const { total, mix } = mixer(plan(longer, lengths), sounds, music, FOUR_BEATS);
     const pieces = [wavHeader(total)];
     for (let from = 0; from < total; from += 10 * RATE) {
         pieces.push(new Blob([mix(from, 10 * RATE)])); // the browser may keep a Blob outside the memory
         await new Promise(done => setTimeout(done)); // so the page doesn't freeze
     }
-    return new Blob(pieces, { type: 'audio/wav' });
+    return { sound: new Blob(pieces, { type: 'audio/wav' }), parts: longer };
 }

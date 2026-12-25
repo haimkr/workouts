@@ -62,8 +62,9 @@ public class ExerciseTests
     [Fact]
     public void Every_drawing_is_whole_and_stays_inside_its_frame()
     {
-        foreach (var svg in Exercises.All.Select(e => XDocument.Parse(Drawing.Svg(e.Id)).Root!))
+        foreach (var e in Exercises.All)
         {
+            var svg = XDocument.Parse(Drawing.Svg(e.Id)).Root!;
             var moving = svg.Descendants("animate").ToList();
             Assert.NotEmpty(moving);
             foreach (var a in moving)
@@ -76,7 +77,15 @@ public class ExerciseTests
                 if (a.Attribute("attributeName")!.Value == "points")
                 {
                     Assert.Equal(1, times[^1]);
-                    Assert.Equal(values[0], values[^1]); // no jump when it starts again
+                    if (e.IsHeld)
+                    {
+                        Assert.Equal(("1", "freeze"), (a.Attribute("repeatCount")!.Value, a.Attribute("fill")!.Value)); // up once, and it stays
+                    }
+                    else
+                    {
+                        Assert.Equal("indefinite", a.Attribute("repeatCount")!.Value);
+                        Assert.Equal(values[0], values[^1]); // no jump when it starts again
+                    }
                     foreach (var p in values.SelectMany(v => v.Split(' ')).Select(p => p.Split(',')))
                     {
                         Assert.InRange(Number(p[0]), 0, 200);

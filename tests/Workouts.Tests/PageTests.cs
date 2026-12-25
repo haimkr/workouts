@@ -31,7 +31,7 @@ public class PageTests
         Assert.Equal(texts, Page.Sounds(Path.Combine(Root, "page")).Where(s => s.Contains('/')));
         foreach (var (name, text) in lines["he"].Where(l => int.TryParse(l.Key, out _)))
         {
-            Assert.Equal("הבא: " + Exercises.Get((ExerciseId)int.Parse(name)).Name.He, text);
+            Assert.Equal("התרגיל הבא: " + Exercises.Get((ExerciseId)int.Parse(name)).Name.He, text);
         }
     }
 

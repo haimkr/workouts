@@ -1,29 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { loop, mixer, plan, RATE, wavHeader } from '../../page/track.js';
+import { loop, mixer, plan, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
-const lengths = { side: 1, end: 2, ten: 1.2, starting: 1.7, 14: 1.2, '14-tip': 2.5, 15: 2.4, '15-tip': 1.2, 24: 2.7, '24-tip': 2.3 };
+const lengths = { side: 1, end: 2, ten: 1.2, half: 1.5, starting: 1.7, go: 0.8, 14: 2, '14-how': 16, '14-tip': 2.5, 15: 2, '15-how': 17, '15-tip': 1.2, 24: 2, '24-how': 16, '24-tip': 2.3 };
 const said = list => list.map(v => `${v.name}@${Math.round(v.at * 10) / 10}`);
 
-test('the voice says little: what comes next, the change of sides, and now and then a word', () => {
-    assert.deepEqual(said(plan(parts, lengths).voice), [
-        '14@0.7', '14-tip@26',                          // work 10 to 50
-        '15@50.7', 'starting@60',                       // rest 50 to 70
-        '15-tip@78', 'side@90.3', 'ten@100',            // work 70 to 110
-        '24@110.7', '24-tip@146',                       // the second rest has no countdown
-        '14@170.7', 'starting@180', 'ten@220',
-        '15@230.7', 'side@270.3',
-        '24@290.7', 'starting@300', 'ten@340',
-        'end@350.9']);
+test('an exercise is explained the first time, then ten seconds, a start and half a minute more', () => {
+    const minute = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 60, 30), step(15, 60, 30)] }, n => n === 15), lengths);
+    assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 30', 'work 60', 'rest 31', 'work 60', 'rest 30', 'work 60', 'rest 30', 'work 60']);
+    assert.deepEqual(said(plan(minute, lengths).voice), [
+        '14@0.7', '14-how@3.3', 'starting@20', 'go@30.3', 'half@60',
+        '15@90.7', '15-how@93.3', 'starting@111', 'go@121.3', 'side@151.3', 'ten@171',
+        '14@181.7', 'starting@201', 'go@211.3', '14-tip@223', 'half@241',
+        '15@271.7', 'starting@291', 'go@301.3', '15-tip@313', 'side@331.3', 'ten@351',
+        'end@361.9']);
+});
+
+test('without recorded explanations nothing gets longer, and without a rest one is made for the explanation', () => {
+    assert.deepEqual(withTimeToExplain(parts, { 14: 2 }), parts);
+    const noRest = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 40, 0), step(15, 40, 0)] }, n => n === 15), lengths);
+    assert.deepEqual(noRest.map(p => `${p.part} ${p.exercise} ${p.ms / 1000}`), ['ready 14 30', 'work 14 40', 'rest 15 31', 'work 15 40', 'work 14 40', 'work 15 40']);
 });
 
 test('nobody speaks over somebody, also in short parts and without rests', () => {
-    for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10]]) {
-        const { voice } = plan(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), lengths);
-        assert.ok(voice.length > 0);
+    for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10], [60, 30]]) {
+        const { voice } = plan(withTimeToExplain(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), lengths), lengths);
+        assert.equal(voice.filter(v => v.name.endsWith('-how')).length, 2, `${amount}/${rest}`);
         voice.slice(1).forEach((v, i) => assert.ok(v.at >= voice[i].end + 0.29, `${amount}/${rest}: ${said(voice)}`));
     }
 });

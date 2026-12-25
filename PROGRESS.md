@@ -17,3 +17,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | Exercises got a revision, and an old link can be updated. Approved and made public, without a license for now. |
 | 2026-12-25 | Making and keeping workouts, tabs for each exercise, and three tunes of our own for the spoken workout. |
 | 2026-12-25 | A trial of a workout that is heard: voice, beeps and music in one sound that goes on when the phone is locked. |
+| 2026-12-25 | After listening: the voice now really explains each new exercise and counts down, the song about training is gone, and the drawing of a hold goes up once and stays. |

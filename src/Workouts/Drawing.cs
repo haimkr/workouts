@@ -9,7 +9,6 @@ public enum MoveWord
     Up,
     Hold,
     DownSlowly,
-    Down,
     Jump,
     Open,
     Reach,
@@ -382,7 +381,8 @@ public static class Drawing
     ];
 
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
-    private static readonly Phase[] Hold = [new(1, 0, 1, MoveWord.Up), new(4.5, 1, 1, MoveWord.Hold), new(1, 1, 0, MoveWord.Down), new(0.6, 0, 0)];
+    /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
+    private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold)];
     private static readonly Phase[] LowerAndRise = [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.5, 1, 1), new(1.3, 1, 0, MoveWord.Up), new(0.5, 0, 0)];
 
     private static Move Of(ExerciseId exercise) => exercise switch
@@ -402,7 +402,7 @@ public static class Drawing
         ExerciseId.Plank => new(Plank, Hold, Muscle.Core, Mat),
         ExerciseId.SidePlank => new(SidePlank, Hold, Muscle.Core, Mat),
         ExerciseId.AnkleRock => new(AnkleRock, [new(1.6, 0, 1, MoveWord.Forward), new(1, 1, 1, MoveWord.Hold), new(1.6, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Muscle.Calf, FloorLine + Box(WallX, -24, 5, Floor + 26)),
-        ExerciseId.HipFlexor => new(HipFlexor, [new(2, 0, 1, MoveWord.Forward), new(4.5, 1, 1, MoveWord.Hold), new(1.6, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Muscle.FarThigh, Mat),
+        ExerciseId.HipFlexor => new(HipFlexor, [new(2, 0, 1, MoveWord.Forward), new(1, 1, 1, MoveWord.Hold)], Muscle.FarThigh, Mat),
         ExerciseId.LegSwing => new(LegSwing, [new(0.9, 0, 1, MoveWord.Forward), new(0.9, 1, 0, MoveWord.Backward)], Muscle.Glute, FloorLine),
         ExerciseId.CatCow => new(CatCow, [new(2.2, 0, 1, MoveWord.Round), new(0.6, 1, 1, MoveWord.Round), new(2.2, 1, 0, MoveWord.Arch), new(0.6, 0, 0, MoveWord.Arch)], Muscle.Core, Mat),
         ExerciseId.KneePlank => new(KneePlank, Hold, Muscle.Core, Mat),
@@ -463,7 +463,7 @@ public static class Drawing
         var s = new StringBuilder();
         s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(IsLow(bodies) ? "0 46 200 116" : "0 -30 200 192")}\" aria-hidden=\"true\">");
         s.Append(move.Behind);
-        var clock = $"dur=\"{total.ToString("0.##", CultureInfo.InvariantCulture)}s\" repeatCount=\"indefinite\"";
+        var clock = $"dur=\"{total.ToString("0.##", CultureInfo.InvariantCulture)}s\" {(move.Phases[^1].Word == MoveWord.Hold ? "repeatCount=\"1\" fill=\"freeze\"" : "repeatCount=\"indefinite\"")}";
         s.Append("<g class=\"ex-move\">");
         Draw(s, bodies, move.Works, $"keyTimes=\"{string.Join(';', times.Select(t => t.ToString("0.####", CultureInfo.InvariantCulture)))}\" {clock}");
         Words(s, move.Phases, total, clock);

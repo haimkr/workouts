@@ -8,11 +8,36 @@ const MUSIC = 0.5;        // the music under everything
 const UNDER_VOICE = 0.28; // of that, while somebody speaks
 const RAMP = 0.35;
 
+const NAME_AT = 0.7; // after the beep
+const GAP = 0.6;
+const COUNTDOWN = 10;
+
 /**
- * What is heard and when, in seconds. Little on purpose: the next exercise, the change of sides, and now and then
- * a word on how to do it or ten seconds before the end. What would fall on something more important is left out.
+ * The same workout with time for the voice: before an exercise that comes for the first time, the rest is as long
+ * as its explanation and ten more seconds to get ready. Every other rest stays as it was.
  * @param {object[]} parts from timeline()
- * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, starting, 14, 14-tip
+ * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, 14, 14-how, 14-tip
+ */
+export function withTimeToExplain(parts, lengths) {
+    const known = new Set();
+    return parts.flatMap((part, i) => {
+        const isNew = !known.has(part.exercise) && lengths[`${part.exercise}-how`] !== undefined;
+        known.add(part.exercise);
+        if (!isNew) {
+            return [part];
+        }
+        const needed = 1000 * Math.ceil(NAME_AT + (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP + COUNTDOWN);
+        return part.part === 'work'
+            ? [{ ...part, part: i === 0 ? 'ready' : 'rest', ms: needed, sideAt: null }, part] // there was no rest here
+            : [{ ...part, ms: Math.max(part.ms, needed) }];
+    });
+}
+
+/**
+ * What is heard and when, in seconds. Before an exercise: its name, the first time also how it is done, and "starting in
+ * ten seconds". In it: "half a minute more", the change of sides, and now and then a short word. What would fall on
+ * something more important is left out.
+ * @param {object[]} parts from withTimeToExplain()
  */
 export function plan(parts, lengths) {
     const beeps = [];
@@ -22,39 +47,53 @@ export function plan(parts, lengths) {
             wishes.push({ name, at, importance, end: at + lengths[name] });
         }
     };
+    const explained = new Set();
     const tipped = new Set();
     let start = 0;
     let works = 0;
-    let rests = 0;
     parts.forEach((part, i) => {
         const seconds = part.ms / 1000;
         const end = start + seconds;
+        const { exercise } = part;
         if (part.part === 'work') {
             works++;
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
-                say(String(part.exercise), start + 0.5, 1); // no rest came before it
+                say(String(exercise), start + 0.5, 1); // no rest came before it
+            } else {
+                say('go', start + 0.3, 2);
             }
             if (part.sideAt !== null) {
                 beeps.push({ name: 'side', at: start + part.sideAt / 1000 });
                 say('side', start + part.sideAt / 1000 + 0.3, 1);
             }
-            if (works % 2 === 0 && seconds >= 30) {
-                say('ten', end - 10, 2);
+            if (seconds >= 50) {
+                say('half', end - 30, 2);
             }
-            if (!tipped.has(part.exercise) && seconds >= 25) {
-                tipped.add(part.exercise);
-                say(`${part.exercise}-tip`, start + seconds * (part.sideAt === null ? 0.4 : 0.2), 3);
+            if (works % 2 === 0 && seconds >= 30) {
+                say('ten', end - 10, 3);
+            }
+            if (explained.has(exercise) && !tipped.has(exercise) && seconds >= 25) {
+                if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
+                    tipped.add(exercise); // the second time, instead of explaining again
+                    say(`${exercise}-tip`, start + seconds * 0.2, 4);
+                }
             }
         } else {
             if (part.part === 'rest') {
-                rests++;
                 beeps.push({ name: 'rest', at: start });
-                if (rests % 2 === 1 && seconds >= 18) {
-                    say('starting', end - 10, 2);
+            }
+            say(String(exercise), start + NAME_AT, 1);
+            if (!explained.has(exercise)) {
+                explained.add(exercise);
+                const at = start + NAME_AT + (lengths[exercise] ?? 0) + GAP;
+                if (at + lengths[`${exercise}-how`] <= end - COUNTDOWN) {
+                    say(`${exercise}-how`, at, 1);
                 }
             }
-            say(String(part.exercise), start + 0.7, 1);
+            if (seconds >= COUNTDOWN + 4) {
+                say('starting', end - COUNTDOWN, 1);
+            }
             for (const before of [3, 2, 1]) {
                 beeps.push({ name: 'tick', at: end - before });
             }
@@ -73,9 +112,9 @@ export function plan(parts, lengths) {
     return { beeps, voice: voice.sort((a, b) => a.at - b.at), seconds: start + TAIL };
 }
 
-/** The music again and again: its last two seconds melt into its beginning. */
-export function loop(music) {
-    const fade = Math.min(2 * RATE, Math.floor(music.length / 4));
+/** The music again and again: its end melts into its beginning, for so many samples. A whole number of beats keeps the rhythm. */
+export function loop(music, melt = 2 * RATE) {
+    const fade = Math.min(melt, Math.floor(music.length / 4));
     const length = music.length - fade;
     return i => {
         const at = i % length;
@@ -84,8 +123,8 @@ export function loop(music) {
 }
 
 /** Gives the samples of any stretch of the track, so a long one is made in small pieces. */
-export function mixer({ beeps, voice, seconds }, sounds, music) {
-    const musicAt = music ? loop(music) : () => 0;
+export function mixer({ beeps, voice, seconds }, sounds, music, melt) {
+    const musicAt = loop(music, melt);
     const total = Math.round(seconds * RATE);
     return {
         total,
