@@ -1,7 +1,7 @@
 // Puts a workout together. It never changes a saved one: what comes out is a new code.
 import data from './data.js';
 import { tidyName, writeCode } from './code.js';
-import { announce, el, equipment, exerciseCard, load, nameOf, save, say, t } from './ui.js';
+import { announce, el, equipment, exerciseCard, language, load, nameOf, save, say, t } from './ui.js';
 
 const SECONDS = [10, 15, 20, 30, 40, 45, 60, 75, 90, 120, 180, 300];
 const RESTS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -102,11 +102,15 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
         pick(shownGroup);
     });
 
+    const byLevel = (a, b) => data.exercises[a].level - data.exercises[b].level || a - b;
+    const orders = { easy: byLevel, hard: (a, b) => -byLevel(a, b), name: (a, b) => nameOf(a).localeCompare(nameOf(b), language) };
+    let order = Object.hasOwn(orders, load('sort') ?? '') ? load('sort') : 'easy';
     const picker = el('div');
     const groups = Object.keys(data.groups);
     let shownGroup = null;
     const pick = group => picker.replaceChildren(...Object.keys(data.exercises).map(Number)
         .filter(number => data.exercises[number].group === (shownGroup = group) && !data.exercises[number].notRecommended && data.exercises[number].needs.every(n => have.has(n)))
+        .sort(orders[order])
         .map(number => el('div', { class: 'pick' },
             exerciseCard(number, nameOf(number)),
             el('button', {
@@ -137,7 +141,9 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
             el('h2', {}, t('choose')),
             gear,
             el('p', { class: 'small muted' }, t('gearHelp')),
-            select({ id: 'group', 'aria-label': t('choose') }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick),
+            el('div', { class: 'choices' },
+                field(t('group'), select({ id: 'group' }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick)),
+                field(t('sort'), select({ id: 'sort' }, Object.keys(orders).map(o => [o, t('sort-' + o)]), order, value => { save('sort', order = value); pick(shownGroup); }))),
             picker));
     pick(firstGroup);
     changed();

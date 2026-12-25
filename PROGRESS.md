@@ -38,3 +38,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | A tap on the picture of an exercise opens all about it over the page, with arrows to the next one. Six more songs with men, groups and a choir, two of them silly, with animals; the songs of the one singer come only every third time. |
 | 2026-12-26 | Equipment as tags: beside each exercise and workout, and to mark several at once in the list and in the editor, with "mark all" and "clear". |
 | 2026-12-26 | A workout opens at its top, and going back returns to the same place in the list. The start buttons are right under the picture. The drawing of a running workout leaves its buttons in sight. |
+| 2026-12-26 | Building a workout has its own place in the menu, and a new one is kept while the page is open. |

@@ -33,7 +33,7 @@ main > section > p:last-child a { display: inline-block; padding: .6rem 0; font-
 /* ---- the top and the menu ---- */
 header { display: flex; align-items: center; min-height: 3rem; }
 .brand { margin-inline-end: auto; color: inherit; font-weight: 700; font-size: 1.15rem; text-decoration: none; padding: .6rem 0; }
-nav { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; background: var(--card); box-shadow: 0 -1px 0 var(--line); padding: 0 .5rem env(safe-area-inset-bottom); }
+nav { position: fixed; inset: auto 0 0; z-index: 2; display: flex; justify-content: center; background: var(--card); box-shadow: 0 -1px 0 var(--line); padding: 0 .5rem env(safe-area-inset-bottom); }
 nav a { flex: 1; max-width: 13rem; min-height: 3.9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: .82rem; font-weight: 600; }
 nav .icon { width: 3.5rem; border-radius: 999px; padding: .1rem 0; text-align: center; }
 nav [aria-current] { color: var(--accent); }
@@ -75,6 +75,7 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .found { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
 
 .gear .mark { display: flex; gap: .5rem; flex-basis: 100%; }
+.gear .mark button { min-height: 2.75rem; border-color: var(--edge); }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
 .tag { padding: .1rem .6rem; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: .85rem; font-weight: 600; }
 fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; }
@@ -83,7 +84,8 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .gear input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .gear span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--card); font-weight: 600; }
 .gear input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.gear input:checked + span::before { content: "✓"; margin-inline-end: .4rem; }
+.gear span::before { content: "+"; flex: none; width: 1.1em; margin-inline-end: .3rem; text-align: center; } /* always as wide, so nothing moves when it is marked */
+.gear input:checked + span::before { content: "✓"; }
 .gear input:focus-visible + span { outline: 3px solid var(--fg); outline-offset: 2px; }
 
 /* ---- a workout and its exercises ---- */

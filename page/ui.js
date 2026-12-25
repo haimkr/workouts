@@ -75,6 +75,7 @@ const ICONS = {
     share: '<path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.2" r="3"/><circle cx="18" cy="18.8" r="3"/>',
     next: '<path d="M9 5l7 7-7 7"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    make: '<path d="M12 5v14M5 12h14"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     stop: '<path d="M7 7h10v10H7z"/>',
@@ -180,8 +181,8 @@ export function equipment(title, kinds, marked, changed) {
     const update = () => { show(); changed(); };
     show();
     return el('fieldset', { class: 'gear' }, el('legend', {}, title),
-        ...boxes.map((box, i) => el('label', {}, box, el('span', {}, t('needs-' + kinds[i])))),
-        el('div', { class: 'mark' }, all, none));
+        el('div', { class: 'mark' }, all, none),
+        ...boxes.map((box, i) => el('label', {}, box, el('span', {}, t('needs-' + kinds[i])))));
 }
 
 /** An exercise that opens. Only an open one has a drawing: thirty moving ones at once would tire a phone. */

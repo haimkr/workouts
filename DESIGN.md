@@ -101,6 +101,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **Where an exercise is felt** is shown in its explanation, on a small front and back of the body, and in words (`Muscles.cs`). It is general anatomy, not a measurement.
 - **All the exercises of a workout can be seen in its picture,** with small arrows on its sides and the name under it, without scrolling to the list. A tap on the picture opens all about the exercise over the page, and a button in its corner stops the movement.
 - **From one workout of today to the next** with two arrows in its card, beside the words "today's workout". No swiping: at the edges of the screen a phone takes it for going back.
+- **Building a workout has its own place in the menu.** A new one that isn't saved yet is kept while the page is open, and the menu goes back to it.
+- **The order of a list is from easy to hard,** of exercises and of ready workouts (and there the shorter first). In the list of exercises one can also choose hard to easy, or by name.
 - **Equipment is tags.** Each exercise and each ready workout shows a tag for every thing it needs. In the list one marks all that one has, as many as one wants, and sees the workouts for which that is enough; "no equipment" is a tag too. The same tags, with "mark all" and "clear", are in the editor.
 - **A song can be heard before it is marked:** the button beside it plays from its 30th second.
 - **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.

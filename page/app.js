@@ -89,8 +89,8 @@ function show() {
     const pages = { '': daily, ready: readyWorkouts, mine, new: () => edit(null) };
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
-    document.body.classList.toggle('has-menu', !isEditor);
-    app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page(), ...(isEditor ? [] : [footer()]));
+    document.body.classList.add('has-menu');
+    app.replaceChildren(header(), menu(code), page(), ...(isEditor ? [] : [footer()]));
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
@@ -116,8 +116,9 @@ const footer = () => {
         el('p', { class: 'small muted' }, t('counting')));
 };
 
-const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
+const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -347,7 +348,7 @@ function readyWorkouts() {
     };
     /** Under the name of its goal, when both goals are in sight. */
     const byGoal = chosen => goals().flatMap(([g, text]) => {
-        const some = chosen.filter(x => x.ready.goal === g).map(x => readyCard(x.ready));
+        const some = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || a.time - b.time).map(x => readyCard(x.ready));
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
         return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some, about].filter(x => x);
     });
@@ -533,14 +534,24 @@ function openEditor(workout) {
     scrollTo(0, 0);
 }
 
-const edit = code => editor({
-    workout: code ? readCode(code, isKnown).workout : null,
-    note: note(), care: care(), start, keep,
-    minutesOf,
-    // The address holds the draft, so a refresh doesn't lose it.
-    onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new')),
-    share,
-});
+function edit(code) {
+    const isNew = code === null || code === building;
+    return editor({
+        workout: code ? readCode(code, isKnown).workout : null,
+        note: note(), care: care(), start,
+        keep: workout => {
+            building = isNew ? null : building;
+            keep(workout);
+        },
+        minutesOf,
+        // The address holds the draft, so a refresh doesn't lose it.
+        onChange: draft => {
+            building = isNew ? draft : building;
+            history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new'));
+        },
+        share,
+    });
+}
 
 // ---- the clock ----
 
