@@ -120,7 +120,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 A whole workout led by voice, from the phone or from a speaker connected to it, for people who aren't in front of the screen. It also has to go on when the phone is locked.
 
-- **A trial is built** for workouts of plank, side plank and heel tap, in Hebrew (`page/track.js`, `page/spoken.js`). Still to be tried on a locked iPhone and on Android. English and the other exercises come after that.
+- **A trial is built** for all the belly and core exercises and the bridge, so for every proposed daily workout, in Hebrew (`page/track.js`, `page/spoken.js`). Still to be tried on a locked iPhone and on Android. English and the other exercises come after that.
 - **What is said:** "the next exercise: plank", and the first time also how it is done, in three or four short sentences. Then "starting in ten seconds", and "starting!". In the exercise "half a minute more", "change sides", and now and then "ten more seconds". The second time an exercise comes there is one short word instead of the explanation. Never two at once. Beeps mark each change and the last three seconds of a rest.
 - **The rest waits for the voice.** Before a new exercise it gets as long as the explanation and ten seconds after it, so a spoken workout is longer than the same one with the clock alone.
 - **The music** has nothing to do with training: a beat, or an ordinary song in English. Lyrics about the exercise were tried and sounded silly.

@@ -5,7 +5,7 @@ Read this first in every session, and update it at the end of one.
 - **Where it stands:** steps 1 to 3 of [DESIGN.md](DESIGN.md) §10 are built: the library (29 exercises), the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
-- **Next:** try the spoken workout (built for exercises 14, 15 and 24, in Hebrew) on a locked iPhone and on Android. If it works: all the exercises and English. Also the rest of step 4 (home screen, use without a connection).
+- **Next:** try the spoken workout (built for all the belly and core exercises and the bridge, in Hebrew) on a locked iPhone and on Android. If it works: the other exercises and English. Also the rest of step 4 (home screen, use without a connection).
 - **Revisions:** no links were sent to people yet, so exercises can still change without raising their revision. From the first link sent on, the rule in DESIGN §5 holds.
 - **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
@@ -18,3 +18,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | Making and keeping workouts, tabs for each exercise, and three tunes of our own for the spoken workout. |
 | 2026-12-25 | A trial of a workout that is heard: voice, beeps and music in one sound that goes on when the phone is locked. |
 | 2026-12-25 | After listening: the voice now really explains each new exercise and counts down, the song about training is gone, and the drawing of a hold goes up once and stays. |
+| 2026-12-25 | The voice for all the belly and core exercises and the bridge, so every proposed daily workout can be heard. |
