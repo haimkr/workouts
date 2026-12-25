@@ -43,8 +43,11 @@ public static class PageTexts
         ["easier"] = new("Easier:", "קל יותר:"),
         ["harder"] = new("Harder:", "קשה יותר:"),
         ["safety"] = new(
-            "For healthy adults. Stop at a sharp pain, chest pain, dizziness or unusual breathlessness. If you are pregnant, injured, after recent surgery or have a medical condition, ask a professional first. This is not medical advice.",
-            "למבוגרים בריאים. עוצרים בכאב חד, בכאב בחזה, בסחרחורת או בקוצר נשימה חריג. בהיריון, עם פציעה, אחרי ניתוח או עם בעיה רפואית, מתייעצים קודם עם איש מקצוע. זה לא ייעוץ רפואי."),
+            "For healthy adults. Stop at a sharp pain, chest pain, dizziness or unusual breathlessness. If you are pregnant, injured, after recent surgery or have a medical condition, ask a professional first.",
+            "למבוגרים בריאים. עוצרים בכאב חד, בכאב בחזה, בסחרחורת או בקוצר נשימה חריג. בהיריון, עם פציעה, אחרי ניתוח או עם בעיה רפואית, מתייעצים קודם עם איש מקצוע."),
+        ["responsibility"] = new(
+            "This page shows what the exercise library can do. The content was collected from studies and other information available online, with the help of AI tools, and has not been checked by doctors, physiotherapists or fitness trainers. It is not medical or professional advice, and you use it at your own responsibility.",
+            "הדף הזה מדגים מה ספריית התרגילים יודעת לעשות. התוכן נאסף ממחקרים וממידע אחר שזמין ברשת, בעזרת כלי בינה מלאכותית, ולא נבדק על ידי רופאים, פיזיותרפיסטים או מאמני כושר. הוא לא ייעוץ רפואי או מקצועי, והשימוש בו הוא באחריותכם בלבד."),
         ["sent"] = new("A workout from a link", "אימון מקישור"),
         ["toToday"] = new("To today's workout", "לאימון של היום"),
         ["stepTime"] = new("{0} sec", "{0} שנ׳"),

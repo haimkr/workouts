@@ -85,7 +85,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **Sound is not the only sign:** the whole colour changes too, with a large word. An iPhone in silent mode makes no sound.
 - A link opens the list of the workout first, and never starts by itself.
 - Hebrew and English. Step 4 adds the home screen, and use without a connection after the first visit.
-- A note under every workout list: for healthy adults, when to stop, when to ask a professional first, not medical advice.
+- **A note before the exercises of every workout:** for healthy adults, when to stop, when to ask a professional first; that no professional has checked the content, where it comes from, and that using it is at one's own responsibility. The README says the same.
 - **Texts say only what works in an exercise.** A claim about health or performance needs a source. The pelvic floor exercise has its number, but waits for a text with a source for everyone.
 - Names from links are only ever shown as text, and a Content-Security-Policy lets in only the page's own files.
 - No statistics about visitors, no cookies and nothing loaded from other sites. GitHub itself sees visits, as any host does.
@@ -100,6 +100,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 - The library, the page builder, the page, the collection and their tests. Not the private program's other code, health data, names, email addresses or local paths.
 - **A clean start:** a new repository without the private program's history. Texts and comments that mention that program's design or anyone's own training are rewritten first.
+- **Other people's work:** nothing of others is in the page or the library. A new package, font, picture or text needs its licence checked and written in the README.
 - **Private first:** the repository is private until the first page works and everything has been scanned, because what was public once can't be taken back.
 - Its own privacy scan and `gitleaks` before every commit and push, and GitHub's free security services on.
 - Making the repository public is a step I approve separately.

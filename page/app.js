@@ -82,7 +82,7 @@ function show() {
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
     const code = tidy(location.hash);
-    app.replaceChildren(header(), code ? sent(code) : daily(), el('p', { class: 'small muted' }, t('safety')));
+    app.replaceChildren(header(), code ? sent(code) : daily());
 }
 
 const header = () => el('header', {},
@@ -115,6 +115,7 @@ function daily() {
                 el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
                 el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other'))),
             el('p', { class: 'small muted' }, t('sound'))),
+        care(),
         list(workout, false));
 }
 
@@ -137,8 +138,12 @@ function sent(code) {
                 isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
                 home),
             isTimed ? el('p', { class: 'small muted' }, t('sound')) : null),
+        care(),
         list(workout, true));
 }
+
+/** Before the exercises, so it is seen before starting. */
+const care = () => el('section', { class: 'card small' }, el('p', {}, t('safety')), el('p', {}, t('responsibility')));
 
 const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
 

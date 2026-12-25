@@ -11,3 +11,4 @@ Read this first in every session, and update it at the end of one.
 | --- | --- |
 | 2026-12-25 | Repository created (private), with the plan, the working rules and the scans. |
 | 2026-12-25 | The plan was reviewed by several advisors and corrected. Library, code and first page built and tested. |
+| 2026-12-25 | Before the first push: files and history read again for anything revealing, licences of others checked, and where the content comes from and the responsibility notice added to the page and the README. |
