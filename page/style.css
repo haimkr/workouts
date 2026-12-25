@@ -97,7 +97,11 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .care { margin: .75rem 0; font-size: .875rem; line-height: 1.43; border-inline-start: 3px solid var(--warm); padding-inline-start: .75rem; }
 .care p { margin: 0 0 .25rem; }
 .care summary { color: var(--accent); font-weight: 600; padding: .3rem 0; }
-.ready { display: flex; align-items: center; gap: .9rem; color: inherit; text-decoration: none; padding: .75rem; margin: .75rem 0; }
+.ready { display: flex; align-items: center; gap: .9rem; color: inherit; text-decoration: none; padding: .75rem; flex: 1; min-width: 0; }
+.shareable { display: flex; align-items: stretch; padding: 0; margin: .75rem 0; }
+.chat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; width: 4.5rem; flex: none; border-inline-start: 1px solid var(--line); color: var(--accent); font-size: .75rem; font-weight: 600; text-decoration: none; }
+.only { display: contents; }
+.button .icon { margin-inline-end: .5rem; }
 .ready .line, .ready .facts, .exercise .facts { display: block; }
 .ready .line { line-height: 1.4; }
 .exercise { padding: .6rem .75rem; margin: .6rem 0; }

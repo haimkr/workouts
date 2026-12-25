@@ -12,6 +12,7 @@ public enum WorkoutGoal
 {
     Belly,
     Run,
+    Upper,
 }
 
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
@@ -23,7 +24,7 @@ public sealed record ReadyWorkout(WorkoutGoal Goal, WorkoutLevel Level, Text Nam
 
 /// <summary>
 /// The ready workouts, by time. The belly ones are done lying down and end with a plank: a focus means more exercises of one kind,
-/// since the parts of the belly don't work alone. Those for runners start standing and end on the floor. The choice, the order and
+/// since the parts of the belly don't work alone. Those for runners and for the upper body start standing and end on the floor, and in the latter pushing and pulling take turns. The choice, the order and
 /// the times are our own judgement, for a healthy adult.
 /// </summary>
 public static class ReadyWorkouts
@@ -54,6 +55,18 @@ public static class ReadyWorkouts
             ExerciseId.ReverseCrunch, ExerciseId.SingleLegLower, ExerciseId.Crunch, ExerciseId.Scissors, ExerciseId.HeelReach, ExerciseId.LegLower, ExerciseId.Plank),
         Of(WorkoutGoal.Belly, WorkoutLevel.Hard, new("Belly challenge", "אתגר בטן"), new("Long and hard, with a plank to finish.", "ארוך וקשה, עם פלאנק לסיום."), 45, 15, 2,
             ExerciseId.LegsUpCrunch, ExerciseId.SingleLegLower, ExerciseId.Bicycle, ExerciseId.ReverseCrunch, ExerciseId.HeelReach, ExerciseId.Scissors, ExerciseId.ToeReach, ExerciseId.DeadBug, ExerciseId.SidePlankDip, ExerciseId.Plank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Easy, new("Belly and hips with a band", "בטן וישבן עם גומייה"), new("A band for the bridge, and simple belly movements.", "גומייה בגשר, ותנועות בטן פשוטות."), 30, 15, 2,
+            ExerciseId.BandBridge, ExerciseId.Crunch, ExerciseId.HeelTap, ExerciseId.BandBridge, ExerciseId.HeelReach, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("All on the ball", "הכול על הכדור"), new("Four exercises, all of them with the ball.", "ארבעה תרגילים, כולם עם הכדור."), 40, 20, 2,
+            ExerciseId.BallBridge, ExerciseId.BallCrunch, ExerciseId.BallLegCurl, ExerciseId.BallPlank, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Quick belly with a weight", "בטן מהירה עם משקולת"), new("Five exercises and one light dumbbell.", "חמישה תרגילים ומשקולת קלה אחת."), 40, 15, 1,
+            ExerciseId.WeightedCrunch, ExerciseId.HeelTap, ExerciseId.WeightedTwist, ExerciseId.WeightedBridge, ExerciseId.ReverseCrunch, ExerciseId.Plank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Belly with a weight", "בטן עם משקולת"), new("One light dumbbell, for the front and the sides.", "משקולת קלה אחת, לקדמת הבטן ולצדדים."), 40, 20, 2,
+            ExerciseId.WeightedCrunch, ExerciseId.DeadBug, ExerciseId.WeightedTwist, ExerciseId.WeightedBridge, ExerciseId.HeelReach, ExerciseId.Plank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Hard, new("Ball challenge", "אתגר כדור"), new("The ball between hard exercises on the floor.", "הכדור בין תרגילים קשים על הרצפה."), 45, 15, 2,
+            ExerciseId.BallCrunch, ExerciseId.SingleLegLower, ExerciseId.BallLegCurl, ExerciseId.Bicycle, ExerciseId.BallPlank, ExerciseId.LegsUpCrunch, ExerciseId.Plank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Hard, new("Strong belly with a weight", "בטן חזקה עם משקולת"), new("Weight, straight legs and scissors.", "משקל, רגליים ישרות ומספריים."), 45, 15, 2,
+            ExerciseId.WeightedCrunch, ExerciseId.LegLower, ExerciseId.WeightedTwist, ExerciseId.Scissors, ExerciseId.WeightedBridge, ExerciseId.Plank),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("First strength", "חיזוק להתחלה"), new("A first taste of strength work for the legs.", "היכרות ראשונה עם חיזוק לרגליים."), 40, 20, 1,
             ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, new(ExerciseId.SideLegRaise, 60), ExerciseId.KneePlank),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("Before a run", "לפני הריצה"), new("Light movement before going out.", "תנועה קלה לפני שיוצאים."), 30, 10, 1,
@@ -78,6 +91,52 @@ public static class ReadyWorkouts
             ExerciseId.ReverseLunge, ExerciseId.HeelRaiseBoth, new(ExerciseId.HipHinge, 60), new(ExerciseId.SingleLegBridge, 60), ExerciseId.SidePlankDip),
         Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Hops and strength", "קפיצות וחיזוק"), new("Starts with small hops, then one-leg strength.", "מתחילים בקפיצות קטנות, ואז כוח על רגל אחת."), 45, 20, 3,
             new(ExerciseId.Hops, 20, 40), new(ExerciseId.SplitSquat, 60), ExerciseId.HeelRaiseBoth, new(ExerciseId.HipHinge, 60), new(ExerciseId.SidePlankDip, 60)),
+        Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("First band workout", "גומייה להתחלה"), new("A first taste of the band, for the legs and hips.", "היכרות עם הגומייה, לרגליים ולאגן."), 40, 20, 1,
+            ExerciseId.BandSquat, ExerciseId.HeelRaiseBoth, ExerciseId.BandBridge, new(ExerciseId.SideLegRaise, 60), ExerciseId.KneePlank),
+        Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("First step workout", "מדרגה להתחלה"), new("One low step, and simple exercises around it.", "מדרגה נמוכה אחת, ותרגילים פשוטים סביבה."), 40, 20, 2,
+            new(ExerciseId.StepUp, 60), ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, ExerciseId.Bridge, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Run, WorkoutLevel.Medium, new("Band for legs and hips", "רגליים ואגן עם גומייה"), new("Three exercises with the band, and more for the calves and belly.", "שלושה תרגילים עם הגומייה, ועוד לשוקיים ולבטן."), 40, 20, 3,
+            ExerciseId.BandSquat, ExerciseId.BandSideWalk, ExerciseId.HeelRaiseBoth, ExerciseId.BandBridge, ExerciseId.Plank),
+        Of(WorkoutGoal.Run, WorkoutLevel.Medium, new("Ball for runners", "כדור לרצים"), new("Starts standing, and continues with the ball on the floor.", "מתחילים בעמידה, וממשיכים עם הכדור על הרצפה."), 40, 20, 2,
+            ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.BallBridge, new(ExerciseId.SideLegRaise, 60), ExerciseId.BallLegCurl, ExerciseId.BallPlank),
+        Of(WorkoutGoal.Run, WorkoutLevel.Medium, new("Quick weights", "משקולות קצר"), new("Five exercises with dumbbells, for a short day.", "חמישה תרגילים עם משקולות, ליום קצר."), 40, 30, 1,
+            ExerciseId.GobletSquat, ExerciseId.WeightedHeelRaise, ExerciseId.WeightedHinge, ExerciseId.WeightedBridge, ExerciseId.WeightedTwist),
+        Of(WorkoutGoal.Run, WorkoutLevel.Medium, new("Step and weights", "מדרגה ומשקולות"), new("One leg at a time on the step, and weight for both.", "כל רגל לבד על המדרגה, ומשקל לשתיהן."), 40, 30, 2,
+            ExerciseId.GobletSquat, new(ExerciseId.HeelRaise, 60), ExerciseId.WeightedHinge, new(ExerciseId.StepUp, 60), ExerciseId.WeightedBridge),
+        Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Full weights", "משקולות מלא"), new("Weight for the whole leg, with time to rest.", "משקל לכל הרגל, עם זמן לנוח."), 45, 30, 3,
+            ExerciseId.GobletSquat, ExerciseId.WeightedHeelRaise, ExerciseId.WeightedHinge, new(ExerciseId.SplitSquat, 60), ExerciseId.WeightedBridge),
+        Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Strong step", "מדרגה חזקה"), new("One leg at a time, almost all of it on the step.", "כל רגל לבד, כמעט הכול על המדרגה."), 45, 20, 2,
+            new(ExerciseId.StepUp, 60), new(ExerciseId.HeelRaise, 60), ExerciseId.ReverseLunge, new(ExerciseId.PelvicDrop, 60), new(ExerciseId.HeelRaiseBent, 60), new(ExerciseId.SidePlankDip, 60)),
+        Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Strong band", "גומייה חזקה"), new("The band, one-leg work and a side plank.", "הגומייה, עבודה על רגל אחת ופלאנק צד."), 45, 20, 2,
+            ExerciseId.BandSquat, ExerciseId.BandSideWalk, new(ExerciseId.SplitSquat, 60), ExerciseId.BandBridge, new(ExerciseId.HipHinge, 60), new(ExerciseId.SidePlankDip, 60)),
+        Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Rope and strength", "חבל וחיזוק"), new("Short jumps with a rope, and then strength.", "קפיצות קצרות בחבל, ואז חיזוק."), 45, 20, 2,
+            new(ExerciseId.JumpRope, 20, 40), ExerciseId.Squat, ExerciseId.HeelRaiseBoth, new(ExerciseId.SplitSquat, 60), ExerciseId.Bridge, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("First upper body", "גוף עליון להתחלה"), new("Push-ups on the wall and on the knees, and work for the back.", "שכיבות סמיכה על הקיר ועל הברכיים, ועבודה לגב."), 30, 20, 1,
+            ExerciseId.WallPushUp, ExerciseId.BirdDog, ExerciseId.KneePushUp, ExerciseId.PronePull, ExerciseId.BackExtension, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("On the way to push-ups", "בדרך לשכיבות סמיכה"), new("For those who can't do a full push-up yet.", "למי שעוד לא עושים שכיבת סמיכה מלאה."), 30, 25, 2,
+            ExerciseId.WallPushUp, ExerciseId.KneePlank, ExerciseId.KneePushUp, ExerciseId.PronePull, ExerciseId.BirdDog),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("Band for the arms", "גומייה לידיים"), new("Pulling and opening a long band, at an easy level.", "משיכה ופתיחה של גומייה ארוכה, ברמה קלה."), 30, 20, 2,
+            ExerciseId.BandPullApart, ExerciseId.WallPushUp, ExerciseId.BandCurl, ExerciseId.BandRow, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("First dumbbells", "משקולות להתחלה"), new("Light weights for the chest, the back and the arms.", "משקל קל לחזה, לגב ולידיים."), 30, 30, 2,
+            ExerciseId.DumbbellCurl, new(ExerciseId.DumbbellRow, 60), ExerciseId.FloorPress, ExerciseId.PronePull, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Quick upper body", "גוף עליון קצר"), new("Six exercises without equipment, for a day without time.", "שישה תרגילים בלי ציוד, ליום שאין בו זמן."), 30, 20, 1,
+            ExerciseId.KneePushUp, ExerciseId.PronePull, ExerciseId.PushUp, ExerciseId.BirdDog, ExerciseId.ShoulderTap, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Push-ups and back", "שכיבות סמיכה וגב"), new("Every push has work for the back after it.", "אחרי כל דחיפה יש עבודה לגב."), 30, 25, 2,
+            ExerciseId.PushUp, ExerciseId.PronePull, ExerciseId.KneePushUp, ExerciseId.BackExtension, ExerciseId.ShoulderTap, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Whole upper body with a band", "גוף עליון עם גומייה"), new("Pushing, pulling and arms with a long band.", "דחיפה, משיכה וידיים עם גומייה ארוכה."), 40, 20, 2,
+            ExerciseId.BandPress, ExerciseId.BandPullApart, ExerciseId.BandCurl, ExerciseId.BandRow, ExerciseId.KneePushUp, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Dumbbells for the upper body", "גוף עליון עם משקולות"), new("Shoulders, back, chest and arms.", "כתפיים, גב, חזה וידיים."), 40, 30, 2,
+            ExerciseId.DumbbellPress, new(ExerciseId.DumbbellRow, 60), ExerciseId.DumbbellCurl, ExerciseId.FloorPress, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Whole body with dumbbells", "כל הגוף עם משקולות"), new("Legs, back, chest and shoulders in one workout.", "רגליים, גב, חזה וכתפיים באימון אחד."), 40, 30, 2,
+            ExerciseId.GobletSquat, ExerciseId.DumbbellPress, ExerciseId.WeightedHinge, new(ExerciseId.DumbbellRow, 60), ExerciseId.FloorPress, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Strong and quick", "חזק וקצר"), new("Shoulders, chest and back without equipment.", "כתפיים, חזה וגב בלי ציוד."), 40, 20, 1,
+            new(ExerciseId.PikePushUp, 30), ExerciseId.PronePull, ExerciseId.PushUp, ExerciseId.BackExtension, ExerciseId.ShoulderTap, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Push-up challenge", "אתגר שכיבות סמיכה"), new("Four kinds of work on the hands, with the back in between.", "ארבעה סוגים של עבודה על הידיים, והגב ביניהם."), 40, 25, 2,
+            new(ExerciseId.PikePushUp, 30), ExerciseId.PronePull, ExerciseId.PushUp, ExerciseId.BackExtension, ExerciseId.ShoulderTap, ExerciseId.KneePushUp, ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Strong upper body with a band", "גומייה חזקה לגוף עליון"), new("Push-ups together with a long band.", "שכיבות סמיכה יחד עם גומייה ארוכה."), 45, 20, 2,
+            ExerciseId.BandPress, ExerciseId.BandPullApart, ExerciseId.BandCurl, ExerciseId.BandRow, ExerciseId.PushUp, new(ExerciseId.PikePushUp, 30), ExerciseId.Plank),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Full upper body with dumbbells", "גוף עליון מלא"), new("Dumbbells, and push-ups to finish.", "משקולות, ושכיבות סמיכה לסיום."), 45, 30, 2,
+            ExerciseId.DumbbellPress, new(ExerciseId.DumbbellRow, 60), ExerciseId.DumbbellCurl, ExerciseId.FloorPress, ExerciseId.PronePull, ExerciseId.PushUp, ExerciseId.Plank),
     ];
 
     /// <summary>The proposed workout of a day: those that need no equipment, in turn.</summary>

@@ -149,14 +149,27 @@ const hero = (label, workout, about, ...more) => el('section', { class: 'card he
     isTimed(workout) ? el('button', { type: 'button', class: 'main wide', onclick: () => start(workout) }, t('start')) : null,
     ...more);
 
+/** What a friend sees above the link: the name of the workout and what it takes. */
+const shared = workout => `${workout.name ?? t('defaultName')}\n${facts(workout)}`;
+
+/** Opens WhatsApp with the message ready; the person there chooses to whom. Nothing goes out before that tap. */
+const whatsappAddress = workout => 'https://wa.me/?text=' + encodeURIComponent(`${shared(workout)}\n${linkOf(writeCode(workout))}`);
+
+const whatsapp = (workout, properties = { class: 'button' }) => el('a', { href: whatsappAddress(workout), target: '_blank', rel: 'noopener noreferrer', ...properties }, icon('chat'), el('span', {}, t('whatsapp')));
+
+const shareRow = workout => el('div', { class: 'pair' },
+    whatsapp(workout),
+    el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, writeCode(workout)) }, t('send')));
+
 function readyCard(ready) {
     const workout = readyWorkout(ready);
-    return el('a', { href: '#' + writeCode(workout), class: 'card ready' },
+    return el('div', { class: 'card shareable' }, el('a', { href: '#' + writeCode(workout), class: 'ready' },
         still(workout.steps[0].exercise),
         el('span', {},
             el('strong', {}, say(ready.name)),
             el('span', { class: 'line' }, say(ready.about)),
-            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), ...needsOf(workout).map(n => t('needs-' + n))].join(' · '))));
+            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), ...needsOf(workout).map(n => t('needs-' + n))].join(' · ')))),
+        whatsapp(workout, { class: 'chat', 'aria-label': `${t('whatsapp')}: ${say(ready.name)}` }));
 }
 
 const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
@@ -177,6 +190,7 @@ function daily() {
         segments('level', t('level'), levels(), level, v => save('level', level = v)),
         hero(t('today'), workout, say(all[place].about),
             all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
+            shareRow(workout),
             orders(all[place])),
         speaker(workout),
         list(workout),
@@ -242,9 +256,8 @@ function sent(code) {
         note(),
         updates(code, workout),
         hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
-            el('div', { class: 'pair' },
-                el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, code) }, t('send')),
-                isMine ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('save'))),
+            shareRow(workout),
+            isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
         isTimed(workout) ? speaker(workout) : null,
         list(workout),
@@ -394,7 +407,7 @@ const edit = code => editor({
     minutesOf,
     // The address holds the draft, so a refresh doesn't lose it.
     onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new')),
-    send: sendLink,
+    send: sendLink, whatsapp,
 });
 
 // ---- the clock ----

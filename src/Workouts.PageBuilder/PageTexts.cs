@@ -28,6 +28,7 @@ public static class PageTexts
         ExerciseGroup.Pelvis => new("Pelvis and buttocks", "אגן וישבן"),
         ExerciseGroup.Core => new("Belly and back", "בטן וגב"),
         ExerciseGroup.Mobility => new("Mobility", "מוביליטי"),
+        ExerciseGroup.Upper => new("Upper body", "פלג גוף עליון"),
         _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
     };
 
@@ -46,6 +47,7 @@ public static class PageTexts
     {
         WorkoutGoal.Belly => new("Belly", "בטן"),
         WorkoutGoal.Run => new("Strength for running", "חיזוק לריצה"),
+        WorkoutGoal.Upper => new("Upper body", "גוף עליון"),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, null),
     };
 
@@ -81,6 +83,7 @@ public static class PageTexts
         ["needs-ball"] = new("Exercise ball", "כדור פיזיו"),
         ["needs-dumbbells"] = new("Dumbbells", "משקולות יד"),
         ["needs-loop"] = new("Loop band", "גומיית לולאה"),
+        ["needs-band"] = new("Long band", "גומייה ארוכה"),
         ["needs-rope"] = new("Jump rope", "חבל קפיצה"),
         ["stage"] = new("{0}: stop or move the drawing", "{0}: לעצור או להפעיל את הציור"),
         ["safetyShort"] = new(
@@ -140,6 +143,7 @@ public static class PageTexts
         ["update"] = new("Update the link", "לעדכן את הקישור"),
         ["updated"] = new("The link is updated. This is the one to save or send.", "הקישור עודכן. את הקישור הזה כדאי לשמור או לשלוח."),
         ["copy"] = new("Copy the link", "להעתיק את הקישור"),
+        ["whatsapp"] = new("WhatsApp", "וואטסאפ"),
         ["copied"] = new("Copied", "הועתק"),
         ["copyYourself"] = new("Copy this link:", "להעתיק את הקישור הזה:"),
         ["how"] = new("How to do it", "איך עושים"),
@@ -155,7 +159,7 @@ public static class PageTexts
         ["saveMine"] = new("Save to my workouts", "לשמור באימונים שלי"),
         ["saved"] = new("Saved in my workouts: {0}", "נשמר באימונים שלי: {0}"),
         ["notSaved"] = new("This browser didn't let the page save. Copy the link instead.", "הדפדפן לא אפשר לשמור. אפשר להעתיק את הקישור במקום."),
-        ["send"] = new("Send", "לשלוח"),
+        ["send"] = new("Share", "לשתף"),
         ["delete"] = new("Delete", "למחוק"),
         ["deleteAsk"] = new("Delete \"{0}\"? This can't be undone, but its link still works.", "למחוק את \"{0}\"? אי אפשר לבטל, אבל הקישור אליו ימשיך לעבוד."),
         ["backup"] = new("Backup, or bring in workouts", "גיבוי, או הוספת אימונים"),

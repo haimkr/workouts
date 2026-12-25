@@ -68,6 +68,7 @@ const ICONS = {
     today: '<path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/>',
     ready: '<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',
     mine: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    chat: '<path d="M5 18l-1 3 4-1.5A9 8.5 0 1 0 5 18zM8.5 12h.01M12 12h.01M15.5 12h.01"/>',
     sound: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
 };
 

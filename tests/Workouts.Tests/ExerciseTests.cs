@@ -11,7 +11,7 @@ public class ExerciseTests
         11 Clamshell, 12 PelvicDrop, 13 PelvicFloor, 14 Plank, 15 SidePlank, 16 BirdDog, 17 AnkleRock, 18 HipFlexor, 19 LegSwing, 20 CatCow,
         21 KneePlank, 22 KneeSidePlank, 23 SidePlankDip, 24 HeelTap, 25 CurlUp, 26 DeadBug, 27 LegLower, 28 HollowHold, 29 MountainClimber, 30 BackExtension,
         31 Crunch, 32 LegsUpCrunch, 33 ObliqueCrunch, 34 HeelReach, 35 Bicycle, 36 KneeTuck, 37 ReverseCrunch, 38 SingleLegLower, 39 Scissors, 40 HeelRaiseBoth,
-        41 HipHingeTwo, 42 SingleLegBridge, 43 StepUp, 44 ReverseLunge, 45 SeatedTwist, 46 GobletSquat, 47 WeightedHinge, 48 BandSideWalk, 49 ToeReach, 50 BallLegCurl, 51 BallCrunch
+        41 HipHingeTwo, 42 SingleLegBridge, 43 StepUp, 44 ReverseLunge, 45 SeatedTwist, 46 GobletSquat, 47 WeightedHinge, 48 BandSideWalk, 49 ToeReach, 50 BallLegCurl, 51 BallCrunch, 52 WeightedBridge, 53 WeightedHeelRaise, 54 WeightedTwist, 55 WeightedCrunch, 56 BandBridge, 57 BandSquat, 58 BallBridge, 59 BallPlank, 60 WallPushUp, 61 KneePushUp, 62 PushUp, 63 ShoulderTap, 64 PronePull, 65 PikePushUp, 66 BandPullApart, 67 BandRow, 68 BandPress, 69 BandCurl, 70 DumbbellRow, 71 DumbbellPress, 72 DumbbellCurl, 73 FloorPress
         """;
 
     [Fact]

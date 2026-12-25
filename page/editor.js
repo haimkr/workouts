@@ -9,7 +9,7 @@ const ROUNDS = [1, 2, 3, 4, 5, 6, 8, 10];
 
 const empty = () => ({ kind: 'c', name: null, unit: 's', amount: 30, rest: 20, rounds: 1, steps: [] });
 
-export function editor({ workout, note, care, start, keep, send, minutesOf, onChange }) {
+export function editor({ workout, note, care, start, keep, send, whatsapp, minutesOf, onChange }) {
     // In the draft a step without its own amount or rest has null, and follows the workout when that changes.
     const w = workout ?? empty();
     const draft = {
@@ -45,6 +45,7 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
         save: el('button', { type: 'button', onclick: () => keep(whole()) }, t('save')),
         send: el('button', { type: 'button', onclick: e => send(e.currentTarget, writeCode(whole())) }, t('send')),
     };
+    const chat = el('span', { class: 'only' });
 
     function changed(focus) {
         const now = whole();
@@ -53,6 +54,7 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
         buttons.start.disabled = !code || !isTimed;
         buttons.save.disabled = buttons.send.disabled = !code;
         buttons.send.textContent = t('send');
+        chat.replaceChildren(...(code ? [whatsapp(now)] : []));
         summary.textContent = now.steps.length === 0 ? t('chosenNone') : !code ? t('tooMuch') : !isTimed ? t('repetitions')
             : now.rounds === 1 ? t('roundsOne', minutesOf(now)) : t('roundsMany', now.rounds, minutesOf(now));
         chosen.replaceChildren(...draft.steps.map(row));
@@ -136,7 +138,7 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
                 field(t('rounds'), select({ id: 'rounds' }, withCurrent(ROUNDS, draft.rounds).map(r => [String(r), String(r)]), String(draft.rounds), value => { draft.rounds = Number(value); changed(); })))),
         el('section', { class: 'card' },
             el('h2', {}, t('chosen')), chosen, summary, care,
-            el('div', { class: 'buttons' }, buttons.start, buttons.save, buttons.send, el('a', { href: '#mine', class: 'button' }, t('back')))),
+            el('div', { class: 'buttons' }, buttons.start, buttons.save, buttons.send, chat, el('a', { href: '#mine', class: 'button' }, t('back')))),
         el('section', {},
             el('h2', {}, t('choose')),
             gear,

@@ -60,6 +60,28 @@ public enum ExerciseId
     ToeReach = 49,
     BallLegCurl = 50,
     BallCrunch = 51,
+    WeightedBridge = 52,
+    WeightedHeelRaise = 53,
+    WeightedTwist = 54,
+    WeightedCrunch = 55,
+    BandBridge = 56,
+    BandSquat = 57,
+    BallBridge = 58,
+    BallPlank = 59,
+    WallPushUp = 60,
+    KneePushUp = 61,
+    PushUp = 62,
+    ShoulderTap = 63,
+    PronePull = 64,
+    PikePushUp = 65,
+    BandPullApart = 66,
+    BandRow = 67,
+    BandPress = 68,
+    BandCurl = 69,
+    DumbbellRow = 70,
+    DumbbellPress = 71,
+    DumbbellCurl = 72,
+    FloorPress = 73,
 }
 
 public enum ExerciseGroup
@@ -69,6 +91,7 @@ public enum ExerciseGroup
     Pelvis,
     Core,
     Mobility,
+    Upper,
 }
 
 /// <summary>What has to be at home for an exercise. A wall, a chair and a mat don't count.</summary>
@@ -82,6 +105,8 @@ public enum Equipment
     /// <summary>A short closed band for around the legs.</summary>
     Loop,
     Rope,
+    /// <summary>A long band, open or closed, for the arms.</summary>
+    Band,
 }
 
 public enum SideRule

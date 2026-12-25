@@ -44,10 +44,11 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
 - **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
 - **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
-- **Ready workouts** (`ReadyWorkouts`): 24, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
-  - **Belly** (12): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish.
-  - **Strength for running** (12): standing first and then on the floor, so nobody gets up and lies down all the time. One of them is light movement before a run.
-  - No exercise is harder than the level of the workout. Four need equipment, one of each kind: a ball, a loop band, a step, dumbbells.
+- **Ready workouts** (`ReadyWorkouts`): 53, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
+  - **Belly** (18): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish.
+  - **Strength for running** (22): standing first and then on the floor, so nobody gets up and lies down all the time. One of them is light movement before a run.
+  - **Upper body** (13): push-ups on the wall, on the knees, in full and in a pike, and after a push usually comes work for the back. Without equipment there is little to pull with, so there it is pulls lying on the belly; a long band or dumbbells give more.
+  - No exercise is harder than the level of the workout. 27 need equipment: a ball, a loop band, a long band, a step, dumbbells or a rope.
   - The workout of the day is one of those that need nothing, in turn, for the goal and the level that were chosen.
   - The choice, the order and the times are our judgement, with the advice of an AI in the role of a coach. The page says that no professional checked them, and promises nothing about injuries or speed: what we found about that is mixed, and we read only summaries of it.
 - **A focus is only more of one kind.** Two small studies with electrodes found no exercise that works only the upper or the lower part of the belly muscle ([4 men, 1993](https://pubmed.ncbi.nlm.nih.gov/16558218/); [8 adults, 2003](https://pubmed.ncbi.nlm.nih.gov/12930172/)), and other studies differ. Six weeks of belly exercises alone didn't reduce belly fat ([24 adults, 2011](https://pubmed.ncbi.nlm.nih.gov/21804427/)). The page says both.
@@ -96,6 +97,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **Each exercise a few times in a row, or in rounds.** In a row is the default. How many times goes by the exercise (`Exercise.Sets`, two or three, our own judgement of what is usual), with the seconds of the workout; or the person chooses two or three times, for 30 or 45 seconds or a minute. One side and then the other count as two times, and no side works more than a minute at once. A short workout, of one round, stays short: each exercise once. The choice holds for all the ready workouts. The link holds the workout as it is shown. Which is better isn't known to us: the reviews we found (summaries only) show no clear difference in strength between ways of ordering the sets, and that more than one set gives more than one alone. Rounds rest a muscle while others work; in a row is simpler to follow.
 - **The voice** explains an exercise once, and gives a short reminder each time it comes back.
 - **Colours:** warm paper and white cards, teal for what is tapped, a light stage behind the figure in both themes. Orange is the working muscle, and only small marks besides it.
+- **Sharing:** WhatsApp and the phone's own share menu, on every workout, and WhatsApp on each card of the list. The WhatsApp button is an ordinary link to `wa.me` with the name, the facts and the link; the page contacts no one before it is tapped.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.
 - **When the phone is locked or another app is opened, the clock stops** and waits for a tap, because a locked phone makes no sound.
