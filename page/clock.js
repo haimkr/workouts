@@ -109,3 +109,18 @@ export function view(parts, state) {
         next: part.part === 'work' ? parts.slice(state.index + 1).find(p => p.part === 'work')?.exercise ?? null : null,
     };
 }
+
+/** The state at a place in the workout, for a clock that follows a sound instead of the time. */
+export function place(parts, ms, { status, skipped }) {
+    let left = Math.max(0, ms);
+    for (let index = 0; index < parts.length; index++) {
+        if (left < parts[index].ms) {
+            return { index, elapsed: left, seen: 0, status, skipped, isWhole: false };
+        }
+        left -= parts[index].ms;
+    }
+    return { index: parts.length - 1, elapsed: parts.at(-1).ms, seen: 0, status: 'over', skipped, isWhole: skipped === 0 };
+}
+
+/** Where a part begins, in milliseconds. */
+export const beginning = (parts, index) => parts.slice(0, index).reduce((sum, p) => sum + p.ms, 0);

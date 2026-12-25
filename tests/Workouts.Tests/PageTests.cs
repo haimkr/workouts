@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Workouts.PageBuilder;
 
@@ -8,12 +9,7 @@ public class PageTests
     [Fact]
     public void Every_word_the_page_asks_for_is_there()
     {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(root!.FullName, "Workouts.slnx")))
-        {
-            root = root.Parent;
-        }
-        var script = string.Concat(Directory.GetFiles(Path.Combine(root.FullName, "page"), "*.js").Select(File.ReadAllText));
+        var script = string.Concat(Directory.GetFiles(Path.Combine(Root, "page"), "*.js").Select(File.ReadAllText));
         var asked = Regex.Matches(script, @"\bt\('([a-zA-Z0-9]+)'\s*[,)]").Select(m => m.Groups[1].Value).ToHashSet();
         Assert.True(asked.Count > 20);
         Assert.Empty(asked.Except(PageTexts.Texts.Keys));
@@ -25,4 +21,29 @@ public class PageTests
 
     [Fact]
     public void Every_word_of_a_drawing_has_a_text() => Assert.All(Enum.GetValues<MoveWord>(), w => Assert.NotEmpty(PageTexts.Of(w).He));
+
+    /// <summary>A changed text needs a new recording: change lines.json and record the line again.</summary>
+    [Fact]
+    public void Every_recorded_line_has_its_text_and_says_the_name_of_the_exercise()
+    {
+        var lines = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(Path.Combine(Root, "tools", "voice", "lines.json")))!;
+        var texts = lines.SelectMany(l => l.Value.Keys.Select(name => $"{l.Key}/{name}")).Order(StringComparer.Ordinal);
+        Assert.Equal(texts, Page.Sounds(Path.Combine(Root, "page")).Where(s => s.Contains('/')));
+        foreach (var (name, text) in lines["he"].Where(l => int.TryParse(l.Key, out _)))
+        {
+            Assert.Equal("הבא: " + Exercises.Get((ExerciseId)int.Parse(name)).Name.He, text);
+        }
+    }
+
+    private static string Root { get; } = FindRoot();
+
+    private static string FindRoot()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root!.FullName, "Workouts.slnx")))
+        {
+            root = root.Parent;
+        }
+        return root.FullName;
+    }
 }

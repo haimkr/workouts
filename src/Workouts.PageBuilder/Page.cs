@@ -17,8 +17,19 @@ public static class Page
         {
             files.Add(Path.GetFileName(script), Read(Path.GetFileName(script)));
         }
-        var all = string.Concat(files.Select(f => f.Key + "\0" + f.Value + "\0"));
-        var version = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(all)))[..10];
+        var sounds = Sounds(source).ToDictionary(name => name, name => File.ReadAllBytes(Path.Combine(source, "sound", name + ".mp3")));
+        files.Add("sounds.js", "export default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var (name, text) in files)
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(name + "\0" + text + "\0"));
+        }
+        foreach (var name in sounds.Keys.Order(StringComparer.Ordinal))
+        {
+            hash.AppendData(sounds[name]);
+        }
+        var version = Convert.ToHexStringLower(hash.GetHashAndReset())[..10];
 
         if (Directory.Exists(output))
         {
@@ -32,10 +43,24 @@ public static class Page
         {
             File.WriteAllText(Path.Combine(folder, name), text);
         }
+        foreach (var (name, content) in sounds)
+        {
+            var file = Path.Combine(folder, "sound", name + ".mp3");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, content);
+        }
         File.WriteAllText(Path.Combine(output, "index.html"), Read("index.html").Replace("{version}", "v-" + version, StringComparison.Ordinal));
         return version;
 
         string Read(string name) => File.ReadAllText(Path.Combine(source, name)).ReplaceLineEndings("\n");
+    }
+
+    /// <summary>The recorded sounds by name, such as he/14: music, and the voice in a folder for each language.</summary>
+    public static IReadOnlyList<string> Sounds(string source)
+    {
+        var folder = Path.Combine(source, "sound");
+        return [.. Directory.GetFiles(folder, "*.mp3", SearchOption.AllDirectories)
+            .Select(f => Path.ChangeExtension(Path.GetRelativePath(folder, f), null).Replace('\\', '/')).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>All the exercises, texts and drawings, and the daily workouts as codes, so the page doesn't work them out again.</summary>

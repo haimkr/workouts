@@ -112,6 +112,12 @@ public static class PageTexts
         ["tooMuch"] = new("Too long: up to 30 exercises and 2 hours in all.", "ארוך מדי: עד 30 תרגילים ושעתיים בסך הכול."),
         ["editKeeps"] = new("A saved workout doesn't change: saving makes a new one.", "אימון שמור לא משתנה: שמירה יוצרת אימון חדש."),
         ["back"] = new("Back", "חזרה"),
+        ["speaker"] = new("Prepare a spoken workout (trial)", "להכין אימון מושמע (ניסיון)"),
+        ["speakerHelp"] = new("A voice leads, with music, also when the phone is locked. The voice and the song were made with AI.", "קול מנחה עם מוזיקה, גם כשהטלפון נעול. הקול והשיר נוצרו ב-AI."),
+        ["speakerWait"] = new("Preparing the sound...", "מכין את הקול…"),
+        ["speakerReady"] = new("Ready. You can connect a speaker, start, and lock the phone.", "מוכן. אפשר לחבר רמקול, להתחיל ולנעול את הטלפון."),
+        ["speakerStart"] = new("Start the spoken workout", "להתחיל אימון מושמע"),
+        ["speakerFailed"] = new("The sound couldn't be prepared. Try again, or start the ordinary workout.", "לא הצלחנו להכין את הקול. אפשר לנסות שוב, או להתחיל אימון רגיל."),
         ["easier"] = new("Easier:", "קל יותר:"),
         ["harder"] = new("Harder:", "קשה יותר:"),
         ["safety"] = new(

@@ -1,9 +1,10 @@
 import data from './data.js';
 import { changeExercises, readCode, tidy, writeCode } from './code.js';
-import { begin, minutes, next, timeline, view } from './clock.js';
+import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
+import { canSpeak, makeTrack } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, language, load, nameOf, save, say, setLanguage, t } from './ui.js';
 
@@ -67,7 +68,8 @@ function daily() {
                 el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
                 el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other')),
                 el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit'))),
-            el('p', { class: 'small muted' }, t('sound'))),
+            el('p', { class: 'small muted' }, t('sound')),
+            speaker(workout)),
         care(),
         mine(),
         list(workout, false));
@@ -95,7 +97,8 @@ function sent(code) {
                 el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit')),
                 parse(load('mine')).includes(code) ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('saveMine')),
                 home),
-            isTimed ? el('p', { class: 'small muted' }, t('sound')) : null),
+            isTimed ? el('p', { class: 'small muted' }, t('sound')) : null,
+            isTimed ? speaker(workout) : null),
         care(),
         list(workout, true));
 }
@@ -264,6 +267,10 @@ function send(event) {
     if (!running) {
         return;
     }
+    if (running.track) {
+        sendToTrack(event);
+        return;
+    }
     if (event === 'resume' || event === 'skip') {
         wakeSound();
     }
@@ -283,8 +290,100 @@ function send(event) {
     running.show();
 }
 
+// ---- a workout that is heard ----
+
+/** The offer of a workout for a speaker: first the sound is made, and then a second tap starts it, because a phone plays only in a tap. */
+function speaker(workout) {
+    const parts = timeline(workout, changesHalfway);
+    if (!canSpeak(workout, parts)) {
+        return null;
+    }
+    const status = el('p', { class: 'small', role: 'status' }, t('speakerHelp'));
+    const button = el('button', {
+        type: 'button', onclick: async () => {
+            button.disabled = true;
+            status.textContent = t('speakerWait');
+            try {
+                const url = URL.createObjectURL(await makeTrack(workout, parts));
+                const ready = el('button', { type: 'button', class: 'main', onclick: () => startTrack(workout, parts, url) }, t('speakerStart'));
+                button.replaceWith(ready);
+                status.textContent = t('speakerReady');
+            } catch (error) {
+                console.error(error);
+                button.disabled = false;
+                status.textContent = t('speakerFailed');
+            }
+        },
+    }, t('speaker'));
+    return el('div', { class: 'speaker' }, button, status);
+}
+
+function startTrack(workout, parts, url) {
+    const audio = new Audio(url);
+    const session = navigator.mediaSession;
+    audio.addEventListener('ended', () => { send('tick'); URL.revokeObjectURL(url); });
+    audio.addEventListener('pause', () => send('tick'));
+    audio.addEventListener('playing', () => send('tick'));
+    const handlers = { play: () => send('resume'), pause: () => send('pause'), nexttrack: () => send('skip') };
+    const listen = isOn => {
+        for (const [action, handler] of Object.entries(handlers)) {
+            try {
+                session?.setActionHandler(action, isOn ? handler : null);
+            } catch {
+                // This phone has no such button.
+            }
+        }
+    };
+    if (session && 'MediaMetadata' in window) {
+        session.metadata = new MediaMetadata({ title: workout.name ?? t('title'), artist: t('title') });
+    }
+    listen(true);
+    message = null;
+    const track = {
+        audio,
+        /** When it is finished the last words are still heard; when the person ended it, silence. */
+        leave(isFinished) {
+            listen(false);
+            if (!isFinished) {
+                audio.pause();
+                URL.revokeObjectURL(url);
+            }
+        },
+    };
+    running = { parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
+    audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
+    running.show();
+    scrollTo(0, 0);
+}
+
+function sendToTrack(event) {
+    const { audio } = running.track;
+    let { skipped } = running.state;
+    if (event === 'stop') {
+        end('ended');
+        return;
+    }
+    if (event === 'pause') {
+        audio.pause();
+    } else if (event === 'resume') {
+        audio.play().catch(() => { });
+    } else if (event === 'skip') {
+        const { index } = running.state;
+        skipped += running.parts[index].part === 'work' ? 1 : 0;
+        audio.currentTime = beginning(running.parts, index + 1) / 1000;
+    }
+    const state = place(running.parts, audio.currentTime * 1000, { status: audio.paused ? 'paused' : 'running', skipped });
+    running.state = state;
+    if (state.status === 'over') {
+        end(state.isWhole ? 'finished' : 'ended');
+        return;
+    }
+    running.show();
+}
+
 function end(text) {
     clearInterval(running.timer);
+    running.track?.leave(running.state.status === 'over');
     running = null;
     keepScreenOn(false);
     message = text ? t(text) : null;
@@ -352,6 +451,9 @@ function player(parts, workout) {
 // ---- what happens around the page ----
 
 document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running?.track) {
+        return; // the sound goes on, and the clock follows it
+    }
     if (document.hidden) {
         send('pause'); // a locked phone makes no sound, so the clock waits for a tap
     } else if (!running && new Date().toDateString() !== shownDay) {

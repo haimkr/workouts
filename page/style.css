@@ -74,3 +74,6 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .step select { width: 100%; }
 .pick { display: flex; align-items: flex-start; gap: .6rem; margin: .5rem 0; }
 .pick .card { flex: 1; min-width: 0; margin: 0; }
+
+.speaker { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.speaker p { margin: .5rem 0 0; }

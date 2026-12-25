@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { beginning, place, timeline } from '../../page/clock.js';
+import { loop, mixer, plan, RATE, wavHeader } from '../../page/track.js';
+
+const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
+const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
+const lengths = { side: 1, end: 2, ten: 1.2, starting: 1.7, 14: 1.2, '14-tip': 2.5, 15: 2.4, '15-tip': 1.2, 24: 2.7, '24-tip': 2.3 };
+const said = list => list.map(v => `${v.name}@${Math.round(v.at * 10) / 10}`);
+
+test('the voice says little: what comes next, the change of sides, and now and then a word', () => {
+    assert.deepEqual(said(plan(parts, lengths).voice), [
+        '14@0.7', '14-tip@26',                          // work 10 to 50
+        '15@50.7', 'starting@60',                       // rest 50 to 70
+        '15-tip@78', 'side@90.3', 'ten@100',            // work 70 to 110
+        '24@110.7', '24-tip@146',                       // the second rest has no countdown
+        '14@170.7', 'starting@180', 'ten@220',
+        '15@230.7', 'side@270.3',
+        '24@290.7', 'starting@300', 'ten@340',
+        'end@350.9']);
+});
+
+test('nobody speaks over somebody, also in short parts and without rests', () => {
+    for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10]]) {
+        const { voice } = plan(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), lengths);
+        assert.ok(voice.length > 0);
+        voice.slice(1).forEach((v, i) => assert.ok(v.at >= voice[i].end + 0.29, `${amount}/${rest}: ${said(voice)}`));
+    }
+});
+
+test('a sound that was not recorded is left out', () => {
+    assert.deepEqual(said(plan(parts, { side: 1 }).voice), ['side@90.3', 'side@270.3']);
+});
+
+test('the track is the same in any pieces, never too loud, and as long as the workout', () => {
+    const short = timeline({ rounds: 1, steps: [step(15, 10, 0)] }, () => true);
+    const tone = (seconds, volume) => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => volume * Math.sin(i / 9));
+    const p = plan(short, { side: 0.5, end: 0.5, 15: 0.5 });
+    const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, tone(5, 1));
+    assert.equal(total, 25 * RATE);
+    const whole = mix(0, total);
+    const pieces = [];
+    for (let from = 0; from < total; from += 77_777) {
+        pieces.push(...mix(from, 77_777));
+    }
+    assert.equal(pieces.length, total);
+    assert.ok(whole.every((x, i) => x === pieces[i]));
+    const loud = (from, to) => Math.max(...Array.from(whole.slice(from * RATE, to * RATE), Math.abs)) / 32_767;
+    assert.ok(loud(4, 6) > 0.45 && loud(4, 6) < 0.55);  // music alone
+    assert.ok(loud(0.75, 1.1) > 0.9);                  // the voice
+    assert.equal(whole.at(-1), 0);                     // it fades away
+});
+
+test('the music repeats without a jump', () => {
+    const at = loop(new Float32Array(10 * RATE).fill(0.5));
+    for (let i = 0; i < 30 * RATE; i += 97) {
+        assert.ok(Math.abs(at(i) - 0.5) < 1e-6);
+    }
+});
+
+test('a WAV header says how long it is', () => {
+    const view = new DataView(wavHeader(1000));
+    assert.deepEqual([view.byteLength, view.getUint32(4, true), view.getUint32(24, true), view.getUint32(40, true)], [44, 2036, RATE, 2000]);
+});
+
+test('a clock that follows the sound knows its place', () => {
+    const now = { status: 'running', skipped: 0 };
+    assert.deepEqual([0, 9_999, 10_000, 55_000].map(ms => { const s = place(parts, ms, now); return [s.index, s.elapsed]; }), [[0, 0], [0, 9_999], [1, 0], [2, 5_000]]);
+    assert.equal(place(parts, beginning(parts, 3), now).index, 3);
+    assert.deepEqual([place(parts, 350_000, now).status, place(parts, 350_000, now).isWhole], ['over', true]);
+    assert.equal(place(parts, 400_000, { status: 'running', skipped: 1 }).isWhole, false);
+    assert.equal(beginning(parts, parts.length), 350_000);
+});
