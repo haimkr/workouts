@@ -3,7 +3,7 @@ import list from './sounds.js';
 import { mixer, plan, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language } from './ui.js';
 
-const FOUR_BEATS = Math.round(4 * 60 / 140 * RATE); // of song.mp3
+const FOUR_BEATS = Math.round(4 * 60 / 150 * RATE); // of song.mp3, which is 105 times this long
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const file = name => new URL(`./sound/${name}.mp3`, import.meta.url);
 

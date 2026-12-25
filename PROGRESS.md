@@ -19,3 +19,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | A trial of a workout that is heard: voice, beeps and music in one sound that goes on when the phone is locked. |
 | 2026-12-25 | After listening: the voice now really explains each new exercise and counts down, the song about training is gone, and the drawing of a hold goes up once and stays. |
 | 2026-12-25 | The voice for all the belly and core exercises and the bridge, so every proposed daily workout can be heard. |
+| 2026-12-25 | A song in English behind the voice, in place of the tune without words. |
