@@ -28,8 +28,8 @@ public class WorkoutTests
             Assert.Equal(agreed.GetProperty("name").GetString(), w.Name);
             Assert.Equal(agreed.GetProperty("rounds").GetInt32(), w.Rounds);
             Assert.Equal(
-                agreed.GetProperty("steps").EnumerateArray().Select(s => $"{s.GetProperty("exercise")} {s.GetProperty("unit")}{s.GetProperty("amount")} p{s.GetProperty("rest")}"),
-                w.Steps.Select(s => $"{(int)s.Exercise} {(w.AmountOf(s).IsTime ? 's' : 'r')}{w.AmountOf(s).Value} p{w.RestOf(s)}"));
+                agreed.GetProperty("steps").EnumerateArray().Select(s => $"{s.GetProperty("exercise")} {s.GetProperty("unit")}{s.GetProperty("amount")} p{s.GetProperty("rest")} v{s.GetProperty("revision")}"),
+                w.Steps.Select(s => $"{(int)s.Exercise} {(w.AmountOf(s).IsTime ? 's' : 'r')}{w.AmountOf(s).Value} p{w.RestOf(s)} v{s.Revision}"));
             Assert.Equal(code, WorkoutCode.Write(w));
         });
     }

@@ -1,5 +1,5 @@
 import data from './data.js';
-import { readCode, tidy } from './code.js';
+import { changeExercises, readCode, tidy } from './code.js';
 import { begin, minutes, next, timeline, view } from './clock.js';
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
@@ -33,6 +33,7 @@ let rounds = oneOf(load('rounds'), ['1', '2', '3'], '1');
 let shift = 0;
 let shownDay = '';
 let message = null;
+let isUpdated = false; // the link was just changed by updates()
 let running = null; // {parts, state, timer, show}
 
 // ---- small helpers ----
@@ -129,6 +130,7 @@ function sent(code) {
     const time = isTimed ? minutes(timeline(workout, changesHalfway)) : null;
     return el('main', {},
         note(),
+        updates(code, workout),
         el('section', { class: 'card' },
             el('h2', {}, el('bdi', {}, workout.name ?? t('sent'))),
             isTimed
@@ -136,6 +138,7 @@ function sent(code) {
                 : el('p', {}, `${t('rounds')}: ${workout.rounds}. ${t('repetitions')}`),
             el('div', { class: 'buttons' },
                 isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
+                el('button', { type: 'button', onclick: copyLink }, t('copy')),
                 home),
             isTimed ? el('p', { class: 'small muted' }, t('sound')) : null),
         care(),
@@ -164,18 +167,56 @@ const list = (workout, hasAmounts) => el('section', {},
             el('summary', {}, el('strong', {}, `${i + 1}. ${say(exercise.name)}`), ' ',
                 el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
                 hasAmounts ? el('span', { class: 'muted small amount' }, amount) : null),
+            exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
             el('p', {}, say(exercise.why)),
             how(exercise),
             el('p', { class: 'small' }, el('strong', {}, t('easier')), ' ', say(exercise.makeEasier)),
             exercise.makeHarder ? el('p', { class: 'small' }, el('strong', {}, t('harder')), ' ', say(exercise.makeHarder)) : null);
-        return exercise.notRecommended ? el('div', {}, warning(exercise), more) : more;
+        return more;
     }),
     el('p', { class: 'small muted' }, t('levels')));
 
-/** For an old link with an exercise that has a better one by now. It is seen without opening anything. */
-const warning = exercise => el('p', { class: 'warning' },
-    el('strong', {}, `${say(exercise.name)}. ${t('notRecommended')}`), ' ', say(exercise.notRecommended),
-    exercise.replacedBy ? ` ${t('instead', nameOf(exercise.replacedBy))}.` : null);
+/** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */
+function updates(code, workout) {
+    const isOld = step => data.exercises[step.exercise].revision > step.revision;
+    const old = [...new Set(workout.steps.filter(isOld).map(s => s.exercise))];
+    if (old.length === 0) {
+        return null;
+    }
+    const chosen = new Map(old.map(number => [number, data.exercises[number].replacedBy ?? number]));
+    const choice = (number, other, text) => el('label', { class: 'choice' },
+        el('input', { type: 'radio', name: `update-${number}`, checked: chosen.get(number) === other, onchange: () => chosen.set(number, other) }), ' ', text);
+    const update = () => {
+        isUpdated = true;
+        // The new code has the revisions of today, so this is asked again only when an exercise changes again.
+        location.hash = changeExercises(code, step => {
+            const exercise = isOld(step) ? chosen.get(step.exercise) : step.exercise;
+            return isOld(step) ? { exercise, revision: data.exercises[exercise].revision } : step;
+        });
+    };
+    return el('section', { class: 'card warning' },
+        el('h2', {}, t('oldLink')),
+        el('p', {}, t('oldLinkHelp')),
+        ...old.map(number => {
+            const { name, changed, notRecommended, replacedBy } = data.exercises[number];
+            return el('fieldset', {},
+                el('legend', {}, say(name)),
+                el('p', {}, el('strong', {}, t(notRecommended ? 'notRecommended' : 'changed')), ' ', say(notRecommended ?? changed)),
+                replacedBy ? choice(number, replacedBy, t('replace', nameOf(replacedBy))) : null,
+                choice(number, number, t('keep')));
+        }),
+        el('button', { type: 'button', class: 'main', onclick: update }, t('update')));
+}
+
+async function copyLink(e) {
+    const button = e.currentTarget;
+    try {
+        await navigator.clipboard.writeText(location.href);
+        button.textContent = t('copied');
+    } catch {
+        prompt(t('copyYourself'), location.href);
+    }
+}
 
 const how = exercise => el('div', {}, el('ol', {}, ...exercise.how.map(line => el('li', {}, say(line)))), el('p', {}, say(exercise.watch)));
 
@@ -300,7 +341,8 @@ addEventListener('hashchange', () => {
         end(null);
         return;
     }
-    message = null;
+    message = isUpdated ? t('updated') : null;
+    isUpdated = false;
     show();
 });
 

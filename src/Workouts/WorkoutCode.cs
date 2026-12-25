@@ -25,13 +25,13 @@ public sealed record ReadCode(CodeStatus Status, Workout? Workout = null, int Un
 /// </summary>
 public static partial class WorkoutCode
 {
-    public const int MaxLength = 600, MaxSteps = 30, MinSeconds = 5, MaxSeconds = 1800, MaxRepetitions = 200, MaxRest = 600, MaxRounds = 20, MaxNameLength = 40;
+    public const int MaxLength = 700, MaxSteps = 30, MinSeconds = 5, MaxSeconds = 1800, MaxRepetitions = 200, MaxRest = 600, MaxRounds = 20, MaxNameLength = 40;
 
     /// <summary>All the timed work and rest. Repetitions have no known time and count as 0.</summary>
     public const int MaxTotalSeconds = 7200;
 
     private const string Number = "(?:0|[1-9][0-9]{0,3})";
-    private const string Step = Number + "(?:[sr]" + Number + ")?(?:p" + Number + ")?";
+    private const string Step = Number + "(?:[sr]" + Number + ")?(?:p" + Number + ")?(?:v" + Number + ")?";
 
     [GeneratedRegex(@"\A([1-9][0-9]{0,2})\.", RegexOptions.CultureInvariant)]
     private static partial Regex Version();
@@ -39,7 +39,7 @@ public static partial class WorkoutCode
     [GeneratedRegex(@"\A1\.([a-z])\.([sr])(" + Number + ")p(" + Number + @")\.(" + Number + @")\.(?:n([A-Za-z0-9_-]{1,160})\.)?(" + Step + "(?:-" + Step + @")*)\.z\z", RegexOptions.CultureInvariant)]
     private static partial Regex Whole();
 
-    [GeneratedRegex(@"\A(" + Number + ")(?:([sr])(" + Number + "))?(?:p(" + Number + @"))?\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A(" + Number + ")(?:([sr])(" + Number + "))?(?:p(" + Number + "))?(?:v(" + Number + @"))?\z", RegexOptions.CultureInvariant)]
     private static partial Regex OneStep();
 
     public static ReadCode Read(string? code)
@@ -66,7 +66,12 @@ public static partial class WorkoutCode
         foreach (var part in whole.Groups[7].Value.Split('-'))
         {
             var step = OneStep().Match(part);
-            steps.Add(new WorkoutStep((ExerciseId)Int(step.Groups[1]), step.Groups[2].Success ? ReadAmount(step.Groups[2], step.Groups[3]) : null, step.Groups[4].Success ? Int(step.Groups[4]) : null));
+            steps.Add(new WorkoutStep((ExerciseId)Int(step.Groups[1]), step.Groups[2].Success ? ReadAmount(step.Groups[2], step.Groups[3]) : null, step.Groups[4].Success ? Int(step.Groups[4]) : null,
+                step.Groups[5].Success ? Int(step.Groups[5]) : 0));
+            if (step.Groups[5].Value == "0")
+            {
+                return bad; // 0 is written by leaving it out
+            }
         }
         var workout = new Workout(whole.Groups[1].Value[0], ReadAmount(whole.Groups[2], whole.Groups[3]), Int(whole.Groups[4]), Int(whole.Groups[5]), steps, name);
         if (Problem(workout) is not null || steps.Any(s => s.Amount == workout.Amount || s.Rest == workout.Rest))
@@ -96,7 +101,7 @@ public static partial class WorkoutCode
             s.Append('n').Append(Base64Url.EncodeToString(Encoding.UTF8.GetBytes(name))).Append('.');
         }
         s.AppendJoin('-', workout.Steps.Select(step => string.Create(CultureInfo.InvariantCulture,
-            $"{(int)step.Exercise}{(step.Amount is { } a && a != workout.Amount ? Of(a) : "")}{(step.Rest is { } r && r != workout.Rest ? $"p{r}" : "")}")));
+            $"{(int)step.Exercise}{(step.Amount is { } a && a != workout.Amount ? Of(a) : "")}{(step.Rest is { } r && r != workout.Rest ? $"p{r}" : "")}{(step.Revision > 0 ? $"v{step.Revision}" : "")}")));
         return s.Append(".z").ToString();
     }
 
@@ -115,6 +120,7 @@ public static partial class WorkoutCode
         if (w.Rounds is < 1 or > MaxRounds) return $"1 to {MaxRounds} rounds.";
         if (w.Steps.Count is < 1 or > MaxSteps) return $"1 to {MaxSteps} steps.";
         if (w.Steps.Any(s => (int)s.Exercise is < 1 or > 9999)) return "An exercise number is 1 to 9999.";
+        if (w.Steps.Any(s => s.Revision is < 0 or > Exercise.MaxRevision)) return $"A revision is 0 to {Exercise.MaxRevision}.";
         if (w.Steps.Select(w.AmountOf).Append(w.Amount).Any(a => a.IsTime ? a.Value is < MinSeconds or > MaxSeconds : a.Value is < 1 or > MaxRepetitions)) return "An amount is outside the limits.";
         if (w.Steps.Select(w.RestOf).Append(w.Rest).Any(r => r is < 0 or > MaxRest)) return $"A rest is 0 to {MaxRest} seconds.";
         return w.Rounds * w.Steps.Sum(s => (w.AmountOf(s) is { IsTime: true } a ? a.Value : 0) + w.RestOf(s)) > MaxTotalSeconds ? "The workout is too long." : null;

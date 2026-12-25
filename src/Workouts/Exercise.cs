@@ -74,7 +74,16 @@ public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, Sid
     public bool IsTime { get; init; }
     /// <summary>Held without moving, so a drawing that goes up and down would mislead while the clock runs.</summary>
     public bool IsHeld { get; init; }
-    /// <summary>Why it isn't recommended any more; null for all the others. It is not proposed, but links that have it still work and show this.</summary>
+    public const int MaxRevision = 99;
+
+    /// <summary>
+    /// Goes up by one when a person with an old link should know of a change: the exercise changed in a way that matters, or
+    /// isn't recommended any more. A link keeps the revision its maker saw, so only what is newer than that is shown.
+    /// </summary>
+    public int Revision { get; init; }
+    /// <summary>What changed in the last revision.</summary>
+    public Text? Changed { get; init; }
+    /// <summary>Why it isn't recommended any more; null for all the others. It is not proposed, but links that have it still work.</summary>
     public Text? NotRecommended { get; init; }
     /// <summary>The newer exercise to do instead of one that isn't recommended.</summary>
     public ExerciseId? ReplacedBy { get; init; }

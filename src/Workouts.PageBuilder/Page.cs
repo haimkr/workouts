@@ -44,7 +44,7 @@ public static class Page
         Daily = Enum.GetValues<WorkoutLevel>().ToDictionary(l => (int)l, l => Enumerable.Range(0, DailyCore.CycleDays).Select(i => WorkoutCode.Write(DailyCore.At(i, l)))),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
-            e.Level, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, e.Name, e.Why, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),
+            e.Level, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, e.Name, e.Why, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),
         }),
         Moves = Enum.GetValues<MoveWord>().ToDictionary(w => w.ToString(), PageTexts.Of),
         PageTexts.Texts,

@@ -9,7 +9,8 @@ public readonly record struct Amount(int Value, bool IsTime)
 
 /// <summary>One exercise of a workout. Without its own amount or rest it has those of the workout.</summary>
 /// <param name="Rest">Seconds of rest after it.</param>
-public sealed record WorkoutStep(ExerciseId Exercise, Amount? Amount = null, int? Rest = null);
+/// <param name="Revision">The <see cref="Workouts.Exercise.Revision"/> that the maker of the workout saw.</param>
+public sealed record WorkoutStep(ExerciseId Exercise, Amount? Amount = null, int? Rest = null, int Revision = 0);
 
 /// <param name="Kind">One letter, a label only. One that a page doesn't know is shown as a plain workout.</param>
 /// <param name="Rest">Seconds after every step but the very last of the workout; so the last step's rest is the one between rounds.</param>

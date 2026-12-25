@@ -26,7 +26,7 @@ public class ExerciseTests
         foreach (var e in Exercises.All)
         {
             Assert.InRange(e.How.Count, 3, 5);
-            Text?[] texts = [e.Name, e.Why, e.Watch, e.MakeEasier, e.MakeHarder, e.NotRecommended, .. e.How];
+            Text?[] texts = [e.Name, e.Why, e.Watch, e.MakeEasier, e.MakeHarder, e.Changed, e.NotRecommended, .. e.How];
             foreach (var text in texts.OfType<Text>())
             {
                 Assert.True(text.En.Any(char.IsAsciiLetter) && !text.En.Any(IsHebrew), $"{e.Id}: {text.En}");
@@ -52,6 +52,8 @@ public class ExerciseTests
     [Fact]
     public void A_replacement_is_a_recommended_exercise_and_only_for_one_that_is_not() => Assert.All(Exercises.All, e =>
     {
+        Assert.InRange(e.Revision, 0, Exercise.MaxRevision);
+        Assert.True(e.Revision > 0 == (e.Changed is not null || e.NotRecommended is not null), $"{e.Id}: a revision and its reason come together");
         Assert.True(e.ReplacedBy is null || e.NotRecommended is not null, $"{e.Id}: replaced without a reason");
         Assert.True(e.ReplacedBy is not { } r || (r != e.Id && Exercises.Get(r).NotRecommended is null), $"{e.Id}: replacement");
         Assert.True(new[] { e.Easier, e.Harder }.OfType<ExerciseId>().All(n => Exercises.Get(n).NotRecommended is null), $"{e.Id}: leads to one that isn't recommended");

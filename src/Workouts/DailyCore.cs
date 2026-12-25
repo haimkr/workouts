@@ -38,7 +38,7 @@ public static class DailyCore
             _ => (45, 15),
         };
         ExerciseId[] exercises = [moving[first], Of(Holds), Of(Back), Of(SidesOfBelly), moving[second]];
-        return new Workout(Workout.Core, Amount.Seconds(work), rest, rounds, [.. exercises.Select(e => new WorkoutStep(e))]);
+        return new Workout(Workout.Core, Amount.Seconds(work), rest, rounds, [.. exercises.Select(e => new WorkoutStep(e, Revision: Exercises.Get(e).Revision))]);
 
         ExerciseId Of(ExerciseId[] kind)
         {

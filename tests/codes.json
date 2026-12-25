@@ -12,25 +12,29 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 12,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 7,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 21,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     }
    ]
   }
@@ -48,25 +52,29 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 12,
      "unit": "r",
      "amount": 10,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 7,
      "unit": "s",
      "amount": 60,
-     "rest": 30
+     "rest": 30,
+     "revision": 0
     },
     {
      "exercise": 21,
      "unit": "s",
      "amount": 40,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -84,13 +92,15 @@
      "exercise": 6,
      "unit": "r",
      "amount": 10,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 6,
      "unit": "r",
      "amount": 10,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -108,13 +118,15 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     },
     {
      "exercise": 12,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     }
    ]
   }
@@ -132,7 +144,8 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     }
    ]
   }
@@ -150,7 +163,8 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
     }
    ]
   }
@@ -168,7 +182,8 @@
      "exercise": 1,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -186,7 +201,8 @@
      "exercise": 30,
      "unit": "r",
      "amount": 200,
-     "rest": 600
+     "rest": 600,
+     "revision": 0
     }
    ]
   }
@@ -204,7 +220,8 @@
      "exercise": 14,
      "unit": "s",
      "amount": 1800,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -222,7 +239,8 @@
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -240,181 +258,211 @@
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     },
     {
      "exercise": 14,
      "unit": "s",
      "amount": 5,
-     "rest": 0
+     "rest": 0,
+     "revision": 0
     }
    ]
   }
@@ -432,7 +480,41 @@
      "exercise": 5,
      "unit": "s",
      "amount": 40,
-     "rest": 20
+     "rest": 20,
+     "revision": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "revisions",
+  "code": "1.c.s40p20.3.5v1-12s50p30v99-7.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 3,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20,
+     "revision": 1
+    },
+    {
+     "exercise": 12,
+     "unit": "s",
+     "amount": 50,
+     "rest": 30,
+     "revision": 99
+    },
+    {
+     "exercise": 7,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20,
+     "revision": 0
     }
    ]
   }
@@ -737,6 +819,31 @@
  {
   "note": "encoded name too long",
   "code": "1.c.s40p20.3.naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "revision 0 is left out",
+  "code": "1.c.s40p20.3.5v0.z",
+  "result": "bad"
+ },
+ {
+  "note": "leading zero in a revision",
+  "code": "1.c.s40p20.3.5v01.z",
+  "result": "bad"
+ },
+ {
+  "note": "revision too high",
+  "code": "1.c.s40p20.3.5v100.z",
+  "result": "bad"
+ },
+ {
+  "note": "wrong order",
+  "code": "1.c.s40p20.3.5v1p30.z",
+  "result": "bad"
+ },
+ {
+  "note": "no revision",
+  "code": "1.c.s40p20.3.5v.z",
   "result": "bad"
  }
 ]

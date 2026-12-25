@@ -21,7 +21,11 @@ p { margin: .5rem 0; }
 .muted { color: var(--muted); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; margin: .75rem 0; }
 .message { background: var(--work); border-radius: 12px; padding: .85rem 1rem; font-weight: 700; }
-.warning { background: var(--side2); border-radius: 12px; padding: .75rem 1rem; }
+.warning { background: var(--side2); }
+fieldset { border: 0; border-top: 1px solid currentColor; margin: .75rem 0; padding: .5rem 0 0; }
+legend { font-weight: 700; padding: 0 .4rem 0 0; }
+.choice { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.choice input { width: 1.4rem; height: 1.4rem; }
 .choices, .buttons { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 button, select, .button { font: inherit; min-height: 3rem; padding: .4rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; }
 select { padding-inline: .6rem; }

@@ -2,9 +2,9 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 of [DESIGN.md](DESIGN.md) §10 are built: the library (29 exercises), the code of a workout, and the first page. Nothing is public.
+- **Where it stands:** steps 1 to 3 of [DESIGN.md](DESIGN.md) §10 are built: the library (29 exercises), the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
-- **Next:** my approval of the name and of making the repository public (after the full scan), or step 4 first.
+- **Next:** try the page on real phones, then step 4: making and editing workouts on the page.
 - **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
 | Date | What |
@@ -12,3 +12,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | Repository created (private), with the plan, the working rules and the scans. |
 | 2026-12-25 | The plan was reviewed by several advisors and corrected. Library, code and first page built and tested. |
 | 2026-12-25 | Before the first push: files and history read again for anything revealing, licences of others checked, and where the content comes from and the responsibility notice added to the page and the README. |
+| 2026-12-25 | Exercises got a revision, and an old link can be updated. Approved and made public, without a license for now. |

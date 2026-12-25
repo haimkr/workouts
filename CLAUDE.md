@@ -14,13 +14,14 @@ A library of exercises and a static page for the phone where a workout is one sh
 - Hebrew and English together: a text in one language only is not finished.
 - Claims about health need a source; say what isn't known. No personal advice.
 
-## This repository will be public
-- It is private now. **Never make it public, and never turn on GitHub Pages, without my explicit approval.**
-- Assume that everything in it, the history too, will be read by anyone: no names, email addresses, local paths, health data, keys, or details of anyone's own training. The same for commit messages.
+## This repository is public
+- I approved making it public, with GitHub Pages at https://haimkr.github.io/workouts/, on 2026-12-25. A push to `main` publishes the page. **The name of the repository doesn't change:** it is in every link that was sent.
+- On in GitHub: secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and CodeQL (C#, JavaScript and the workflows). Version updates are in `.github/dependabot.yml`.
+- Everything in it, the history too, can be read by anyone: no names, email addresses, local paths, health data, keys, or details of anyone's own training. The same for commit messages.
 - Commits use `haimkr` and `78929282+haimkr@users.noreply.github.com`. Check `git config user.name` and `user.email` before the first commit.
 - Every commit runs `.githooks/pre-commit` (once in each clone: `git config core.hooksPath .githooks`). Never use `--no-verify`; fix the content.
 - Before every push: `sh tools/privacy-scan.sh --history` and `gitleaks git`. A finding means stop and tell me.
-- The list of my private terms is not in the repository. A clone without it checks only the general rules, so the full scan on my PC is needed before the repository becomes public.
+- The list of my private terms is not in the repository. A clone without it checks only the general rules, so the full scan on my PC is needed before a push from elsewhere is merged.
 - Force-push, rewriting history and deleting repositories: ask first.
 
 ## Running and testing

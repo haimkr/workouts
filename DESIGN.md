@@ -2,7 +2,7 @@
 
 A library of exercises with moving drawings, and a page for the phone where a workout is one short link. No account, no server.
 
-- **Status:** steps 1 to 3 of §10 are built and nothing is public. See [PROGRESS.md](PROGRESS.md).
+- **Status:** steps 1 to 3 of §10 are built and the page is at https://haimkr.github.io/workouts/. See [PROGRESS.md](PROGRESS.md).
 - **"The private program"** below is a separate program of mine that already has these exercises and will use this library.
 
 ## 1. What I want
@@ -59,8 +59,9 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - A name is optional, between the rounds and the exercises: `n` and the name in base64url, so the link has only plain characters.
 - **The end mark:** a link that was cut on the way is broken, and doesn't open another workout.
 - **One way to write each workout.** Everything else is refused: a leading zero, an amount that repeats the default, other digits. The page takes away only what a message adds around a code (spaces, a full stop, direction marks).
-- **Limits:** 600 characters, 30 steps, 5 to 1800 seconds, 200 repetitions, 600 seconds of rest, 20 rounds, 2 hours in all. A name is up to 40 characters: plain Latin, Hebrew letters and a few marks, with no hidden or direction characters.
-- **Every exercise has a fixed public number,** the value in the C# enum. It never changes and is never given to another exercise. A published exercise is never deleted. Its texts, level, usual amounts and drawing may be corrected. It may also be marked as not recommended, with the reason and a newer exercise to do instead: it isn't proposed any more, and an old link with it still works and shows this before the start. A link keeps the amounts it was sent with. A different exercise gets a new number. The names in the enum don't change either, because programs store them.
+- **Limits:** 700 characters, 30 steps, 5 to 1800 seconds, 200 repetitions, 600 seconds of rest, 20 rounds, 2 hours in all. A name is up to 40 characters: plain Latin, Hebrew letters and a few marks, with no hidden or direction characters.
+- **Every exercise has a fixed public number,** the value in the C# enum. It never changes and is never given to another exercise. A published exercise is never deleted. Its texts, level, usual amounts and drawing may be corrected. It may also be marked as not recommended, with the reason and a newer exercise to do instead: it isn't proposed any more, and an old link with it still works. A link keeps the amounts it was sent with. A different exercise gets a new number. The names in the enum don't change either, because programs store them.
+- **An old link says what changed.** Each exercise has a revision, a number that goes up when a person with an old link should know: it changed in a way that matters, or isn't recommended any more. A step keeps the revision its maker saw (`14v2`; without it, 0). When there is a newer one, the page says so before the start, and for each exercise offers to replace it or to keep it, and makes an updated link. A kept exercise isn't asked about again until it changes again; that it isn't recommended is still written in its details.
 - **A later version of the code** or an unknown exercise says so and asks to refresh the page.
 - **After the `#`:** a browser doesn't send that part to the server.
 - **The address is as permanent as the code:** changing the name of the repository would break every link that was sent. So the name is final before the page is public.
@@ -101,15 +102,14 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - The library, the page builder, the page, the collection and their tests. Not the private program's other code, health data, names, email addresses or local paths.
 - **A clean start:** a new repository without the private program's history. Texts and comments that mention that program's design or anyone's own training are rewritten first.
 - **Other people's work:** nothing of others is in the page or the library. A new package, font, picture or text needs its licence checked and written in the README.
-- **Private first:** the repository is private until the first page works and everything has been scanned, because what was public once can't be taken back.
+- **Private first:** the repository was private until the first page worked and everything was scanned, because what was public once can't be taken back. I approved making it public on 2026-12-25.
 - Its own privacy scan and `gitleaks` before every commit and push, and GitHub's free security services on.
-- Making the repository public is a step I approve separately.
 
 ## 10. Order of building (proposed)
 
 1. **The library** (built): copy the exercises, texts and drawings out of the private program, cleaned, with fixed numbers. Done on my PC, because only it has that program. The program itself isn't touched yet.
 2. **Workout and code** (built): the model, reading and writing the code, limits, example codes for tests.
-3. **Page, first version** (built, not public): the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
+3. **Page, first version** (built): the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
 4. **Making and keeping workouts** on the page, with sending and backup, the home screen, and use without a connection. An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
 5. **The private program:** use the library as a submodule instead of its own copy (saved picks and ticks stay), then make, keep and bring in workouts, with a link, a QR code and the button in the email.
 6. **The collection,** then more exercises and kinds.
@@ -118,8 +118,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 | # | Question | Proposed |
 | --- | --- | --- |
-| W1 | A license for the public repository? | None at first; decide before friends add code |
-| W2 | Name and address of the page | `workouts`. Final before the page is public (§5) |
+| W1 | A license for the public repository? | Decided: none for now. Decide before accepting code from others, or when someone asks to use it |
+| W2 | Name and address of the page | `workouts`. Final (§5) |
 | W3 | By repetitions in the first version, or only by time? | The code allows both. The first page shows a workout with repetitions as a list, without the clock |
 | W4 | Which kinds come after core? | Strength for runners, mobility, warm-up: the exercises exist |
 | W5 | Ticks back to the private program? | Not at first |

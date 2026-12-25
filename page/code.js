@@ -1,13 +1,13 @@
 // Reads the code of a workout in a link (DESIGN.md §5). The C# side is src/Workouts/WorkoutCode.cs, and tests/codes.json
 // holds both to the same answers: a change here needs the same change there.
-const MAX = { length: 600, steps: 30, seconds: 1800, repetitions: 200, rest: 600, rounds: 20, name: 40, total: 7200 };
+const MAX = { length: 700, steps: 30, seconds: 1800, repetitions: 200, rest: 600, rounds: 20, name: 40, revision: 99, total: 7200 };
 const MIN_SECONDS = 5;
 
 const NUMBER = '(?:0|[1-9][0-9]{0,3})';
-const STEP = `${NUMBER}(?:[sr]${NUMBER})?(?:p${NUMBER})?`;
+const STEP = `${NUMBER}(?:[sr]${NUMBER})?(?:p${NUMBER})?(?:v${NUMBER})?`;
 const VERSION = /^([1-9][0-9]{0,2})\./;
 const WHOLE = new RegExp(`^1\\.([a-z])\\.([sr])(${NUMBER})p(${NUMBER})\\.(${NUMBER})\\.(?:n([A-Za-z0-9_-]{1,160})\\.)?(${STEP}(?:-${STEP})*)\\.z$`);
-const ONE_STEP = new RegExp(`^(${NUMBER})(?:([sr])(${NUMBER}))?(?:p(${NUMBER}))?$`);
+const ONE_STEP = new RegExp(`^(${NUMBER})(?:([sr])(${NUMBER}))?(?:p(${NUMBER}))?(?:v(${NUMBER}))?$`);
 const NAME = /^(?! )(?!.* {2})[ -~\u05D0-\u05EA\u05F3\u05F4\u05BE\u2013]+(?<! )$/;
 
 /** Takes away what a message or a mail program may have added around a code. */
@@ -38,10 +38,10 @@ export function readCode(code, isKnown) {
     }
     const steps = [];
     for (const part of stepsText.split('-')) {
-        const [, exercise, ownUnit, ownAmount, ownRest] = ONE_STEP.exec(part);
-        const step = { exercise: Number(exercise), unit: ownUnit ?? unit, amount: Number(ownAmount ?? amount), rest: Number(ownRest ?? rest) };
+        const [, exercise, ownUnit, ownAmount, ownRest, ownRevision] = ONE_STEP.exec(part);
+        const step = { exercise: Number(exercise), unit: ownUnit ?? unit, amount: Number(ownAmount ?? amount), rest: Number(ownRest ?? rest), revision: Number(ownRevision ?? 0) };
         const repeats = (ownUnit === unit && step.amount === amount) || (ownRest !== undefined && step.rest === rest);
-        if (step.exercise < 1 || !isAmount(step.unit, step.amount) || step.rest > MAX.rest || repeats) {
+        if (step.exercise < 1 || !isAmount(step.unit, step.amount) || step.rest > MAX.rest || repeats || ownRevision === '0' || step.revision > MAX.revision) {
             return { result: 'bad' };
         }
         steps.push(step);
@@ -52,6 +52,21 @@ export function readCode(code, isKnown) {
     }
     const unknown = steps.findIndex(s => !isKnown(s.exercise));
     return unknown >= 0 ? { result: 'unknown', at: unknown + 1 } : { result: 'ok', workout: { kind, name, rounds, steps } };
+}
+
+/**
+ * The same workout with other exercises in some places. The amounts, the rests and the name stay.
+ * @param {string} code a code that was read as ok
+ * @param {(step: {exercise: number, revision: number}) => {exercise: number, revision: number}} change
+ */
+export function changeExercises(code, change) {
+    const fields = code.split('.');
+    fields[fields.length - 2] = fields.at(-2).split('-').map(part => {
+        const [, exercise, unit, amount, rest, revision] = ONE_STEP.exec(part);
+        const now = change({ exercise: Number(exercise), revision: Number(revision ?? 0) });
+        return `${now.exercise}${unit ? unit + amount : ''}${rest ? 'p' + rest : ''}${now.revision > 0 ? 'v' + now.revision : ''}`;
+    }).join('-');
+    return fields.join('.');
 }
 
 const isAmount = (unit, amount) => unit === 's' ? amount >= MIN_SECONDS && amount <= MAX.seconds : amount >= 1 && amount <= MAX.repetitions;
