@@ -29,3 +29,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | 11 exercises with a balance disc, a chair or a step, and 9 ready workouts with them. |
 | 2026-12-25 | Release, a new goal: rolling on a roller and on a tennis ball, stretches and mobility, 10 exercises and 7 ready workouts. |
 | 2026-12-25 | The voice says how long each exercise is, "ten seconds more" in every one (it was every second one), and "done" at its end. |
+| 2026-12-25 | Three new songs, and all four in turn in one workout. The voice opens with the kind and the name of the workout and when it starts. |

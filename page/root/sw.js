@@ -27,14 +27,15 @@ self.addEventListener('fetch', event => {
         // The newest page when there is a connection.
         event.respondWith(fetch(request.url, { cache: 'no-cache' }).catch(async () => await caches.match('./') ?? Response.error()));
     } else if (request.url.includes(`/${VERSION}/`)) {
-        event.respondWith(kept(request, CACHE));
+        event.respondWith(kept(event, CACHE));
     } else if (request.url.includes(`/${SOUNDS}/`)) {
-        event.respondWith(kept(request, SOUND_CACHE));
+        event.respondWith(kept(event, SOUND_CACHE));
     }
 });
 
 /** Files in these folders never change. A sound is kept from its first use. */
-async function kept(request, name) {
+async function kept(event, name) {
+    const { request } = event;
     const cache = await caches.open(name);
     const found = await cache.match(request);
     if (found) {
@@ -42,7 +43,7 @@ async function kept(request, name) {
     }
     const response = await fetch(request);
     if (response.status === 200) {
-        await cache.put(request, response.clone()).catch(() => { }); // no room: it still plays
+        event.waitUntil(cache.put(request, response.clone()).catch(() => { })); // the page doesn't wait for it, and with no room it still plays
     }
     return response;
 }

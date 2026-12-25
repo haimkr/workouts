@@ -12,6 +12,7 @@ const NAME_AT = 0.7; // after the beep
 const DONE_AT = 0.4;
 const GAP = 0.6;
 const COUNTDOWN = 10;
+const OPENINGS = [30, 40, 50]; // "in 30 seconds": the shortest in which the first explanation fits
 
 /** Which recording says how long this exercise is: "for 40 seconds", or "30 seconds on each side". */
 const lengthOf = part => part.sideAt === null ? `for-${part.ms / 1000}` : `each-${Math.floor(part.sideAt / 1000)}`;
@@ -21,9 +22,10 @@ const nameAt = (part, lengths) => part.part !== 'ready' && lengths.done !== unde
 
 /**
  * The same workout with time for the voice: before an exercise that comes for the first time, the rest is as long
- * as its explanation and ten more seconds to get ready. Every other rest stays as it was.
+ * as its explanation and ten more seconds to get ready. Every other rest stays as it was. The very beginning also has time to say
+ * which workout it is and when it starts: `opensBefore` is that number of seconds.
  * @param {object[]} parts from timeline()
- * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, done, for-40, each-30, 14, 14-how, 14-tip
+ * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, done, opening, in-30, for-40, each-30, 14, 14-how, 14-tip
  */
 export function withTimeToExplain(parts, lengths) {
     const known = new Set();
@@ -35,8 +37,13 @@ export function withTimeToExplain(parts, lengths) {
         }
         const work = part.part === 'work' ? part : parts[i + 1];
         const before = part.part === 'work' && i > 0 ? { part: 'rest' } : part;
-        const needed = 1000 * Math.ceil(nameAt(before, lengths) + (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP
-            + (lengths[lengthOf(work)] === undefined ? 0 : lengths[lengthOf(work)] + GAP) + COUNTDOWN);
+        const said = (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP
+            + (lengths[lengthOf(work)] === undefined ? 0 : lengths[lengthOf(work)] + GAP) + COUNTDOWN;
+        const opensBefore = i === 0 && lengths.opening !== undefined ? OPENINGS.find(n => lengths[`in-${n}`] + GAP + said <= n) : undefined;
+        if (opensBefore) {
+            return [{ ...part, ms: 1000 * (Math.ceil(NAME_AT + lengths.opening + GAP) + opensBefore), opensBefore }];
+        }
+        const needed = 1000 * Math.ceil(nameAt(before, lengths) + said - 1e-6);
         return part.part === 'work'
             ? [{ ...part, part: i === 0 ? 'ready' : 'rest', ms: needed, sideAt: null }, part] // there was no rest here
             : [{ ...part, ms: Math.max(part.ms, needed) }];
@@ -44,7 +51,7 @@ export function withTimeToExplain(parts, lengths) {
 }
 
 /**
- * What is heard and when, in seconds. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
+ * What is heard and when, in seconds. First which workout it is, and when it starts. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
  * ten seconds". In it: "half a minute more", "ten seconds more", the change of sides, and a short reminder whenever the exercise comes back.
  * After it: "done". What would fall on something more important is left out.
  * @param {object[]} parts from withTimeToExplain()
@@ -99,7 +106,12 @@ export function plan(parts, lengths) {
             if (part.part === 'rest') {
                 say('done', start + DONE_AT, 1);
             }
-            const named = start + nameAt(part, lengths);
+            let named = start + nameAt(part, lengths);
+            if (part.opensBefore) {
+                say('opening', named, 1);
+                say(`in-${part.opensBefore}`, end - part.opensBefore, 1);
+                named = end - part.opensBefore + lengths[`in-${part.opensBefore}`] + GAP;
+            }
             say(nameOf(i), named, 1);
             let lengthAt = named + (lengths[nameOf(i)] ?? 0) + GAP;
             if (!explained.has(exercise)) {
@@ -131,19 +143,35 @@ export function plan(parts, lengths) {
     return { beeps, voice: voice.sort((a, b) => a.at - b.at), seconds: start + TAIL };
 }
 
-/** The music again and again: its end melts into its beginning, for so many samples. A whole number of beats keeps the rhythm. */
-export function loop(music, melt = 2 * RATE) {
-    const fade = Math.min(melt, Math.floor(music.length / 4));
-    const length = music.length - fade;
+/**
+ * The songs one after the other, and then from the first again: the end of each melts into the beginning of the next.
+ * One song alone repeats itself, and a melt of whole beats keeps its rhythm.
+ * @param {{samples: Float32Array, melt: number}[]} songs
+ */
+export function playlist(songs) {
+    const all = songs.map(({ samples, melt }) => {
+        const fade = Math.min(melt, Math.floor(samples.length / 4));
+        return { samples, fade, length: samples.length - fade };
+    });
+    let start = 0;
+    let n = 0;
     return i => {
-        const at = i % length;
-        return i >= length && at < fade ? music[length + at] * (1 - at / fade) + music[at] * (at / fade) : music[at];
+        if (i < start) {
+            start = n = 0;
+        }
+        while (i >= start + all[n % all.length].length) {
+            start += all[n++ % all.length].length;
+        }
+        const at = i - start;
+        const now = all[n % all.length].samples[at];
+        const before = all[(n + all.length - 1) % all.length];
+        return n > 0 && at < before.fade ? before.samples[before.length + at] * (1 - at / before.fade) + now * (at / before.fade) : now;
     };
 }
 
 /** Gives the samples of any stretch of the track, so a long one is made in small pieces. */
-export function mixer({ beeps, voice, seconds }, sounds, music, melt) {
-    const musicAt = loop(music, melt);
+export function mixer({ beeps, voice, seconds }, sounds, songs) {
+    const musicAt = playlist(songs);
     const total = Math.round(seconds * RATE);
     return {
         total,

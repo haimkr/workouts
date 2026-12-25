@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { loop, mixer, plan, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
+import { mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
@@ -27,6 +27,16 @@ test('how long an exercise is, ten seconds more in each one, and done when it is
         '14@0.7', '14-how@3.3', 'for-40@19.9', 'starting@22', 'go@32.3', 'ten@62',
         'done@72.4', '15@73.8', '15-how@76.4', 'each-22@94', 'starting@97', 'go@107.3', 'ten@119.5', 'side@129.8', 'ten@142',
         'done@152.4', '14@153.8', 'for-40@156.4', 'ten@182', 'end@192.9']);
+});
+
+test('it opens with the workout and when it starts, in the shortest time in which the explanation fits', () => {
+    const open = how => {
+        const more = { ...lengths, '14-how': how, opening: 3, 'in-30': 1.5, 'in-40': 1.5, 'in-50': 1.5 };
+        const long = withTimeToExplain(timeline({ rounds: 1, steps: [step(14)] }, () => false), more);
+        return [long[0].ms / 1000, ...said(plan(long, more).voice).slice(0, 5)];
+    };
+    assert.deepEqual(open(12), [35, 'opening@0.7', 'in-30@5', '14@7.1', '14-how@9.7', 'starting@25']);
+    assert.deepEqual(open(16), [45, 'opening@0.7', 'in-40@5', '14@7.1', '14-how@9.7', 'starting@35']);
 });
 
 test('the same exercise again is not called the next one', () => {
@@ -57,7 +67,7 @@ test('the track is the same in any pieces, never too loud, and as long as the wo
     const short = timeline({ rounds: 1, steps: [step(15, 10, 0)] }, () => true);
     const tone = (seconds, volume) => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => volume * Math.sin(i / 9));
     const p = plan(short, { side: 0.5, end: 0.5, 15: 0.5 });
-    const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, tone(5, 1));
+    const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, [{ samples: tone(5, 1), melt: 2 * RATE }]);
     assert.equal(total, 25 * RATE);
     const whole = mix(0, total);
     const pieces = [];
@@ -73,10 +83,17 @@ test('the track is the same in any pieces, never too loud, and as long as the wo
 });
 
 test('the music repeats without a jump', () => {
-    const at = loop(new Float32Array(10 * RATE).fill(0.5));
+    const at = playlist([{ samples: new Float32Array(10 * RATE).fill(0.5), melt: 2 * RATE }]);
     for (let i = 0; i < 30 * RATE; i += 97) {
         assert.ok(Math.abs(at(i) - 0.5) < 1e-6);
     }
+});
+
+test('the songs come one after the other, each melts into the next, and then from the first again', () => {
+    const song = (level, seconds) => ({ samples: new Float32Array(seconds * RATE).fill(level), melt: 2 * RATE });
+    const at = playlist([song(0.1, 10), song(0.5, 12), song(0.9, 14)]); // 8, 10 and 12 seconds without their ends
+    const heard = [0, 7.9, 9, 10.1, 17.9, 19, 20.1, 29.9, 31, 32.1, 39, 0].map(s => Math.round(at(Math.round(s * RATE)) * 100) / 100);
+    assert.deepEqual(heard, [0.1, 0.1, 0.3, 0.5, 0.5, 0.7, 0.9, 0.9, 0.5, 0.1, 0.3, 0.1]);
 });
 
 test('a WAV header says how long it is', () => {

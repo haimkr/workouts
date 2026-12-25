@@ -22,8 +22,7 @@ let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready work
 let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
-const songs = [...Object.keys(MUSIC), 'none'];
-let music = oneOf(load('music'), songs, 'song');
+let music = oneOf(load('music'), MUSIC, 'mix');
 let shift = 0;
 let shownDay = '';
 let message = null;
@@ -467,7 +466,7 @@ function speaker(workout) {
             box.replaceWith(speaker(workout)); // a sound that is ready has the music from before
             document.getElementById('music').focus();
         },
-    }, ...songs.map(name => el('option', { value: name, selected: name === music }, t('music-' + name))));
+    }, ...MUSIC.map(name => el('option', { value: name, selected: name === music }, t('music-' + name))));
     const button = el('button', {
         type: 'button', class: 'wide', onclick: async () => {
             button.disabled = choose.disabled = true;
