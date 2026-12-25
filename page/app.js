@@ -143,37 +143,87 @@ const facts = workout => [
     needsText(needsOf(workout)),
 ].filter(x => x).join(' · ');
 
+/** Small arrows through the exercises of a workout, or none when it has only one. */
+const turns = (count, go) => count < 2 ? [] : [['previousExercise', -1], ['nextExercise', 1]].map(([key, by]) =>
+    el('button', { type: 'button', class: `turn ${key}`, 'aria-label': t(key), onclick: () => go(by) }, icon('next')));
+
+const placeOf = (numbers, at) => numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
+
+/** All about an exercise, over the page: it opens from the picture, so nobody has to scroll down to the list. */
+function openSheet(numbers, at, closed) {
+    const title = el('h2', { id: 'sheet-title' });
+    const content = el('div', { class: 'exercise' });
+    const put = () => {
+        title.textContent = placeOf(numbers, at);
+        content.replaceChildren(drawing(numbers[at], false), about(data.exercises[numbers[at]]));
+        sheet.scrollTop = 0;
+    };
+    const go = by => {
+        at = (at + by + numbers.length) % numbers.length;
+        put();
+        announce(title.textContent);
+    };
+    const close = () => sheet.close();
+    const sheet = el('dialog', {
+        class: 'sheet', 'aria-labelledby': 'sheet-title',
+        onclick: e => e.target === sheet && close(), // beside it
+        onclose: () => {
+            removeEventListener('hashchange', close);
+            sheet.remove();
+            closed(at);
+        },
+    }, el('div', { class: 'sheet-inside' },
+        el('div', { class: 'sheet-top' }, ...turns(numbers.length, go), title, el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
+        content));
+    put();
+    document.body.append(sheet);
+    addEventListener('hashchange', close);
+    sheet.showModal();
+}
+
 /**
- * The moving figure of an exercise. It is the only one that moves by itself on a page, and a tap stops it. The small arrows on
- * its sides go through the exercises of the workout.
+ * The moving figure of an exercise. It is the only one that moves by itself on a page, and the button in its corner stops it.
+ * A tap on it opens all about the exercise, and the small arrows on its sides go through the exercises of the workout.
  */
 function stage(workout) {
     const numbers = [...new Set(workout.steps.map(s => s.exercise))];
     let at = 0;
     const picture = el('button', {
         type: 'button', class: 'stage', onclick: () => {
-            const svg = picture.querySelector('svg');
-            const isPaused = !svg.animationsPaused();
-            isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
-            picture.setAttribute('aria-pressed', String(isPaused));
+            const wasMoving = pause.getAttribute('aria-pressed') === 'false';
+            wasMoving && setPaused(true); // one moves at a time
+            openSheet(numbers, at, last => {
+                if (last !== at) {
+                    at = last;
+                    put();
+                } else {
+                    wasMoving && setPaused(false);
+                }
+                picture.focus();
+            });
         },
     });
-    const name = el('p', { class: 'on-stage' });
-    const put = () => {
-        picture.replaceChildren(drawing(numbers[at], false));
-        picture.setAttribute('aria-label', t('stage', nameOf(numbers[at])));
-        picture.setAttribute('aria-pressed', 'false');
-        name.textContent = numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
+    const pause = el('button', { type: 'button', class: 'pause', onclick: () => setPaused(pause.getAttribute('aria-pressed') === 'false') });
+    const setPaused = isPaused => {
+        const svg = picture.querySelector('svg');
+        isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
+        pause.setAttribute('aria-pressed', String(isPaused));
+        pause.replaceChildren(icon(isPaused ? 'play' : 'pause'));
     };
-    const turn = (key, by) => el('button', {
-        type: 'button', class: `turn ${key}`, 'aria-label': t(key), onclick: () => {
-            at = (at + by + numbers.length) % numbers.length;
-            put();
-            announce(name.textContent);
-        },
-    }, icon('next'));
+    const put = () => {
+        const name = nameOf(numbers[at]);
+        picture.replaceChildren(drawing(numbers[at], false), el('span', { class: 'on-stage' }, placeOf(numbers, at), el('span', { class: 'open' }, t('how'))));
+        picture.setAttribute('aria-label', t('explain', name));
+        pause.setAttribute('aria-label', t('stage', name));
+        setPaused(false);
+    };
+    const go = by => {
+        at = (at + by + numbers.length) % numbers.length;
+        put();
+        announce(placeOf(numbers, at));
+    };
     put();
-    return el('div', { class: 'stages' }, picture, ...(numbers.length > 1 ? [turn('previousExercise', -1), turn('nextExercise', 1)] : []), name);
+    return el('div', { class: 'stages' }, picture, pause, ...turns(numbers.length, go));
 }
 
 /** What is most important to know, always in sight above the start; the rest opens. */

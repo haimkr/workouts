@@ -75,6 +75,8 @@ const ICONS = {
     share: '<path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.2" r="3"/><circle cx="18" cy="18.8" r="3"/>',
     next: '<path d="M9 5l7 7-7 7"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    pause: '<path d="M9 6v12M15 6v12"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
     stop: '<path d="M7 7h10v10H7z"/>',
     sound: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
 };
@@ -162,7 +164,7 @@ export function exerciseCard(number, title, extra = '') {
         class: 'card exercise', ontoggle: () => {
             more.querySelector('.drawing')?.remove();
             if (more.open) {
-                document.querySelector('.stage[aria-pressed="false"]')?.click(); // one moves at a time
+                document.querySelector('.pause[aria-pressed="false"]')?.click(); // one moves at a time
                 more.querySelector('summary').after(drawing(number, false));
             }
         },

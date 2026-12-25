@@ -99,7 +99,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **A second view only where the side hides something:** which way the knees go, a level pelvis, or how wide the grip is. 13 exercises have one, in the same drawing, so both move together. Two figures make each smaller, so the others have one view, and a small picture in a list shows only the side.
 - **The figure** is framed closely, so that it is large on a phone. Its back bends where a real one does: in a crunch the lower back stays on the floor and the chest curls up.
 - **Where an exercise is felt** is shown in its explanation, on a small front and back of the body, and in words (`Muscles.cs`). It is general anatomy, not a measurement.
-- **All the exercises of a workout can be seen in its picture,** with small arrows on its sides and the name under it, without scrolling to the list.
+- **All the exercises of a workout can be seen in its picture,** with small arrows on its sides and the name under it, without scrolling to the list. A tap on the picture opens all about the exercise over the page, and a button in its corner stops the movement.
 - **From one workout of today to the next** with two arrows in its card, beside the words "today's workout". No swiping: at the edges of the screen a phone takes it for going back.
 - **A song can be heard before it is marked:** the button beside it plays from its 30th second.
 - **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.

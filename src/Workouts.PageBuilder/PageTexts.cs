@@ -97,6 +97,8 @@ public static class PageTexts
         ["exerciseOf"] = new("{0} · {1} of {2}", "{0} · {1} מתוך {2}"),
         ["nextExercise"] = new("See the next exercise", "לראות את התרגיל הבא"),
         ["previousExercise"] = new("See the previous exercise", "לראות את התרגיל הקודם"),
+        ["explain"] = new("{0}: how to do it", "{0}: איך עושים"),
+        ["close"] = new("Close", "לסגור"),
         ["stage"] = new("{0}: stop or move the drawing", "{0}: לעצור או להפעיל את הציור"),
         ["safetyShort"] = new(
             "For healthy adults. Stop at a sharp pain, chest pain, dizziness or unusual breathlessness. Pregnant, injured, or with a medical condition? Ask a professional first. Not checked by professionals; use at your own responsibility.",
