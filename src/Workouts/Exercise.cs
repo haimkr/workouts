@@ -93,6 +93,16 @@ public enum ExerciseId
     SitToStand = 82,
     ChairSplitSquat = 83,
     StepDown = 84,
+    RollCalf = 85,
+    RollThighBack = 86,
+    RollThighFront = 87,
+    RollGlute = 88,
+    RollUpperBack = 89,
+    BallFoot = 90,
+    BallGlute = 91,
+    BallUpperBack = 92,
+    HamstringStretch = 93,
+    ChildPose = 94,
 }
 
 public enum ExerciseGroup
@@ -122,6 +132,10 @@ public enum Equipment
     Disc,
     /// <summary>One that doesn't move, against a wall.</summary>
     Chair,
+    /// <summary>A foam roller.</summary>
+    Roller,
+    /// <summary>A tennis ball, or another small one.</summary>
+    SmallBall,
 }
 
 public enum SideRule

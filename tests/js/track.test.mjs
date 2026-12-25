@@ -12,11 +12,21 @@ test('an exercise is explained the first time, then ten seconds, a start and hal
     const minute = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 60, 30), step(15, 60, 30)] }, n => n === 15), lengths);
     assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 30', 'work 60', 'rest 31', 'work 60', 'rest 30', 'work 60', 'rest 30', 'work 60']);
     assert.deepEqual(said(plan(minute, lengths).voice), [
-        '14@0.7', '14-how@3.3', 'starting@20', 'go@30.3', 'half@60',
-        '15@90.7', '15-how@93.3', 'starting@111', 'go@121.3', 'side@151.3', 'ten@171',
-        '14@181.7', 'starting@201', 'go@211.3', '14-tip@214', 'half@241',
-        '15@271.7', 'starting@291', 'go@301.3', '15-tip@304', 'side@331.3', 'ten@351',
+        '14@0.7', '14-how@3.3', 'starting@20', 'go@30.3', 'half@60', 'ten@80',
+        '15@90.7', '15-how@93.3', 'starting@111', 'go@121.3', 'ten@141', 'side@151.3', 'ten@171',
+        '14@181.7', 'starting@201', 'go@211.3', '14-tip@214', 'half@241', 'ten@261',
+        '15@271.7', 'starting@291', 'go@301.3', '15-tip@304', 'ten@321', 'side@331.3', 'ten@351',
         'end@361.9']);
+});
+
+test('how long an exercise is, ten seconds more in each one, and done when it is over', () => {
+    const more = { ...lengths, done: 0.8, 'for-40': 1.5, 'each-22': 1.9 };
+    const long = withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 40, 15), step(15, 45, 0), step(14, 40, 0)] }, n => n === 15), more);
+    assert.deepEqual(long.map(p => `${p.part} ${p.ms / 1000}`), ['ready 32', 'work 40', 'rest 35', 'work 45', 'work 40']);
+    assert.deepEqual(said(plan(long, more).voice), [
+        '14@0.7', '14-how@3.3', 'for-40@19.9', 'starting@22', 'go@32.3', 'ten@62',
+        'done@72.4', '15@73.8', '15-how@76.4', 'each-22@94', 'starting@97', 'go@107.3', 'ten@119.5', 'side@129.8', 'ten@142',
+        'done@152.4', '14@153.8', 'for-40@156.4', 'ten@182', 'end@192.9']);
 });
 
 test('the same exercise again is not called the next one', () => {
@@ -31,8 +41,9 @@ test('without recorded explanations nothing gets longer, and without a rest one 
 });
 
 test('nobody speaks over somebody, also in short parts and without rests', () => {
+    const all = { ...lengths, done: 0.8, ...Object.fromEntries([5, 10, 25, 30, 45, 60].flatMap(s => [[`for-${s}`, 1.6], [`each-${Math.floor(s / 2)}`, 2.4]])) };
     for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10], [60, 30]]) {
-        const { voice } = plan(withTimeToExplain(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), lengths), lengths);
+        const { voice } = plan(withTimeToExplain(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), all), all);
         assert.equal(voice.filter(v => v.name.endsWith('-how')).length, 2, `${amount}/${rest}`);
         voice.slice(1).forEach((v, i) => assert.ok(v.at >= voice[i].end + 0.29, `${amount}/${rest}: ${said(voice)}`));
     }

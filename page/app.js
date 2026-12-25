@@ -174,7 +174,9 @@ const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
 const levels = () => ['1', '2', '3'].map(l => [l, t('level' + l)]);
 
 function daily() {
-    const all = data.ready.filter(r => r.goal === goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
+    const plain = data.ready.filter(r => r.goal === goal && needsOf(readyWorkout(r)).length === 0);
+    const hasLevels = new Set(plain.map(r => r.level)).size > 1;
+    const all = hasLevels ? plain.filter(r => String(r.level) === level) : plain;
     const place = (placeInCycle(new Date(), all.length) + shift) % all.length;
     const workout = readyWorkout(all[place]);
     const other = data.ready.filter(r => r.goal !== goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
@@ -185,7 +187,7 @@ function daily() {
             el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
-        segments('level', t('level'), levels(), level, v => save('level', level = v)),
+        hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
         hero(t('today'), workout, say(all[place].about),
             all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
             orders(all[place])),
@@ -239,7 +241,8 @@ function readyWorkouts() {
         row,
         el('div', { class: 'found' }, count, clear),
         found,
-        el('p', { class: 'small muted' }, t('focusHelp')));
+        el('p', { class: 'small muted' }, t('focusHelp')),
+        el('p', { class: 'small muted' }, t('releaseHelp')));
 }
 
 function sent(code) {

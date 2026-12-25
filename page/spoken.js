@@ -26,7 +26,7 @@ async function bring(name) {
  * @param musicName one of MUSIC, or anything else for none.
  * @returns {Promise<{sound: Blob, parts: object[]}>} */
 export async function makeTrack(workout, parts, musicName) {
-    const wanted = new Set(['side', 'end', 'ten', 'half', 'starting', 'go', 'again', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`])]);
+    const wanted = new Set(['side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const beats = MUSIC[musicName];
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
     const [music, ...voices] = await Promise.all([beats ? bring(musicName) : new Float32Array(RATE), ...names.map(name => bring(`${language}/${name}`))]);

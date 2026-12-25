@@ -13,6 +13,8 @@ public enum WorkoutGoal
     Belly,
     Run,
     Upper,
+    /// <summary>Easy movement, stretches and rolling. All of it is of one level.</summary>
+    Release,
 }
 
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
@@ -155,13 +157,28 @@ public static class ReadyWorkouts
             ExerciseId.BandPress, ExerciseId.BandPullApart, ExerciseId.BandCurl, ExerciseId.BandRow, ExerciseId.PushUp, new(ExerciseId.PikePushUp, 30), ExerciseId.Plank),
         Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Full upper body with dumbbells", "גוף עליון מלא"), new("Dumbbells, and push-ups to finish.", "משקולות, ושכיבות סמיכה לסיום."), 45, 30, 2,
             ExerciseId.DumbbellPress, new(ExerciseId.DumbbellRow, 60), ExerciseId.DumbbellCurl, ExerciseId.FloorPress, ExerciseId.PronePull, ExerciseId.PushUp, ExerciseId.Plank),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Short mobility", "מוביליטי קצר"), new("Light movement for the back, hips and ankles.", "תנועה קלה לגב, לאגן ולקרסוליים."), 40, 10, 1,
+            ExerciseId.CatCow, new(ExerciseId.LegSwing, 60), new(ExerciseId.AnkleRock, 60), new(ExerciseId.HipFlexor, 60), ExerciseId.ChildPose),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Quiet stretches", "מתיחות רגועות"), new("All on the floor, for the end of a day.", "הכול על הרצפה, לסוף היום."), 45, 10, 1,
+            ExerciseId.CatCow, new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.BirdDog, ExerciseId.ChildPose),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("After a run", "אחרי הריצה"), new("Ankles, hips and the back of the thighs.", "קרסוליים, אגן וירך אחורית."), 45, 10, 1,
+            new(ExerciseId.AnkleRock, 60), new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.CatCow, ExerciseId.ChildPose),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Legs on a roller", "רגליים על גליל"), new("Slow rolling for the calves, thighs and buttocks.", "גלגול איטי לשוקיים, לירכיים ולישבן."), 45, 15, 1,
+            ExerciseId.RollCalf, ExerciseId.RollThighBack, new(ExerciseId.RollGlute, 60), ExerciseId.RollThighFront, new(ExerciseId.HamstringStretch, 60)),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Back and hips on a roller", "גב ואגן על גליל"), new("For those who sat all day.", "למי שישבו כל היום."), 45, 15, 1,
+            ExerciseId.CatCow, ExerciseId.RollUpperBack, new(ExerciseId.RollGlute, 60), new(ExerciseId.HipFlexor, 60), ExerciseId.ChildPose),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Release with a tennis ball", "שחרור עם כדור טניס"), new("Feet, buttocks and upper back, standing beside a wall.", "כפות רגליים, ישבן וגב עליון, בעמידה ליד קיר."), 45, 10, 1,
+            new(ExerciseId.BallFoot, 60), new(ExerciseId.BallGlute, 60), new(ExerciseId.BallUpperBack, 60), new(ExerciseId.AnkleRock, 60), ExerciseId.CatCow),
+        Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Full release", "שחרור מלא"), new("A roller and a tennis ball, for the whole body.", "גליל וכדור טניס, לכל הגוף."), 45, 15, 1,
+            new(ExerciseId.BallFoot, 60), new(ExerciseId.BallUpperBack, 60), ExerciseId.RollCalf, ExerciseId.RollThighBack, ExerciseId.RollThighFront, new(ExerciseId.RollGlute, 60), ExerciseId.RollUpperBack, new(ExerciseId.HamstringStretch, 60), ExerciseId.ChildPose),
     ];
 
-    /// <summary>The proposed workout of a day: those that need no equipment, in turn.</summary>
+    /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without that level gives what it has.</summary>
     /// <param name="day">The day by the person's own clock.</param>
     public static ReadyWorkout On(DateOnly day, WorkoutGoal goal, WorkoutLevel level)
     {
-        var fitting = All.Where(w => w.Goal == goal && w.Level == level && w.Needs.Count == 0).ToList();
+        var all = All.Where(w => w.Goal == goal && w.Needs.Count == 0).ToList();
+        var fitting = all.Exists(w => w.Level == level) ? all.FindAll(w => w.Level == level) : all;
         return fitting[day.DayNumber % fitting.Count];
     }
 
@@ -172,6 +189,6 @@ public static class ReadyWorkouts
     }
 
     private static ReadyWorkout Of(WorkoutGoal goal, WorkoutLevel level, Text name, Text about, int work, int rest, int rounds, params Step[] steps) =>
-        new(goal, level, name, about, new Workout(goal == WorkoutGoal.Belly ? Workout.Core : Workout.Strength, Amount.Seconds(work), rest, rounds,
+        new(goal, level, name, about, new Workout(goal switch { WorkoutGoal.Belly => Workout.Core, WorkoutGoal.Release => Workout.Mobility, _ => Workout.Strength }, Amount.Seconds(work), rest, rounds,
             [.. steps.Select(s => new WorkoutStep(s.Exercise, s.Work is { } own ? Amount.Seconds(own) : null, s.Rest, Exercises.Get(s.Exercise).Revision))]));
 }

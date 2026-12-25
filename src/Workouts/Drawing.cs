@@ -51,6 +51,9 @@ public static class Drawing
         public P[]? Rope { get; init; }
         /// <summary>The middle of an exercise ball.</summary>
         public P? Ball { get; init; }
+        /// <summary>The middle of a foam roller, seen from its end.</summary>
+        public P? Roller { get; init; }
+        public P? SmallBall { get; init; }
         public P[]? Weight { get; init; }
         public P[]? WeightF { get; init; }
         public P[]? Band { get; init; }
@@ -854,6 +857,90 @@ public static class Drawing
         return Side(hip, Lerp(2, 14, t), near, far, hip + new P(9, -8), hip + new P(4, -8));
     }
 
+    private const double RollerSize = 7.5;
+
+    /// <summary>Sitting with the hands behind, the legs long on the roller. The body goes twice as far as the roller.</summary>
+    private static Body RollLegs(double t, double under)
+    {
+        var hip = new P(Lerp(84, 95, t), 120);
+        var shoulder = hip + Up(-50, Torso);
+        var hand = new P(60, 135);
+        var elbow = Joint(shoulder, hand, Arm, Fore, -1);
+        var foot = Short(hip + new P(63, 1), new P(3, -9));
+        var knee = Joint(hip, foot.Ankle, Thigh, Shin, 1);
+        return new Body(shoulder + Up(-20, 17), shoulder, hip, knee, foot, knee, foot, elbow, hand, elbow + new P(-2, 0), hand + new P(-3, 0))
+            { Roller = new P(84 + under + (5.5 * t), Floor - RollerSize) };
+    }
+
+    /// <summary>On the forearms, face down.</summary>
+    private static Body RollThighFront(double t)
+    {
+        var shoulder = new P(Lerp(141, 152, t), 112);
+        var hip = shoulder + new P(-39.7, 5);
+        var (knee, foot) = (hip + new P(-32, 1), Short(hip + new P(-64, 4), new P(-9, 6)));
+        return new Body(shoulder + new P(16, -5), shoulder, hip, knee, foot, knee, foot, new P(146, 133), new P(166, 137), new P(144, 133), new P(163, 137))
+            { Roller = new P(83 + (5.5 * t), Floor - RollerSize) };
+    }
+
+    private static Body RollGlute(double t)
+    {
+        var hip = new P(Lerp(82, 92, t), 118);
+        var shoulder = hip + Up(-54, Torso);
+        var hand = new P(56, 135);
+        var elbow = Joint(shoulder, hand, Arm, Fore, -1);
+        var far = OnToe(new P(139, Floor), 0);
+        var kneeF = Joint(hip, far.Ankle, Thigh, Shin, 1);
+        var near = Short(kneeF + new P(2, -9), new P(8, 1));
+        return new Body(shoulder + Up(-20, 17), shoulder, hip, Joint(hip, near.Ankle, 25, 25, 1), near, kneeF, far, elbow, hand, elbow + new P(-2, 0), hand + new P(-3, 0))
+            { Roller = new P(80 + (5 * t), Floor - RollerSize) };
+    }
+
+    private static Body RollUpperBack(double t)
+    {
+        var shoulder = new P(Lerp(56, 67, t), 114);
+        var hip = shoulder + Up(86, Torso);
+        var (near, far) = (OnToe(new P(148, Floor), 0), OnToe(new P(143, Floor), 0));
+        var (elbow, hand) = (shoulder + new P(12, -15), shoulder + new P(27, -8));
+        return new Body(shoulder + Up(-72, 17), shoulder, hip, Joint(hip, near.Ankle, Thigh, Shin, 1), near, Joint(hip, far.Ankle, Thigh, Shin, 1), far, elbow, hand, elbow, hand)
+            { Roller = new P(69 + (5.5 * t), Floor - RollerSize) };
+    }
+
+    private const double SmallBallSize = 4.5;
+
+    private static Body BallFoot(double t)
+    {
+        var hip = new P(96, 69);
+        return Side(hip, 2, OnToe(new P(Lerp(123, 137, t), Floor - (2 * SmallBallSize)), 0), OnToe(new P(105, Floor), 0), hip + new P(9, -9), hip + new P(5, -9))
+            with { SmallBall = new P(Lerp(117, 124, t), Floor - SmallBallSize) };
+    }
+
+    private const double BackWall = 58;
+
+    /// <summary>The back to a wall with a ball between them, at so much above the hip.</summary>
+    private static Body BallAtWall(double t, double above)
+    {
+        var hip = new P(BackWall + (2 * SmallBallSize) + 8, Lerp(72, 86, t));
+        return Side(hip, 1, OnToe(new P(103, Floor), 0), OnToe(new P(98, Floor), 0), hip + new P(10, -9), hip + new P(6, -9))
+            with { SmallBall = new P(BackWall + SmallBallSize, Lerp(75, 82, t) - above) };
+    }
+
+    private static Body HamstringStretch(double t)
+    {
+        var way = Up(Lerp(48, 8, t), 1);
+        var body = Lying(Short(LyingHip + (way * 63), new P(way.Y * -9, way.X * 9) * -1), OnToe(new P(140, Floor), 0));
+        var hand = LyingHip + (way * 16);
+        return body with { HandN = hand, HandF = hand, ElbowN = Lerp(LyingShoulder, hand, 0.5) + new P(0, 3), ElbowF = Lerp(LyingShoulder, hand, 0.5) + new P(0, 3) };
+    }
+
+    private static Body ChildPose(double t)
+    {
+        var hip = Lerp(new P(88, 101), new P(70, 117), t);
+        var shoulder = hip + Up(Lerp(88, 97, t), Torso);
+        var (knee, foot) = (new P(91, 132), Short(new P(60, 133), new P(-11, 3)));
+        var (hand, handF) = (new P(147, 137), new P(143, 137));
+        return new Body(shoulder + Lerp(new P(16, -3), new P(15, 6), t), shoulder, hip, knee, foot, knee, foot, Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, handF, Arm, Fore, -1), handF);
+    }
+
     private static Phase[] SideBySide(double out_, MoveWord word, double hold, double back, MoveWord backWord) =>
     [
         new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
@@ -953,6 +1040,16 @@ public static class Drawing
         ExerciseId.SitToStand => new(SitToStand, RaiseAndLower, Muscle.Thigh | Muscle.Glute, FloorLine + ChairBehind),
         ExerciseId.ChairSplitSquat => new(ChairSplitSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine + ChairBehind),
         ExerciseId.StepDown => new(StepDown, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine + Box(62, Floor - StepHeight + 3, 48, StepHeight)),
+        ExerciseId.RollCalf => new(t => RollLegs(t, 51), [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Calf, Mat),
+        ExerciseId.RollThighBack => new(t => RollLegs(t, 21), [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Thigh, Mat),
+        ExerciseId.RollThighFront => new(RollThighFront, [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Thigh, Mat),
+        ExerciseId.RollGlute => new(RollGlute, [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Glute, Mat),
+        ExerciseId.RollUpperBack => new(RollUpperBack, [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Chest, Mat),
+        ExerciseId.BallFoot => new(BallFoot, [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Muscle.Calf, FloorLine),
+        ExerciseId.BallGlute => new(t => BallAtWall(t, 0), [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.4, 1, 1), new(2.6, 1, 0, MoveWord.Up), new(0.4, 0, 0)], Muscle.Glute, FloorLine + Box(BackWall - 5, -24, 5, Floor + 26)),
+        ExerciseId.BallUpperBack => new(t => BallAtWall(t, 31), [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.4, 1, 1), new(2.6, 1, 0, MoveWord.Up), new(0.4, 0, 0)], Muscle.Chest, FloorLine + Box(BackWall - 5, -24, 5, Floor + 26)),
+        ExerciseId.HamstringStretch => new(HamstringStretch, Hold, Muscle.Thigh, Mat),
+        ExerciseId.ChildPose => new(ChildPose, [new(2, 0, 1, MoveWord.Back), new(1, 1, 1, MoveWord.Hold)], Muscle.Core, Mat),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Muscle.Core | Muscle.Glute, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
@@ -1017,7 +1114,8 @@ public static class Drawing
     private static string ColourOf(string css) =>
         css.Contains("works", StringComparison.Ordinal) ? Works
         : css is "ex-rope" or "ex-band" ? Rope
-        : css == "ex-ball" ? BallColour
+        : css is "ex-ball" or "ex-roller" ? BallColour
+        : css == "ex-small-ball" ? "#b9c93a"
         : css == "ex-weight" ? Iron
         : css is "ex-torso" or "ex-front" ? Shirt
         : css.Contains("thigh", StringComparison.Ordinal) || css == "ex-pelvis" ? Trousers
@@ -1038,6 +1136,14 @@ public static class Drawing
         if (bodies[0].Ball is not null)
         {
             Limb("ex-ball", b => [b.Ball!.Value, b.Ball!.Value + new P(0.1, 0)]);
+        }
+        if (bodies[0].Roller is not null)
+        {
+            Limb("ex-roller", b => [b.Roller!.Value, b.Roller!.Value + new P(0.1, 0)]);
+        }
+        if (bodies[0].SmallBall is not null)
+        {
+            Limb("ex-small-ball", b => [b.SmallBall!.Value, b.SmallBall!.Value + new P(0.1, 0)]);
         }
         if (!bodies[0].HasArmsInFront)
         {

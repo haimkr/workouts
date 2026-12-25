@@ -1336,6 +1336,165 @@ public static class Exercises
             MakeEasier = new("A lower step, or a hand on the wall.", "מדרגה נמוכה יותר, או יד על הקיר."),
             MakeHarder = new("Only touch the floor, without putting weight on it.", "רק לגעת ברצפה, בלי להעביר אליה משקל."),
         },
+        new(ExerciseId.RollCalf, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 45, IsTime = true, Needs = [Equipment.Roller],
+            Name = new("Rolling the calves", "גלגול שוקיים על גליל"),
+            Why = new("Slow pressure on the calves. For many it feels looser for a while afterwards.", "לחץ איטי על השוקיים. הרבה אנשים מרגישים אחר כך משוחררים יותר לזמן מה."),
+            Who = new("Those whose calves feel tight after running or standing. Needs a release roller, smooth or with bumps.", "למי שמרגישים את השוקיים תפוסות אחרי ריצה או עמידה. צריך גליל שחרור, חלק או עם בליטות."),
+            How =
+            [
+                new("Sit with straight legs, the roller under the calves and the hands on the floor behind.", "לשבת עם רגליים ישרות, הגליל מתחת לשוקיים והידיים על הרצפה מאחור."),
+                new("Lift the pelvis a little, and roll slowly between the ankle and below the knee.", "להרים מעט את האגן, ולגלגל לאט בין הקרסול לבין מתחת לברך."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("Not behind the knee. It may press, but it shouldn't hurt sharply.", "לא מאחורי הברך. מותר שילחץ, אבל לא שיכאב כאב חד."),
+            MakeEasier = new("Leave the pelvis on the floor.", "להשאיר את האגן על הרצפה."),
+            MakeHarder = new("One leg over the other.", "רגל אחת מעל השנייה."),
+        },
+        new(ExerciseId.RollThighBack, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 45, IsTime = true, Needs = [Equipment.Roller],
+            Name = new("Rolling the back of the thighs", "גלגול ירך אחורית על גליל"),
+            Why = new("Slow pressure on the back of the thighs, that may make bending forward freer for a while.", "לחץ איטי על הירך האחורית, שעשוי להקל על כפיפה קדימה לזמן מה."),
+            Who = new("Those who feel the back of the thighs tight. Needs a release roller, smooth or with bumps.", "למי שמרגישים את הירך האחורית תפוסה. צריך גליל שחרור, חלק או עם בליטות."),
+            How =
+            [
+                new("Sit with the roller under the thighs and the hands on the floor behind.", "לשבת כשהגליל מתחת לירכיים והידיים על הרצפה מאחור."),
+                new("Roll slowly between the buttocks and above the knee.", "לגלגל לאט בין הישבן לבין מעל הברך."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("Not behind the knee.", "לא מאחורי הברך."),
+            MakeEasier = new("Less weight on the roller: push more with the hands.", "פחות משקל על הגליל: לדחוף יותר עם הידיים."),
+            MakeHarder = new("One leg over the other.", "רגל אחת מעל השנייה."),
+        },
+        new(ExerciseId.RollThighFront, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 45, IsTime = true, Needs = [Equipment.Roller],
+            Name = new("Rolling the front of the thighs", "גלגול ירך קדמית על גליל"),
+            Why = new("Slow pressure on the front of the thighs, that may make bending the knee freer for a while.", "לחץ איטי על הירך הקדמית, שעשוי להקל על כיפוף הברך לזמן מה."),
+            Who = new("Those who feel the front of the thighs after running, stairs or squats. Needs a release roller, smooth or with bumps.", "למי שמרגישים את הירך הקדמית אחרי ריצה, מדרגות או סקוואט. צריך גליל שחרור, חלק או עם בליטות."),
+            How =
+            [
+                new("Lie face down on the forearms, the roller under the thighs.", "לשכב עם הפנים למטה על האמות, והגליל מתחת לירכיים."),
+                new("Roll slowly between the pelvis and above the knee.", "לגלגל לאט בין האגן לבין מעל הברך."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("Not on the knee, and the lower back doesn't sink.", "לא על הברך, והגב התחתון לא שוקע."),
+            MakeEasier = new("One foot on the floor beside the roller, to take some weight off.", "כף רגל אחת על הרצפה לצד הגליל, כדי להוריד משקל."),
+            MakeHarder = new("Bend and straighten the knees slowly on a tight place.", "לכופף וליישר לאט ברכיים על מקום תפוס."),
+        },
+        new(ExerciseId.RollGlute, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.Roller],
+            Name = new("Rolling the buttock", "גלגול ישבן על גליל"),
+            Why = new("Slow pressure on one buttock at a time.", "לחץ איטי על כל צד של הישבן בנפרד."),
+            Who = new("Those who sit a lot, or feel the buttocks after running. Needs a release roller, smooth or with bumps.", "למי שיושבים הרבה, או מרגישים את הישבן אחרי ריצה. צריך גליל שחרור, חלק או עם בליטות."),
+            How =
+            [
+                new("Sit on the roller with the hands on the floor behind, and one ankle on the other knee.", "לשבת על הגליל כשהידיים על הרצפה מאחור, וקרסול אחד על הברך השנייה."),
+                new("Lean a little to the side of the raised leg.", "להישען מעט לצד של הרגל המורמת."),
+                new("Roll slowly, small movements.", "לגלגל לאט, בתנועות קטנות."),
+            ],
+            Watch = new("On the soft part, not on the tailbone.", "על החלק הרך, לא על עצם הזנב."),
+            MakeEasier = new("Both feet on the floor.", "שתי כפות הרגליים על הרצפה."),
+            MakeHarder = new("Roll more slowly.", "לגלגל לאט יותר."),
+        },
+        new(ExerciseId.RollUpperBack, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 45, IsTime = true, Needs = [Equipment.Roller],
+            Name = new("Rolling the upper back", "גלגול גב עליון על גליל"),
+            Why = new("Slow pressure on the upper back, and a small opening of the chest.", "לחץ איטי על הגב העליון, ופתיחה קטנה של בית החזה."),
+            Who = new("Those who sit bent over a screen. Needs a release roller, smooth or with bumps.", "למי שיושבים כפופים מול מסך. צריך גליל שחרור, חלק או עם בליטות."),
+            How =
+            [
+                new("Lie with the roller under the shoulder blades, knees bent, arms crossed on the chest.", "לשכב כשהגליל מתחת לשכמות, ברכיים כפופות וידיים משולבות על החזה."),
+                new("Lift the pelvis a little, and roll slowly along the shoulder blades.", "להרים מעט את האגן, ולגלגל לאט לאורך השכמות."),
+                new("Keep breathing slowly.", "להמשיך לנשום לאט."),
+            ],
+            Watch = new("Only the upper back: not the neck and not the lower back.", "רק הגב העליון: לא הצוואר ולא הגב התחתון."),
+            MakeEasier = new("Leave the pelvis on the floor and only breathe.", "להשאיר את האגן על הרצפה ורק לנשום."),
+            MakeHarder = new("Roll more slowly.", "לגלגל לאט יותר."),
+        },
+        new(ExerciseId.BallFoot, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
+            Name = new("Rolling the foot on a ball", "גלגול כף הרגל על כדור"),
+            Why = new("Slow pressure on the sole of the foot.", "לחץ איטי על כף הרגל."),
+            Who = new("Those whose feet are tired after running or standing. Needs a tennis ball.", "למי שכפות הרגליים שלהם עייפות אחרי ריצה או עמידה. צריך כדור טניס."),
+            How =
+            [
+                new("Stand beside a wall, or sit, with a tennis ball under one foot.", "לעמוד ליד קיר, או לשבת, עם כדור טניס מתחת לכף רגל אחת."),
+                new("Roll slowly from the heel to the toes and back.", "לגלגל לאט מהעקב לאצבעות ובחזרה."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("Don't stand on the ball with all your weight.", "לא לעמוד על הכדור עם כל המשקל."),
+            MakeEasier = new("Sitting on a chair.", "בישיבה על כיסא."),
+            MakeHarder = new("A little more weight on the ball.", "קצת יותר משקל על הכדור."),
+        },
+        new(ExerciseId.BallGlute, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
+            Name = new("Buttock on a ball, at the wall", "ישבן על כדור, מול הקיר"),
+            Why = new("Slow pressure on one small place in the buttock.", "לחץ איטי על מקום קטן אחד בישבן."),
+            Who = new("Those who sit a lot and find a roller too big or too hard. Needs a tennis ball.", "למי שיושבים הרבה, והגליל גדול או קשה להם מדי. צריך כדור טניס."),
+            How =
+            [
+                new("Stand with the back to a wall, and a tennis ball between the wall and one buttock.", "לעמוד עם הגב לקיר, וכדור טניס בין הקיר לצד אחד של הישבן."),
+                new("Lean on it, and bend the knees slowly so the ball rolls.", "להישען עליו, ולכופף לאט ברכיים כדי שהכדור יתגלגל."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("On the soft part, not on a bone. A tingling down the leg means move the ball.", "על החלק הרך, לא על עצם. אם יש זרמים ברגל, מזיזים את הכדור."),
+            MakeEasier = new("Lean less.", "להישען פחות."),
+            MakeHarder = new("Lean more.", "להישען יותר."),
+        },
+        new(ExerciseId.BallUpperBack, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
+            Name = new("Upper back on a ball, at the wall", "גב עליון על כדור, מול הקיר"),
+            Why = new("Slow pressure between the spine and the shoulder blade.", "לחץ איטי בין עמוד השדרה לשכמה."),
+            Who = new("Those who feel the upper back after a day at a desk. Needs a tennis ball.", "למי שמרגישים את הגב העליון אחרי יום ליד שולחן. צריך כדור טניס."),
+            How =
+            [
+                new("Stand with the back to a wall, and a tennis ball beside the spine, at the height of the shoulder blade.", "לעמוד עם הגב לקיר, וכדור טניס לצד עמוד השדרה, בגובה השכמה."),
+                new("Lean on it, and bend the knees slowly so the ball rolls.", "להישען עליו, ולכופף לאט ברכיים כדי שהכדור יתגלגל."),
+                new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
+            ],
+            Watch = new("Beside the spine, never on it, and not on the neck.", "לצד עמוד השדרה, אף פעם לא עליו, ולא על הצוואר."),
+            MakeEasier = new("Lean less.", "להישען פחות."),
+            MakeHarder = new("Lift the arm of that side slowly while leaning.", "להרים לאט את היד של אותו צד תוך כדי."),
+        },
+        new(ExerciseId.HamstringStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Back of the thigh stretch", "מתיחת ירך אחורית בשכיבה"),
+            Why = new("Stretches the back of the thigh while the back rests.", "מותח את הירך האחורית כשהגב נח."),
+            Who = new("Those who feel the back of the thighs tight, at the end of a workout or a run.", "למי שמרגישים את הירך האחורית תפוסה, בסוף אימון או ריצה."),
+            How =
+            [
+                new("Lie on your back with one knee bent.", "לשכב על הגב כשברך אחת כפופה."),
+                new("Lift the other leg and hold behind the thigh with both hands.", "להרים את הרגל השנייה, ולהחזיק מאחורי הירך בשתי הידיים."),
+                new("Straighten it slowly until a light stretch, and keep breathing.", "ליישר אותה לאט עד מתיחה קלה, ולהמשיך לנשום."),
+            ],
+            Watch = new("A light stretch, not pain, and without bouncing.", "מתיחה קלה, לא כאב, ובלי קפיצות."),
+            MakeEasier = new("Keep the knee a little bent.", "להשאיר את הברך מעט כפופה."),
+            MakeHarder = new("Straighten the other leg on the floor too.", "ליישר גם את הרגל השנייה על הרצפה."),
+        },
+        new(ExerciseId.ChildPose, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 45, IsTime = true, IsHeld = true,
+            Name = new("Child's pose", "תנוחת הילד"),
+            Why = new("A quiet stretch of the back and hips, good for an ending.", "מתיחה שקטה של הגב והאגן, מתאימה לסיום."),
+            Who = new("Those who want to finish a workout calmly, and whose knees are comfortable with a deep bend.", "למי שרוצים לסיים אימון ברוגע, ונוח להם עם כיפוף עמוק של הברכיים."),
+            How =
+            [
+                new("Kneel with the hands on the floor.", "לרדת לברכיים עם כפות הידיים על הרצפה."),
+                new("Send the pelvis back to the heels and the hands far forward.", "לשלוח את האגן אחורה אל העקבים, ואת הידיים רחוק קדימה."),
+                new("Rest the head and breathe slowly.", "להניח את הראש ולנשום לאט."),
+            ],
+            Watch = new("There is no need to reach the heels.", "לא חייבים להגיע לעקבים."),
+            MakeEasier = new("A pillow between the thighs and the calves.", "כרית בין הירכיים לשוקיים."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

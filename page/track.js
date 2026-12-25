@@ -9,14 +9,21 @@ const UNDER_VOICE = 0.28; // of that, while somebody speaks
 const RAMP = 0.35;
 
 const NAME_AT = 0.7; // after the beep
+const DONE_AT = 0.4;
 const GAP = 0.6;
 const COUNTDOWN = 10;
+
+/** Which recording says how long this exercise is: "for 40 seconds", or "30 seconds on each side". */
+const lengthOf = part => part.sideAt === null ? `for-${part.ms / 1000}` : `each-${Math.floor(part.sideAt / 1000)}`;
+
+/** When the name of what comes next is said. In a rest, "done" comes before it. */
+const nameAt = (part, lengths) => part.part !== 'ready' && lengths.done !== undefined ? DONE_AT + lengths.done + GAP : NAME_AT;
 
 /**
  * The same workout with time for the voice: before an exercise that comes for the first time, the rest is as long
  * as its explanation and ten more seconds to get ready. Every other rest stays as it was.
  * @param {object[]} parts from timeline()
- * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, 14, 14-how, 14-tip
+ * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, done, for-40, each-30, 14, 14-how, 14-tip
  */
 export function withTimeToExplain(parts, lengths) {
     const known = new Set();
@@ -26,7 +33,10 @@ export function withTimeToExplain(parts, lengths) {
         if (!isNew) {
             return [part];
         }
-        const needed = 1000 * Math.ceil(NAME_AT + (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP + COUNTDOWN);
+        const work = part.part === 'work' ? part : parts[i + 1];
+        const before = part.part === 'work' && i > 0 ? { part: 'rest' } : part;
+        const needed = 1000 * Math.ceil(nameAt(before, lengths) + (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP
+            + (lengths[lengthOf(work)] === undefined ? 0 : lengths[lengthOf(work)] + GAP) + COUNTDOWN);
         return part.part === 'work'
             ? [{ ...part, part: i === 0 ? 'ready' : 'rest', ms: needed, sideAt: null }, part] // there was no rest here
             : [{ ...part, ms: Math.max(part.ms, needed) }];
@@ -34,9 +44,9 @@ export function withTimeToExplain(parts, lengths) {
 }
 
 /**
- * What is heard and when, in seconds. Before an exercise: its name, the first time also how it is done, and "starting in
- * ten seconds". In it: "half a minute more", the change of sides, and a short reminder whenever the exercise comes back. What would fall on
- * something more important is left out.
+ * What is heard and when, in seconds. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
+ * ten seconds". In it: "half a minute more", "ten seconds more", the change of sides, and a short reminder whenever the exercise comes back.
+ * After it: "done". What would fall on something more important is left out.
  * @param {object[]} parts from withTimeToExplain()
  */
 export function plan(parts, lengths) {
@@ -52,28 +62,32 @@ export function plan(parts, lengths) {
     const isAgain = i => parts.slice(0, i).findLast(p => p.part === 'work')?.exercise === parts[i].exercise;
     const nameOf = i => isAgain(i) && lengths.again !== undefined ? 'again' : String(parts[i].exercise);
     let start = 0;
-    let works = 0;
     parts.forEach((part, i) => {
         const seconds = part.ms / 1000;
         const end = start + seconds;
         const { exercise } = part;
         if (part.part === 'work') {
-            works++;
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
-                say(nameOf(i), start + 0.5, 1); // no rest came before it
+                const at = start + nameAt(part, lengths); // no rest came before it
+                say('done', start + DONE_AT, 1);
+                say(nameOf(i), at, 1);
+                say(lengthOf(part), at + (lengths[nameOf(i)] ?? 0) + GAP, 2);
             } else {
                 say('go', start + 0.3, 2);
             }
             if (part.sideAt !== null) {
                 beeps.push({ name: 'side', at: start + part.sideAt / 1000 });
                 say('side', start + part.sideAt / 1000 + 0.3, 1);
+                if (part.sideAt >= 20_000) {
+                    say('ten', start + part.sideAt / 1000 - 10, 3);
+                }
             }
             if (seconds >= 50) {
                 say('half', end - 30, 2);
             }
-            if (works % 2 === 0 && seconds >= 30) {
-                say('ten', end - 10, 3);
+            if (seconds >= 20) {
+                say('ten', end - 10, 1.5);
             }
             if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
                 say(`${exercise}-tip`, start + 3, 2); // each time it comes back, instead of explaining again
@@ -82,16 +96,22 @@ export function plan(parts, lengths) {
             if (part.part === 'rest') {
                 beeps.push({ name: 'rest', at: start });
             }
-            say(nameOf(i), start + NAME_AT, 1);
+            if (part.part === 'rest') {
+                say('done', start + DONE_AT, 1);
+            }
+            const named = start + nameAt(part, lengths);
+            say(nameOf(i), named, 1);
+            let lengthAt = named + (lengths[nameOf(i)] ?? 0) + GAP;
             if (!explained.has(exercise)) {
                 explained.add(exercise);
-                const at = start + NAME_AT + (lengths[exercise] ?? 0) + GAP;
-                if (at + lengths[`${exercise}-how`] <= end - COUNTDOWN) {
-                    say(`${exercise}-how`, at, 1);
+                if (lengthAt + lengths[`${exercise}-how`] <= end - COUNTDOWN) {
+                    say(`${exercise}-how`, lengthAt, 1);
+                    lengthAt += lengths[`${exercise}-how`] + GAP;
                 }
             }
+            say(lengthOf(parts[i + 1]), lengthAt, 1);
             if (seconds >= COUNTDOWN + 4) {
-                say('starting', end - COUNTDOWN, 1);
+                say('starting', end - COUNTDOWN, 1.5);
             }
             for (const before of [3, 2, 1]) {
                 beeps.push({ name: 'tick', at: end - before });

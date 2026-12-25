@@ -27,7 +27,7 @@ public static class PageTexts
         ExerciseGroup.Legs => new("Legs", "רגליים"),
         ExerciseGroup.Pelvis => new("Pelvis and buttocks", "אגן וישבן"),
         ExerciseGroup.Core => new("Belly and back", "בטן וגב"),
-        ExerciseGroup.Mobility => new("Mobility", "מוביליטי"),
+        ExerciseGroup.Mobility => new("Mobility and release", "מוביליטי ושחרור"),
         ExerciseGroup.Upper => new("Upper body", "פלג גוף עליון"),
         _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
     };
@@ -48,6 +48,7 @@ public static class PageTexts
         WorkoutGoal.Belly => new("Belly", "בטן"),
         WorkoutGoal.Run => new("Strength for running", "חיזוק לריצה"),
         WorkoutGoal.Upper => new("Upper body", "גוף עליון"),
+        WorkoutGoal.Release => new("Release", "שחרור"),
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, null),
     };
 
@@ -86,6 +87,8 @@ public static class PageTexts
         ["needs-band"] = new("Long band", "גומייה ארוכה"),
         ["needs-disc"] = new("Balance disc", "פיתה (כרית שיווי משקל)"),
         ["needs-chair"] = new("Chair", "כיסא"),
+        ["needs-roller"] = new("Release roller", "גליל שחרור"),
+        ["needs-smallball"] = new("Tennis ball", "כדור טניס"),
         ["needs-rope"] = new("Jump rope", "חבל קפיצה"),
         ["stage"] = new("{0}: stop or move the drawing", "{0}: לעצור או להפעיל את הציור"),
         ["safetyShort"] = new(
@@ -114,7 +117,7 @@ public static class PageTexts
         ["mineNone"] = new("Nothing here yet. Make a workout, or open a ready one and save it.", "עוד אין כאן כלום. אפשר להרכיב אימון, או לפתוח אימון מוכן ולשמור אותו."),
         ["speaker"] = new("Prepare the voice", "להכין את הליווי הקולי"),
         ["speakerTitle"] = new("With a voice that guides you", "אימון עם ליווי קולי"),
-        ["speakerHelp"] = new("A voice explains each exercise and keeps the time, with music, while the screen shows it. It goes on when the phone is locked too.", "קול מסביר כל תרגיל ואומר מתי להתחיל ומתי לנוח, עם מוזיקה, והתרגיל מודגם על המסך. ממשיך גם כשהטלפון נעול."),
+        ["speakerHelp"] = new("A voice explains each exercise and keeps the time, with music, while the screen shows it. It goes on when the phone is locked too. Preparing takes a few seconds: the first time it brings about 2 to 4 MB, and then they stay on the phone.", "קול מסביר כל תרגיל ואומר מתי להתחיל ומתי לנוח, עם מוזיקה, והתרגיל מודגם על המסך. ממשיך גם כשהטלפון נעול. ההכנה לוקחת כמה שניות: בפעם הראשונה יורדים בערך 2 עד 4 מגה, ואחר כך הם נשארים בטלפון."),
         ["speakerAi"] = new("New, and still being tried. The voice and the music were made with AI.", "חדש, ועדיין בניסיון. הקול והמוזיקה נוצרו ב-AI."),
         ["finished"] = new("Done! {0} exercises in about {1} minutes.", "סיימתם! {0} תרגילים, בערך {1} דקות."),
         ["noBeep"] = new("No beep?", "לא שומעים צפצוף?"),
@@ -123,6 +126,7 @@ public static class PageTexts
         ["menuToday"] = new("Today", "היום"),
         ["readyList"] = new("Ready workouts", "אימונים מוכנים"),
         ["focusHelp"] = new("All of the belly works in every one of them: small studies found no exercise that works only its upper or its lower part. Belly exercises strengthen, and by themselves they didn't reduce belly fat in a small study.", "בכל אחד מהם עובדת כל הבטן: מחקרים קטנים לא מצאו תרגיל שמפעיל רק את החלק העליון או רק את התחתון. תרגילי בטן מחזקים, ולבדם הם לא הפחיתו שומן בבטן במחקר קטן."),
+        ["releaseHelp"] = new("A roller with bumps presses harder than a smooth one, so start with little weight on it. In reviews of studies, joints moved a little more freely afterwards, and some found less soreness. It didn't make people stronger or faster, and it is not a treatment for pain or injury.", "גליל עם בליטות לוחץ חזק יותר מגליל חלק, אז מתחילים עם מעט משקל. בסקירות מחקרים התנועה במפרקים הייתה אחרי גלגול מעט חופשית יותר, ובחלקן נמצאו גם פחות כאבי שרירים. הגלגול לא עשה אנשים חזקים או מהירים יותר, והוא לא טיפול בכאב או בפציעה."),
         ["level"] = new("Level", "רמה"),
         ["level1"] = new("Easy", "קל"),
         ["level2"] = new("Medium", "בינוני"),

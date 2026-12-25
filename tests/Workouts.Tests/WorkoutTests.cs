@@ -88,7 +88,8 @@ public class WorkoutTests
                 for (var i = 0; i < 30; i++)
                 {
                     var ready = ReadyWorkouts.On(day.AddDays(i), goal, level);
-                    Assert.Equal((goal, level, 0), (ready.Goal, ready.Level, ready.Needs.Count));
+                    var given = goal == WorkoutGoal.Release ? WorkoutLevel.Easy : level; // it has one level only
+                    Assert.Equal((goal, given, 0), (ready.Goal, ready.Level, ready.Needs.Count));
                     Assert.NotEqual(ready, ReadyWorkouts.On(day.AddDays(i + 1), goal, level));
                 }
             }
