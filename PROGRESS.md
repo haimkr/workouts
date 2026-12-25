@@ -22,3 +22,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | A choice of music behind the voice: two songs in English, a beat without singing, or none. |
 | 2026-12-25 | Nine lying belly exercises (crunches, diagonals, bicycle, leg movements), six ready workouts in three levels, a menu, an install button, and use without a connection. |
 | 2026-12-25 | With the advice of a UX and a sport adviser (both AI): a new look and first screen, 12 more exercises (some with a step, a ball, dumbbells or a band), 24 ready workouts for belly and for running with filters, and the voice for all of them. |
+| 2026-12-25 | A new version of the page loads by itself, also in a tab that was left open, and the install button is at the top. |

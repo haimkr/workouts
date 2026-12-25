@@ -89,6 +89,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **The first screen invites, and isn't a form:** one line about what this is, belly or strength for running, a level, and one card with a moving drawing, a few facts, the short safety note and one large start button, all without scrolling on a common phone. The rest is below: listening, the exercises, more workouts, installing.
 - **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.
 - **The ready workouts** are chosen by goal, length, level and equipment.
+- **A new version loads by itself.** Whenever the page is opened, comes back to the screen or comes back from the history, it asks the server for its version and loads the new one. It waits while someone trains, makes a workout or has a spoken workout ready, and loads it on the next page. An old page whose files are gone asks for itself again, once.
+- **An install button at the top of every page** until it is opened as an app. Where the browser gives no offer, it explains how to do it from the menu.
 - **Colours:** warm paper and white cards, teal for what is tapped, a light stage behind the figure in both themes. Orange is the working muscle, and only small marks besides it.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.

@@ -89,6 +89,7 @@ public static class PageTexts
         ["foundMany"] = new("{0} workouts", "{0} אימונים"),
         ["install"] = new("Install", "להתקין"),
         ["installHelp"] = new("Keep it on the home screen, like an app. It works without a connection too.", "לשמור במסך הבית, כמו אפליקציה. עובד גם בלי חיבור."),
+        ["installMenu"] = new("Open the menu of the browser and choose \"Install app\" or \"Add to Home screen\". If it is already installed, open it from the home screen.", "פותחים את התפריט של הדפדפן ובוחרים \"התקנת האפליקציה\" או \"הוספה למסך הבית\". אם זה כבר מותקן, פותחים ממסך הבית."),
         ["installIphone"] = new("On an iPhone or iPad: tap Share, and then \"Add to Home Screen\". Workouts that you saved here don't move there by themselves, so copy them first.", "באייפון או באייפד: לוחצים על שיתוף, ואז על \"הוספה למסך הבית\". אימונים ששמרת כאן לא עוברים לשם לבד, ולכן כדאי להעתיק אותם קודם."),
         ["sent"] = new("A workout for you", "קיבלתם אימון"),
         ["make"] = new("Make a workout", "להרכיב אימון"),

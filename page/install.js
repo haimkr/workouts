@@ -1,4 +1,4 @@
-// Installing the page as an app. The button is there only where it can be installed and isn't yet.
+// Installing the page as an app. The buttons are there as long as it isn't opened as one.
 import { el, t } from './ui.js';
 
 let offer = null; // the browser's own offer, which is good for one use
@@ -6,16 +6,17 @@ const isInstalled = () => matchMedia('(display-mode: standalone)').matches || na
 const isIphone = () => 'standalone' in navigator; // only Safari's family has it, and it gives no offer
 
 const button = el('button', { type: 'button', onclick: install });
+const small = el('button', { type: 'button', class: 'plain', hidden: true, onclick: install });
 const text = el('span');
 const row = el('section', { class: 'card install', hidden: true }, text, button);
 
 function refresh() {
-    row.hidden = isInstalled() || !(offer || isIphone());
+    row.hidden = small.hidden = isInstalled();
 }
 
 async function install() {
     if (!offer) {
-        alert(t('installIphone'));
+        alert(t(isIphone() ? 'installIphone' : 'installMenu'));
         return;
     }
     const mine = offer;
@@ -24,7 +25,14 @@ async function install() {
     await mine.prompt();
 }
 
-/** The same row each time, so an offer that comes later reaches the one on the screen. */
+/** At the top of every page. */
+export function installButton() {
+    small.textContent = t('install');
+    refresh();
+    return small;
+}
+
+/** With a word about why, on the first screen. */
 export function installRow() {
     text.textContent = t('installHelp');
     button.textContent = t('install');

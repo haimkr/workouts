@@ -4,7 +4,8 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
-import { installRow } from './install.js';
+import { installButton, installRow } from './install.js';
+import { loadUpdate, lookForUpdate } from './update.js';
 import { canSpeak, makeTrack, MUSIC } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
@@ -32,13 +33,18 @@ const minutesOf = workout => minutes(timeline(workout, changesHalfway));
 /** A ready workout, with its name in the language of the page. */
 const readyWorkout = ready => ({ ...readCode(ready.code, isKnown).workout, name: say(ready.name) });
 
+const isEditing = code => code === 'new' || code.startsWith('edit.');
+
 function show() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
     const code = tidy(location.hash);
+    if (!message && !isEditing(code) && loadUpdate()) {
+        return;
+    }
     const pages = { '': daily, ready: readyWorkouts, mine, new: () => edit(null) };
-    const isEditor = code === 'new' || code.startsWith('edit.');
+    const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.toggle('has-menu', !isEditor);
     app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page());
@@ -46,6 +52,7 @@ function show() {
 
 const header = () => el('header', {},
     el('a', { href: '#', class: 'brand' }, t('title')),
+    installButton(),
     el('button', {
         type: 'button', class: 'plain', lang: language === 'he' ? 'en' : 'he', onclick: () => {
             setLanguage(language === 'he' ? 'en' : 'he');
@@ -574,6 +581,23 @@ function player(parts, workout) {
 }
 
 // ---- what happens around the page ----
+
+/** A new version loads at once when nothing is lost by it; else when the person goes to another page. */
+async function update(isForced = false) {
+    await lookForUpdate(isForced);
+    const isBusy = running || message || isEditing(tidy(location.hash)) || document.querySelector('.speaker .main, .speaker :disabled');
+    if (!isBusy && !document.hidden) {
+        loadUpdate();
+    }
+}
+
+addEventListener('pageshow', event => update(event.persisted)); // persisted: the browser brought it back from the history as it was
+addEventListener('online', () => update());
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        update();
+    }
+});
 
 document.addEventListener('visibilitychange', () => {
     if (document.hidden && running?.track) {
