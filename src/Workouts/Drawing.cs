@@ -566,14 +566,18 @@ public static class Drawing
     /// <summary>From the front. From 0 to 1 one foot steps to the side, and from 1 to 2 the other one follows.</summary>
     private static Body BandSideWalk(double t)
     {
-        var (near, far) = (60 + (30 * Math.Max(0, t - 1)), 92 + (30 * Math.Min(1, t)));
-        var middle = (near + far) / 2;
-        var (hip, hipF) = (new P(middle - 10, 78), new P(middle + 10, 78));
-        var (footN, footF) = (new P(near, 131), new P(far, 131));
-        var (kneeN, kneeF) = (Lerp(hip, footN, 0.5) + new P(-3, 0), Lerp(hipF, footF, 0.5) + new P(3, 0));
-        return new Body(new P(middle, 17), new P(middle - 14, 38), hip, kneeN, Short(footN, new P(-4, 7)), kneeF, Short(footF, new P(4, 7)),
-            new P(middle - 30, 56), hip + new P(-5, -8), new P(middle + 30, 56), hipF + new P(5, -8))
-            { HipF = hipF, ShoulderF = new P(middle + 14, 38), Band = [Lerp(hip, kneeN, 0.8) + new P(-6, 0), Lerp(hipF, kneeF, 0.8) + new P(6, 0)] };
+        // Two steps to the side: in each the far foot goes out and then the near one comes closer. The knees stay a little bent.
+        const double step = 21;
+        var (far, near) = (Math.Min(1, t) + Math.Clamp(t - 2, 0, 1), Math.Clamp(t - 1, 0, 1) + Math.Clamp(t - 3, 0, 1));
+        static double Lift(double k) => 6 * Math.Sin(Math.PI * (k % 1));
+        var (footN, footF) = (new P(63 + (step * near), 131 - Lift(near)), new P(95 + (step * far), 131 - Lift(far)));
+        var middle = (footN.X + footF.X) / 2;
+        var (hip, hipF) = (new P(middle - 10, 88), new P(middle + 10, 88));
+        static P Knee(P hip, P foot) => new(Lerp(hip.X, foot.X, 0.75), Lerp(hip.Y, foot.Y, 0.46));
+        var (kneeN, kneeF) = (Knee(hip, footN), Knee(hipF, footF));
+        return new Body(new P(middle, 31), new P(middle - 14, 51), hip, kneeN, Short(footN, new P(-3, 7)), kneeF, Short(footF, new P(3, 7)),
+            new P(middle - 29, 69), hip + new P(-5, -8), new P(middle + 29, 69), hipF + new P(5, -8))
+            { HipF = hipF, ShoulderF = new P(middle + 14, 51), HasArmsInFront = true, Band = [Lerp(hip, kneeN, 0.8) + new P(-6, 0), Lerp(hipF, kneeF, 0.8) + new P(6, 0)] };
     }
 
     private static Body ToeReach(double t)
@@ -657,16 +661,20 @@ public static class Drawing
         return body with { Band = BandAcross(body.Hip, body.KneeN) };
     }
 
-    /// <summary>From the front: the hips go down between the feet, and the knees open over the toes.</summary>
+    /// <summary>
+    /// From the front: the thighs come toward the one who looks, so they are seen short, and the knees stay over the feet. The chest
+    /// leans forward, so it is seen shorter too, and the head comes down with it.
+    /// </summary>
     private static Body BandSquat(double t)
     {
         var down = 25 * t;
         var (hip, hipF) = (new P(90, 78 + down), new P(110, 78 + down));
-        var (kneeN, kneeF) = (new P(Lerp(83, 69, t), Lerp(104, 109, t)), new P(Lerp(117, 131, t), Lerp(104, 109, t)));
-        var (shoulder, shoulderF) = (new P(86, 38 + down), new P(114, 38 + down));
-        var (handN, handF) = (new P(97, 57 + down), new P(103, 57 + down));
-        return new Body(new P(100, 17 + down), shoulder, hip, kneeN, Short(new P(78, 131), new P(-5, 7)), kneeF, Short(new P(122, 131), new P(5, 7)),
-            new P(79, 57 + down), handN, new P(121, 57 + down), handF)
+        var (kneeN, kneeF) = (new P(Lerp(86, 80, t), Lerp(104, 107, t)), new P(Lerp(114, 120, t), Lerp(104, 107, t)));
+        var top = 38 + (34 * t);
+        var (shoulder, shoulderF) = (new P(86, top), new P(114, top));
+        var (handN, handF) = (new P(97, top + 17), new P(103, top + 17));
+        return new Body(new P(100, top - Lerp(21, 18, t)), shoulder, hip, kneeN, Short(new P(83, 131), new P(-3, 7)), kneeF, Short(new P(117, 131), new P(3, 7)),
+            new P(79, top + 17), handN, new P(121, top + 17), handF)
             { HipF = hipF, ShoulderF = shoulderF, HasArmsInFront = true, Band = [Lerp(hip, kneeN, 0.75) + new P(-6, 0), Lerp(hipF, kneeF, 0.75) + new P(6, 0)] };
     }
 
@@ -1136,7 +1144,7 @@ public static class Drawing
         ExerciseId.SeatedTwist => new(SeatedTwist, SideToSide(1.4, 0.4), Muscle.Core, Mat),
         ExerciseId.GobletSquat => new(GobletSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
-        ExerciseId.BandSideWalk => new(BandSideWalk, [new(0.9, 0, 1, MoveWord.Step), new(0.3, 1, 1, MoveWord.Step), new(1.2, 1, 2, MoveWord.Back), new(0.3, 2, 2, MoveWord.Back), new(0.9, 2, 1, MoveWord.Step), new(0.3, 1, 1, MoveWord.Step), new(1.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Muscle.Glute, FloorLine),
+        ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Muscle.Glute, FloorLine),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Muscle.Core, Mat),
         ExerciseId.BallLegCurl => new(BallLegCurl, [new(1.5, 0, 1, MoveWord.Forward), new(0.5, 1, 1, MoveWord.Forward), new(2.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Muscle.Thigh | Muscle.Glute, Mat),
         ExerciseId.BallCrunch => new(BallCrunch, Crunches, Muscle.Core, FloorLine),
@@ -1431,9 +1439,15 @@ public static class Drawing
         {
             Limb("ex-far ex-arm", b => [b.ShoulderF ?? b.Shoulder, b.ElbowF, b.HandF]);
         }
-        Limb("ex-far ex-shin", b => [b.KneeF, b.FootF.Ankle]);
-        Limb("ex-far ex-thigh", b => [b.HipF ?? b.Hip, b.KneeF]);
-        Limb("ex-far ex-shoe", b => [b.FootF.Heel, b.FootF.Toe]);
+        // From the front no leg is behind the other: both have the same colours, and both thighs are before the body.
+        var isFront = bodies[0].HipF is not null && bodies[0].HasArmsInFront;
+        var far = isFront ? "" : "ex-far ";
+        Limb(far + "ex-shin", b => [b.KneeF, b.FootF.Ankle]);
+        if (!isFront)
+        {
+            Limb("ex-far ex-thigh", b => [b.HipF ?? b.Hip, b.KneeF]);
+        }
+        Limb(far + "ex-shoe", b => [b.FootF.Heel, b.FootF.Toe]);
         if (bodies[0].HipF is not null)
         {
             Limb("ex-front", b => [b.Shoulder, b.ShoulderF!.Value, b.HipF!.Value, b.Hip, b.Shoulder]);
@@ -1444,6 +1458,10 @@ public static class Drawing
             Limb("ex-torso", b => b.Back());
         }
         Limb("ex-shin", b => [b.KneeN, b.FootN.Ankle]);
+        if (isFront)
+        {
+            Limb("ex-thigh", b => [b.HipF!.Value, b.KneeF]);
+        }
         Limb("ex-thigh", b => [b.Hip, b.KneeN]);
         Limb("ex-shoe", b => [b.FootN.Heel, b.FootN.Toe]);
         if (works.HasFlag(Muscle.Calf))
@@ -1457,6 +1475,10 @@ public static class Drawing
         if (works.HasFlag(Muscle.Glute))
         {
             Limb("ex-works ex-glute", b => [b.Hip, b.Hip + new P(0.1, 0)]);
+            if (isFront)
+            {
+                Limb("ex-works ex-glute", b => [b.HipF!.Value, b.HipF!.Value + new P(0.1, 0)]);
+            }
         }
         if (works.HasFlag(Muscle.Core))
         {

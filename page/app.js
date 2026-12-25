@@ -86,7 +86,7 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    const pages = { '': daily, ready: readyWorkouts, mine, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, new: () => edit(null) };
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.add('has-menu');
@@ -118,7 +118,7 @@ const footer = () => {
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code === 'exercises' ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -140,7 +140,7 @@ const facts = workout => [
     isTimed(workout) ? t('about', minutesOf(workout)) : null,
     together(workout.steps).length === 1 ? t('exercisesOne') : t('exercisesMany', together(workout.steps).length),
     workout.rounds > 1 ? t('roundsCount', workout.rounds) : null,
-    together(workout.steps).some(g => g.times > 1) ? t('orderRow') : null,
+    together(workout.steps).length > 1 && together(workout.steps).some(g => g.times > 1) ? t('orderRow') : null,
     needsText(needsOf(workout)),
 ].filter(x => x).join(' · ');
 
@@ -150,13 +150,24 @@ const turns = (count, go) => count < 2 ? [] : [['previousExercise', -1], ['nextE
 
 const placeOf = (numbers, at) => numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
 
+/** A small workout of one exercise, with as many sets as fit it. A side at a time needs longer, and a hard hold is shorter. */
+function workoutOf(number) {
+    const { group, sets, side, isHeld, level, revision } = data.exercises[number];
+    const amount = side === 'halfway' ? 60 : isHeld && level === 3 ? 30 : 40;
+    return {
+        kind: { Core: 'c', Mobility: 'm' }[group] ?? 's', name: nameOf(number), unit: 's', amount, rest: 20, rounds: 1,
+        steps: Array.from({ length: sets }, () => ({ exercise: number, revision, unit: 's', amount, rest: 20 })),
+    };
+}
+const alone = (number, text) => el('a', { class: 'button alone', href: '#' + writeCode(workoutOf(number)), 'aria-label': `${text}: ${nameOf(number)}` }, text);
+
 /** All about an exercise, over the page: it opens from the picture, so nobody has to scroll down to the list. */
 function openSheet(numbers, at, closed) {
     const title = el('h2', { id: 'sheet-title' });
     const content = el('div', { class: 'exercise' });
     const put = () => {
         title.textContent = placeOf(numbers, at);
-        content.replaceChildren(drawing(numbers[at], false), about(data.exercises[numbers[at]]));
+        content.replaceChildren(...[drawing(numbers[at], false), about(data.exercises[numbers[at]]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null].filter(x => x));
         sheet.scrollTop = 0;
     };
     const go = by => {
@@ -326,12 +337,77 @@ const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
 const filters = { goal: '', length: '', level: '' };
 const gearShown = new Set(); // the equipment that was marked, and 'None'
 
+const hasGear = needs => gearShown.size === 0 || (needs.length === 0 ? gearShown.has('None') : needs.every(n => gearShown.has(n)));
+
+/** The button of the equipment in a row of filters, and its tags that open under the row. */
+function gearFilter(kinds, refresh) {
+    const tags = el('div', { class: 'card', id: 'gear-tags', hidden: gearShown.size === 0 },
+        equipment(t('needsWhich'), ['None', ...kinds], gearShown, () => { put(); refresh(); }), el('p', { class: 'small muted' }, t('needsHelp')));
+    const button = el('button', {
+        type: 'button', 'aria-controls': 'gear-tags', 'aria-expanded': String(!tags.hidden), onclick: () => {
+            tags.hidden = !tags.hidden;
+            button.setAttribute('aria-expanded', String(!tags.hidden));
+        },
+    });
+    const put = () => {
+        button.textContent = gearShown.size === 0 ? t('needs') : `${t('needs')} (${gearShown.size})`;
+        button.classList.toggle('is-on', gearShown.size > 0);
+    };
+    put();
+    return { button, tags };
+}
+
+/** A choice in a row of filters. */
+const pill = (chosen, name, title, options, refresh) => el('select', {
+    'aria-label': title, class: chosen[name] ? 'is-on' : null, onchange: e => {
+        chosen[name] = e.target.value;
+        e.target.classList.toggle('is-on', e.target.value !== '');
+        refresh();
+    },
+}, el('option', { value: '' }, title), ...options.map(([v, text]) => el('option', { value: v, selected: v === chosen[name] }, text)));
+
+/** The ready workouts and the exercises are two lists of one page of the menu. */
+const twoLists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['exercises', 'exercises']].map(([page, text]) =>
+    el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
+
+const shownExercises = { group: '', level: '' };
+
+function exercisesPage() {
+    const numbers = Object.keys(data.exercises).map(Number).filter(n => !data.exercises[n].notRecommended)
+        .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
+    const found = el('div');
+    const count = el('p', { class: 'facts', role: 'status' });
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '' }); gearShown.clear(); show(); } }, t('clear'));
+    const refresh = () => {
+        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([, e]) => (!shownExercises.group || e.group === shownExercises.group)
+            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs));
+        found.replaceChildren(...Object.entries(data.groups).flatMap(([group, name]) => {
+            const some = chosen.filter(([, e]) => e.group === group).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n)), alone(n, t('doOne'))));
+            return some.length === 0 ? [] : [...(shownExercises.group ? [] : [el('h2', {}, say(name))]), ...some];
+        }));
+        count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
+        clear.hidden = !shownExercises.group && !shownExercises.level && gearShown.size === 0;
+    };
+    const gear = gearFilter([...new Set(numbers.flatMap(n => data.exercises[n].needs))], refresh);
+    refresh();
+    return el('main', {},
+        twoLists('exercises'),
+        el('section', { class: 'intro' }, el('h1', {}, t('exercises')), el('p', {}, t('exercisesHelp'))),
+        el('div', { class: 'pills' },
+            pill(shownExercises, 'group', t('group'), Object.entries(data.groups).map(([g, name]) => [g, say(name)]), refresh),
+            pill(shownExercises, 'level', t('level'), levels(), refresh),
+            gear.button),
+        gear.tags,
+        el('div', { class: 'found' }, count, clear),
+        found);
+}
+
 function readyWorkouts() {
     const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
     const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
         && (!filters.level || String(ready.level) === filters.level)
         && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
-        && (gearShown.size === 0 || (needs.length === 0 ? gearShown.has('None') : needs.every(n => gearShown.has(n))));
+        && hasGear(needs);
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); show(); } }, t('clear'));
@@ -340,11 +416,6 @@ function readyWorkouts() {
         found.replaceChildren(...byGoal(chosen));
         count.textContent = chosen.length === 0 ? t(gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
         clear.hidden = Object.values(filters).every(f => !f) && gearShown.size === 0;
-        gearButton.textContent = gearShown.size === 0 ? t('needs') : `${t('needs')} (${gearShown.size})`;
-        gearButton.classList.toggle('is-on', gearShown.size > 0);
-        for (const select of row.querySelectorAll('select')) {
-            select.classList.toggle('is-on', select.value !== '');
-        }
     };
     /** Under the name of its goal, when both goals are in sight. */
     const byGoal = chosen => goals().flatMap(([g, text]) => {
@@ -352,27 +423,17 @@ function readyWorkouts() {
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
         return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some, about].filter(x => x);
     });
-    const pill = (name, options) => el('select', { 'aria-label': t(name), onchange: e => { filters[name] = e.target.value; refresh(); } },
-        el('option', { value: '' }, t(name)), ...options.map(([v, text]) => el('option', { value: v, selected: v === filters[name] }, text)));
-    const used = [...new Set(all.flatMap(x => x.needs))];
-    const tags = el('div', { class: 'card', id: 'gear-tags', hidden: gearShown.size === 0 },
-        equipment(t('needsWhich'), ['None', ...used], gearShown, () => refresh()), el('p', { class: 'small muted' }, t('needsHelp')));
-    const gearButton = el('button', {
-        type: 'button', 'aria-controls': 'gear-tags', 'aria-expanded': String(!tags.hidden), onclick: () => {
-            tags.hidden = !tags.hidden;
-            gearButton.setAttribute('aria-expanded', String(!tags.hidden));
-        },
-    });
-    const row = el('div', { class: 'pills' },
-        pill('length', Object.keys(LENGTHS).map(l => [l, t('length' + l)])),
-        pill('level', levels()),
-        gearButton);
+    const gear = gearFilter([...new Set(all.flatMap(x => x.needs))], refresh);
     refresh();
     return el('main', {},
+        twoLists('ready'),
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
-        row,
-        tags,
+        el('div', { class: 'pills' },
+            pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
+            pill(filters, 'level', t('level'), levels(), refresh),
+            gear.button),
+        gear.tags,
         el('div', { class: 'found' }, count, clear),
         found);
 }
@@ -387,7 +448,7 @@ function sent(code) {
     return el('main', {},
         note(),
         updates(code, workout),
-        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
+        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, null,
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
         list(workout),

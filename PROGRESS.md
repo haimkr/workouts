@@ -39,3 +39,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Equipment as tags: beside each exercise and workout, and to mark several at once in the list and in the editor, with "mark all" and "clear". |
 | 2026-12-26 | A workout opens at its top, and going back returns to the same place in the list. The start buttons are right under the picture. The drawing of a running workout leaves its buttons in sight. |
 | 2026-12-26 | Building a workout has its own place in the menu, and a new one is kept while the page is open. |
+| 2026-12-26 | A list of all the exercises, and each can be practised alone with the clock, the voice and the music. The front view of a squat is drawn again: the knees stay over the feet. |
