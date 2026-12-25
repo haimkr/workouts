@@ -4,7 +4,7 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
-import { canSpeak, makeTrack } from './spoken.js';
+import { canSpeak, makeTrack, MUSIC } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, language, load, nameOf, save, say, setLanguage, t } from './ui.js';
 
@@ -16,6 +16,8 @@ const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : o
 setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 let level = oneOf(load('level'), ['1', '2', '3'], '1');
 let rounds = oneOf(load('rounds'), ['1', '2', '3'], '1');
+const songs = [...Object.keys(MUSIC), 'none'];
+let music = oneOf(load('music'), songs, 'song');
 let shift = 0;
 let shownDay = '';
 let message = null;
@@ -299,12 +301,19 @@ function speaker(workout) {
         return null;
     }
     const status = el('p', { class: 'small', role: 'status' }, t('speakerHelp'));
+    const choose = el('select', {
+        id: 'music', onchange: e => {
+            save('music', music = e.target.value);
+            box.replaceWith(speaker(workout)); // a sound that is ready has the music from before
+            document.getElementById('music').focus();
+        },
+    }, ...songs.map(name => el('option', { value: name, selected: name === music }, t('music-' + name))));
     const button = el('button', {
         type: 'button', onclick: async () => {
-            button.disabled = true;
+            button.disabled = choose.disabled = true;
             status.textContent = t('speakerWait');
             try {
-                const made = await makeTrack(workout, parts);
+                const made = await makeTrack(workout, parts, music);
                 const url = URL.createObjectURL(made.sound);
                 const ready = el('button', { type: 'button', class: 'main', onclick: () => startTrack(workout, made.parts, url) }, t('speakerStart'));
                 button.replaceWith(ready);
@@ -313,10 +322,13 @@ function speaker(workout) {
                 console.error(error);
                 button.disabled = false;
                 status.textContent = t('speakerFailed');
+            } finally {
+                choose.disabled = false;
             }
         },
     }, t('speaker'));
-    return el('div', { class: 'speaker' }, button, status);
+    const box = el('div', { class: 'speaker' }, el('p', {}, el('label', { for: 'music' }, t('music')), ' ', choose), button, status);
+    return box;
 }
 
 function startTrack(workout, parts, url) {

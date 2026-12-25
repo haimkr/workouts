@@ -3,7 +3,8 @@ import list from './sounds.js';
 import { mixer, plan, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language } from './ui.js';
 
-const FOUR_BEATS = Math.round(4 * 60 / 150 * RATE); // of song.mp3, which is 105 times this long
+/** The music there is, with its beats a minute. Each file is cut to whole bars, and four beats of its end melt into its beginning. */
+export const MUSIC = { song: 150, 'song-2': 150, drive: 140 };
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const file = name => new URL(`./sound/${name}.mp3`, import.meta.url);
 
@@ -22,15 +23,17 @@ async function bring(name) {
 }
 
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
+ * @param musicName one of MUSIC, or anything else for none.
  * @returns {Promise<{sound: Blob, parts: object[]}>} */
-export async function makeTrack(workout, parts) {
+export async function makeTrack(workout, parts, musicName) {
     const wanted = new Set(['side', 'end', 'ten', 'half', 'starting', 'go', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`])]);
+    const beats = MUSIC[musicName];
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
-    const [music, ...voices] = await Promise.all([bring('song'), ...names.map(name => bring(`${language}/${name}`))]);
+    const [music, ...voices] = await Promise.all([beats ? bring(musicName) : new Float32Array(RATE), ...names.map(name => bring(`${language}/${name}`))]);
     const sounds = Object.fromEntries(names.map((name, i) => [name, voices[i]]));
     const lengths = Object.fromEntries(names.map(name => [name, sounds[name].length / RATE]));
     const longer = withTimeToExplain(parts, lengths);
-    const { total, mix } = mixer(plan(longer, lengths), sounds, music, FOUR_BEATS);
+    const { total, mix } = mixer(plan(longer, lengths), sounds, music, beats ? Math.round(4 * 60 / beats * RATE) : 0);
     const pieces = [wavHeader(total)];
     for (let from = 0; from < total; from += 10 * RATE) {
         pieces.push(new Blob([mix(from, 10 * RATE)])); // the browser may keep a Blob outside the memory
