@@ -1,0 +1,556 @@
+using System.Globalization;
+using System.Text;
+
+namespace Workouts;
+
+/// <summary>What the drawing says while it moves.</summary>
+public enum MoveWord
+{
+    Up,
+    Hold,
+    DownSlowly,
+    Down,
+    Jump,
+    Open,
+    Reach,
+    Back,
+    Forward,
+    Backward,
+    Round,
+    Arch,
+}
+
+/// <summary>
+/// The moving drawings of the exercises: an SVG figure whose joints are worked out here, so the limbs keep their length, and
+/// moved by the browser alone (SMIL): no video file and no script. The working muscle is marked in orange. A drawing has no
+/// words: whoever shows it fills each <c>text[data-word]</c> with the word in the person's language.
+/// </summary>
+public static class Drawing
+{
+    private const double Thigh = 32, Shin = 32, Torso = 40, Arm = 20, Fore = 20, Floor = 139;
+
+    private readonly record struct P(double X, double Y)
+    {
+        public static P operator +(P a, P b) => new(a.X + b.X, a.Y + b.Y);
+        public static P operator -(P a, P b) => new(a.X - b.X, a.Y - b.Y);
+        public static P operator *(P a, double k) => new(a.X * k, a.Y * k);
+        public double Length => Math.Sqrt(X * X + Y * Y);
+    }
+
+    private readonly record struct Foot(P Heel, P Ankle, P Toe);
+
+    private sealed record Body(P Head, P Shoulder, P Hip, P KneeN, Foot FootN, P KneeF, Foot FootF, P ElbowN, P HandN, P ElbowF, P HandF)
+    {
+        /// <summary>The other hip and shoulder, when the figure is seen from the front.</summary>
+        public P? HipF { get; init; }
+        public P? ShoulderF { get; init; }
+        /// <summary>How far the middle of the back is above the straight line; below it when negative.</summary>
+        public double? Arch { get; init; }
+        /// <summary>From the hands to its furthest point.</summary>
+        public P[]? Rope { get; init; }
+
+        public P[] Back() => Arch is not { } arch ? [Shoulder, Hip]
+            : [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(Shoulder, Hip, k) + new P(0, -4 * arch * k * (1 - k)))];
+    }
+
+    [Flags]
+    private enum Muscle { Calf = 1, Thigh = 2, Glute = 4, Core = 8, FarThigh = 16 }
+
+    private readonly record struct Phase(double Seconds, double From, double To, MoveWord? Word = null, bool IsEven = false);
+
+    private sealed record Move(Func<double, Body> At, Phase[] Phases, Muscle Works, string Behind);
+
+    private static double Rad(double degrees) => degrees * Math.PI / 180;
+
+    private static double Lerp(double a, double b, double t) => a + ((b - a) * t);
+
+    private static P Lerp(P a, P b, double t) => a + ((b - a) * t);
+
+    /// <summary>The joint between two bones; <paramref name="side"/> 1 bends forward (a knee), -1 back (an elbow).</summary>
+    private static P Joint(P a, P b, double first, double second, int side)
+    {
+        var d = b - a;
+        var length = Math.Clamp(d.Length, 1, first + second);
+        var u = d * (1 / Math.Max(d.Length, 0.001));
+        var along = ((first * first) - (second * second) + (length * length)) / (2 * length);
+        var h = Math.Sqrt(Math.Max(0, (first * first) - (along * along)));
+        return a + (u * along) + (new P(u.Y, -u.X) * (h * side));
+    }
+
+    /// <summary>A foot standing on its toe; the pitch lifts the heel.</summary>
+    private static Foot OnToe(P toe, double pitch)
+    {
+        var back = new P(-Math.Cos(Rad(pitch)), -Math.Sin(Rad(pitch)));
+        var up = new P(Math.Sin(Rad(pitch)), -Math.Cos(Rad(pitch)));
+        return new Foot(toe + (back * 19), toe + (back * 14) + (up * 7), toe);
+    }
+
+    private static Foot OnAnkle(P ankle, double pitch)
+    {
+        var zero = OnToe(new P(0, 0), pitch);
+        return OnToe(ankle - zero.Ankle, pitch);
+    }
+
+    private static P Up(double lean, double length) => new(length * Math.Sin(Rad(lean)), -length * Math.Cos(Rad(lean)));
+
+    private static Body Side(P hip, double lean, Foot near, Foot far, P? handN = null, P? handF = null)
+    {
+        var shoulder = hip + Up(lean, Torso);
+        var n = handN ?? shoulder + new P(3, 38);
+        var f = handF ?? shoulder + new P(-3, 38);
+        return new Body(shoulder + Up(lean * 0.85, 17), shoulder, hip, Joint(hip, near.Ankle, Thigh, Shin, 1), near,
+            Joint(hip, far.Ankle, Thigh, Shin, 1), far, Joint(shoulder, n, Arm, Fore, -1), n, Joint(shoulder, f, Arm, Fore, -1), f);
+    }
+
+    private static readonly P[] Ground = [new(6, Floor + 3), new(194, Floor + 3)];
+
+    private static string Line(P a, P b, string css) => $"<line class=\"{css}\" x1=\"{N(a.X)}\" y1=\"{N(a.Y)}\" x2=\"{N(b.X)}\" y2=\"{N(b.Y)}\"/>";
+
+    private static string Box(double x, double y, double w, double h) => $"<rect class=\"ex-prop\" x=\"{N(x)}\" y=\"{N(y)}\" width=\"{N(w)}\" height=\"{N(h)}\" rx=\"2\"/>";
+
+    private static readonly string FloorLine = Line(Ground[0], Ground[1], "ex-floor");
+    private static readonly string Mat = FloorLine + Box(14, Floor, 172, 4);
+    private static readonly string StepAndWall = FloorLine + Box(103, 127, 45, 15) + Box(143, -24, 5, 151);
+
+    /// <summary>On one leg on the edge of a step, a hand on the wall.</summary>
+    private static Body HeelRaise(double t, double leg)
+    {
+        var near = OnToe(new P(114, 124), Lerp(-14, 42, t));
+        var hip = new P(near.Ankle.X + 3, near.Ankle.Y - leg);
+        var body = Side(hip, 2, near, OnAnkle(hip + new P(-17, 47), 45));
+        var hand = new P(141, 26);
+        return body with { HandN = hand, ElbowN = Joint(body.Shoulder, hand, Arm, Fore, -1) };
+    }
+
+    private static Body Hop(double t)
+    {
+        var air = Math.Max(0, (t - 0.45) / 0.55);
+        var near = OnToe(new P(112, Floor - (13 * air)), Lerp(10, 48, t));
+        var far = OnToe(new P(107, Floor - (13 * air)), Lerp(10, 48, t));
+        var hip = new P(102, near.Ankle.Y - Lerp(57, 63.5, t));
+        return Side(hip, 4, near, far, hip + new P(16, -14), hip + new P(12, -12));
+    }
+
+    /// <summary>One turn of the rope: over the head, down in front, and under the feet at the top of the jump.</summary>
+    private static Body JumpRope(double t)
+    {
+        var turn = 2 * Math.PI * t;
+        var body = Hop((1 - Math.Cos(turn)) / 2);
+        var hand = body.Hip + new P(19, -9);
+        var end = new P(104 + (50 * Math.Sin(turn)), 55 - (82 * Math.Cos(turn)));
+        var late = new P(-Math.Cos(turn), -Math.Sin(turn)) * 11; // the middle of the rope is behind the hand
+        return body with
+        {
+            HandN = hand, HandF = hand + new P(-3, 1), ElbowN = Joint(body.Shoulder, hand, Arm, Fore, -1), ElbowF = Joint(body.Shoulder, hand + new P(-3, 1), Arm, Fore, -1),
+            Rope = [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(hand, end, k) + (late * Math.Sin(Math.PI * k)))],
+        };
+    }
+
+    private static Body Squat(double t)
+    {
+        var hip = Lerp(new P(100, 69), new P(78, 103), t);
+        var shoulder = hip + Up(Lerp(2, 40, t), Torso);
+        var hand = shoulder + Lerp(new P(6, 38), new P(39, 2), t);
+        return Side(hip, Lerp(2, 40, t), OnToe(new P(114, Floor), 0), OnToe(new P(108, Floor), 0), hand, hand + new P(-3, 2));
+    }
+
+    private static Body SplitSquat(double t)
+    {
+        var hip = Lerp(new P(97, 77), new P(95, 104), t);
+        return Side(hip, 3, OnToe(new P(139, Floor), 0), OnToe(new P(62, Floor), 52), hip + new P(8, -5), hip + new P(3, -5));
+    }
+
+    private static Body HipHinge(double t)
+    {
+        var hip = Lerp(new P(100, 69), new P(93, 74), t);
+        var lean = Lerp(2, 76, t);
+        var ankle = hip + new P(-62 * Math.Sin(Rad(lean + 3)), 62 * Math.Cos(Rad(lean + 3)));
+        return Side(hip, lean, OnToe(new P(114, Floor), 0), OnAnkle(ankle, lean));
+    }
+
+    private static Body Bridge(double t)
+    {
+        var shoulder = new P(48, 130);
+        var y = Lerp(131, 107, t);
+        var hip = new P(shoulder.X + Math.Sqrt((Torso * Torso) - ((130 - y) * (130 - y))), y);
+        var near = OnToe(new P(140, Floor), 0);
+        var far = OnToe(new P(135, Floor), 0);
+        return new Body(new P(31, 128), shoulder, hip, Joint(hip, near.Ankle, Thigh, Shin, 1), near, Joint(hip, far.Ankle, Thigh, Shin, 1), far,
+            new P(67, 136), new P(86, 137), new P(66, 136), new P(84, 137));
+    }
+
+    /// <summary>A foot seen from the front or from above, short.</summary>
+    private static Foot Short(P ankle, P way) => new(ankle, ankle, ankle + way);
+
+    private static Body SideLegRaise(double t)
+    {
+        var (shoulder, hip) = (new P(52, 122), new P(92, 124));
+        var angle = Rad(Lerp(1, 36, t));
+        var top = new P(Math.Cos(angle), -Math.Sin(angle));
+        return new Body(new P(36, 117), shoulder, hip, hip + (top * Thigh) + new P(0, -3), Short(hip + (top * 63) + new P(0, -3), new P(4, 6)),
+            new P(124, 130), Short(new P(154, 133), new P(5, 4)), new P(66, 134), new P(80, 137), new P(36, 135), new P(26, 126));
+    }
+
+    private static Body Clamshell(double t)
+    {
+        var (shoulder, hip) = (new P(48, 121), new P(88, 120));
+        return new Body(new P(32, 116), shoulder, hip, Lerp(new P(115, 130), new P(113, 95), t), Short(new P(141, 126), new P(8, 3)),
+            new P(116, 135), Short(new P(143, 131), new P(8, 3)), new P(62, 134), new P(76, 137), new P(32, 134), new P(22, 125));
+    }
+
+    /// <summary>From the front: standing on one leg at the edge of a step, the other side of the pelvis goes down and up.</summary>
+    private static Body PelvicDrop(double t)
+    {
+        var tilt = Rad(Lerp(17, -5, t));
+        var hip = new P(88, 57);
+        var other = hip + new P(21 * Math.Cos(tilt), 21 * Math.Sin(tilt));
+        var (shoulder, shoulderF) = (new P(84, 18), new P(112, 18));
+        return new Body(new P(98, -3), shoulder, hip, new P(88, 88), Short(new P(88, 118), new P(-3, 5)), other + new P(1, 32), Short(other + new P(1, 62), new P(3, 6)),
+            new P(68, 33), hip + new P(-5, -6), new P(130, 34), other + new P(4, -7)) { HipF = other, ShoulderF = shoulderF };
+    }
+
+    private static Body Plank(double t)
+    {
+        var shoulder = new P(140, 110);
+        var hip = new P(100, Lerp(126, 115, t));
+        var foot = OnAnkle(new P(36.5, 124), 80);
+        var knee = Joint(hip, foot.Ankle, Thigh, Shin, 1);
+        return new Body(new P(157, 105), shoulder, hip, knee, foot, knee, foot, new P(140, 134), new P(161, 137), new P(138, 134), new P(158, 137));
+    }
+
+    private static Body SidePlank(double t)
+    {
+        var shoulder = new P(138, Lerp(110, 101, t));
+        var hip = new P(98, Lerp(130, 114, t));
+        var foot = Short(new P(37, 132), new P(-3, 6));
+        var knee = Lerp(hip, foot.Ankle, 0.5);
+        var hand = hip + new P(5, -6);
+        return new Body(shoulder + new P(16, -7), shoulder, hip, knee, foot, knee, foot, Joint(shoulder, hand, Arm + 3, Fore + 3, -1), hand, new P(140, 133), new P(158, 137));
+    }
+
+    private static Body BirdDog(double t)
+    {
+        var (shoulder, hip) = (new P(125, 100), new P(85, 101));
+        Foot Leg(double k) => Short(Lerp(new P(54, 134), new P(22, 98), k), Lerp(new P(-13, 3), new P(-4, 13), k));
+        P Hand(double k) => Lerp(new P(125, 137), new P(163, 88), k);
+        var (near, far) = Sides(t);
+        var (n, f, handN, handF) = (Leg(near), Leg(far), Hand(far), Hand(near));
+        return new Body(new P(143, 101), shoulder, hip, Joint(hip, n.Ankle, Thigh, Shin, 1), n, Joint(hip, f.Ankle, Thigh, Shin, 1), f,
+            Joint(shoulder, handN, Arm, Fore, -1), handN, Joint(shoulder, handF, Arm, Fore, -1), handF);
+    }
+
+    private const double WallX = 146;
+
+    /// <summary>The knee goes over the toes to the wall, and the heel stays down.</summary>
+    private static Body AnkleRock(double t)
+    {
+        var near = OnToe(new P(128, Floor), 0);
+        var knee = near.Ankle + Up(Lerp(4, 47, t), Shin);
+        var hip = knee + Up(-Lerp(35, 52, t), Thigh);
+        var hand = new P(WallX - 3, 36);
+        return Side(hip, 7, near, OnToe(new P(70, Floor), 45), hand, hand + new P(0, 3)) with { KneeN = knee };
+    }
+
+    private static Body HipFlexor(double t)
+    {
+        var knee = new P(72, 132);
+        var hip = knee + Up(Lerp(6, 40, t), Thigh);
+        var hand = hip + new P(9, -6);
+        return Side(hip, 1, OnToe(new P(142, Floor), 0), Short(new P(41, 133), new P(-13, 3)), hand, hand + new P(-4, 0)) with { KneeF = knee };
+    }
+
+    private static Body LegSwing(double t)
+    {
+        var hip = new P(98, 69);
+        var angle = Lerp(-28, 44, t);
+        return Side(hip, 2, OnAnkle(hip + new P(62 * Math.Sin(Rad(angle)), 62 * Math.Cos(Rad(angle))), -angle), OnToe(new P(111, Floor), 0), hip + new P(8, -8), hip + new P(4, -8));
+    }
+
+    private static Body CatCow(double t)
+    {
+        var (shoulder, hip) = (new P(125, 102), new P(85, 102));
+        var foot = Short(new P(54, 134), new P(-13, 3));
+        var knee = Joint(hip, foot.Ankle, Thigh, Shin, 1);
+        return new Body(Lerp(new P(143, 92), new P(142, 115), t), shoulder, hip, knee, foot, knee, foot, new P(124, 120), new P(125, 138), new P(127, 120), new P(129, 138))
+            { Arch = Lerp(-8, 11, t) };
+    }
+
+    /// <summary>On the knees and forearms.</summary>
+    private static Body KneePlank(double t)
+    {
+        var (shoulder, hip) = (new P(141, 109), new P(104, Lerp(129, 120, t)));
+        var (knee, foot) = (new P(75, 133), Short(new P(44, 126), new P(-7, -7)));
+        return new Body(new P(158, 104), shoulder, hip, knee, foot, knee, foot, new P(141, 134), new P(162, 137), new P(139, 134), new P(159, 137));
+    }
+
+    private static Body KneeSidePlank(double t)
+    {
+        var body = SidePlank(t);
+        var hip = new P(100, Lerp(131, 116, t));
+        var (knee, foot) = (new P(71, 132), Short(new P(52, 134), new P(-7, 3)));
+        var hand = hip + new P(5, -6);
+        return body with { Hip = hip, KneeN = knee, KneeF = knee, FootN = foot, FootF = foot, HandN = hand, ElbowN = Joint(body.Shoulder, hand, Arm + 3, Fore + 3, -1) };
+    }
+
+    private static readonly P LyingShoulder = new(52, 130), LyingHip = new(92, 131);
+
+    /// <summary>On the back. The arms lie beside the body.</summary>
+    private static Body Lying(P shoulder, P head, Foot near, Foot far) => new(head, shoulder, LyingHip,
+        Joint(LyingHip, near.Ankle, Thigh, Shin, 1), near, Joint(LyingHip, far.Ankle, Thigh, Shin, 1), far,
+        new P(shoulder.X + 18, 136), new P(shoulder.X + 37, 137), new P(shoulder.X + 17, 136), new P(shoulder.X + 35, 137));
+
+    private static Body Lying(Foot near, Foot far) => Lying(LyingShoulder, new P(35, 128), near, far);
+
+    /// <summary>1 is the near side at its furthest, -1 the other one.</summary>
+    private static (double Near, double Far) Sides(double t) => (Math.Max(0, t), Math.Max(0, -t));
+
+    private static Body HeelTap(double t)
+    {
+        static Foot Leg(double k)
+        {
+            var knee = LyingHip + Up(Lerp(0, 50, k), Thigh);
+            return Short(knee + Up(Lerp(90, 140, k), Shin), Lerp(new P(4, -8), new P(9, 2), k));
+        }
+        var (near, far) = Sides(t);
+        return Lying(Leg(near), Leg(far));
+    }
+
+    private static Body DeadBug(double t)
+    {
+        static Foot Leg(double k) => Short(Lerp(LyingHip + new P(32, -32), LyingHip + new P(63.5, -7), k), Lerp(new P(4, -8), new P(3, -9), k));
+        static P Hand(double k) => LyingShoulder + Up(Lerp(3, -80, k), Arm + Fore - 1);
+        var (near, far) = Sides(t);
+        var (handN, handF) = (Hand(far), Hand(near));
+        return Lying(Leg(near), Leg(far)) with
+        {
+            HandN = handN, HandF = handF, ElbowN = Joint(LyingShoulder, handN, Arm, Fore, -1), ElbowF = Joint(LyingShoulder, handF, Arm, Fore, -1),
+        };
+    }
+
+    private static Foot StraightLeg(double angle) => Short(LyingHip + Up(90 - angle, 64), Up(-angle, 9));
+
+    private static Body LegLower(double t)
+    {
+        var leg = StraightLeg(Lerp(84, 16, t));
+        return Lying(leg, leg);
+    }
+
+    private static P CurledShoulder(double angle) => LyingHip + Up(angle - 90, Torso);
+
+    private static Body HollowHold(double t)
+    {
+        var shoulder = CurledShoulder(Lerp(2, 20, t));
+        var leg = StraightLeg(Lerp(1, 22, t));
+        var hand = shoulder + new P(38, Lerp(4, -6, t));
+        return Lying(shoulder, shoulder + Up(Lerp(-84, -52, t), 17), leg, leg) with
+        {
+            HandN = hand, HandF = hand + new P(-2, 2), ElbowN = Lerp(shoulder, hand, 0.5), ElbowF = Lerp(shoulder, hand, 0.5) + new P(-1, 1),
+        };
+    }
+
+    private static Body CurlUp(double t)
+    {
+        var shoulder = CurledShoulder(Lerp(2, 17, t));
+        var hand = new P(82, 137);
+        return Lying(shoulder, shoulder + Up(Lerp(-84, -62, t), 17), OnToe(new P(143, Floor), 0), StraightLeg(-1)) with
+            { HandN = hand, HandF = hand, ElbowN = new P(67, 136), ElbowF = new P(66, 136) };
+    }
+
+    private static Body MountainClimber(double t)
+    {
+        var (shoulder, hip) = (new P(136, 99), new P(97, 107));
+        Foot Leg(double k) => OnAnkle(Lerp(new P(37, 124), new P(101, 121), k) + new P(0, -22 * Math.Sin(Math.PI * k)), Lerp(80, 55, k));
+        var (near, far) = Sides(t);
+        var (n, f) = (Leg(near), Leg(far));
+        return new Body(new P(152, 92), shoulder, hip, Joint(hip, n.Ankle, Thigh, Shin, 1), n, Joint(hip, f.Ankle, Thigh, Shin, 1), f,
+            new P(137, 119), new P(138, 137), new P(135, 119), new P(135, 137));
+    }
+
+    /// <summary>On the belly; the head and the chest come up.</summary>
+    private static Body BackExtension(double t)
+    {
+        var hip = new P(94, 133);
+        var shoulder = hip + Up(Lerp(88, 70, t), Torso);
+        var hand = Lerp(new P(98, 136), new P(97, 121), t);
+        var (knee, foot) = (new P(62, 134), Short(new P(30, 133), new P(-12, 4)));
+        return new Body(shoulder + Up(Lerp(86, 66, t), 17), shoulder, hip, knee, foot, knee, foot, Lerp(shoulder, hand, 0.5), hand, Lerp(shoulder, hand, 0.5), hand);
+    }
+
+    private static Phase[] SideBySide(double out_, MoveWord word, double hold, double back, MoveWord backWord) =>
+    [
+        new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
+    ];
+
+    private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
+    private static readonly Phase[] Hold = [new(1, 0, 1, MoveWord.Up), new(4.5, 1, 1, MoveWord.Hold), new(1, 1, 0, MoveWord.Down), new(0.6, 0, 0)];
+    private static readonly Phase[] LowerAndRise = [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.5, 1, 1), new(1.3, 1, 0, MoveWord.Up), new(0.5, 0, 0)];
+
+    private static Move Of(ExerciseId exercise) => exercise switch
+    {
+        ExerciseId.HeelRaise => new(t => HeelRaise(t, 62.5), RaiseAndLower, Muscle.Calf, StepAndWall),
+        ExerciseId.HeelRaiseBent => new(t => HeelRaise(t, 54), RaiseAndLower, Muscle.Calf, StepAndWall),
+        ExerciseId.HeelHold => new(t => HeelRaise(Lerp(0.25, 1, t), 62.5), Hold, Muscle.Calf, StepAndWall),
+        ExerciseId.Hops => new(Hop, [new(0.2, 0, 1, MoveWord.Jump), new(0.08, 1, 1, MoveWord.Jump), new(0.2, 1, 0, MoveWord.Jump), new(0.1, 0, 0, MoveWord.Jump)], Muscle.Calf, FloorLine),
+        ExerciseId.JumpRope => new(JumpRope, [.. Enumerable.Range(0, 4).Select(i => new Phase(0.24, i / 4.0, (i + 1) / 4.0, MoveWord.Jump, IsEven: true))], Muscle.Calf, FloorLine),
+        ExerciseId.Squat => new(Squat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
+        ExerciseId.SplitSquat => new(SplitSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
+        ExerciseId.HipHinge => new(HipHinge, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
+        ExerciseId.Bridge => new(Bridge, RaiseAndLower, Muscle.Glute, Mat),
+        ExerciseId.SideLegRaise => new(SideLegRaise, RaiseAndLower, Muscle.Glute, Mat),
+        ExerciseId.Clamshell => new(Clamshell, [new(1.4, 0, 1, MoveWord.Open), new(1, 1, 1, MoveWord.Hold), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Muscle.Glute, Mat),
+        ExerciseId.PelvicDrop => new(PelvicDrop, [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(2.6, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Muscle.Glute, FloorLine + Box(52, 125, 48, 17)),
+        ExerciseId.Plank => new(Plank, Hold, Muscle.Core, Mat),
+        ExerciseId.SidePlank => new(SidePlank, Hold, Muscle.Core, Mat),
+        ExerciseId.AnkleRock => new(AnkleRock, [new(1.6, 0, 1, MoveWord.Forward), new(1, 1, 1, MoveWord.Hold), new(1.6, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Muscle.Calf, FloorLine + Box(WallX, -24, 5, Floor + 26)),
+        ExerciseId.HipFlexor => new(HipFlexor, [new(2, 0, 1, MoveWord.Forward), new(4.5, 1, 1, MoveWord.Hold), new(1.6, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Muscle.FarThigh, Mat),
+        ExerciseId.LegSwing => new(LegSwing, [new(0.9, 0, 1, MoveWord.Forward), new(0.9, 1, 0, MoveWord.Backward)], Muscle.Glute, FloorLine),
+        ExerciseId.CatCow => new(CatCow, [new(2.2, 0, 1, MoveWord.Round), new(0.6, 1, 1, MoveWord.Round), new(2.2, 1, 0, MoveWord.Arch), new(0.6, 0, 0, MoveWord.Arch)], Muscle.Core, Mat),
+        ExerciseId.KneePlank => new(KneePlank, Hold, Muscle.Core, Mat),
+        ExerciseId.KneeSidePlank => new(KneeSidePlank, Hold, Muscle.Core, Mat),
+        ExerciseId.SidePlankDip => new(t => SidePlank(1 - (0.85 * t)), LowerAndRise, Muscle.Core, Mat),
+        ExerciseId.HeelTap => new(HeelTap, SideBySide(1.6, MoveWord.DownSlowly, 0.2, 1.2, MoveWord.Up), Muscle.Core, Mat),
+        ExerciseId.CurlUp => new(CurlUp, RaiseAndLower, Muscle.Core, Mat),
+        ExerciseId.DeadBug => new(DeadBug, SideBySide(1.8, MoveWord.Reach, 0.5, 1.5, MoveWord.Back), Muscle.Core, Mat),
+        ExerciseId.LegLower => new(LegLower, LowerAndRise, Muscle.Core, Mat),
+        ExerciseId.HollowHold => new(HollowHold, Hold, Muscle.Core, Mat),
+        ExerciseId.MountainClimber => new(MountainClimber, SideBySide(0.5, MoveWord.Forward, 0.1, 0.5, MoveWord.Back), Muscle.Core, Mat),
+        ExerciseId.BackExtension => new(BackExtension, RaiseAndLower, Muscle.Core | Muscle.Glute, Mat),
+        ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Muscle.Core | Muscle.Glute, Mat),
+        _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
+    };
+
+    private const int StepsPerPhase = 8;
+
+    /// <summary>A lying or kneeling figure needs no room above it.</summary>
+    private static bool IsLow(List<Body> bodies) =>
+        bodies.All(b => new[] { b.Head, b.Shoulder, b.Hip, b.KneeN, b.KneeF, b.FootN.Toe, b.FootF.Toe, b.HandN, b.HandF, b.ElbowN, b.ElbowF }.All(p => p.Y >= 60));
+
+    /// <summary>The styles the drawings need.</summary>
+    public static string Css
+    {
+        get
+        {
+            using var reader = new StreamReader(typeof(Drawing).Assembly.GetManifestResourceStream("drawing.css")!);
+            return reader.ReadToEnd();
+        }
+    }
+
+    /// <summary>
+    /// The whole drawing. It holds a still figure too, for a system that wants no movement and for a hold while the clock runs
+    /// (the class <c>is-still</c> on an element around it).
+    /// </summary>
+    public static string Svg(ExerciseId exercise)
+    {
+        var move = Of(exercise);
+        var total = move.Phases.Sum(p => p.Seconds);
+        var times = new List<double> { 0 };
+        var bodies = new List<Body> { move.At(move.Phases[0].From) };
+        var at = 0.0;
+        foreach (var phase in move.Phases)
+        {
+            var steps = phase.From == phase.To ? 1 : StepsPerPhase;
+            for (var i = 1; i <= steps; i++)
+            {
+                var part = i / (double)steps;
+                var eased = phase.IsEven ? part : (1 - Math.Cos(Math.PI * part)) / 2;
+                times.Add((at + (phase.Seconds * part)) / total);
+                bodies.Add(move.At(Lerp(phase.From, phase.To, eased)));
+            }
+            at += phase.Seconds;
+        }
+        times[^1] = 1;
+
+        var s = new StringBuilder();
+        s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(IsLow(bodies) ? "0 46 200 116" : "0 -30 200 192")}\" aria-hidden=\"true\">");
+        s.Append(move.Behind);
+        var clock = $"dur=\"{total.ToString("0.##", CultureInfo.InvariantCulture)}s\" repeatCount=\"indefinite\"";
+        s.Append("<g class=\"ex-move\">");
+        Draw(s, bodies, move.Works, $"keyTimes=\"{string.Join(';', times.Select(t => t.ToString("0.####", CultureInfo.InvariantCulture)))}\" {clock}");
+        Words(s, move.Phases, total, clock);
+        s.Append("</g><g class=\"ex-still\">");
+        Draw(s, [move.At(1)], move.Works, null);
+        s.Append("</g></svg>");
+        return s.ToString();
+    }
+
+    private const string Shirt = "#2f7d95", Trousers = "#5b7690", Skin = "#d9a47e", Shoes = "#c8452f", Works = "#ff8a1f", Rope = "#8d7ab8";
+
+    /// <summary>The figure looks the same in the light and the dark theme, so its colours are here.</summary>
+    private static string ColourOf(string css) =>
+        css.Contains("works", StringComparison.Ordinal) ? Works
+        : css == "ex-rope" ? Rope
+        : css is "ex-torso" or "ex-front" ? Shirt
+        : css.Contains("thigh", StringComparison.Ordinal) || css == "ex-pelvis" ? Trousers
+        : css.Contains("shoe", StringComparison.Ordinal) ? Shoes : Skin;
+
+    private static void Draw(StringBuilder s, IReadOnlyList<Body> bodies, Muscle works, string? timing)
+    {
+        void Limb(string css, Func<Body, P[]> points)
+        {
+            var values = bodies.Select(b => string.Join(' ', points(b).Select(p => $"{N(p.X)},{N(p.Y)}"))).ToList();
+            s.Append(CultureInfo.InvariantCulture, $"<polyline class=\"{css}\" stroke=\"{ColourOf(css)}\" fill=\"{(css == "ex-front" ? Shirt : "none")}\" points=\"{values[0]}\"");
+            s.Append(timing is null ? "/>" : $"><animate attributeName=\"points\" values=\"{string.Join(';', values)}\" {timing}/></polyline>");
+        }
+        if (bodies[0].Rope is not null)
+        {
+            Limb("ex-rope", b => b.Rope!);
+        }
+        Limb("ex-far ex-arm", b => [b.ShoulderF ?? b.Shoulder, b.ElbowF, b.HandF]);
+        Limb("ex-far ex-shin", b => [b.KneeF, b.FootF.Ankle]);
+        Limb("ex-far ex-thigh", b => [b.HipF ?? b.Hip, b.KneeF]);
+        Limb("ex-far ex-shoe", b => [b.FootF.Heel, b.FootF.Toe]);
+        if (bodies[0].HipF is not null)
+        {
+            Limb("ex-front", b => [b.Shoulder, b.ShoulderF!.Value, b.HipF!.Value, b.Hip, b.Shoulder]);
+            Limb("ex-pelvis", b => [b.Hip, b.HipF!.Value]);
+        }
+        else
+        {
+            Limb("ex-torso", b => b.Back());
+        }
+        Limb("ex-shin", b => [b.KneeN, b.FootN.Ankle]);
+        Limb("ex-thigh", b => [b.Hip, b.KneeN]);
+        Limb("ex-shoe", b => [b.FootN.Heel, b.FootN.Toe]);
+        if (works.HasFlag(Muscle.Calf))
+        {
+            Limb("ex-works", b => [Lerp(b.KneeN, b.FootN.Ankle, 0.15), Lerp(b.KneeN, b.FootN.Ankle, 0.6)]);
+        }
+        if (works.HasFlag(Muscle.Thigh))
+        {
+            Limb("ex-works", b => [Lerp(b.Hip, b.KneeN, 0.25), Lerp(b.Hip, b.KneeN, 0.8)]);
+        }
+        if (works.HasFlag(Muscle.Glute))
+        {
+            Limb("ex-works ex-glute", b => [b.Hip, b.Hip + new P(0.1, 0)]);
+        }
+        if (works.HasFlag(Muscle.Core))
+        {
+            Limb("ex-works", b => b.Arch is null ? [Lerp(b.Shoulder, b.Hip, 0.35), Lerp(b.Shoulder, b.Hip, 0.85)] : b.Back()[2..6]);
+        }
+        if (works.HasFlag(Muscle.FarThigh))
+        {
+            Limb("ex-works", b => [Lerp(b.Hip, b.KneeF, 0.05), Lerp(b.Hip, b.KneeF, 0.7)]);
+        }
+        Limb("ex-arm", b => [b.Shoulder, b.ElbowN, b.HandN]);
+        Limb("ex-head", b => [b.Head, b.Head + new P(0.1, 0)]);
+    }
+
+    private static void Words(StringBuilder s, Phase[] phases, double total, string clock)
+    {
+        foreach (var w in phases.Select(p => p.Word).OfType<MoveWord>().Distinct())
+        {
+            var at = 0.0;
+            var times = new List<string>();
+            var values = new List<string>();
+            foreach (var phase in phases)
+            {
+                times.Add((at / total).ToString("0.####", CultureInfo.InvariantCulture));
+                values.Add(phase.Word == w ? "1" : "0");
+                at += phase.Seconds;
+            }
+            s.Append(CultureInfo.InvariantCulture, $"<text class=\"ex-word\" data-word=\"{w}\" x=\"100\" y=\"158\" opacity=\"{values[0]}\"><animate attributeName=\"opacity\" calcMode=\"discrete\" values=\"{string.Join(';', values)}\" keyTimes=\"{string.Join(';', times)}\" {clock}/></text>");
+        }
+    }
+
+    private static string N(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}

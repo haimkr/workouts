@@ -1,0 +1,98 @@
+using System.Globalization;
+using System.Xml.Linq;
+
+namespace Workouts.Tests;
+
+public class ExerciseTests
+{
+    /// <summary>A copy on purpose. Adding a line is fine; changing or removing one breaks links that were already sent.</summary>
+    private const string Published = """
+        1 HeelRaise, 2 HeelRaiseBent, 3 HeelHold, 4 Hops, 5 JumpRope, 6 Squat, 7 SplitSquat, 8 HipHinge, 9 Bridge, 10 SideLegRaise,
+        11 Clamshell, 12 PelvicDrop, 13 PelvicFloor, 14 Plank, 15 SidePlank, 16 BirdDog, 17 AnkleRock, 18 HipFlexor, 19 LegSwing, 20 CatCow,
+        21 KneePlank, 22 KneeSidePlank, 23 SidePlankDip, 24 HeelTap, 25 CurlUp, 26 DeadBug, 27 LegLower, 28 HollowHold, 29 MountainClimber, 30 BackExtension
+        """;
+
+    [Fact]
+    public void Numbers_and_names_never_change() =>
+        Assert.Equal(Published.Split([',', '\n'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), Enum.GetValues<ExerciseId>().Select(e => $"{(int)e} {e}"));
+
+    [Fact]
+    public void Every_exercise_is_in_the_library_once_except_the_one_that_waits_for_its_text() =>
+        Assert.Equal(Enum.GetValues<ExerciseId>().Where(e => e != ExerciseId.PelvicFloor), Exercises.All.Select(e => e.Id));
+
+    [Fact]
+    public void Every_text_is_there_in_both_languages()
+    {
+        foreach (var e in Exercises.All)
+        {
+            Assert.InRange(e.How.Count, 3, 5);
+            Text?[] texts = [e.Name, e.Why, e.Watch, e.MakeEasier, e.MakeHarder, .. e.How];
+            foreach (var text in texts.OfType<Text>())
+            {
+                Assert.True(text.En.Any(char.IsAsciiLetter) && !text.En.Any(IsHebrew), $"{e.Id}: {text.En}");
+                Assert.True(text.He.Any(IsHebrew), $"{e.Id}: {text.He}");
+            }
+        }
+
+        static bool IsHebrew(char c) => c is >= 'א' and <= 'ת';
+    }
+
+    [Fact]
+    public void The_easier_and_the_harder_exercise_really_are()
+    {
+        foreach (var e in Exercises.All)
+        {
+            Assert.InRange(e.Level, 1, Exercise.MaxLevel);
+            Assert.True(e.Easier is not { } a || (a != e.Id && Exercises.Get(a).Level <= e.Level), $"{e.Id}: easier");
+            Assert.True(e.Harder is not { } b || (b != e.Id && Exercises.Get(b).Level >= e.Level), $"{e.Id}: harder");
+            Assert.True(!e.IsHeld || e.IsTime, $"{e.Id}: held, so by time");
+        }
+    }
+
+    [Fact]
+    public void Every_drawing_is_whole_and_stays_inside_its_frame()
+    {
+        foreach (var svg in Exercises.All.Select(e => XDocument.Parse(Drawing.Svg(e.Id)).Root!))
+        {
+            var moving = svg.Descendants("animate").ToList();
+            Assert.NotEmpty(moving);
+            foreach (var a in moving)
+            {
+                var times = a.Attribute("keyTimes")!.Value.Split(';').Select(Number).ToList();
+                var values = a.Attribute("values")!.Value.Split(';');
+                Assert.Equal(times.Count, values.Length); // else the browser doesn't move it
+                Assert.Equal(0, times[0]);
+                Assert.Equal(times.Order(), times);
+                if (a.Attribute("attributeName")!.Value == "points")
+                {
+                    Assert.Equal(1, times[^1]);
+                    Assert.Equal(values[0], values[^1]); // no jump when it starts again
+                    foreach (var p in values.SelectMany(v => v.Split(' ')).Select(p => p.Split(',')))
+                    {
+                        Assert.InRange(Number(p[0]), 0, 200);
+                        Assert.InRange(Number(p[1]), -30, 146);
+                    }
+                }
+            }
+        }
+
+        static double Number(string s) => double.Parse(s, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The page puts a drawing in as markup, so only what a drawing needs may be in it.</summary>
+    [Fact]
+    public void A_drawing_has_no_script_link_style_or_words()
+    {
+        string[] elements = ["svg", "g", "line", "rect", "polyline", "text", "animate"];
+        string[] attributes = ["class", "data-exercise", "data-word", "viewBox", "aria-hidden", "x", "y", "x1", "y1", "x2", "y2", "rx", "width", "height", "stroke", "fill", "points", "opacity",
+            "attributeName", "calcMode", "values", "keyTimes", "dur", "repeatCount"];
+        foreach (var e in Exercises.All)
+        {
+            var svg = XDocument.Parse(Drawing.Svg(e.Id)).Root!;
+            Assert.All(svg.DescendantsAndSelf(), x => Assert.Contains(x.Name.ToString(), elements));
+            Assert.All(svg.DescendantsAndSelf().Attributes(), a => Assert.Contains(a.Name.ToString(), attributes));
+            Assert.Equal("", svg.Value);
+            Assert.All(svg.Descendants("text"), t => Assert.True(Enum.TryParse<MoveWord>(t.Attribute("data-word")!.Value, out _)));
+        }
+    }
+}

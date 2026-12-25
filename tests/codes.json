@@ -1,0 +1,742 @@
+[
+ {
+  "note": "plain",
+  "code": "1.c.s40p20.3.5-12-7-21.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 3,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    },
+    {
+     "exercise": 12,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    },
+    {
+     "exercise": 7,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    },
+    {
+     "exercise": 21,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    }
+   ]
+  }
+ },
+ {
+  "note": "own amounts and rests",
+  "code": "1.s.s40p20.2.5-12r10-7s60p30-21p0.z",
+  "result": "ok",
+  "workout": {
+   "kind": "s",
+   "name": null,
+   "rounds": 2,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    },
+    {
+     "exercise": 12,
+     "unit": "r",
+     "amount": 10,
+     "rest": 20
+    },
+    {
+     "exercise": 7,
+     "unit": "s",
+     "amount": 60,
+     "rest": 30
+    },
+    {
+     "exercise": 21,
+     "unit": "s",
+     "amount": 40,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "repetitions, the same exercise twice",
+  "code": "1.c.r10p0.1.6-6.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 1,
+   "steps": [
+    {
+     "exercise": 6,
+     "unit": "r",
+     "amount": 10,
+     "rest": 0
+    },
+    {
+     "exercise": 6,
+     "unit": "r",
+     "amount": 10,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "Hebrew name",
+  "code": "1.c.s40p20.3.n15HXmNef.5-12.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": "\u05d1\u05d8\u05df",
+   "rounds": 3,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    },
+    {
+     "exercise": 12,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    }
+   ]
+  }
+ },
+ {
+  "note": "mixed name",
+  "code": "1.c.s40p20.3.n15HXlden16gg4oCTIGNvcmUgMg.5.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": "\u05d1\u05d5\u05e7\u05e8 \u2013 core 2",
+   "rounds": 3,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    }
+   ]
+  }
+ },
+ {
+  "note": "markup is only text",
+  "code": "1.c.s40p20.3.nPGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg.5.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": "<img src=x onerror=alert(1)>",
+   "rounds": 3,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    }
+   ]
+  }
+ },
+ {
+  "note": "unknown kind, lower limits",
+  "code": "1.q.s5p0.1.1.z",
+  "result": "ok",
+  "workout": {
+   "kind": "q",
+   "name": null,
+   "rounds": 1,
+   "steps": [
+    {
+     "exercise": 1,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "upper limits of repetitions and rest",
+  "code": "1.c.r200p600.1.30.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 1,
+   "steps": [
+    {
+     "exercise": 30,
+     "unit": "r",
+     "amount": 200,
+     "rest": 600
+    }
+   ]
+  }
+ },
+ {
+  "note": "exactly the longest time",
+  "code": "1.c.s1800p0.4.14.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 4,
+   "steps": [
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 1800,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "most rounds",
+  "code": "1.c.s5p0.20.14.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 20,
+   "steps": [
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "most steps",
+  "code": "1.c.s5p0.1.14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": null,
+   "rounds": 1,
+   "steps": [
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    },
+    {
+     "exercise": 14,
+     "unit": "s",
+     "amount": 5,
+     "rest": 0
+    }
+   ]
+  }
+ },
+ {
+  "note": "longest name",
+  "code": "1.c.s40p20.1.n15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15A.5.z",
+  "result": "ok",
+  "workout": {
+   "kind": "c",
+   "name": "\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0",
+   "rounds": 1,
+   "steps": [
+    {
+     "exercise": 5,
+     "unit": "s",
+     "amount": 40,
+     "rest": 20
+    }
+   ]
+  }
+ },
+ {
+  "note": "unknown exercise",
+  "code": "1.c.s40p20.3.5-9999.z",
+  "result": "unknown",
+  "at": 2
+ },
+ {
+  "note": "a number that is taken but has no exercise yet",
+  "code": "1.c.s40p20.3.13.z",
+  "result": "unknown",
+  "at": 1
+ },
+ {
+  "note": "newer version",
+  "code": "2.c.x",
+  "result": "newer"
+ },
+ {
+  "note": "newer version, nothing after it",
+  "code": "999.",
+  "result": "newer"
+ },
+ {
+  "note": "newer version, longer than ours",
+  "code": "2.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "result": "newer"
+ },
+ {
+  "note": "empty",
+  "code": "",
+  "result": "bad"
+ },
+ {
+  "note": "only a version",
+  "code": "1",
+  "result": "bad"
+ },
+ {
+  "note": "version too long",
+  "code": "1000.c",
+  "result": "bad"
+ },
+ {
+  "note": "version 0",
+  "code": "0.c.s40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "not a code",
+  "code": "hello",
+  "result": "bad"
+ },
+ {
+  "note": "cut off",
+  "code": "1.c.s40p20.3.5-12",
+  "result": "bad"
+ },
+ {
+  "note": "cut off in a number",
+  "code": "1.c.s40p20.3.5-1",
+  "result": "bad"
+ },
+ {
+  "note": "no steps",
+  "code": "1.c.s40p20.3..z",
+  "result": "bad"
+ },
+ {
+  "note": "empty step",
+  "code": "1.c.s40p20.3.5-.z",
+  "result": "bad"
+ },
+ {
+  "note": "leading zero",
+  "code": "1.c.s040p20.3.5-12.z",
+  "result": "bad"
+ },
+ {
+  "note": "leading zero in an exercise",
+  "code": "1.c.s40p20.3.05.z",
+  "result": "bad"
+ },
+ {
+  "note": "repeats the amount of the workout",
+  "code": "1.c.s40p20.3.5s40-12.z",
+  "result": "bad"
+ },
+ {
+  "note": "repeats the rest of the workout",
+  "code": "1.c.s40p20.3.5p20.z",
+  "result": "bad"
+ },
+ {
+  "note": "exercise 0",
+  "code": "1.c.s40p20.3.0.z",
+  "result": "bad"
+ },
+ {
+  "note": "exercise number too long",
+  "code": "1.c.s40p20.3.10000.z",
+  "result": "bad"
+ },
+ {
+  "note": "too few seconds",
+  "code": "1.c.s4p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "too many seconds",
+  "code": "1.c.s1801p0.1.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "no repetitions",
+  "code": "1.c.r0p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "too many repetitions",
+  "code": "1.c.r201p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "rest too long",
+  "code": "1.c.s40p601.1.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "no rounds",
+  "code": "1.c.s40p20.0.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "too many rounds",
+  "code": "1.c.s40p20.21.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "too many steps",
+  "code": "1.c.s5p0.1.14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14.z",
+  "result": "bad"
+ },
+ {
+  "note": "one second more than the longest time in each round",
+  "code": "1.c.s1800p1.4.14.z",
+  "result": "bad"
+ },
+ {
+  "note": "a bad default, even when no step uses it",
+  "code": "1.c.s4p20.3.5s40.z",
+  "result": "bad"
+ },
+ {
+  "note": "upper case",
+  "code": "1.C.s40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "upper case unit",
+  "code": "1.c.S40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "two letters",
+  "code": "1.cc.s40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "new line at the end",
+  "code": "1.c.s40p20.3.5.z\n",
+  "result": "bad"
+ },
+ {
+  "note": "space",
+  "code": " 1.c.s40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "text after the end",
+  "code": "1.c.s40p20.3.5.z.",
+  "result": "bad"
+ },
+ {
+  "note": "Arabic digits",
+  "code": "1.c.s\u0664\u0660p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "full-width digits",
+  "code": "1.c.s\uff14\uff10p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "sign",
+  "code": "1.c.s+40p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "exponent",
+  "code": "1.c.s1e3p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "percent",
+  "code": "1.c.s40p20.3.%35.z",
+  "result": "bad"
+ },
+ {
+  "note": "overflow",
+  "code": "1.c.s99999999999p20.3.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "empty name",
+  "code": "1.c.s40p20.3.n.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "impossible base64 length",
+  "code": "1.c.s40p20.3.nA.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "leftover bits in base64",
+  "code": "1.c.s40p20.3.nYR.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "base64 with padding",
+  "code": "1.c.s40p20.3.nYQ==.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "not UTF-8",
+  "code": "1.c.s40p20.3.n__4.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "half a letter",
+  "code": "1.c.s40p20.3.n1w.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "overlong UTF-8",
+  "code": "1.c.s40p20.3.nwK8.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "byte order mark",
+  "code": "1.c.s40p20.3.n77u_YQ.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "direction override",
+  "code": "1.c.s40p20.3.nYeKArmI.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "invisible character",
+  "code": "1.c.s40p20.3.nYeKAi2I.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "new line in the name",
+  "code": "1.c.s40p20.3.nYQpi.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "space first",
+  "code": "1.c.s40p20.3.nIGE.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "space last",
+  "code": "1.c.s40p20.3.nYSA.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "two spaces",
+  "code": "1.c.s40p20.3.nYSAgYg.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "name too long",
+  "code": "1.c.s40p20.3.n15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkA.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "emoji",
+  "code": "1.c.s40p20.3.n8J-YgA.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "vowel points",
+  "code": "1.c.s40p20.3.n16nWuNeB.5.z",
+  "result": "bad"
+ },
+ {
+  "note": "encoded name too long",
+  "code": "1.c.s40p20.3.naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.5.z",
+  "result": "bad"
+ }
+]

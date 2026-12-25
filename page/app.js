@@ -1,0 +1,297 @@
+import data from './data.js';
+import { readCode, tidy } from './code.js';
+import { begin, minutes, next, timeline, view } from './clock.js';
+import { placeInCycle } from './day.js';
+import { keepScreenOn, play, wakeSound } from './device.js';
+
+const app = document.getElementById('app');
+const isKnown = number => Object.hasOwn(data.exercises, number);
+const changesHalfway = number => data.exercises[number].side === 'halfway';
+
+// ---- what is kept in this browser (other pages may share the same storage, so the keys have a prefix) ----
+
+function load(key) {
+    try {
+        return localStorage.getItem('workouts.' + key);
+    } catch {
+        return null;
+    }
+}
+
+function save(key, value) {
+    try {
+        localStorage.setItem('workouts.' + key, value);
+    } catch {
+        // Only this visit has the choice then.
+    }
+}
+
+const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
+let language = oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en');
+let level = oneOf(load('level'), ['1', '2', '3'], '1');
+let rounds = oneOf(load('rounds'), ['1', '2', '3'], '1');
+let shift = 0;
+let shownDay = '';
+let message = null;
+let running = null; // {parts, state, timer, show}
+
+// ---- small helpers ----
+
+const say = (text, ...values) => text[language].replace(/\{(\d)\}/g, (_, i) => values[i]);
+const t = (key, ...values) => say(data.texts[key], ...values);
+const nameOf = number => say(data.exercises[number].name);
+
+/** Texts go in as text only. The one place that takes markup is drawing(). */
+function el(tag, properties = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(properties)) {
+        if (key.startsWith('on')) {
+            element.addEventListener(key.slice(2), value);
+        } else if (value !== null && value !== false) {
+            element.setAttribute(key, value === true ? '' : value);
+        }
+    }
+    element.append(...children.filter(c => c !== null));
+    return element;
+}
+
+/** The drawing of an exercise, from our own data only: never from a link. */
+function drawing(number, isStill) {
+    const box = el('div', { class: isStill ? 'drawing is-still' : 'drawing' });
+    box.innerHTML = data.exercises[number].svg;
+    for (const word of box.querySelectorAll('[data-word]')) {
+        word.prepend(say(data.moves[word.dataset.word]));
+    }
+    return box;
+}
+
+function announce(text) {
+    document.getElementById('say').textContent = text;
+}
+
+// ---- the pages ----
+
+function dailyWorkout() {
+    const codes = data.daily[level];
+    const place = (placeInCycle(new Date(), codes.length) + shift) % codes.length;
+    return { ...readCode(codes[place], isKnown).workout, rounds: Number(rounds) };
+}
+
+function show() {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
+    shownDay = new Date().toDateString();
+    const code = tidy(location.hash);
+    app.replaceChildren(header(), code ? sent(code) : daily(), el('p', { class: 'small muted' }, t('safety')));
+}
+
+const header = () => el('header', {},
+    el('h1', {}, t('title')),
+    el('button', {
+        type: 'button', class: 'quiet', lang: language === 'he' ? 'en' : 'he', onclick: () => {
+            language = language === 'he' ? 'en' : 'he';
+            save('language', language);
+            show();
+        },
+    }, language === 'he' ? 'English' : 'עברית'));
+
+function daily() {
+    const workout = dailyWorkout();
+    const { amount, rest } = workout.steps[0];
+    const choose = (id, label, options, value, change) => el('label', {}, label, ' ',
+        el('select', { id, onchange: e => { change(e.target.value); message = null; show(); document.getElementById(id).focus(); } },
+            ...options.map(([v, text]) => el('option', { value: v, selected: v === value }, text))));
+    const time = n => minutes(timeline({ ...workout, rounds: n }, changesHalfway));
+    return el('main', {},
+        note(),
+        el('section', { class: 'card' },
+            el('h2', {}, t('today')),
+            el('p', {}, t('intro')),
+            el('div', { class: 'choices' },
+                choose('level', t('level'), ['1', '2', '3'].map(l => [l, t('level' + l)]), level, v => save('level', level = v)),
+                choose('rounds', t('rounds'), [1, 2, 3].map(n => [String(n), n === 1 ? t('roundsOne', time(1)) : t('roundsMany', n, time(n))]), rounds, v => save('rounds', rounds = v))),
+            el('p', { class: 'muted' }, t('each', amount, rest)),
+            el('div', { class: 'buttons' },
+                el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
+                el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other'))),
+            el('p', { class: 'small muted' }, t('sound'))),
+        list(workout, false));
+}
+
+function sent(code) {
+    const { result, workout, at } = readCode(code, isKnown);
+    const home = el('a', { href: '#', class: 'button' }, t('toToday'));
+    if (result !== 'ok') {
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), home));
+    }
+    const isTimed = workout.steps.every(s => s.unit === 's');
+    const time = isTimed ? minutes(timeline(workout, changesHalfway)) : null;
+    return el('main', {},
+        note(),
+        el('section', { class: 'card' },
+            el('h2', {}, el('bdi', {}, workout.name ?? t('sent'))),
+            isTimed
+                ? el('p', {}, workout.rounds === 1 ? t('roundsOne', time) : t('roundsMany', workout.rounds, time))
+                : el('p', {}, `${t('rounds')}: ${workout.rounds}. ${t('repetitions')}`),
+            el('div', { class: 'buttons' },
+                isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
+                home),
+            isTimed ? el('p', { class: 'small muted' }, t('sound')) : null),
+        list(workout, true));
+}
+
+const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
+
+const list = (workout, hasAmounts) => el('section', {},
+    el('h2', {}, t('exercises')),
+    ...workout.steps.map((step, i) => {
+        const exercise = data.exercises[step.exercise];
+        const amount = `${t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount)} · ${t('stepRest', step.rest)}`;
+        const more = el('details', {
+            class: 'card', ontoggle: () => {
+                // Only an open one has a drawing: thirty moving ones at once would tire a phone.
+                more.querySelector('.drawing')?.remove();
+                if (more.open) {
+                    more.querySelector('summary').after(drawing(step.exercise, false));
+                }
+            },
+        },
+            el('summary', {}, el('strong', {}, `${i + 1}. ${say(exercise.name)}`), ' ',
+                el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
+                hasAmounts ? el('span', { class: 'muted small amount' }, amount) : null),
+            el('p', {}, say(exercise.why)),
+            how(exercise),
+            el('p', { class: 'small' }, el('strong', {}, t('easier')), ' ', say(exercise.makeEasier)),
+            exercise.makeHarder ? el('p', { class: 'small' }, el('strong', {}, t('harder')), ' ', say(exercise.makeHarder)) : null);
+        return more;
+    }),
+    el('p', { class: 'small muted' }, t('levels')));
+
+const how = exercise => el('div', {}, el('ol', {}, ...exercise.how.map(line => el('li', {}, say(line)))), el('p', {}, say(exercise.watch)));
+
+// ---- the clock ----
+
+function start(workout) {
+    wakeSound();
+    keepScreenOn(true);
+    message = null;
+    const parts = timeline(workout, changesHalfway);
+    running = { parts, state: begin(performance.now()), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
+    running.show();
+    scrollTo(0, 0);
+}
+
+function send(event) {
+    if (!running) {
+        return;
+    }
+    if (event === 'resume' || event === 'skip') {
+        wakeSound();
+    }
+    const before = running.state;
+    const { state, cues } = next(running.parts, before, event, performance.now());
+    running.state = state;
+    if (cues.length > 0) {
+        play(cues.at(-1));
+    }
+    if (state.status === 'over') {
+        end(state.isWhole ? 'finished' : 'ended');
+        return;
+    }
+    if (state.status !== before.status) {
+        keepScreenOn(state.status === 'running');
+    }
+    running.show();
+}
+
+function end(text) {
+    clearInterval(running.timer);
+    running = null;
+    keepScreenOn(false);
+    message = text ? t(text) : null;
+    announce('');
+    show();
+    scrollTo(0, 0);
+}
+
+/** Builds the page of the clock once, and returns what brings it up to date. */
+function player(parts, workout) {
+    const [place, phase, name, clock, coming, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'div', 'details'].map(tag => el(tag));
+    place.className = 'muted';
+    phase.className = 'phase';
+    clock.className = 'clock';
+    clock.dir = 'ltr';
+    coming.className = 'coming';
+    const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
+    const box = el('main', { class: 'player' }, place, phase, clock, name, picture, coming,
+        el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
+        details,
+        el('p', { class: 'stop' }, el('button', { type: 'button', class: 'quiet', onclick: () => send('stop') }, t('stop'))));
+    app.replaceChildren(box);
+    pause.focus();
+    let shownIndex = -1;
+    let shownSide = null;
+    let shownExercise = null;
+
+    const put = (element, text) => {
+        if (element.textContent !== text) {
+            element.textContent = text;
+        }
+    };
+
+    return () => {
+        const { state } = running;
+        const v = view(parts, state);
+        const isPaused = state.status === 'paused';
+        const word = v.side ? t('side' + v.side) : t(v.part);
+        box.dataset.part = isPaused ? 'paused' : v.side === 2 ? 'side2' : v.part;
+        put(place, t('place', v.round, workout.rounds, v.at + 1, workout.steps.length));
+        put(phase, isPaused ? t('paused') : word);
+        put(clock, String(v.left));
+        put(name, v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise)));
+        put(coming, v.next ? t('next', nameOf(v.next)) : '\u00a0');
+        put(pause, isPaused ? t('goOn') : t('pause'));
+        if (state.index !== shownIndex) {
+            // A hold is still while the clock runs: a drawing that goes down would tell the person to stop.
+            const exercise = data.exercises[v.exercise];
+            picture.replaceChildren(drawing(v.exercise, exercise.isHeld && v.part === 'work'));
+            if (v.exercise !== shownExercise) {
+                details.replaceChildren(el('summary', {}, t('how')), how(exercise));
+            }
+        }
+        if (state.index !== shownIndex || v.side !== shownSide) {
+            announce(t('announce', word, nameOf(v.exercise), v.left));
+        }
+        [shownIndex, shownSide, shownExercise] = [state.index, v.side, v.exercise];
+        const svg = picture.querySelector('svg');
+        if (svg.animationsPaused() !== isPaused) {
+            isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
+        }
+    };
+}
+
+// ---- what happens around the page ----
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        send('pause'); // a locked phone makes no sound, so the clock waits for a tap
+    } else if (!running && new Date().toDateString() !== shownDay) {
+        shift = 0;
+        show();
+    }
+});
+
+addEventListener('hashchange', () => {
+    if (running) {
+        send('pause');
+        if (!confirm(t('leave'))) {
+            return;
+        }
+        end(null);
+        return;
+    }
+    message = null;
+    show();
+});
+
+show();

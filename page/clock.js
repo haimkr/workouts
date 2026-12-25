@@ -1,0 +1,111 @@
+// The clock of a workout, without a page, a sound or a time of its own: the caller says what time it is, in milliseconds.
+// So all of it is tested in Node (tests/js/clock.test.mjs).
+export const READY_MS = 10_000;
+
+/** With no tick for so long, the page was asleep: the clock stops where it was last seen and doesn't run on alone. */
+export const GAP_MS = 2_000;
+
+/**
+ * The whole workout: a moment to get ready, then work and rest, with no rest after the last one.
+ * In a pause, `at` is already the exercise that comes next.
+ * @param {(number: number) => boolean} changesHalfway
+ */
+export function timeline(workout, changesHalfway) {
+    const parts = [{ part: 'ready', round: 1, at: 0, exercise: workout.steps[0].exercise, ms: READY_MS, sideAt: null }];
+    let rest = 0;
+    for (let round = 1; round <= workout.rounds; round++) {
+        workout.steps.forEach((step, at) => {
+            if (rest > 0) {
+                parts.push({ part: 'rest', round, at, exercise: step.exercise, ms: rest, sideAt: null });
+            }
+            const ms = step.amount * 1000;
+            parts.push({ part: 'work', round, at, exercise: step.exercise, ms, sideAt: changesHalfway(step.exercise) ? ms / 2 : null });
+            rest = step.rest * 1000;
+        });
+    }
+    return parts;
+}
+
+export const minutes = parts => Math.max(1, Math.round(parts.reduce((sum, p) => sum + p.ms, 0) / 60_000));
+
+/** status: running, paused or over. isWhole: over, and nothing was skipped. */
+export const begin = now => ({ index: 0, elapsed: 0, seen: now, status: 'running', skipped: 0, isWhole: false });
+
+/**
+ * @param {'tick'|'pause'|'resume'|'skip'|'stop'} event
+ * @returns {{state: object, cues: string[]}} the new state, and the sounds to make now: tick, side, work, rest, end
+ */
+export function next(parts, state, event, now) {
+    if (state.status === 'over') {
+        return { state, cues: [] };
+    }
+    if (event === 'resume') {
+        return { state: state.status === 'paused' ? { ...state, status: 'running', seen: now } : state, cues: [] };
+    }
+    const cues = [];
+    let s = { ...state };
+    if (s.status === 'running') {
+        const passed = Math.max(0, now - s.seen);
+        s.seen = now;
+        if (passed > GAP_MS) {
+            s.status = 'paused';
+        } else {
+            s = run(parts, s, passed, cues);
+        }
+    }
+    if (s.status === 'over') {
+        return { state: s, cues };
+    }
+    if (event === 'pause') {
+        s.status = 'paused';
+    } else if (event === 'stop') {
+        s.status = 'over';
+    } else if (event === 'skip') {
+        s.skipped += parts[s.index].part === 'work' ? 1 : 0;
+        s = enter(parts, s, 0, cues);
+    }
+    return { state: s, cues };
+}
+
+function run(parts, s, passed, cues) {
+    let left = passed;
+    while (s.status !== 'over') {
+        const part = parts[s.index];
+        const to = Math.min(part.ms, s.elapsed + left);
+        // By crossing and not by an exact second, so a late tick loses nothing.
+        const crossed = at => s.elapsed < at && at <= to;
+        if (part.sideAt !== null && crossed(part.sideAt)) {
+            cues.push('side');
+        }
+        if (part.part !== 'work' && [3000, 2000, 1000].some(before => crossed(part.ms - before))) {
+            cues.push('tick');
+        }
+        left -= to - s.elapsed;
+        s = { ...s, elapsed: to };
+        if (to < part.ms) {
+            break;
+        }
+        s = enter(parts, s, 0, cues);
+    }
+    return s;
+}
+
+function enter(parts, s, elapsed, cues) {
+    if (s.index + 1 >= parts.length) {
+        cues.push('end');
+        return { ...s, status: 'over', isWhole: s.skipped === 0 };
+    }
+    cues.push(parts[s.index + 1].part);
+    return { ...s, index: s.index + 1, elapsed };
+}
+
+/** What to show. side is 1 or 2 in an exercise that changes sides halfway. */
+export function view(parts, state) {
+    const part = parts[state.index];
+    return {
+        ...part,
+        left: Math.ceil((part.ms - state.elapsed) / 1000),
+        side: part.sideAt === null ? null : state.elapsed < part.sideAt ? 1 : 2,
+        next: part.part === 'work' ? parts.slice(state.index + 1).find(p => p.part === 'work')?.exercise ?? null : null,
+    };
+}

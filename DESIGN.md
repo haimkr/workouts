@@ -2,7 +2,7 @@
 
 A library of exercises with moving drawings, and a page for the phone where a workout is one short link. No account, no server.
 
-- **Status:** a plan. Building starts when I say so. See [PROGRESS.md](PROGRESS.md).
+- **Status:** steps 1 to 3 of §10 are built and nothing is public. See [PROGRESS.md](PROGRESS.md).
 - **"The private program"** below is a separate program of mine that already has these exercises and will use this library.
 
 ## 1. What I want
@@ -26,7 +26,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 | **Collection** | Proposed workouts, each a name, a kind and a code | One file in the public repository |
 
 - **The page doesn't load the DLL.** Running .NET in the browser means some megabytes at the first visit. The builder uses the DLL once, at build time, so the exercises are still written in one place.
-- **What is written twice:** the page has to read and write the code of a workout, and run the clock, in JavaScript. The same list of example codes tests both sides.
+- **What is written twice:** reading the code of a workout, in C# and in JavaScript. The same list of example codes ([tests/codes.json](tests/codes.json)) tests both sides. The clock is only in JavaScript for now, and the workouts of the day are written into the data file by the builder.
+- **All the page's files but `index.html` are in a folder named by their content,** so a browser never mixes two versions.
 
 ## 3. One repository, and how the private program uses it
 
@@ -38,31 +39,36 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 ## 4. A workout
 
-- A name, a kind (core, strength, mobility, warm-up, jump rope, after a run, and more later), a number of rounds, and steps in order.
-- **A step:** an exercise, by seconds or by repetitions, and the rest after it. With repetitions the clock waits for a tap. The same exercise can appear twice.
-- One amount and one rest for the whole workout, and a step may have its own.
-- Exercises held on one side say "change sides" in the middle, as today.
+- A name, a kind (a label only), a number of rounds, and steps in order. The same exercise can appear twice.
+- **A step:** an exercise, by seconds or by repetitions, and the rest after it. One amount and one rest for the whole workout, and a step may have its own.
+- **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
+- **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
+- **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
+- **The workout of the day** is one of six for each level, by the person's own date, and then they start again. The easy level has little variety until more easy exercises are added.
 
 ## 5. The code in the link
 
-Only an example; the exact form is decided when building:
-
-    https://<page>/#1.c.40-20.x3.5-12-7-21
-                    | | |     |  the exercises, in order
-                    | | |     rounds
-                    | | 40 seconds of work, 20 of rest
-                    | kind
+    https://<page>/#1.c.s40p20.3.5-12r10-7s60p30-21.z
+                    | | |      | |                  the end mark
+                    | | |      | the exercises in order, some with their own amount or rest
+                    | | |      rounds
+                    | | 40 seconds (s) or repetitions (r), and 20 seconds of rest (p)
+                    | kind, one letter
                     version of the code
 
-- **Every exercise gets a fixed public number.** It never changes and is never given to another exercise, even after one is removed. The private program stores exercises by name today, so the numbers are new; the place in the C# enum must not serve as the number.
-- **The version comes first,** and old versions stay readable, so an old link keeps working.
+- A name is optional, between the rounds and the exercises: `n` and the name in base64url, so the link has only plain characters.
+- **The end mark:** a link that was cut on the way is broken, and doesn't open another workout.
+- **One way to write each workout.** Everything else is refused: a leading zero, an amount that repeats the default, other digits. The page takes away only what a message adds around a code (spaces, a full stop, direction marks).
+- **Limits:** 600 characters, 30 steps, 5 to 1800 seconds, 200 repetitions, 600 seconds of rest, 20 rounds, 2 hours in all. A name is up to 40 characters: plain Latin, Hebrew letters and a few marks, with no hidden or direction characters.
+- **Every exercise has a fixed public number,** the value in the C# enum. It never changes and is never given to another exercise. A published exercise is never deleted, only marked as retired: not offered any more, but old links with it still work. The names in the enum don't change either, because programs store them.
+- **A later version of the code** or an unknown exercise says so and asks to refresh the page.
 - **After the `#`:** a browser doesn't send that part to the server.
-- **A link is input from a stranger:** limits on length, number of steps, seconds and rounds; an unknown number shows "this exercise isn't here, refresh the page"; a name is shown as plain text only.
-- The name can be in the link, if the sender wants it. No date, no person and no health data.
-- The link is also the backup of a workout.
+- **The address is as permanent as the code:** changing the name of the repository would break every link that was sent. So the name is final before the page is public.
+- No date, no person and no health data. The link is also the backup of a workout.
 
 ## 6. Making, editing and keeping
 
+- **Not only the proposed workout:** I also want to put together and edit my own belly workout. On the page this is step 4, and in the private program it comes after step 5.
 - **Editing never changes an existing workout:** saving makes a new one with its own code. So a link that was sent always opens the same workout. The new one can keep the name with a number after it, and the old one can be deleted from the list.
 - **On the page:** workouts and ticks stay in that browser. Clearing its data or changing the phone loses them, so there is "copy all my workouts" and "bring them back". An iPhone may clear a site that isn't on the home screen.
 - **In the private program:** workouts are kept in the person's own database, and a workout can also be brought in by pasting a link.
@@ -74,8 +80,14 @@ Only an example; the exact form is decided when building:
 - **First screen:** the proposed belly workout of the day, my workouts, the collection.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.
-- Hebrew and English, on the home screen, and without a connection after the first visit.
-- A short note: for healthy adults, stop when something hurts, not medical advice.
+- **When the phone is locked or another app is opened, the clock stops** and waits for a tap, because a locked phone makes no sound.
+- **A hold is drawn still while the clock runs:** a drawing that goes down would tell the person to stop.
+- **Sound is not the only sign:** the whole colour changes too, with a large word. An iPhone in silent mode makes no sound.
+- A link opens the list of the workout first, and never starts by itself.
+- Hebrew and English. Step 4 adds the home screen, and use without a connection after the first visit.
+- A note under every workout list: for healthy adults, when to stop, when to ask a professional first, not medical advice.
+- **Texts say only what works in an exercise.** A claim about health or performance needs a source. The pelvic floor exercise has its number, but waits for a text with a source for everyone.
+- Names from links are only ever shown as text, and a Content-Security-Policy lets in only the page's own files.
 - No statistics about visitors, no cookies and nothing loaded from other sites. GitHub itself sees visits, as any host does.
 
 ## 8. The collection
@@ -94,10 +106,10 @@ Only an example; the exact form is decided when building:
 
 ## 10. Order of building (proposed)
 
-1. **The library:** copy the exercises, texts and drawings out of the private program, cleaned, with fixed numbers. Done on my PC, because only it has that program. The program itself isn't touched yet.
-2. **Workout and code:** the model, reading and writing the code, limits, example codes for tests.
-3. **Page, first version:** the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
-4. **Making and keeping workouts** on the page, with sending and backup.
+1. **The library** (built): copy the exercises, texts and drawings out of the private program, cleaned, with fixed numbers. Done on my PC, because only it has that program. The program itself isn't touched yet.
+2. **Workout and code** (built): the model, reading and writing the code, limits, example codes for tests.
+3. **Page, first version** (built, not public): the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
+4. **Making and keeping workouts** on the page, with sending and backup, the home screen, and use without a connection. An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
 5. **The private program:** use the library as a submodule instead of its own copy (saved picks and ticks stay), then make, keep and bring in workouts, with a link, a QR code and the button in the email.
 6. **The collection,** then more exercises and kinds.
 
@@ -106,7 +118,7 @@ Only an example; the exact form is decided when building:
 | # | Question | Proposed |
 | --- | --- | --- |
 | W1 | A license for the public repository? | None at first; decide before friends add code |
-| W2 | Name and address of the page | `core-workout` is too narrow now; `workouts` |
-| W3 | By repetitions in the first version, or only by time? | The code allows both from the start; the first page only by time |
+| W2 | Name and address of the page | `workouts`. Final before the page is public (§5) |
+| W3 | By repetitions in the first version, or only by time? | The code allows both. The first page shows a workout with repetitions as a list, without the clock |
 | W4 | Which kinds come after core? | Strength for runners, mobility, warm-up: the exercises exist |
 | W5 | Ticks back to the private program? | Not at first |

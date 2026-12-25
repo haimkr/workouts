@@ -1,0 +1,22 @@
+/* The drawings of the library. Without these widths a figure is only thin lines. */
+.ex-art { display: block; width: 100%; direction: ltr; }
+.ex-art polyline, .ex-art line { stroke-linecap: round; stroke-linejoin: round; }
+.ex-floor { stroke: var(--line, #b9c2c8); stroke-width: 2; }
+.ex-prop { fill: var(--line, #b9c2c8); }
+.ex-torso { stroke-width: 18; }
+.ex-front { stroke-width: 9; }
+.ex-pelvis, .ex-thigh { stroke-width: 13; }
+.ex-shin { stroke-width: 9; }
+.ex-arm, .ex-shoe { stroke-width: 7; }
+.ex-head { stroke-width: 20; }
+.ex-rope { stroke-width: 2.5; }
+.ex-far { filter: brightness(.78); }
+.ex-works { stroke-width: 5; }
+.ex-glute { stroke-width: 11; }
+.ex-word { font-size: 13px; font-weight: 700; text-anchor: middle; fill: currentColor; }
+.ex-still, .is-still .ex-move { display: none; }
+.is-still .ex-still { display: inline; }
+@media (prefers-reduced-motion: reduce) {
+  .ex-move { display: none; }
+  .ex-still { display: inline; }
+}

@@ -2,10 +2,12 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** a plan only ([DESIGN.md](DESIGN.md)). No code yet.
-- **Next:** step 1 of DESIGN §10, the library, when I say so. It copies code from a private program on my PC, so it is done there and not in a cloud session.
-- **Waiting for me:** the open questions in DESIGN §11, and later my approval to make the repository public.
+- **Where it stands:** steps 1 to 3 of [DESIGN.md](DESIGN.md) §10 are built: the library (29 exercises), the code of a workout, and the first page. Nothing is public.
+- **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
+- **Next:** my approval of the name and of making the repository public (after the full scan), or step 4 first.
+- **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
 | Date | What |
 | --- | --- |
 | 2026-12-25 | Repository created (private), with the plan, the working rules and the scans. |
+| 2026-12-25 | The plan was reviewed by several advisors and corrected. Library, code and first page built and tested. |

@@ -1,0 +1,453 @@
+namespace Workouts;
+
+/// <summary>
+/// The texts of the exercises, for a healthy adult. The levels and the amounts are our own judgement. "Why" says only what
+/// works in the exercise: a claim about health or performance needs a source.
+/// </summary>
+public static class Exercises
+{
+    public static readonly IReadOnlyList<Exercise> All =
+    [
+        new(ExerciseId.HeelRaise, ExerciseGroup.Calf, 2, SideRule.Halfway)
+        {
+            Sets = 3, Amount = 10, Easier = ExerciseId.HeelHold, Harder = ExerciseId.Hops,
+            Name = new("Heel raise on one leg", "עליית עקב על רגל אחת"),
+            Why = new("Works the calf.", "מחזק את השוק."),
+            How =
+            [
+                new("Stand on the edge of a step on the front half of one foot, a hand on the wall for balance only.", "לעמוד על שפת מדרגה עם החצי הקדמי של כף רגל אחת, ויד על הקיר רק לאיזון."),
+                new("Rise slowly onto the toes, as high as you can, with the knee straight.", "לעלות לאט על קצות האצבעות, הכי גבוה שאפשר, בברך ישרה."),
+                new("Stop for a second at the top.", "לעצור שנייה למעלה."),
+                new("Go down in 3 seconds, until the heel is a little lower than the step.", "לרדת ב-3 שניות, עד שהעקב מעט מתחת לגובה המדרגה."),
+            ],
+            Watch = new("Weight on the big toe. Stop when the height drops or the knee starts to bend.", "המשקל על הבוהן הגדולה. עוצרים כשהגובה יורד או כשהברך מתחילה להתכופף."),
+            MakeEasier = new("On both legs, or on the floor instead of a step.", "על שתי הרגליים, או על הרצפה במקום על מדרגה."),
+            MakeHarder = new("With a backpack, adding weight slowly.", "עם תיק גב, ולהוסיף משקל לאט."),
+        },
+        new(ExerciseId.HeelRaiseBent, ExerciseGroup.Calf, 2, SideRule.Halfway)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.HeelHold,
+            Name = new("Heel raise with a bent knee", "עליית עקב בברך כפופה"),
+            Why = new("Works the calf, and more of its deep muscle (soleus) than with a straight knee.", "מחזק את השוק, ויותר את השריר העמוק שלו (הסוליה) מאשר בברך ישרה."),
+            How =
+            [
+                new("Stand on the edge of a step on the front half of one foot, the knee a little bent, a hand on the wall for balance.", "לעמוד על שפת מדרגה עם החצי הקדמי של כף רגל אחת, הברך כפופה מעט, ויד על הקיר לאיזון."),
+                new("Rise slowly and stop for a second.", "לעלות לאט ולעצור שנייה."),
+                new("Go down in 3 seconds without straightening the knee.", "לרדת ב-3 שניות בלי ליישר את הברך."),
+            ],
+            Watch = new("The knee keeps the same angle. If it straightens on the way up, bend it a little less.", "הברך נשארת באותה זווית. אם היא מתיישרת בעלייה, מכופפים קצת פחות."),
+            MakeEasier = new("On both legs, on the floor.", "על שתי הרגליים, על הרצפה."),
+            MakeHarder = new("With a backpack, or going down for 5 seconds.", "עם תיק גב, או ירידה של 5 שניות."),
+        },
+        new(ExerciseId.HeelHold, ExerciseGroup.Calf, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.HeelRaise,
+            Name = new("Holding on the toes", "החזקה על קצות האצבעות"),
+            Why = new("Works the calf without moving.", "מחזק את השוק בלי תנועה."),
+            How =
+            [
+                new("On one leg, on a step or on the floor, rise onto the toes with a hand on the wall.", "על רגל אחת, על מדרגה או על הרצפה, לעלות על קצות האצבעות עם יד על הקיר."),
+                new("Stay at the top, as still as you can, and breathe.", "להישאר למעלה, הכי יציב שאפשר, ולנשום."),
+                new("Go down slowly at the end.", "בסוף לרדת לאט."),
+            ],
+            Watch = new("If the heel sinks, stop and rest.", "אם העקב שוקע, עוצרים ונחים."),
+            MakeEasier = new("On both legs.", "על שתי הרגליים."),
+            MakeHarder = new("Without the wall, or with a backpack.", "בלי להיעזר בקיר, או עם תיק גב."),
+        },
+        new(ExerciseId.Hops, ExerciseGroup.Calf, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.HeelRaise, Harder = ExerciseId.JumpRope,
+            Name = new("Small hops in place", "קפיצות קטנות במקום"),
+            Why = new("Works the calves in quick, light landings.", "מפעיל את השוקיים בנחיתות מהירות וקלות."),
+            How =
+            [
+                new("Stand on both feet, knees soft.", "לעמוד על שתי הרגליים, ברכיים רכות."),
+                new("Hop low and fast, from the ankles.", "לקפוץ נמוך ומהר, מהקרסוליים."),
+                new("Land quietly on the front of the foot.", "לנחות בשקט על החלק הקדמי של כף הרגל."),
+            ],
+            Watch = new("Only when rising on each leg is easy and without pain.", "רק כשעליית עקב על כל רגל קלה ובלי כאב."),
+            MakeEasier = new("Quick heel raises on both legs, without leaving the floor.", "עליות עקב מהירות על שתי הרגליים, בלי לעזוב את הרצפה."),
+            MakeHarder = new("Small hops on one leg.", "קפיצות קטנות על רגל אחת."),
+        },
+        new(ExerciseId.JumpRope, ExerciseGroup.Calf, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.Hops,
+            Name = new("Jump rope", "קפיצה בחבל"),
+            Why = new("Works the calves and feet, and takes rhythm and coordination.", "מפעיל את השוקיים וכפות הרגליים, ודורש קצב וקואורדינציה."),
+            How =
+            [
+                new("Stand tall with a jump rope, elbows close to the body, the handles at hip height.", "לעמוד זקוף עם חבל קפיצה, המרפקים קרובים לגוף והידיות בגובה הירך."),
+                new("Turn the rope from the wrists, not from the shoulders.", "לסובב את החבל מפרק כף היד, לא מהכתפיים."),
+                new("Jump low, only as much as the rope needs, and land quietly on the front of the foot.", "לקפוץ נמוך, רק כמה שהחבל צריך, ולנחות בשקט על החלק הקדמי של כף הרגל."),
+            ],
+            Watch = new("For when a heel raise on one leg is easy and free of pain. Start short and make it longer slowly.", "מתאים כשעליית עקב על רגל אחת קלה ובלי כאב. מתחילים בזמן קצר ומאריכים לאט."),
+            MakeEasier = new("The same movement without a rope.", "אותה תנועה בלי חבל."),
+            MakeHarder = new("Change from leg to leg.", "לעבור מרגל לרגל."),
+        },
+        new(ExerciseId.Squat, ExerciseGroup.Legs, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Harder = ExerciseId.SplitSquat,
+            Name = new("Squat", "סקוואט"),
+            Why = new("Works the thighs and buttocks together.", "מחזק יחד את הירכיים והישבן."),
+            How =
+            [
+                new("Feet at shoulder width, toes a little outward.", "כפות הרגליים ברוחב הכתפיים, האצבעות מעט החוצה."),
+                new("Sit back and down as if there is a chair behind you.", "להתיישב אחורה ולמטה, כאילו יש כיסא מאחור."),
+                new("Stand up by pushing the whole foot into the floor.", "לקום בדחיפה של כל כף הרגל לרצפה."),
+            ],
+            Watch = new("The knees go in the direction of the toes, and the heels stay down.", "הברכיים בכיוון האצבעות, והעקבים נשארים על הרצפה."),
+            MakeEasier = new("Sit down on a chair and stand up from it.", "להתיישב על כיסא ולקום ממנו."),
+            MakeHarder = new("Hold a weight close to the chest.", "להחזיק משקל קרוב לחזה."),
+        },
+        new(ExerciseId.SplitSquat, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Easier = ExerciseId.Squat,
+            Name = new("Split squat", "סקוואט מפוצל"),
+            Why = new("Works the thigh and buttock of each leg almost alone.", "מחזק את הירך והישבן של כל רגל כמעט לבד."),
+            How =
+            [
+                new("A long step forward; the back heel is up.", "צעד גדול קדימה, העקב האחורי מורם."),
+                new("Go straight down until the back knee almost touches the floor.", "לרדת ישר למטה, עד שהברך האחורית כמעט נוגעת ברצפה."),
+                new("Push up with the front leg.", "לעלות בדחיפה של הרגל הקדמית."),
+            ],
+            Watch = new("Most of the weight is on the front leg. The body stays upright.", "רוב המשקל על הרגל הקדמית, והגוף נשאר זקוף."),
+            MakeEasier = new("A hand on a wall, and only half way down.", "להיעזר ביד על קיר, ולרדת רק חצי דרך."),
+            MakeHarder = new("Weights in the hands, or the back foot on a low bench.", "משקל בידיים, או כף הרגל האחורית על ספסל נמוך."),
+        },
+        new(ExerciseId.HipHinge, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Easier = ExerciseId.Bridge,
+            Name = new("Hip hinge on one leg", "כפיפה מהירך על רגל אחת"),
+            Why = new("Works the buttock and the back of the thigh, and balance on one leg.", "מחזק את הישבן ואת הירך האחורית, ומתרגל שיווי משקל על רגל אחת."),
+            How =
+            [
+                new("Stand on one leg, its knee a little bent.", "לעמוד על רגל אחת, הברך כפופה מעט."),
+                new("Lean forward from the hip while the other leg goes back, in one line with the back.", "להטות את הגוף קדימה מהירך, והרגל השנייה עולה אחורה בקו אחד עם הגב."),
+                new("Come back up by squeezing the buttock.", "לחזור למעלה בכיווץ הישבן."),
+            ],
+            Watch = new("The back stays straight. A hand on the wall is fine at first.", "הגב נשאר ישר. בהתחלה אפשר להיעזר ביד על הקיר."),
+            MakeEasier = new("On both legs, or with the toes of the other foot on the floor.", "על שתי הרגליים, או רק אצבעות של הרגל השנייה על הרצפה."),
+            MakeHarder = new("A weight in the hand opposite the standing leg.", "משקל ביד הנגדית לרגל העומדת."),
+        },
+        new(ExerciseId.Bridge, ExerciseGroup.Pelvis, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Harder = ExerciseId.HipHinge,
+            Name = new("Bridge", "גשר"),
+            Why = new("Works the buttocks and the back of the body, lying down.", "מחזק את הישבן ואת החלק האחורי של הגוף, בשכיבה."),
+            How =
+            [
+                new("Lie on your back, knees bent, feet on the floor.", "לשכב על הגב, ברכיים כפופות וכפות הרגליים על הרצפה."),
+                new("Squeeze the buttocks and lift the pelvis until shoulders, pelvis and knees are in one line.", "לכווץ את הישבן ולהרים את האגן, עד שהכתפיים, האגן והברכיים בקו אחד."),
+                new("Stop for a second and go down slowly.", "לעצור שנייה ולרדת לאט."),
+            ],
+            Watch = new("The lift comes from the buttocks, not from the lower back.", "ההרמה באה מהישבן ולא מהגב התחתון."),
+            MakeEasier = new("Lift only half way.", "להרים רק חצי דרך."),
+            MakeHarder = new("On one leg, with the other straight in the air.", "על רגל אחת, כשהשנייה ישרה באוויר."),
+        },
+        new(ExerciseId.SideLegRaise, ExerciseGroup.Pelvis, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 12, Easier = ExerciseId.Clamshell, Harder = ExerciseId.PelvicDrop,
+            Name = new("Side leg raise", "הרמת רגל בצד"),
+            Why = new("Works the side of the buttock.", "מחזק את צד הישבן."),
+            How =
+            [
+                new("Lie on your side in a straight line, the bottom leg may bend.", "לשכב על הצד בקו ישר. את הרגל התחתונה אפשר לכופף."),
+                new("Lift the top leg, straight, toes pointing forward.", "להרים את הרגל העליונה כשהיא ישרה והאצבעות פונות קדימה."),
+                new("Stop for a second and go down slowly.", "לעצור שנייה ולרדת לאט."),
+            ],
+            Watch = new("Don't roll backwards. A small lift done well is better than a high one.", "לא להתגלגל אחורה. הרמה קטנה ומדויקת עדיפה על הרמה גבוהה."),
+            MakeEasier = new("A smaller lift, or fewer repetitions.", "הרמה קטנה יותר, או פחות חזרות."),
+            MakeHarder = new("A resistance band above the knees.", "גומיית התנגדות מעל הברכיים."),
+        },
+        new(ExerciseId.Clamshell, ExerciseGroup.Pelvis, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 12, Harder = ExerciseId.SideLegRaise,
+            Name = new("Clamshell", "צדפה"),
+            Why = new("Works the muscles in the buttock that turn the thigh outwards.", "מחזק את שרירי הישבן שמסובבים את הירך החוצה."),
+            How =
+            [
+                new("Lie on your side, knees bent, feet together.", "לשכב על הצד, ברכיים כפופות וכפות הרגליים צמודות."),
+                new("Open the top knee without parting the feet.", "לפתוח את הברך העליונה בלי להפריד בין כפות הרגליים."),
+                new("Stop for a second and close slowly.", "לעצור שנייה ולסגור לאט."),
+            ],
+            Watch = new("The pelvis doesn't move. You should feel it at the side of the buttock.", "האגן לא זז. מרגישים את זה בצד הישבן."),
+            MakeEasier = new("Open less.", "פתיחה קטנה יותר."),
+            MakeHarder = new("A resistance band above the knees.", "גומיית התנגדות מעל הברכיים."),
+        },
+        new(ExerciseId.PelvicDrop, ExerciseGroup.Pelvis, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 10, Easier = ExerciseId.SideLegRaise,
+            Name = new("Pelvic drop on a step", "הורדת אגן על מדרגה"),
+            Why = new("Works the side of the buttock of the standing leg.", "מחזק את צד הישבן של הרגל העומדת."),
+            How =
+            [
+                new("Stand sideways on a step on one straight leg, near a wall to hold; the other leg hangs in the air.", "לעמוד בצד מדרגה על רגל אחת ישרה, ליד קיר שאפשר להיעזר בו, והרגל השנייה באוויר."),
+                new("Let the free side of the pelvis go down slowly.", "לתת לצד החופשי של האגן לרדת לאט."),
+                new("Lift it back until the pelvis is level, or a little above.", "להרים אותו חזרה, עד שהאגן ישר או מעט מעל."),
+            ],
+            Watch = new("The knee of the standing leg stays straight, and only the pelvis moves.", "הברך של הרגל העומדת נשארת ישרה, ורק האגן זז."),
+            MakeEasier = new("A hand on the wall, and a small movement.", "עם יד על הקיר, ותנועה קטנה."),
+            MakeHarder = new("Without the wall, or a weight in the hand of the free side.", "בלי להיעזר בקיר, או משקל ביד של הצד החופשי."),
+        },
+        new(ExerciseId.Plank, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Easier = ExerciseId.KneePlank, Harder = ExerciseId.SidePlank,
+            Name = new("Plank", "פלאנק"),
+            Why = new("The belly holds the body straight.", "הבטן מחזיקה את הגוף ישר."),
+            How =
+            [
+                new("Forearms on the floor, elbows under the shoulders.", "אמות על הרצפה, מרפקים מתחת לכתפיים."),
+                new("Lift the knees until the body is one line from head to heels.", "להרים את הברכיים, עד שהגוף בקו אחד מהראש עד העקבים."),
+                new("Hold and keep breathing.", "להחזיק ולהמשיך לנשום."),
+            ],
+            Watch = new("Stop when the lower back sinks. On the knees is a good start.", "עוצרים כשהגב התחתון שוקע. אפשר להתחיל על הברכיים."),
+            MakeEasier = new("On the knees, or against a wall.", "על הברכיים, או מול קיר."),
+            MakeHarder = new("Lift one leg for a few seconds, and change.", "להרים רגל אחת לכמה שניות, ולהחליף."),
+        },
+        new(ExerciseId.SidePlank, ExerciseGroup.Core, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.KneeSidePlank, Harder = ExerciseId.SidePlankDip,
+            Name = new("Side plank", "פלאנק צד"),
+            Why = new("Works the sides of the belly and the side of the buttock.", "מחזק את צדי הבטן ואת צד הישבן."),
+            How =
+            [
+                new("Lie on your side, the elbow under the shoulder.", "לשכב על הצד, המרפק מתחת לכתף."),
+                new("Lift the pelvis until the body is one line.", "להרים את האגן, עד שהגוף בקו אחד."),
+                new("Hold and keep breathing.", "להחזיק ולהמשיך לנשום."),
+            ],
+            Watch = new("The pelvis doesn't sink or turn.", "האגן לא שוקע ולא מסתובב."),
+            MakeEasier = new("With bent knees, the lower knee on the floor.", "בברכיים כפופות, הברך התחתונה על הרצפה."),
+            MakeHarder = new("Lift the upper leg.", "להרים את הרגל העליונה."),
+        },
+        new(ExerciseId.BirdDog, ExerciseGroup.Core, 1, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 8, Harder = ExerciseId.Plank,
+            Name = new("Opposite arm and leg", "יד ורגל נגדיות"),
+            Why = new("The back stays steady while the opposite arm and leg move.", "הגב נשאר יציב בזמן שיד ורגל נגדיות זזות."),
+            How =
+            [
+                new("On hands and knees, the back flat.", "על ידיים וברכיים, הגב ישר."),
+                new("Reach one arm forward and the opposite leg back.", "לשלוח יד אחת קדימה ואת הרגל הנגדית אחורה."),
+                new("Hold for a moment, come back slowly and change sides.", "להחזיק רגע, לחזור לאט ולהחליף צד."),
+            ],
+            Watch = new("Move as if there is a glass of water on your back.", "לזוז כאילו יש כוס מים על הגב."),
+            MakeEasier = new("Only a leg, or only an arm.", "רק רגל, או רק יד."),
+            MakeHarder = new("Hold for 5 seconds, or bring elbow to knee between repetitions.", "להחזיק 5 שניות, או לקרב מרפק לברך בין החזרות."),
+        },
+        new(ExerciseId.AnkleRock, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 10,
+            Name = new("Knee to wall", "ברך לקיר"),
+            Why = new("Moves the ankle through its range.", "מניע את הקרסול לכל הטווח שלו."),
+            How =
+            [
+                new("Stand facing a wall, one foot in front, a few centimetres from it.", "לעמוד מול קיר, רגל אחת מלפנים, כמה סנטימטרים מהקיר."),
+                new("Push the knee forward until it touches the wall, with the heel on the floor.", "לדחוף את הברך קדימה עד שהיא נוגעת בקיר, והעקב נשאר על הרצפה."),
+                new("Stop for a second and go back slowly.", "לעצור שנייה ולחזור לאט."),
+            ],
+            Watch = new("The knee goes the way the toes point. If the heel lifts, move closer. Stop at a pinch in the front of the ankle.", "הברך בכיוון האצבעות. אם העקב מתרומם, מתקרבים לקיר. עוצרים אם יש צביטה בקדמת הקרסול."),
+            MakeEasier = new("The foot closer to the wall.", "כף הרגל קרובה יותר לקיר."),
+            MakeHarder = new("One centimetre further from the wall, as long as the heel stays down.", "להתרחק עוד סנטימטר מהקיר, כל עוד העקב על הרצפה."),
+        },
+        new(ExerciseId.HipFlexor, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true,
+            Name = new("Front of the hip stretch", "מתיחת קדמת הירך"),
+            Why = new("Stretches the front of the hip.", "מותח את קדמת הירך."),
+            How =
+            [
+                new("Kneel on one knee, on something soft, with the other foot in front.", "לכרוע על ברך אחת, על משהו רך, והרגל השנייה מלפנים."),
+                new("Squeeze the buttock on the side of the knee that is down.", "לכווץ את הישבן בצד של הברך שעל הרצפה."),
+                new("Move the whole body forward to a light stretch in the front of the hip, and stay there.", "להזיז את כל הגוף קדימה, עד מתיחה קלה בקדמת הירך, ולהישאר שם."),
+            ],
+            Watch = new("The back doesn't arch, and the movement is small. Keep breathing.", "הגב לא מתקשת, והתנועה קטנה. ממשיכים לנשום."),
+            MakeEasier = new("A smaller movement, with a hand on a chair.", "תזוזה קטנה יותר, עם יד על כיסא."),
+            MakeHarder = new("Raise the arm of the side that is stretched.", "להרים את היד של הצד הנמתח למעלה."),
+        },
+        new(ExerciseId.LegSwing, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 12,
+            Name = new("Leg swing", "נדנוד רגל"),
+            Why = new("Moves the hip loosely, forward and back.", "מניע את הירך בחופשיות, קדימה ואחורה."),
+            How =
+            [
+                new("Stand on one leg, with a hand on a wall or a rail beside you.", "לעמוד על רגל אחת, עם יד על קיר או מעקה בצד."),
+                new("Swing the other leg forward and back, loose and relaxed.", "לנדנד את הרגל השנייה קדימה ואחורה, חופשי ורגוע."),
+                new("Make the movement slowly bigger, swing by swing.", "להגדיל את התנועה לאט, מנדנוד לנדנוד."),
+            ],
+            Watch = new("The body stays upright and the movement comes from the hip. Don't kick hard.", "הגוף נשאר זקוף והתנועה באה מהירך. לא בועטים בכוח."),
+            MakeEasier = new("A small movement, with both hands on a rail.", "תנועה קטנה, עם שתי ידיים על מעקה."),
+            MakeHarder = new("Without a hand, for balance.", "בלי להיעזר ביד, בשביל שיווי משקל."),
+        },
+        new(ExerciseId.CatCow, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 8,
+            Name = new("Cat-cow", "חתול-פרה"),
+            Why = new("A gentle movement for the whole back. It loosens; it doesn't strengthen.", "תנועה עדינה לכל הגב. זה שחרור, לא חיזוק."),
+            How =
+            [
+                new("On hands and knees, hands under the shoulders.", "על ידיים וברכיים, הידיים מתחת לכתפיים."),
+                new("Breathe out and round the back upwards, the head goes down.", "לנשוף ולעגל את הגב כלפי מעלה, הראש יורד."),
+                new("Breathe in, let the belly down gently and lift the head a little.", "לשאוף, להוריד את הבטן בעדינות ולהרים מעט את הראש."),
+            ],
+            Watch = new("Slowly, with the breath, and only as far as is pleasant.", "לאט, עם הנשימה, ורק בטווח נעים."),
+            MakeEasier = new("Sitting on a chair, hands on the knees.", "בישיבה על כיסא, ידיים על הברכיים."),
+        },
+        new(ExerciseId.KneePlank, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.Plank,
+            Name = new("Plank on the knees", "פלאנק על הברכיים"),
+            Why = new("The first step to a full plank: the belly holds the body straight.", "הצעד הראשון לפלאנק מלא: הבטן מחזיקה את הגוף ישר."),
+            How =
+            [
+                new("Forearms and knees on the floor, elbows under the shoulders.", "אמות וברכיים על הרצפה, מרפקים מתחת לכתפיים."),
+                new("Bring the pelvis forward until the body is one line from head to knees.", "להביא את האגן קדימה, עד שהגוף בקו אחד מהראש עד הברכיים."),
+                new("Hold and keep breathing.", "להחזיק ולהמשיך לנשום."),
+            ],
+            Watch = new("The buttocks don't stick up and the lower back doesn't sink.", "הישבן לא בולט למעלה והגב התחתון לא שוקע."),
+            MakeEasier = new("Rest for a moment in the middle, and go on.", "לנוח רגע באמצע, ולהמשיך."),
+            MakeHarder = new("Lift the knees for the last 5 seconds.", "להרים את הברכיים בחמש השניות האחרונות."),
+        },
+        new(ExerciseId.KneeSidePlank, ExerciseGroup.Core, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Harder = ExerciseId.SidePlank,
+            Name = new("Side plank on the knees", "פלאנק צד על הברכיים"),
+            Why = new("Works the sides of the belly with less load than a full side plank.", "מחזק את צדי הבטן בעומס קטן יותר מפלאנק צד מלא."),
+            How =
+            [
+                new("Lie on your side, knees bent, the elbow under the shoulder.", "לשכב על הצד, ברכיים כפופות, המרפק מתחת לכתף."),
+                new("Lift the pelvis until the body is one line from head to knees.", "להרים את האגן, עד שהגוף בקו אחד מהראש עד הברכיים."),
+                new("Hold and keep breathing.", "להחזיק ולהמשיך לנשום."),
+            ],
+            Watch = new("The shoulder stays away from the ear, and the pelvis doesn't turn.", "הכתף רחוקה מהאוזן, והאגן לא מסתובב."),
+            MakeEasier = new("Rest for a moment in the middle of each side.", "לנוח רגע באמצע של כל צד."),
+            MakeHarder = new("Lift the upper leg while holding.", "להרים את הרגל העליונה תוך כדי ההחזקה."),
+        },
+        new(ExerciseId.SidePlankDip, ExerciseGroup.Core, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 10, Easier = ExerciseId.SidePlank,
+            Name = new("Side plank with pelvis dips", "פלאנק צד עם הורדת אגן"),
+            Why = new("The sides of the belly work while moving, and not only in a hold.", "צדי הבטן עובדים בתנועה, ולא רק בהחזקה."),
+            How =
+            [
+                new("Start in a side plank, on the forearm and the feet.", "להתחיל בפלאנק צד, על האמה וכפות הרגליים."),
+                new("Lower the pelvis slowly, almost to the floor.", "להוריד את האגן לאט, כמעט עד הרצפה."),
+                new("Lift it back to one line.", "להרים חזרה לקו ישר."),
+            ],
+            Watch = new("The pelvis goes straight down and up, it doesn't roll forward or back.", "האגן יורד ועולה ישר, ולא מתגלגל קדימה או אחורה."),
+            MakeEasier = new("On the knees, or a smaller movement.", "על הברכיים, או בתנועה קטנה יותר."),
+            MakeHarder = new("With the upper leg lifted.", "עם הרגל העליונה באוויר."),
+        },
+        new(ExerciseId.HeelTap, ExerciseGroup.Core, 1, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 10, Harder = ExerciseId.DeadBug,
+            Name = new("Heel taps", "נגיעות עקב"),
+            Why = new("The belly holds the pelvis still while a leg moves.", "הבטן מחזיקה את האגן יציב בזמן שרגל זזה."),
+            How =
+            [
+                new("On your back, knees over the hips and shins level with the floor.", "על הגב, הברכיים מעל האגן והשוקיים מקבילות לרצפה."),
+                new("Lower one heel slowly until it touches the floor.", "להוריד עקב אחד לאט, עד נגיעה ברצפה."),
+                new("Bring it back, and change legs each time.", "להחזיר, ולהחליף רגל בכל פעם."),
+            ],
+            Watch = new("The lower back stays close to the floor. If it lifts, go less low.", "הגב התחתון נשאר צמוד לרצפה. אם הוא מתרומם, לרדת פחות."),
+            MakeEasier = new("Keep the other foot on the floor.", "להשאיר את הרגל השנייה על הרצפה."),
+            MakeHarder = new("Stretch the leg out a little more each time.", "ליישר את הרגל קצת יותר בכל פעם."),
+        },
+        new(ExerciseId.CurlUp, ExerciseGroup.Core, 1, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 8, Harder = ExerciseId.HollowHold,
+            Name = new("Small curl-up", "הרמת ראש וכתפיים"),
+            Why = new("Works the front of the belly with less bending of the back than a full sit-up.", "מפעיל את הבטן הקדמית, עם פחות כיפוף של הגב מאשר בכפיפת בטן מלאה."),
+            How =
+            [
+                new("On your back, one knee bent and one leg straight, hands under the lower back.", "על הגב, ברך אחת כפופה ורגל אחת ישרה, הידיים מתחת לגב התחתון."),
+                new("Lift the head and shoulders a little, as one piece.", "להרים מעט את הראש והכתפיים, כחלק אחד."),
+                new("Hold for a moment and go down slowly. To change sides, bend the other knee.", "להחזיק רגע ולרדת לאט. כשמחליפים צד, מכופפים את הברך השנייה."),
+            ],
+            Watch = new("The chin doesn't go to the chest, and the lower back doesn't press down.", "הסנטר לא נצמד לחזה, והגב התחתון לא נלחץ לרצפה."),
+            MakeEasier = new("Lift only the head.", "להרים רק את הראש."),
+            MakeHarder = new("Hold for 8 seconds at the top.", "להחזיק 8 שניות למעלה."),
+        },
+        new(ExerciseId.DeadBug, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 8, Easier = ExerciseId.HeelTap, Harder = ExerciseId.LegLower,
+            Name = new("Dead bug", "חיפושית הפוכה"),
+            Why = new("The belly keeps the back steady while opposite arm and leg move.", "הבטן שומרת על הגב יציב בזמן שיד ורגל נגדיות זזות."),
+            How =
+            [
+                new("On your back, arms up, knees over the hips.", "על הגב, ידיים למעלה, ברכיים מעל האגן."),
+                new("Stretch one leg forward and the opposite arm back, slowly.", "לשלוח לאט רגל אחת קדימה ואת היד הנגדית אחורה."),
+                new("Come back to the middle and change sides.", "לחזור לאמצע ולהחליף צד."),
+            ],
+            Watch = new("Breathe out while stretching. The lower back doesn't lift off the floor.", "לנשוף בזמן השליחה. הגב התחתון לא מתרומם מהרצפה."),
+            MakeEasier = new("Only the legs, or only a tap of the heel.", "רק הרגליים, או רק נגיעת עקב."),
+            MakeHarder = new("Slower, with 3 seconds at the far point.", "לאט יותר, עם 3 שניות בנקודה הרחוקה."),
+        },
+        new(ExerciseId.LegLower, ExerciseGroup.Core, 3, SideRule.None)
+        {
+            Sets = 2, Amount = 8, Easier = ExerciseId.DeadBug,
+            Name = new("Straight leg lowering", "הורדת רגליים ישרות"),
+            Why = new("Hard work for the belly, which holds the pelvis against the weight of the legs.", "עבודה קשה לבטן, שמחזיקה את האגן מול משקל הרגליים."),
+            How =
+            [
+                new("On your back, both legs straight up, hands beside the body.", "על הגב, שתי הרגליים ישרות למעלה, הידיים לצד הגוף."),
+                new("Lower the legs slowly, only as far as the lower back stays on the floor.", "להוריד את הרגליים לאט, רק כל עוד הגב התחתון צמוד לרצפה."),
+                new("Lift them back up.", "להרים חזרה."),
+            ],
+            Watch = new("Stop the movement before the back arches, even if the legs are still high.", "לעצור לפני שהגב מתקשת, גם אם הרגליים עדיין גבוהות."),
+            MakeEasier = new("With bent knees, or one leg at a time.", "בברכיים כפופות, או רגל אחת בכל פעם."),
+            MakeHarder = new("Hold for 3 seconds at the lowest point.", "להחזיק 3 שניות בנקודה הנמוכה."),
+        },
+        new(ExerciseId.HollowHold, ExerciseGroup.Core, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.CurlUp,
+            Name = new("Hollow hold", "הולו הולד"),
+            Why = new("All of the front of the belly works together, in one hold.", "כל הבטן הקדמית עובדת יחד, בהחזקה אחת."),
+            How =
+            [
+                new("On your back, press the lower back to the floor.", "על הגב, להצמיד את הגב התחתון לרצפה."),
+                new("Lift the shoulders and the straight legs a little, arms forward.", "להרים מעט את הכתפיים ואת הרגליים הישרות, ידיים קדימה."),
+                new("Hold and keep breathing.", "להחזיק ולהמשיך לנשום."),
+            ],
+            Watch = new("When the lower back lifts, raise the legs higher or stop.", "כשהגב התחתון מתרומם, להעלות את הרגליים או לעצור."),
+            MakeEasier = new("With bent knees.", "בברכיים כפופות."),
+            MakeHarder = new("With the arms stretched back beside the ears.", "עם הידיים ישרות לאחור, ליד האוזניים."),
+        },
+        new(ExerciseId.MountainClimber, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.Plank,
+            Name = new("Mountain climber", "מטפס הרים"),
+            Why = new("The belly holds the body in a plank while the knees come up in turn.", "הבטן מחזיקה את הגוף בפלאנק בזמן שהברכיים עולות לסירוגין."),
+            How =
+            [
+                new("Hands on the floor under the shoulders, the body in one line.", "ידיים על הרצפה מתחת לכתפיים, הגוף בקו אחד."),
+                new("Bring one knee towards the chest, and back.", "להביא ברך אחת לכיוון החזה, ולהחזיר."),
+                new("Change legs, at a steady pace.", "להחליף רגליים, בקצב אחיד."),
+            ],
+            Watch = new("The pelvis stays low and doesn't bounce. Steady is better than fast.", "האגן נשאר נמוך ולא קופץ. עדיף קצב אחיד על פני מהיר."),
+            MakeEasier = new("Slow steps, or the hands on a bench.", "בצעדים איטיים, או עם הידיים על ספסל."),
+            MakeHarder = new("Faster, without lifting the pelvis.", "מהר יותר, בלי להרים את האגן."),
+        },
+        new(ExerciseId.BackExtension, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 10,
+            Name = new("Lying back raise", "הרמת גב בשכיבה"),
+            Why = new("Works the back, the other side of the core.", "מחזק את הגב, הצד השני של הליבה."),
+            How =
+            [
+                new("Lie on your belly, arms beside the body, eyes to the floor.", "לשכב על הבטן, ידיים לצד הגוף, המבט לרצפה."),
+                new("Lift the head and chest a little.", "להרים מעט את הראש והחזה."),
+                new("Hold for a moment and go down slowly.", "להחזיק רגע ולרדת לאט."),
+            ],
+            Watch = new("A small lift is enough. The feet stay on the floor.", "הרמה קטנה מספיקה. כפות הרגליים נשארות על הרצפה."),
+            MakeEasier = new("A smaller lift, with the hands on the floor helping.", "הרמה קטנה יותר, בעזרת הידיים על הרצפה."),
+            MakeHarder = new("With the arms stretched forward.", "עם הידיים ישרות קדימה."),
+        },
+    ];
+
+    private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);
+
+    public static Exercise? Find(ExerciseId id) => ById.GetValueOrDefault(id);
+
+    public static Exercise Get(ExerciseId id) => Find(id) ?? throw new ArgumentOutOfRangeException(nameof(id), id, "This exercise isn't in the library.");
+}

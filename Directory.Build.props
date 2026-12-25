@@ -1,0 +1,8 @@
+<Project>
+  <!-- Its own file, so a repository that holds this one as a submodule doesn't pass its settings on to it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,90 @@
+namespace Workouts;
+
+/// <summary>
+/// The exercises. The value is the public number that is written in links: it never changes and is never given to another
+/// exercise. The names are stored by programs that use the library, so they don't change either. An exercise that was
+/// published is never deleted, only marked <see cref="Exercise.IsRetired"/>.
+/// </summary>
+public enum ExerciseId
+{
+    HeelRaise = 1,
+    HeelRaiseBent = 2,
+    HeelHold = 3,
+    Hops = 4,
+    JumpRope = 5,
+    Squat = 6,
+    SplitSquat = 7,
+    HipHinge = 8,
+    Bridge = 9,
+    SideLegRaise = 10,
+    Clamshell = 11,
+    PelvicDrop = 12,
+    /// <summary>Only the number is taken: its text has to be written and sourced for the general public first.</summary>
+    PelvicFloor = 13,
+    Plank = 14,
+    SidePlank = 15,
+    BirdDog = 16,
+    AnkleRock = 17,
+    HipFlexor = 18,
+    LegSwing = 19,
+    CatCow = 20,
+    KneePlank = 21,
+    KneeSidePlank = 22,
+    SidePlankDip = 23,
+    HeelTap = 24,
+    CurlUp = 25,
+    DeadBug = 26,
+    LegLower = 27,
+    HollowHold = 28,
+    MountainClimber = 29,
+    BackExtension = 30,
+}
+
+public enum ExerciseGroup
+{
+    Calf,
+    Legs,
+    Pelvis,
+    Core,
+    Mobility,
+}
+
+public enum SideRule
+{
+    /// <summary>Both sides work together.</summary>
+    None,
+    /// <summary>The sides change at every repetition.</summary>
+    Alternate,
+    /// <summary>One side, then the other: by time, the clock says when half of it is over.</summary>
+    Halfway,
+}
+
+/// <summary>A text in both languages. One of them alone doesn't compile.</summary>
+public sealed record Text(string En, string He);
+
+public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, SideRule Side)
+{
+    public const int MaxLevel = 3;
+
+    /// <summary>A usual amount to start with, for a program that plans in sets.</summary>
+    public required int Sets { get; init; }
+    /// <summary>Seconds when <see cref="IsTime"/>, else repetitions (of each side, when there are sides).</summary>
+    public required int Amount { get; init; }
+    public bool IsTime { get; init; }
+    /// <summary>Held without moving, so a drawing that goes up and down would mislead while the clock runs.</summary>
+    public bool IsHeld { get; init; }
+    /// <summary>Not offered any more, but links that have it still work.</summary>
+    public bool IsRetired { get; init; }
+
+    public required Text Name { get; init; }
+    public required Text Why { get; init; }
+    public required IReadOnlyList<Text> How { get; init; }
+    public required Text Watch { get; init; }
+    /// <summary>How to make this exercise easier, and harder when there is a point in it.</summary>
+    public required Text MakeEasier { get; init; }
+    public Text? MakeHarder { get; init; }
+
+    /// <summary>Another exercise of the list, when this one is too hard or too easy.</summary>
+    public ExerciseId? Easier { get; init; }
+    public ExerciseId? Harder { get; init; }
+}
