@@ -3,6 +3,7 @@
 #   tools/privacy-scan.sh --staged    what is about to be committed (run by .githooks/pre-commit)
 #   tools/privacy-scan.sh --history   every commit on every branch, with authors and messages (before any push)
 # Blocks: data files, email addresses, local user folders, and terms from a private list outside the repository.
+# GitHub's own support address is allowed: Dependabot signs its commits with it.
 # The list, one term per line: git config privacy.terms <file>, or $PRIVACY_TERMS.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 2
@@ -25,7 +26,7 @@ bad=$(printf '%s\n' "$files" | grep -iE '\.(db|db-wal|db-shm|sqlite|fit|gpx|tcx|
 if [ -n "$bad" ]; then echo "privacy-scan: data files:"; printf '%s\n' "$bad" | sed 's/^/  /'; fail=1; fi
 
 mail=$(printf '%s\n' "$text" | grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' \
-       | grep -viE '@users\.noreply\.github\.com$|^noreply@(anthropic|github)\.com$|@example\.(com|org)$' | sort -u)
+       | grep -viE '@users\.noreply\.github\.com$|^noreply@(anthropic|github)\.com$|^support@github\.com$|@example\.(com|org)$' | sort -u)
 if [ -n "$mail" ]; then echo "privacy-scan: email addresses:"; printf '%s\n' "$mail" | sed 's/^/  /'; fail=1; fi
 
 if printf '%s\n' "$text" | grep -qiE '[a-z]:[\\/]+(users|proj)[\\/]+[a-z]|/(home|Users)/[a-z]'; then
