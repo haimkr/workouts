@@ -16,6 +16,7 @@ public static class PageTexts
         MoveWord.Backward => new("Back", "אחורה"),
         MoveWord.Round => new("Round the back", "מעגלים את הגב"),
         MoveWord.Arch => new("Back, and arch a little", "חוזרים ומקעירים מעט"),
+        MoveWord.Switch => new("Change sides", "מחליפים"),
         _ => throw new ArgumentOutOfRangeException(nameof(word), word, null),
     };
 
@@ -43,8 +44,16 @@ public static class PageTexts
     public static readonly IReadOnlyDictionary<string, Text> Texts = new Dictionary<string, Text>
     {
         ["title"] = new("Workouts", "אימונים"),
-        ["today"] = new("Today's belly and core workout", "אימון הבטן של היום"),
-        ["intro"] = new("Belly, sides and back, at home and without equipment.", "בטן, צדדים וגב, בבית ובלי ציוד."),
+        ["today"] = new("Today: {0}", "היום: {0}"),
+        ["menu"] = new("Menu", "תפריט"),
+        ["menuToday"] = new("Today", "היום"),
+        ["menuNew"] = new("New", "אימון חדש"),
+        ["readyList"] = new("Ready workouts", "אימונים מוכנים"),
+        ["readyHelp"] = new("Belly workouts at home, lying on a mat, without equipment. Choose a level, and open one.", "אימוני בטן בבית, בשכיבה על מזרן ובלי ציוד. בוחרים רמה, ופותחים אימון."),
+        ["open"] = new("Open", "לפתוח"),
+        ["focusHelp"] = new("All of the belly works in every one of them: small studies found no exercise that works only its upper or its lower part. Belly exercises strengthen, and by themselves they didn't reduce belly fat in a small study.", "בכל אחד מהם עובדת כל הבטן: מחקרים קטנים לא מצאו תרגיל שמפעיל רק את החלק העליון או רק את התחתון. תרגילי בטן מחזקים, ולבדם הם לא הפחיתו שומן בבטן במחקר קטן."),
+        ["install"] = new("Install", "להתקין"),
+        ["installIphone"] = new("On an iPhone or iPad: tap Share, and then \"Add to Home Screen\". Workouts that you saved here don't move there by themselves, so copy them first.", "באייפון או באייפד: לוחצים על שיתוף, ואז על \"הוספה למסך הבית\". אימונים ששמרת כאן לא עוברים לשם לבד, ולכן כדאי להעתיק אותם קודם."),
         ["level"] = new("Level", "רמה"),
         ["level1"] = new("Easy", "קל"),
         ["level2"] = new("Medium", "בינוני"),
@@ -131,7 +140,6 @@ public static class PageTexts
             "This page shows what the exercise library can do. The content was collected from studies and other information available online, with the help of AI tools, and has not been checked by doctors, physiotherapists or fitness trainers. It is not medical or professional advice, and you use it at your own responsibility.",
             "הדף הזה מדגים מה ספריית התרגילים יודעת לעשות. התוכן נאסף ממחקרים וממידע אחר שזמין ברשת, בעזרת כלי בינה מלאכותית, ולא נבדק על ידי רופאים, פיזיותרפיסטים או מאמני כושר. הוא לא ייעוץ רפואי או מקצועי, והשימוש בו הוא באחריותכם בלבד."),
         ["sent"] = new("A workout from a link", "אימון מקישור"),
-        ["toToday"] = new("To today's workout", "לאימון של היום"),
         ["stepTime"] = new("{0} sec", "{0} שנ׳"),
         ["stepRepetitions"] = new("{0} repetitions", "{0} חזרות"),
         ["stepRest"] = new("rest {0} sec", "מנוחה {0} שנ׳"),

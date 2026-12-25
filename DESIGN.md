@@ -44,7 +44,9 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
 - **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
 - **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
-- **The workout of the day** is one of six for each level, by the person's own date, and then they start again. The easy level has little variety until more easy exercises are added.
+- **Ready workouts** (`ReadyCore`): six belly workouts in three levels: mixed, lower, core and back, sides, short, and centre. They look like an ordinary belly workout: lying on a mat, small crunches or an easy movement first, then other kinds, and a plank to finish. "Core and back" is without crunches.
+- **A focus is only more of one kind.** Two small studies with electrodes found no exercise that works only the upper or the lower part of the belly muscle ([4 men, 1993](https://pubmed.ncbi.nlm.nih.gov/16558218/); [8 adults, 2003](https://pubmed.ncbi.nlm.nih.gov/12930172/)), and other studies differ. Six weeks of belly exercises alone didn't reduce belly fat ([24 adults, 2011](https://pubmed.ncbi.nlm.nih.gov/21804427/)). The page says both.
+- **The workout of the day** is one of the six in turn, by the person's own date.
 
 ## 5. The code in the link
 
@@ -78,14 +80,15 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 ## 7. The page
 
-- **First screen:** the proposed belly workout of the day, my workouts, the collection.
+- **A menu on every page:** today, ready workouts, my workouts, make a workout. The first screen is the belly workout of the day.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.
 - **When the phone is locked or another app is opened, the clock stops** and waits for a tap, because a locked phone makes no sound.
 - **A hold is drawn still while the clock runs:** a drawing that goes down would tell the person to stop.
 - **Sound is not the only sign:** the whole colour changes too, with a large word. An iPhone in silent mode makes no sound.
 - A link opens the list of the workout first, and never starts by itself.
-- Hebrew and English. Step 4 adds the home screen, and use without a connection after the first visit.
+- Hebrew and English. An "Install" button appears where the page can be installed and isn't yet, on a phone and on a computer. An iPhone gives no such offer, so there the button explains how.
+- **Without a connection:** the browser keeps the page after the first visit, and each sound after its first use (`page/root/sw.js`). With a connection it always asks for the newest page.
 - **A note before the exercises of every workout:** for healthy adults, when to stop, when to ask a professional first; that no professional has checked the content, where it comes from, and that using it is at one's own responsibility. The README says the same.
 - **Texts say only what works in an exercise.** A claim about health or performance needs a source. The pelvic floor exercise has its number, but waits for a text with a source for everyone.
 - Names from links are only ever shown as text, and a Content-Security-Policy lets in only the page's own files.
@@ -110,11 +113,16 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 1. **The library** (built): copy the exercises, texts and drawings out of the private program, cleaned, with fixed numbers. Done on my PC, because only it has that program. The program itself isn't touched yet.
 2. **Workout and code** (built): the model, reading and writing the code, limits, example codes for tests.
 3. **Page, first version** (built): the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
-4. **Making and keeping workouts** on the page, with sending and backup (built), the home screen, and use without a connection (not yet). An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
+4. **Making and keeping workouts** on the page, with sending and backup, installing, and use without a connection (built). An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
 5. **The private program:** use the library as a submodule instead of its own copy (saved picks and ticks stay), then make, keep and bring in workouts, with a link, a QR code and the button in the email.
 6. **The collection,** then more exercises and kinds.
 
-7. **A workout that is heard** (an idea, not decided): see below.
+7. **A workout that is heard** (being tried): see below.
+8. **Exercises with equipment, and a larger collection** (asked for, not built):
+   - Each exercise says what it needs: nothing, a step, an exercise ball, dumbbells, a long band or a loop band. While making a workout the person marks what they have, and only exercises that fit are shown.
+   - First exercises: step-up, goblet squat, deadlift with dumbbells, side steps with a loop band, seated row with a long band, and on a ball a crunch, a leg curl and a plank.
+   - Ready workouts, each with a name and a line about it, for belly, strength for runners, warm-up, mobility and the whole body.
+   - Filters: length, goal, level and equipment.
 
 ### A workout that is heard
 

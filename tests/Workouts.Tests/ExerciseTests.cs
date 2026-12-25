@@ -9,7 +9,8 @@ public class ExerciseTests
     private const string Published = """
         1 HeelRaise, 2 HeelRaiseBent, 3 HeelHold, 4 Hops, 5 JumpRope, 6 Squat, 7 SplitSquat, 8 HipHinge, 9 Bridge, 10 SideLegRaise,
         11 Clamshell, 12 PelvicDrop, 13 PelvicFloor, 14 Plank, 15 SidePlank, 16 BirdDog, 17 AnkleRock, 18 HipFlexor, 19 LegSwing, 20 CatCow,
-        21 KneePlank, 22 KneeSidePlank, 23 SidePlankDip, 24 HeelTap, 25 CurlUp, 26 DeadBug, 27 LegLower, 28 HollowHold, 29 MountainClimber, 30 BackExtension
+        21 KneePlank, 22 KneeSidePlank, 23 SidePlankDip, 24 HeelTap, 25 CurlUp, 26 DeadBug, 27 LegLower, 28 HollowHold, 29 MountainClimber, 30 BackExtension,
+        31 Crunch, 32 LegsUpCrunch, 33 ObliqueCrunch, 34 HeelReach, 35 Bicycle, 36 KneeTuck, 37 ReverseCrunch, 38 SingleLegLower, 39 Scissors
         """;
 
     [Fact]

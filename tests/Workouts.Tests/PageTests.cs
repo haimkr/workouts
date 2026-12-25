@@ -36,12 +36,12 @@ public class PageTests
     }
 
     [Fact]
-    public void Every_proposed_daily_workout_can_be_heard_in_Hebrew()
+    public void Every_ready_workout_can_be_heard_in_Hebrew()
     {
         var sounds = Page.Sounds(Path.Combine(Root, "page"));
         foreach (var level in Enum.GetValues<WorkoutLevel>())
         {
-            foreach (var step in Enumerable.Range(0, DailyCore.CycleDays).SelectMany(place => DailyCore.At(place, level).Steps))
+            foreach (var step in Enum.GetValues<CoreFocus>().SelectMany(focus => ReadyCore.Of(focus, level).Steps))
             {
                 Assert.Contains($"he/{(int)step.Exercise}", sounds);
                 Assert.Contains($"he/{(int)step.Exercise}-how", sounds);

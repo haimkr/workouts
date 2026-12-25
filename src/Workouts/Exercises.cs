@@ -472,6 +472,150 @@ public static class Exercises
             MakeEasier = new("A smaller lift, with the hands on the floor helping.", "הרמה קטנה יותר, בעזרת הידיים על הרצפה."),
             MakeHarder = new("With the arms stretched forward.", "עם הידיים ישרות קדימה."),
         },
+        new(ExerciseId.Crunch, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Harder = ExerciseId.LegsUpCrunch,
+            Name = new("Crunch", "כפיפת בטן קטנה"),
+            Why = new("The basic movement for the front of the belly: only the head and the shoulders come up.", "התנועה הבסיסית לבטן הקדמית: רק הראש והכתפיים עולים."),
+            Who = new("Those who are starting, and a good opening for any lying belly workout.", "למי שמתחילים, וגם כפתיחה טובה לכל אימון בטן בשכיבה."),
+            How =
+            [
+                new("Lie on your back, knees bent, feet on the floor, fingertips beside the ears.", "לשכב על הגב, ברכיים כפופות, כפות הרגליים על הרצפה, קצות האצבעות ליד האוזניים."),
+                new("Breathe out and lift the head and shoulders a little.", "לנשוף ולהרים מעט את הראש והכתפיים."),
+                new("Stop for a moment and go down slowly.", "לעצור רגע ולרדת לאט."),
+            ],
+            Watch = new("The hands don't pull the head, and the lower back stays on the floor.", "הידיים לא מושכות את הראש, והגב התחתון נשאר על הרצפה."),
+            MakeEasier = new("With the arms stretched towards the knees.", "עם הידיים ישרות לכיוון הברכיים."),
+            MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
+        },
+        new(ExerciseId.LegsUpCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.Crunch, Harder = ExerciseId.HollowHold,
+            Name = new("Crunch with legs up", "כפיפת בטן עם רגליים באוויר"),
+            Why = new("A crunch in which the belly also holds the legs in the air.", "כפיפת בטן שבה הבטן גם מחזיקה את הרגליים באוויר."),
+            Who = new("Those who do the small crunch with ease.", "למי שעושים את כפיפת הבטן הקטנה בקלות."),
+            How =
+            [
+                new("Lie on your back, knees above the hips, shins level with the floor.", "לשכב על הגב, הברכיים מעל האגן והשוקיים מקבילות לרצפה."),
+                new("Breathe out and lift the head and shoulders. The legs don't move.", "לנשוף ולהרים את הראש והכתפיים. הרגליים לא זזות."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The knees stay above the hips and don't swing.", "הברכיים נשארות מעל האגן ולא מתנדנדות."),
+            MakeEasier = new("With the feet on a chair.", "עם כפות הרגליים על כיסא."),
+            MakeHarder = new("With the arms stretched up, towards the feet.", "עם הידיים ישרות למעלה, לכיוון כפות הרגליים."),
+        },
+        new(ExerciseId.ObliqueCrunch, ExerciseGroup.Core, 1, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 10, Harder = ExerciseId.Bicycle,
+            Name = new("Diagonal crunch", "כפיפת בטן באלכסון"),
+            Why = new("Adds a turn to the crunch, so the sides of the belly work too.", "מוסיפה סיבוב לכפיפת הבטן, וכך גם צדי הבטן עובדים."),
+            Who = new("Those who do the small crunch and want to add the sides.", "למי שעושים כפיפת בטן קטנה ורוצים להוסיף את הצדדים."),
+            How =
+            [
+                new("Lie on your back, knees bent, fingertips beside the ears.", "לשכב על הגב, ברכיים כפופות, קצות האצבעות ליד האוזניים."),
+                new("Lift one shoulder towards the opposite knee.", "להרים כתף אחת לכיוון הברך הנגדית."),
+                new("Go down slowly and change sides.", "לרדת לאט ולהחליף צד."),
+            ],
+            Watch = new("The chest turns, not only the elbow.", "החזה מסתובב, ולא רק המרפק."),
+            MakeEasier = new("A smaller lift, with the arms stretched forward.", "הרמה קטנה יותר, עם הידיים ישרות קדימה."),
+            MakeHarder = new("Lift the opposite knee to meet the shoulder.", "להרים גם את הברך הנגדית, לקראת הכתף."),
+        },
+        new(ExerciseId.HeelReach, ExerciseGroup.Core, 1, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Harder = ExerciseId.Bicycle,
+            Name = new("Side heel reaches", "נגיעות בעקבים מהצד"),
+            Why = new("Bends the body from side to side, for the sides of the belly.", "מכופף את הגוף מצד לצד, לצדי הבטן."),
+            Who = new("Those who are starting to work the sides, without lying on the shoulder.", "למי שמתחילים לעבוד על הצדדים, בלי לשכב על הכתף."),
+            How =
+            [
+                new("Lie on your back, knees bent, feet close to the buttocks, arms beside the body.", "לשכב על הגב, ברכיים כפופות, כפות הרגליים קרובות לישבן, הידיים לצד הגוף."),
+                new("Lift the head and shoulders a little.", "להרים מעט את הראש והכתפיים."),
+                new("Reach with one hand to the heel on its side, then with the other.", "לשלוח יד אחת אל העקב שבצד שלה, ואז את היד השנייה."),
+            ],
+            Watch = new("The movement is to the side, and the neck stays relaxed.", "התנועה היא הצידה, והצוואר נשאר רפוי."),
+            MakeEasier = new("Keep the head on the floor.", "להשאיר את הראש על הרצפה."),
+            MakeHarder = new("Move the feet a little further away.", "להרחיק מעט את כפות הרגליים."),
+        },
+        new(ExerciseId.Bicycle, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.ObliqueCrunch,
+            Name = new("Bicycle", "אופניים"),
+            Why = new("The front and the sides of the belly work together, with the legs moving.", "הבטן הקדמית וצדי הבטן עובדים יחד, כשהרגליים בתנועה."),
+            Who = new("Those who do the diagonal crunch with ease.", "למי שעושים כפיפת בטן באלכסון בקלות."),
+            How =
+            [
+                new("Lie on your back, head and shoulders up, knees above the hips.", "לשכב על הגב, הראש והכתפיים מורמים, הברכיים מעל האגן."),
+                new("Stretch one leg forward, and turn a shoulder towards the knee that stays.", "ליישר רגל אחת קדימה, ולסובב את הכתף הנגדית לכיוון הברך שנשארה."),
+                new("Change sides slowly, as if riding a bicycle.", "להחליף צד לאט, כמו ברכיבה על אופניים."),
+            ],
+            Watch = new("Slow is better than fast. The lower back stays on the floor.", "עדיף לאט על פני מהר. הגב התחתון נשאר על הרצפה."),
+            MakeEasier = new("Stretch the leg higher, or keep the head on the floor.", "ליישר את הרגל גבוה יותר, או להשאיר את הראש על הרצפה."),
+            MakeHarder = new("Stretch the leg lower, and stop for 2 seconds on each side.", "ליישר את הרגל נמוך יותר, ולעצור 2 שניות בכל צד."),
+        },
+        new(ExerciseId.KneeTuck, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Harder = ExerciseId.ReverseCrunch,
+            Name = new("Knees to chest", "ברכיים לחזה"),
+            Why = new("The belly brings the bent legs in and slows them on the way out.", "הבטן מביאה את הרגליים הכפופות פנימה, ובולמת אותן בדרך החוצה."),
+            Who = new("Those who are starting with leg movements.", "למי שמתחילים עם תרגילי רגליים לבטן."),
+            How =
+            [
+                new("Lie on your back, arms beside the body, knees bent, feet just above the floor.", "לשכב על הגב, ידיים לצד הגוף, ברכיים כפופות, כפות הרגליים קצת מעל הרצפה."),
+                new("Bring both knees towards the chest.", "להביא את שתי הברכיים לכיוון החזה."),
+                new("Send the feet away slowly, without putting them down.", "להרחיק את כפות הרגליים לאט, בלי להניח אותן."),
+            ],
+            Watch = new("If the lower back lifts, send the feet less far.", "אם הגב התחתון מתרומם, להרחיק את הרגליים פחות."),
+            MakeEasier = new("Touch the floor with the feet each time, or one leg at a time.", "לגעת ברצפה בכל פעם, או רגל אחת בכל פעם."),
+            MakeHarder = new("Send the legs further, almost straight.", "להרחיק את הרגליים יותר, כמעט עד יישור."),
+        },
+        new(ExerciseId.ReverseCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Easier = ExerciseId.KneeTuck, Harder = ExerciseId.LegLower,
+            Name = new("Reverse crunch", "כפיפת בטן הפוכה"),
+            Why = new("A crunch from the other end: the belly lifts the pelvis instead of the shoulders.", "כפיפת בטן מהצד השני: הבטן מרימה את האגן במקום את הכתפיים."),
+            Who = new("Those who bring the knees to the chest with ease.", "למי שעושים ברכיים לחזה בקלות."),
+            How =
+            [
+                new("Lie on your back, arms beside the body, knees above the hips.", "לשכב על הגב, ידיים לצד הגוף, הברכיים מעל האגן."),
+                new("Bring the knees to the chest, until the pelvis lifts a little off the floor.", "להביא את הברכיים לחזה, עד שהאגן מתרומם מעט מהרצפה."),
+                new("Lower the pelvis slowly.", "להוריד את האגן לאט."),
+            ],
+            Watch = new("A small and slow lift, without swinging the legs.", "הרמה קטנה ואיטית, בלי תנופה של הרגליים."),
+            MakeEasier = new("Press the hands into the floor to help.", "ללחוץ עם הידיים על הרצפה כדי לעזור."),
+            MakeHarder = new("Go down for 4 seconds.", "לרדת במשך 4 שניות."),
+        },
+        new(ExerciseId.SingleLegLower, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 10, Easier = ExerciseId.HeelTap, Harder = ExerciseId.Scissors,
+            Name = new("Single straight leg lower", "הורדת רגל ישרה אחת"),
+            Why = new("The belly keeps the pelvis still while one straight leg goes down.", "הבטן שומרת על האגן יציב בזמן שרגל ישרה אחת יורדת."),
+            Who = new("Those who do heel taps with ease and are on the way to lowering both legs.", "למי שעושים נגיעות עקב בקלות, בדרך להורדת שתי הרגליים."),
+            How =
+            [
+                new("Lie on your back, both legs straight up, arms beside the body.", "לשכב על הגב, שתי הרגליים ישרות למעלה, ידיים לצד הגוף."),
+                new("Lower one leg slowly. The other stays up.", "להוריד רגל אחת לאט. השנייה נשארת למעלה."),
+                new("Bring it back and change legs.", "להחזיר, ולהחליף רגל."),
+            ],
+            Watch = new("The lower back stays on the floor. If it lifts, go down less.", "הגב התחתון נשאר על הרצפה. אם הוא מתרומם, לרדת פחות."),
+            MakeEasier = new("With the knees a little bent.", "בברכיים מעט כפופות."),
+            MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
+        },
+        new(ExerciseId.Scissors, ExerciseGroup.Core, 3, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.SingleLegLower, Harder = ExerciseId.LegLower,
+            Name = new("Scissors", "מספריים"),
+            Why = new("The belly holds the pelvis while both straight legs are in the air and change places.", "הבטן מחזיקה את האגן כששתי הרגליים הישרות באוויר ומתחלפות."),
+            Who = new("Those with a strong belly, who keep the lower back on the floor with straight legs.", "למי שיש בטן חזקה, ושומרים על גב תחתון צמוד גם עם רגליים ישרות."),
+            How =
+            [
+                new("Lie on your back, arms beside the body, both legs straight and off the floor.", "לשכב על הגב, ידיים לצד הגוף, שתי הרגליים ישרות ובאוויר."),
+                new("One leg goes up while the other goes down.", "רגל אחת עולה בזמן שהשנייה יורדת."),
+                new("Change again and again, slowly and evenly.", "להחליף שוב ושוב, לאט ובקצב אחיד."),
+            ],
+            Watch = new("When the lower back lifts, raise both legs higher or stop.", "כשהגב התחתון מתרומם, להעלות את שתי הרגליים או לעצור."),
+            MakeEasier = new("Keep both legs higher, or bend the knees a little.", "להחזיק את שתי הרגליים גבוה יותר, או לכופף מעט את הברכיים."),
+            MakeHarder = new("With the head and shoulders off the floor.", "עם הראש והכתפיים באוויר."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

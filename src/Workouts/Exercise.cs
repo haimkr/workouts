@@ -39,6 +39,15 @@ public enum ExerciseId
     HollowHold = 28,
     MountainClimber = 29,
     BackExtension = 30,
+    Crunch = 31,
+    LegsUpCrunch = 32,
+    ObliqueCrunch = 33,
+    HeelReach = 34,
+    Bicycle = 35,
+    KneeTuck = 36,
+    ReverseCrunch = 37,
+    SingleLegLower = 38,
+    Scissors = 39,
 }
 
 public enum ExerciseGroup

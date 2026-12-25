@@ -4,6 +4,7 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
+import { installButton } from './install.js';
 import { canSpeak, makeTrack, MUSIC } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, language, load, nameOf, save, say, setLanguage, t } from './ui.js';
@@ -26,22 +27,22 @@ let running = null; // {parts, state, timer, show}
 
 // ---- the pages ----
 
-function dailyWorkout() {
-    const codes = data.daily[level];
-    const place = (placeInCycle(new Date(), codes.length) + shift) % codes.length;
-    return { ...readCode(codes[place], isKnown).workout, rounds: Number(rounds) };
-}
+/** A ready workout in the level and the rounds that were chosen, with its name in the language of the page. */
+const readyWorkout = ready => ({ ...readCode(ready.codes[level], isKnown).workout, rounds: Number(rounds), name: say(ready.name) });
 
 function show() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
     const code = tidy(location.hash);
-    app.replaceChildren(header(), code === 'new' ? edit(null) : code.startsWith('edit.') ? edit(code.slice(5)) : code ? sent(code) : daily());
+    const pages = { '': daily, ready: readyWorkouts, mine: () => el('main', {}, note(), mine()), new: () => edit(null) };
+    const page = Object.hasOwn(pages, code) ? pages[code] : code.startsWith('edit.') ? () => edit(code.slice(5)) : () => sent(code);
+    app.replaceChildren(header(), menu(code), page());
 }
 
 const header = () => el('header', {},
     el('h1', {}, t('title')),
+    installButton(),
     el('button', {
         type: 'button', class: 'quiet', lang: language === 'he' ? 'en' : 'he', onclick: () => {
             setLanguage(language === 'he' ? 'en' : 'he');
@@ -50,21 +51,43 @@ const header = () => el('header', {},
         },
     }, language === 'he' ? 'English' : 'עברית'));
 
-function daily() {
-    const workout = dailyWorkout();
-    const { amount, rest } = workout.steps[0];
+const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday'], ['ready', 'readyList'], ['mine', 'mine'], ['new', 'menuNew']].map(([page, text]) =>
+    el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
+
+/** The choice of a level and of rounds, which the ready workouts and the one of the day share. */
+function choices(workout) {
     const choose = (id, label, options, value, change) => el('label', {}, label, ' ',
         el('select', { id, onchange: e => { change(e.target.value); message = null; show(); document.getElementById(id).focus(); } },
             ...options.map(([v, text]) => el('option', { value: v, selected: v === value }, text))));
     const time = n => minutes(timeline({ ...workout, rounds: n }, changesHalfway));
+    return el('div', { class: 'choices' },
+        choose('level', t('level'), ['1', '2', '3'].map(l => [l, t('level' + l)]), level, v => save('level', level = v)),
+        choose('rounds', t('rounds'), [1, 2, 3].map(n => [String(n), n === 1 ? t('roundsOne', time(1)) : t('roundsMany', n, time(n))]), rounds, v => save('rounds', rounds = v)));
+}
+
+function readyWorkouts() {
+    const time = workout => minutes(timeline(workout, changesHalfway));
+    const all = data.ready.map(ready => [ready, readyWorkout(ready)]);
+    return el('main', {},
+        el('section', { class: 'card' }, el('h2', {}, t('readyList')), el('p', {}, t('readyHelp')), choices(all[0][1])),
+        ...all.map(([ready, workout]) => el('section', { class: 'card' },
+            el('h2', {}, say(ready.name)),
+            el('p', {}, say(ready.about)),
+            el('p', { class: 'small muted' }, workout.rounds === 1 ? t('roundsOne', time(workout)) : t('roundsMany', workout.rounds, time(workout)), ' · ', workout.steps.map(s => nameOf(s.exercise)).join(', ')),
+            el('a', { href: '#' + writeCode(workout), class: 'button main' }, t('open')))),
+        el('p', { class: 'small muted' }, t('focusHelp')));
+}
+
+function daily() {
+    const ready = data.ready[(placeInCycle(new Date(), data.ready.length) + shift) % data.ready.length];
+    const workout = readyWorkout(ready);
+    const { amount, rest } = workout.steps[0];
     return el('main', {},
         note(),
         el('section', { class: 'card' },
-            el('h2', {}, t('today')),
-            el('p', {}, t('intro')),
-            el('div', { class: 'choices' },
-                choose('level', t('level'), ['1', '2', '3'].map(l => [l, t('level' + l)]), level, v => save('level', level = v)),
-                choose('rounds', t('rounds'), [1, 2, 3].map(n => [String(n), n === 1 ? t('roundsOne', time(1)) : t('roundsMany', n, time(n))]), rounds, v => save('rounds', rounds = v))),
+            el('h2', {}, t('today', say(ready.name))),
+            el('p', {}, say(ready.about)),
+            choices(workout),
             el('p', { class: 'muted' }, t('each', amount, rest)),
             el('div', { class: 'buttons' },
                 el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
@@ -73,15 +96,13 @@ function daily() {
             el('p', { class: 'small muted' }, t('sound')),
             speaker(workout)),
         care(),
-        mine(),
         list(workout, false));
 }
 
 function sent(code) {
     const { result, workout, at } = readCode(code, isKnown);
-    const home = el('a', { href: '#', class: 'button' }, t('toToday'));
     if (result !== 'ok') {
-        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), home));
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at))));
     }
     const isTimed = workout.steps.every(s => s.unit === 's');
     const time = isTimed ? minutes(timeline(workout, changesHalfway)) : null;
@@ -97,8 +118,7 @@ function sent(code) {
                 isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
                 el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, location.href) }, t('copy')),
                 el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit')),
-                parse(load('mine')).includes(code) ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('saveMine')),
-                home),
+                parse(load('mine')).includes(code) ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('saveMine'))),
             isTimed ? el('p', { class: 'small muted' }, t('sound')) : null,
             isTimed ? speaker(workout) : null),
         care(),

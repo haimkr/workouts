@@ -49,8 +49,16 @@ public static class Page
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllBytes(file, content);
         }
-        File.WriteAllText(Path.Combine(output, "index.html"), Read("index.html").Replace("{version}", "v-" + version, StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(output, "index.html"), WithVersion("index.html"));
+        // These keep their address: an installed page asks for them again by name.
+        foreach (var file in Directory.GetFiles(Path.Combine(source, "root")))
+        {
+            File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
+        }
+        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
         return version;
+
+        string WithVersion(string name) => Read(name).Replace("{version}", "v-" + version, StringComparison.Ordinal);
 
         string Read(string name) => File.ReadAllText(Path.Combine(source, name)).ReplaceLineEndings("\n");
     }
@@ -63,10 +71,13 @@ public static class Page
             .Select(f => Path.ChangeExtension(Path.GetRelativePath(folder, f), null).Replace('\\', '/')).Order(StringComparer.Ordinal)];
     }
 
-    /// <summary>All the exercises, texts and drawings, and the daily workouts as codes, so the page doesn't work them out again.</summary>
+    /// <summary>All the exercises, texts and drawings, and the ready workouts as codes, so the page doesn't work them out again.</summary>
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
-        Daily = Enum.GetValues<WorkoutLevel>().ToDictionary(l => (int)l, l => Enumerable.Range(0, DailyCore.CycleDays).Select(i => WorkoutCode.Write(DailyCore.At(i, l)))),
+        Ready = Enum.GetValues<CoreFocus>().Select(f => new
+        {
+            Name = ReadyCore.NameOf(f), About = ReadyCore.AboutOf(f), Codes = Enum.GetValues<WorkoutLevel>().ToDictionary(l => (int)l, l => WorkoutCode.Write(ReadyCore.Of(f, l))),
+        }),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
             Group = e.Group.ToString(), e.Level, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),

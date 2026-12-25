@@ -88,11 +88,32 @@ public class WorkoutTests
         {
             var code = WorkoutCode.Write(DailyCore.On(day.AddDays(i), level));
             var steps = WorkoutCode.Read(code).Workout!.Steps;
-            Assert.Equal(5, steps.Distinct().Count());
             Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise).Level <= (int)level));
             Assert.NotEqual(code, WorkoutCode.Write(DailyCore.On(day.AddDays(i + 1), level)));
             Assert.Equal(code, WorkoutCode.Write(DailyCore.On(day.AddDays(i + DailyCore.CycleDays), level)));
-            Assert.Equal(code, WorkoutCode.Write(DailyCore.At(i % DailyCore.CycleDays + (day.DayNumber % DailyCore.CycleDays), level)));
         }
+    }
+
+    [Fact]
+    public void Every_ready_workout_keeps_to_its_level_ends_with_a_plank_and_its_name_fits_a_link()
+    {
+        ExerciseId[] planks = [ExerciseId.KneePlank, ExerciseId.Plank, ExerciseId.KneeSidePlank, ExerciseId.SidePlank];
+        var codes = new List<string>();
+        foreach (var focus in Enum.GetValues<CoreFocus>())
+        {
+            foreach (var level in Enum.GetValues<WorkoutLevel>())
+            {
+                var workout = ReadyCore.Of(focus, level);
+                Assert.All(workout.Steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)level, $"{focus} {level}: {s.Exercise}"));
+                Assert.Contains(workout.Steps[^1].Exercise, planks);
+                Assert.True(workout.Steps.Zip(workout.Steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), $"{focus} {level}: twice in a row");
+                codes.Add(WorkoutCode.Write(workout));
+                foreach (var name in new[] { ReadyCore.NameOf(focus).He, ReadyCore.NameOf(focus).En })
+                {
+                    Assert.Equal(name, WorkoutCode.Read(WorkoutCode.Write(workout with { Name = name })).Workout!.Name);
+                }
+            }
+        }
+        Assert.Equal(codes.Count, codes.Distinct().Count());
     }
 }

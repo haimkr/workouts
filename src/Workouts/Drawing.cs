@@ -17,6 +17,7 @@ public enum MoveWord
     Backward,
     Round,
     Arch,
+    Switch,
 }
 
 /// <summary>
@@ -355,6 +356,59 @@ public static class Drawing
             { HandN = hand, HandF = hand, ElbowN = new P(67, 136), ElbowF = new P(66, 136) };
     }
 
+    /// <summary>On the back, the shoulders off the floor and the hands beside the head. The turn, from -1 to 1, brings the near or the far elbow forward.</summary>
+    private static Body Curled(double lift, double turn, Foot near, Foot far)
+    {
+        var shoulder = CurledShoulder(Lerp(2, 25, lift));
+        var head = shoulder + Up(Lerp(-84, -48, lift), 17);
+        var hand = head + new P(1, 5);
+        P Elbow(double forward) => shoulder + Up(Lerp(-32, 48, forward), Arm);
+        var (n, f) = Sides(turn);
+        return Lying(shoulder, head, near, far) with { HandN = hand, HandF = hand, ElbowN = Elbow(n), ElbowF = Elbow(f) };
+    }
+
+    private static readonly Foot Standing = OnToe(new P(140, Floor), 0), StandingFar = OnToe(new P(136, Floor), 0);
+    private static readonly Foot InTheAir = Short(LyingHip + new P(32, -32), new P(4, -8));
+
+    private static Body HeelReach(double t)
+    {
+        var body = Curled(0.55, 0, OnToe(new P(130, Floor), 0), OnToe(new P(127, Floor), 0));
+        P Hand(double k) => new(Lerp(90, 109, k), 133);
+        var (near, far) = Sides(t);
+        var shoulder = body.Shoulder + new P(0, 2 * Math.Abs(t));
+        var (n, f) = (Hand(near), Hand(far));
+        return body with { Shoulder = shoulder, HandN = n, HandF = f, ElbowN = Lerp(shoulder, n, 0.5) + new P(-1, 2), ElbowF = Lerp(shoulder, f, 0.5) + new P(-1, 2) };
+    }
+
+    private static Body Bicycle(double t)
+    {
+        static Foot Leg(double k) => Short(Lerp(LyingHip + new P(20, -32), LyingHip + new P(60, -19), (k + 1) / 2), Lerp(new P(5, -7), new P(3, -9), (k + 1) / 2));
+        return Curled(0.8, -t, Leg(t), Leg(-t)); // the elbow goes to the knee of the other side
+    }
+
+    private static Body KneeTuck(double t)
+    {
+        var leg = Short(Lerp(LyingHip + new P(50, -6), LyingHip + new P(22, -33), t), Lerp(new P(8, 3), new P(6, -7), t));
+        return Lying(leg, leg);
+    }
+
+    private static Body ReverseCrunch(double t)
+    {
+        var hip = Lerp(LyingHip, new P(89, 119), t);
+        var leg = Short(Lerp(InTheAir.Ankle, new P(100, 82), t), Lerp(new P(4, -8), new P(1, -9), t));
+        var knee = Joint(hip, leg.Ankle, Thigh, Shin, 1);
+        return Lying(leg, leg) with { Hip = hip, KneeN = knee, KneeF = knee };
+    }
+
+    private static Body SingleLegLower(double t)
+    {
+        static Foot Leg(double k) => StraightLeg(Lerp(84, 14, k));
+        var (near, far) = Sides(t);
+        return Lying(Leg(near), Leg(far));
+    }
+
+    private static Body Scissors(double t) => Lying(StraightLeg(27 + (17 * t)), StraightLeg(27 - (17 * t)));
+
     private static Body MountainClimber(double t)
     {
         var (shoulder, hip) = (new P(136, 99), new P(97, 107));
@@ -380,6 +434,11 @@ public static class Drawing
         new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
     ];
 
+    /// <summary>From one side to the other without a stop in the middle.</summary>
+    private static Phase[] SideToSide(double seconds, double hold) =>
+        [new(hold / 2, 1, 1, MoveWord.Switch), new(seconds, 1, -1, MoveWord.Switch), new(hold, -1, -1, MoveWord.Switch), new(seconds, -1, 1, MoveWord.Switch), new(hold / 2, 1, 1, MoveWord.Switch)];
+
+    private static readonly Phase[] Crunches = [new(1.2, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)];
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
     private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold)];
@@ -415,6 +474,15 @@ public static class Drawing
         ExerciseId.HollowHold => new(HollowHold, Hold, Muscle.Core, Mat),
         ExerciseId.MountainClimber => new(MountainClimber, SideBySide(0.5, MoveWord.Forward, 0.1, 0.5, MoveWord.Back), Muscle.Core, Mat),
         ExerciseId.BackExtension => new(BackExtension, RaiseAndLower, Muscle.Core | Muscle.Glute, Mat),
+        ExerciseId.Crunch => new(t => Curled(t, 0, Standing, StandingFar), Crunches, Muscle.Core, Mat),
+        ExerciseId.LegsUpCrunch => new(t => Curled(t, 0, InTheAir, InTheAir), Crunches, Muscle.Core, Mat),
+        ExerciseId.ObliqueCrunch => new(t => Curled(Math.Abs(t), t, Standing, StandingFar), SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Muscle.Core, Mat),
+        ExerciseId.HeelReach => new(HeelReach, SideBySide(0.8, MoveWord.Reach, 0.3, 0.8, MoveWord.Back), Muscle.Core, Mat),
+        ExerciseId.Bicycle => new(Bicycle, SideToSide(1.3, 0.4), Muscle.Core, Mat),
+        ExerciseId.KneeTuck => new(KneeTuck, [new(1.2, 0, 1, MoveWord.Up), new(0.4, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.Back), new(0.2, 0, 0, MoveWord.Back)], Muscle.Core, Mat),
+        ExerciseId.ReverseCrunch => new(ReverseCrunch, Crunches, Muscle.Core, Mat),
+        ExerciseId.SingleLegLower => new(SingleLegLower, SideBySide(1.8, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Muscle.Core, Mat),
+        ExerciseId.Scissors => new(Scissors, SideToSide(1.1, 0.2), Muscle.Core, Mat),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Muscle.Core | Muscle.Glute, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
