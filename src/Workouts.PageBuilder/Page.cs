@@ -74,13 +74,11 @@ public static class Page
     /// <summary>All the exercises, texts and drawings, and the ready workouts as codes, so the page doesn't work them out again.</summary>
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
-        Ready = Enum.GetValues<CoreFocus>().Select(f => new
-        {
-            Name = ReadyCore.NameOf(f), About = ReadyCore.AboutOf(f), Codes = Enum.GetValues<WorkoutLevel>().ToDictionary(l => (int)l, l => WorkoutCode.Write(ReadyCore.Of(f, l))),
-        }),
+        Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
+        Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
-            Group = e.Group.ToString(), e.Level, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),
+            Group = e.Group.ToString(), e.Level, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),
         }),
         Moves = Enum.GetValues<MoveWord>().ToDictionary(w => w.ToString(), PageTexts.Of),
         Groups = Enum.GetValues<ExerciseGroup>().ToDictionary(g => g.ToString(), PageTexts.Of),

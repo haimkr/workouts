@@ -44,7 +44,12 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
 - **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
 - **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
-- **Ready workouts** (`ReadyCore`): six belly workouts in three levels: mixed, lower, core and back, sides, short, and centre. They look like an ordinary belly workout: lying on a mat, small crunches or an easy movement first, then other kinds, and a plank to finish. "Core and back" is without crunches.
+- **Ready workouts** (`ReadyWorkouts`): 24, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
+  - **Belly** (12): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish.
+  - **Strength for running** (12): standing first and then on the floor, so nobody gets up and lies down all the time. One of them is light movement before a run.
+  - No exercise is harder than the level of the workout. Four need equipment, one of each kind: a ball, a loop band, a step, dumbbells.
+  - The workout of the day is one of those that need nothing, in turn, for the goal and the level that were chosen.
+  - The choice, the order and the times are our judgement, with the advice of an AI in the role of a coach. The page says that no professional checked them, and promises nothing about injuries or speed: what we found about that is mixed, and we read only summaries of it.
 - **A focus is only more of one kind.** Two small studies with electrodes found no exercise that works only the upper or the lower part of the belly muscle ([4 men, 1993](https://pubmed.ncbi.nlm.nih.gov/16558218/); [8 adults, 2003](https://pubmed.ncbi.nlm.nih.gov/12930172/)), and other studies differ. Six weeks of belly exercises alone didn't reduce belly fat ([24 adults, 2011](https://pubmed.ncbi.nlm.nih.gov/21804427/)). The page says both.
 - **The workout of the day** is one of the six in turn, by the person's own date.
 
@@ -80,7 +85,11 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 ## 7. The page
 
-- **A menu on every page:** today, ready workouts, my workouts, make a workout. The first screen is the belly workout of the day.
+- **A menu on every page** (at the bottom on a phone): today, ready workouts, mine. Making a workout is the first button in "mine".
+- **The first screen invites, and isn't a form:** one line about what this is, belly or strength for running, a level, and one card with a moving drawing, a few facts, the short safety note and one large start button, all without scrolling on a common phone. The rest is below: listening, the exercises, more workouts, installing.
+- **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.
+- **The ready workouts** are chosen by goal, length, level and equipment.
+- **Colours:** warm paper and white cards, teal for what is tapped, a light stage behind the figure in both themes. Orange is the working muscle, and only small marks besides it.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.
 - **When the phone is locked or another app is opened, the clock stops** and waits for a tap, because a locked phone makes no sound.
@@ -118,11 +127,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 6. **The collection,** then more exercises and kinds.
 
 7. **A workout that is heard** (being tried): see below.
-8. **Exercises with equipment, and a larger collection** (asked for, not built):
-   - Each exercise says what it needs: nothing, a step, an exercise ball, dumbbells, a long band or a loop band. While making a workout the person marks what they have, and only exercises that fit are shown.
-   - First exercises: step-up, goblet squat, deadlift with dumbbells, side steps with a loop band, seated row with a long band, and on a ball a crunch, a leg curl and a plank.
-   - Ready workouts, each with a name and a line about it, for belly, strength for runners, warm-up, mobility and the whole body.
-   - Filters: length, goal, level and equipment.
+8. **Exercises with equipment, and a larger collection** (built for belly and running): each exercise says what it needs (step, exercise ball, dumbbells, loop band, jump rope), and the ready workouts have filters. Later, if wanted: warm-up, mobility and whole-body workouts, and a long band.
 
 ### A workout that is heard
 

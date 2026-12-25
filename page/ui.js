@@ -55,6 +55,28 @@ export function drawing(number, isStill) {
     return box;
 }
 
+/** The still drawing alone, small, for a list. */
+export function still(number) {
+    const box = drawing(number, true);
+    box.className = 'still is-still';
+    box.setAttribute('aria-hidden', 'true');
+    box.querySelector('.ex-move').remove();
+    return box;
+}
+
+const ICONS = {
+    today: '<path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/>',
+    ready: '<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',
+    mine: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    sound: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+};
+
+export function icon(name) {
+    const box = el('span', { class: 'icon', 'aria-hidden': 'true' });
+    box.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+    return box;
+}
+
 export function announce(text) {
     document.getElementById('say').textContent = text;
 }
@@ -93,18 +115,20 @@ export function about(exercise) {
 }
 
 /** An exercise that opens. Only an open one has a drawing: thirty moving ones at once would tire a phone. */
-export function exerciseCard(number, title, extra = null) {
+export function exerciseCard(number, title, extra = '') {
     const exercise = data.exercises[number];
     const more = el('details', {
-        class: 'card', ontoggle: () => {
+        class: 'card exercise', ontoggle: () => {
             more.querySelector('.drawing')?.remove();
             if (more.open) {
+                document.querySelector('.stage[aria-pressed="false"]')?.click(); // one moves at a time
                 more.querySelector('summary').after(drawing(number, false));
             }
         },
     },
-        el('summary', {}, el('strong', {}, title), ' ',
-            el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)), extra),
+        el('summary', {}, still(number), el('span', {}, el('strong', {}, title), ' ',
+            el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
+            el('span', { class: 'facts' }, [extra, exercise.needs.map(n => t('needs-' + n)).join(', ')].filter(x => x).join(' · ')))),
         exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
         about(exercise));
     return more;

@@ -4,10 +4,10 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
-import { installButton } from './install.js';
+import { installRow } from './install.js';
 import { canSpeak, makeTrack, MUSIC } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, exerciseCard, language, load, nameOf, save, say, setLanguage, t } from './ui.js';
+import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -16,7 +16,7 @@ const changesHalfway = number => data.exercises[number].side === 'halfway';
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
 setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 let level = oneOf(load('level'), ['1', '2', '3'], '1');
-let rounds = oneOf(load('rounds'), ['1', '2', '3'], '1');
+let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
 const songs = [...Object.keys(MUSIC), 'none'];
 let music = oneOf(load('music'), songs, 'song');
 let shift = 0;
@@ -27,116 +27,194 @@ let running = null; // {parts, state, timer, show}
 
 // ---- the pages ----
 
-/** A ready workout in the level and the rounds that were chosen, with its name in the language of the page. */
-const readyWorkout = ready => ({ ...readCode(ready.codes[level], isKnown).workout, rounds: Number(rounds), name: say(ready.name) });
+const isTimed = workout => workout.steps.every(s => s.unit === 's');
+const minutesOf = workout => minutes(timeline(workout, changesHalfway));
+/** A ready workout, with its name in the language of the page. */
+const readyWorkout = ready => ({ ...readCode(ready.code, isKnown).workout, name: say(ready.name) });
 
 function show() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
     const code = tidy(location.hash);
-    const pages = { '': daily, ready: readyWorkouts, mine: () => el('main', {}, note(), mine()), new: () => edit(null) };
-    const page = Object.hasOwn(pages, code) ? pages[code] : code.startsWith('edit.') ? () => edit(code.slice(5)) : () => sent(code);
-    app.replaceChildren(header(), menu(code), page());
+    const pages = { '': daily, ready: readyWorkouts, mine, new: () => edit(null) };
+    const isEditor = code === 'new' || code.startsWith('edit.');
+    const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
+    document.body.classList.toggle('has-menu', !isEditor);
+    app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page());
 }
 
 const header = () => el('header', {},
-    el('h1', {}, t('title')),
-    installButton(),
+    el('a', { href: '#', class: 'brand' }, t('title')),
     el('button', {
-        type: 'button', class: 'quiet', lang: language === 'he' ? 'en' : 'he', onclick: () => {
+        type: 'button', class: 'plain', lang: language === 'he' ? 'en' : 'he', onclick: () => {
             setLanguage(language === 'he' ? 'en' : 'he');
             save('language', language);
             show();
         },
     }, language === 'he' ? 'English' : 'עברית'));
 
-const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday'], ['ready', 'readyList'], ['mine', 'mine'], ['new', 'menuNew']].map(([page, text]) =>
-    el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
+const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
+    el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
-/** The choice of a level and of rounds, which the ready workouts and the one of the day share. */
-function choices(workout) {
-    const choose = (id, label, options, value, change) => el('label', {}, label, ' ',
-        el('select', { id, onchange: e => { change(e.target.value); message = null; show(); document.getElementById(id).focus(); } },
-            ...options.map(([v, text]) => el('option', { value: v, selected: v === value }, text))));
-    const time = n => minutes(timeline({ ...workout, rounds: n }, changesHalfway));
-    return el('div', { class: 'choices' },
-        choose('level', t('level'), ['1', '2', '3'].map(l => [l, t('level' + l)]), level, v => save('level', level = v)),
-        choose('rounds', t('rounds'), [1, 2, 3].map(n => [String(n), n === 1 ? t('roundsOne', time(1)) : t('roundsMany', n, time(n))]), rounds, v => save('rounds', rounds = v)));
+/** One of a few, all of them in sight. */
+const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
+    ...options.map(([v, text]) => el('label', {},
+        el('input', {
+            type: 'radio', name, value: v, checked: v === value, onchange: () => {
+                change(v);
+                message = null;
+                show();
+                document.querySelector(`input[name="${name}"]:checked`)?.focus();
+            },
+        }), el('span', {}, text))));
+
+const needsOf = workout => [...new Set(workout.steps.flatMap(s => data.exercises[s.exercise].needs))];
+const needsText = needs => needs.length === 0 ? t('needsNone') : needs.map(n => t('needs-' + n)).join(', ');
+
+/** The few facts that help to decide: how long, how many exercises, and what it needs. */
+const facts = workout => [
+    isTimed(workout) ? t('about', minutesOf(workout)) : null,
+    workout.steps.length === 1 ? t('exercisesOne') : t('exercisesMany', workout.steps.length),
+    workout.rounds > 1 ? t('roundsCount', workout.rounds) : null,
+    needsText(needsOf(workout)),
+].filter(x => x).join(' · ');
+
+/** The moving figure of the first exercise. It is the only one that moves by itself on a page, and a tap stops it. */
+function stage(number) {
+    const box = el('button', {
+        type: 'button', class: 'stage', 'aria-label': t('stage', nameOf(number)), 'aria-pressed': 'false', onclick: () => {
+            const svg = box.querySelector('svg');
+            const isPaused = !svg.animationsPaused();
+            isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
+            box.setAttribute('aria-pressed', String(isPaused));
+        },
+    }, drawing(number, false));
+    return box;
 }
 
-function readyWorkouts() {
-    const time = workout => minutes(timeline(workout, changesHalfway));
-    const all = data.ready.map(ready => [ready, readyWorkout(ready)]);
-    return el('main', {},
-        el('section', { class: 'card' }, el('h2', {}, t('readyList')), el('p', {}, t('readyHelp')), choices(all[0][1])),
-        ...all.map(([ready, workout]) => el('section', { class: 'card' },
-            el('h2', {}, say(ready.name)),
-            el('p', {}, say(ready.about)),
-            el('p', { class: 'small muted' }, workout.rounds === 1 ? t('roundsOne', time(workout)) : t('roundsMany', workout.rounds, time(workout)), ' · ', workout.steps.map(s => nameOf(s.exercise)).join(', ')),
-            el('a', { href: '#' + writeCode(workout), class: 'button main' }, t('open')))),
-        el('p', { class: 'small muted' }, t('focusHelp')));
+/** What is most important to know, always in sight above the start; the rest opens. */
+const care = () => el('div', { class: 'care' },
+    el('p', {}, t('safetyShort')),
+    el('details', {}, el('summary', {}, t('safetyMore')), el('p', {}, t('safety')), el('p', {}, t('responsibility'))));
+
+const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
+
+/** A workout with all that is needed to start it. */
+const hero = (label, workout, about, ...more) => el('section', { class: 'card hero' },
+    stage(workout.steps[0].exercise),
+    el('p', { class: 'label' }, label),
+    el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))),
+    about ? el('p', {}, about) : null,
+    el('p', { class: 'facts' }, facts(workout)),
+    isTimed(workout) ? null : el('p', {}, t('repetitions')),
+    care(),
+    isTimed(workout) ? el('button', { type: 'button', class: 'main wide', onclick: () => start(workout) }, t('start')) : null,
+    ...more);
+
+function readyCard(ready) {
+    const workout = readyWorkout(ready);
+    return el('a', { href: '#' + writeCode(workout), class: 'card ready' },
+        still(workout.steps[0].exercise),
+        el('span', {},
+            el('strong', {}, say(ready.name)),
+            el('span', { class: 'line' }, say(ready.about)),
+            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), ...needsOf(workout).map(n => t('needs-' + n))].join(' · '))));
 }
+
+const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
+const levels = () => ['1', '2', '3'].map(l => [l, t('level' + l)]);
 
 function daily() {
-    const ready = data.ready[(placeInCycle(new Date(), data.ready.length) + shift) % data.ready.length];
-    const workout = readyWorkout(ready);
-    const { amount, rest } = workout.steps[0];
+    const all = data.ready.filter(r => r.goal === goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
+    const place = (placeInCycle(new Date(), all.length) + shift) % all.length;
+    const workout = readyWorkout(all[place]);
+    const other = data.ready.filter(r => r.goal !== goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
+    const hour = new Date().getHours();
     return el('main', {},
         note(),
-        el('section', { class: 'card' },
-            el('h2', {}, t('today', say(ready.name))),
-            el('p', {}, say(ready.about)),
-            choices(workout),
-            el('p', { class: 'muted' }, t('each', amount, rest)),
-            el('div', { class: 'buttons' },
-                el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')),
-                el('button', { type: 'button', onclick: () => { shift++; message = null; show(); } }, t('other')),
-                el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit'))),
-            el('p', { class: 'small muted' }, t('sound')),
-            speaker(workout)),
-        care(),
-        list(workout, false));
+        el('section', { class: 'intro' },
+            el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
+            el('p', {}, t('welcomeHelp'))),
+        segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
+        segments('level', t('level'), levels(), level, v => save('level', level = v)),
+        hero(t('today'), workout, say(all[place].about),
+            all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null),
+        speaker(workout),
+        list(workout),
+        el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
+        el('section', {},
+            el('h2', {}, t('more')),
+            ...[all[(place + 1) % all.length], other[placeInCycle(new Date(), other.length)]].filter((r, i) => r && (i > 0 || all.length > 1)).map(readyCard),
+            el('p', {}, el('a', { href: '#ready' }, t('allReady')))),
+        installRow());
+}
+
+const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
+const filters = { goal: '', length: '', level: '', needs: '' };
+
+function readyWorkouts() {
+    const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
+    const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
+        && (!filters.level || String(ready.level) === filters.level)
+        && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
+        && (!filters.needs || (filters.needs === 'none' ? needs.length === 0 : needs.includes(filters.needs)));
+    const found = el('div');
+    const count = el('p', { class: 'facts', role: 'status' });
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); show(); } }, t('clear'));
+    const refresh = () => {
+        const chosen = all.filter(fits);
+        found.replaceChildren(...byGoal(chosen));
+        count.textContent = chosen.length === 0 ? t('foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
+        clear.hidden = Object.values(filters).every(f => !f);
+        for (const select of row.querySelectorAll('select')) {
+            select.classList.toggle('is-on', select.value !== '');
+        }
+    };
+    /** Under the name of its goal, when both goals are in sight. */
+    const byGoal = chosen => goals().flatMap(([g, text]) => {
+        const some = chosen.filter(x => x.ready.goal === g).map(x => readyCard(x.ready));
+        return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some].filter(x => x);
+    });
+    const pill = (name, options) => el('select', { 'aria-label': t(name), onchange: e => { filters[name] = e.target.value; refresh(); } },
+        el('option', { value: '' }, t(name)), ...options.map(([v, text]) => el('option', { value: v, selected: v === filters[name] }, text)));
+    const used = [...new Set(all.flatMap(x => x.needs))];
+    const row = el('div', { class: 'pills' },
+        pill('length', Object.keys(LENGTHS).map(l => [l, t('length' + l)])),
+        pill('level', levels()),
+        pill('needs', [['none', t('needsNone')], ...used.map(n => [n, t('needs-' + n)])]));
+    refresh();
+    return el('main', {},
+        el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
+        segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
+        row,
+        el('div', { class: 'found' }, count, clear),
+        found,
+        el('p', { class: 'small muted' }, t('focusHelp')));
 }
 
 function sent(code) {
     const { result, workout, at } = readCode(code, isKnown);
     if (result !== 'ok') {
-        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at))));
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
     }
-    const isTimed = workout.steps.every(s => s.unit === 's');
-    const time = isTimed ? minutes(timeline(workout, changesHalfway)) : null;
+    const isMine = parse(load('mine')).includes(code);
     return el('main', {},
         note(),
         updates(code, workout),
-        el('section', { class: 'card' },
-            el('h2', {}, el('bdi', {}, workout.name ?? t('sent'))),
-            isTimed
-                ? el('p', {}, workout.rounds === 1 ? t('roundsOne', time) : t('roundsMany', workout.rounds, time))
-                : el('p', {}, `${t('rounds')}: ${workout.rounds}. ${t('repetitions')}`),
-            el('div', { class: 'buttons' },
-                isTimed ? el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')) : null,
-                el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, location.href) }, t('copy')),
-                el('button', { type: 'button', onclick: () => openEditor(workout) }, t('edit')),
-                parse(load('mine')).includes(code) ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('saveMine'))),
-            isTimed ? el('p', { class: 'small muted' }, t('sound')) : null,
-            isTimed ? speaker(workout) : null),
-        care(),
-        list(workout, true));
+        hero(t(isMine ? 'menuMine' : 'sent'), workout, null,
+            el('div', { class: 'pair' },
+                el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, code) }, t('send')),
+                isMine ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('save')))),
+        isTimed(workout) ? speaker(workout) : null,
+        list(workout),
+        el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')));
 }
 
-/** Before the exercises, so it is seen before starting. */
-const care = () => el('section', { class: 'card small' }, el('p', {}, t('safety')), el('p', {}, t('responsibility')));
-
-const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
-
-const list = (workout, hasAmounts) => el('section', {},
+const list = workout => el('section', {},
     el('h2', {}, t('exercises')),
-    ...workout.steps.map((step, i) => {
-        const exercise = data.exercises[step.exercise];
-        const amount = `${t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount)} · ${t('stepRest', step.rest)}`;
-        return exerciseCard(step.exercise, `${i + 1}. ${say(exercise.name)}`, hasAmounts ? el('span', { class: 'muted small amount' }, amount) : null);
-    }),
+    ...workout.steps.map((step, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
+        `${t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount)} · ${t('stepRest', step.rest)}`)),
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */
@@ -180,6 +258,20 @@ async function copyLink(button, text) {
     }
 }
 
+async function sendLink(button, code) {
+    const url = linkOf(code);
+    if (!navigator.share) {
+        return copyLink(button, url);
+    }
+    try {
+        await navigator.share({ url });
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            await copyLink(button, url);
+        }
+    }
+}
+
 // ---- my workouts ----
 
 const linkOf = code => `${location.origin}${location.pathname}#${code}`;
@@ -208,9 +300,11 @@ function mine() {
         message = text;
         show();
     };
-    return el('section', { class: 'card' },
-        el('h2', {}, t('mine')),
-        codes.length === 0 ? el('p', { class: 'muted' }, t('mineNone')) : el('ul', { class: 'mine' }, ...codes.map(code => {
+    return el('main', {},
+        note(),
+        el('section', { class: 'intro' }, el('h1', {}, t('mine')), codes.length === 0 ? el('p', {}, t('mineNone')) : null),
+        el('a', { href: '#new', class: 'button main wide' }, t('make')),
+        codes.length === 0 ? null : el('ul', { class: 'card mine' }, ...codes.map(code => {
             const { result, workout } = readCode(code, isKnown);
             const name = workout?.name ?? t(result === 'ok' ? 'defaultName' : 'sent');
             const about = workout && workout.steps.every(s => s.unit === 's') ? t('roundsMany', workout.rounds, minutes(timeline(workout, changesHalfway))) : '';
@@ -224,8 +318,7 @@ function mine() {
                     },
                 }, t('delete')));
         })),
-        el('p', {}, el('a', { href: '#new', class: 'button main' }, t('make'))),
-        el('details', {},
+        el('details', { class: 'card' },
             el('summary', {}, t('backup')),
             el('p', { class: 'small' }, t('mineWhere')),
             codes.length === 0 ? null : el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, codes.map(linkOf).join('\n')) }, t('copyAll')),
@@ -255,22 +348,10 @@ function openEditor(workout) {
 const edit = code => editor({
     workout: code ? readCode(code, isKnown).workout : null,
     note: note(), care: care(), start, keep,
-    minutesOf: workout => minutes(timeline(workout, changesHalfway)),
+    minutesOf,
     // The address holds the draft, so a refresh doesn't lose it.
     onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new')),
-    send: async (button, draft) => {
-        const url = linkOf(draft);
-        if (!navigator.share) {
-            return copyLink(button, url);
-        }
-        try {
-            await navigator.share({ url });
-        } catch (error) {
-            if (error.name !== 'AbortError') {
-                await copyLink(button, url);
-            }
-        }
-    },
+    send: sendLink,
 });
 
 // ---- the clock ----
@@ -279,6 +360,7 @@ function start(workout) {
     wakeSound();
     keepScreenOn(true);
     message = null;
+    document.body.classList.remove('has-menu');
     const parts = timeline(workout, changesHalfway);
     running = { parts, state: begin(performance.now()), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
     running.show();
@@ -320,7 +402,7 @@ function speaker(workout) {
     if (!canSpeak(workout, parts)) {
         return null;
     }
-    const status = el('p', { class: 'small', role: 'status' }, t('speakerHelp'));
+    const status = el('p', { class: 'small', role: 'status' });
     const choose = el('select', {
         id: 'music', onchange: e => {
             save('music', music = e.target.value);
@@ -329,13 +411,13 @@ function speaker(workout) {
         },
     }, ...songs.map(name => el('option', { value: name, selected: name === music }, t('music-' + name))));
     const button = el('button', {
-        type: 'button', onclick: async () => {
+        type: 'button', class: 'wide', onclick: async () => {
             button.disabled = choose.disabled = true;
             status.textContent = t('speakerWait');
             try {
                 const made = await makeTrack(workout, parts, music);
                 const url = URL.createObjectURL(made.sound);
-                const ready = el('button', { type: 'button', class: 'main', onclick: () => startTrack(workout, made.parts, url) }, t('speakerStart'));
+                const ready = el('button', { type: 'button', class: 'main wide', onclick: () => startTrack(workout, made.parts, url) }, t('speakerStart'));
                 button.replaceWith(ready);
                 status.textContent = t('speakerReady', minutes(made.parts));
             } catch (error) {
@@ -347,7 +429,12 @@ function speaker(workout) {
             }
         },
     }, t('speaker'));
-    const box = el('div', { class: 'speaker' }, el('p', {}, el('label', { for: 'music' }, t('music')), ' ', choose), button, status);
+    const box = el('section', { class: 'card speaker' },
+        el('h2', {}, icon('sound'), t('speakerTitle')),
+        el('p', {}, t('speakerHelp')),
+        el('p', {}, el('label', { for: 'music' }, t('music')), ' ', choose),
+        button, status,
+        el('p', { class: 'small muted' }, t('speakerAi')));
     return box;
 }
 
@@ -372,6 +459,7 @@ function startTrack(workout, parts, url) {
     }
     listen(true);
     message = null;
+    document.body.classList.remove('has-menu');
     const track = {
         audio,
         /** When it is finished the last words are still heard; when the person ended it, silence. */
@@ -415,11 +503,12 @@ function sendToTrack(event) {
 }
 
 function end(text) {
+    const done = { steps: running.parts.filter(p => p.part === 'work').length, minutes: minutes(running.parts) };
     clearInterval(running.timer);
     running.track?.leave(running.state.status === 'over');
     running = null;
     keepScreenOn(false);
-    message = text ? t(text) : null;
+    message = !text ? null : text === 'finished' ? t('finished', done.steps, done.minutes) : t(text);
     announce('');
     show();
     scrollTo(0, 0);
@@ -434,9 +523,11 @@ function player(parts, workout) {
     clock.dir = 'ltr';
     coming.className = 'coming';
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
-    const box = el('main', { class: 'player' }, place, phase, clock, name, picture, coming,
+    const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
+    const box = el('main', { class: 'player' }, progress, place, phase, clock, name, picture, coming,
         el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
         details,
+        el('details', {}, el('summary', {}, t('noBeep')), el('p', {}, t('sound'))),
         el('p', { class: 'stop' }, el('button', { type: 'button', class: 'quiet', onclick: () => send('stop') }, t('stop'))));
     app.replaceChildren(box);
     pause.focus();
@@ -463,6 +554,7 @@ function player(parts, workout) {
         put(coming, v.next ? t('next', nameOf(v.next)) : '\u00a0');
         put(pause, isPaused ? t('goOn') : t('pause'));
         if (state.index !== shownIndex) {
+            [...progress.children].forEach((bar, i) => { bar.className = i < v.at ? 'is-done' : i === v.at ? 'is-now' : ''; });
             // A hold is still while the clock runs: a drawing that goes down would tell the person to stop.
             const exercise = data.exercises[v.exercise];
             picture.replaceChildren(drawing(v.exercise, exercise.isHeld && v.part === 'work'));

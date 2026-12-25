@@ -77,43 +77,49 @@ public class WorkoutTests
         Assert.All(bad, w => Assert.Throws<ArgumentException>(() => WorkoutCode.Write(w)));
     }
 
-    [Theory]
-    [InlineData(WorkoutLevel.Easy)]
-    [InlineData(WorkoutLevel.Medium)]
-    [InlineData(WorkoutLevel.Hard)]
-    public void The_daily_workout_changes_every_day_and_keeps_to_its_level(WorkoutLevel level)
+    [Fact]
+    public void The_workout_of_the_day_changes_every_day_and_needs_nothing()
     {
         var day = new DateOnly(2027, 1, 1);
-        for (var i = 0; i < 60; i++)
+        foreach (var goal in Enum.GetValues<WorkoutGoal>())
         {
-            var code = WorkoutCode.Write(DailyCore.On(day.AddDays(i), level));
-            var steps = WorkoutCode.Read(code).Workout!.Steps;
-            Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise).Level <= (int)level));
-            Assert.NotEqual(code, WorkoutCode.Write(DailyCore.On(day.AddDays(i + 1), level)));
-            Assert.Equal(code, WorkoutCode.Write(DailyCore.On(day.AddDays(i + DailyCore.CycleDays), level)));
+            foreach (var level in Enum.GetValues<WorkoutLevel>())
+            {
+                for (var i = 0; i < 30; i++)
+                {
+                    var ready = ReadyWorkouts.On(day.AddDays(i), goal, level);
+                    Assert.Equal((goal, level, 0), (ready.Goal, ready.Level, ready.Needs.Count));
+                    Assert.NotEqual(ready, ReadyWorkouts.On(day.AddDays(i + 1), goal, level));
+                }
+            }
         }
     }
 
     [Fact]
-    public void Every_ready_workout_keeps_to_its_level_ends_with_a_plank_and_its_name_fits_a_link()
+    public void Every_ready_workout_keeps_to_its_level_and_its_name_fits_a_link()
     {
         ExerciseId[] planks = [ExerciseId.KneePlank, ExerciseId.Plank, ExerciseId.KneeSidePlank, ExerciseId.SidePlank];
-        var codes = new List<string>();
-        foreach (var focus in Enum.GetValues<CoreFocus>())
+        Assert.All(ReadyWorkouts.All, ready =>
         {
-            foreach (var level in Enum.GetValues<WorkoutLevel>())
+            var steps = ready.Workout.Steps;
+            Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)ready.Level, $"{s.Exercise}"));
+            Assert.True(steps.Zip(steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), "twice in a row");
+            Assert.True(ready.Goal != WorkoutGoal.Belly || planks.Contains(steps[^1].Exercise), "a belly workout ends with a plank");
+            foreach (var name in new[] { ready.Name.He, ready.Name.En })
             {
-                var workout = ReadyCore.Of(focus, level);
-                Assert.All(workout.Steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)level, $"{focus} {level}: {s.Exercise}"));
-                Assert.Contains(workout.Steps[^1].Exercise, planks);
-                Assert.True(workout.Steps.Zip(workout.Steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), $"{focus} {level}: twice in a row");
-                codes.Add(WorkoutCode.Write(workout));
-                foreach (var name in new[] { ReadyCore.NameOf(focus).He, ReadyCore.NameOf(focus).En })
-                {
-                    Assert.Equal(name, WorkoutCode.Read(WorkoutCode.Write(workout with { Name = name })).Workout!.Name);
-                }
+                Assert.Equal(name, WorkoutCode.Read(WorkoutCode.Write(ready.Workout with { Name = name })).Workout!.Name);
             }
-        }
-        Assert.Equal(codes.Count, codes.Distinct().Count());
+        });
+        Assert.Equal(ReadyWorkouts.All.Count, ReadyWorkouts.All.Select(w => WorkoutCode.Write(w.Workout)).Distinct().Count());
+        Assert.Equal(ReadyWorkouts.All.Count, ReadyWorkouts.All.Select(w => w.Name.He).Distinct().Count());
     }
+
+    /// <summary>The work, the rests, and no rest after the last one: from about five minutes to about twenty.</summary>
+    [Fact]
+    public void Every_ready_workout_takes_from_four_to_twenty_one_minutes() => Assert.All(ReadyWorkouts.All, ready =>
+    {
+        var w = ready.Workout;
+        var seconds = (w.Rounds * w.Steps.Sum(s => w.AmountOf(s).Value + w.RestOf(s))) - w.RestOf(w.Steps[^1]);
+        Assert.InRange(seconds, 240, 21 * 60);
+    });
 }

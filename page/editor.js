@@ -122,13 +122,12 @@ export function editor({ workout, note, care, start, keep, send, minutesOf, onCh
                 field(t('restFor'), select({ id: 'rest' }, withCurrent(RESTS, draft.rest).map(r => [String(r), amountText('s', r)]), String(draft.rest), value => { draft.rest = Number(value); changed(); })),
                 field(t('rounds'), select({ id: 'rounds' }, withCurrent(ROUNDS, draft.rounds).map(r => [String(r), String(r)]), String(draft.rounds), value => { draft.rounds = Number(value); changed(); })))),
         el('section', { class: 'card' },
-            el('h2', {}, t('chosen')), chosen, summary,
-            el('div', { class: 'buttons' }, buttons.start, buttons.save, buttons.send, el('a', { href: '#', class: 'button' }, t('back')))),
+            el('h2', {}, t('chosen')), chosen, summary, care,
+            el('div', { class: 'buttons' }, buttons.start, buttons.save, buttons.send, el('a', { href: '#mine', class: 'button' }, t('back')))),
         el('section', {},
             el('h2', {}, t('choose')),
             select({ id: 'group', 'aria-label': t('choose') }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick),
-            picker),
-        care);
+            picker));
     pick(firstGroup);
     changed();
     return page;

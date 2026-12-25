@@ -5,10 +5,12 @@ let offer = null; // the browser's own offer, which is good for one use
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIphone = () => 'standalone' in navigator; // only Safari's family has it, and it gives no offer
 
-const button = el('button', { type: 'button', class: 'main', hidden: true, onclick: install });
+const button = el('button', { type: 'button', onclick: install });
+const text = el('span');
+const row = el('section', { class: 'card install', hidden: true }, text, button);
 
 function refresh() {
-    button.hidden = isInstalled() || !(offer || isIphone());
+    row.hidden = isInstalled() || !(offer || isIphone());
 }
 
 async function install() {
@@ -22,11 +24,12 @@ async function install() {
     await mine.prompt();
 }
 
-/** The same button each time, so an offer that comes later reaches the one on the screen. */
-export function installButton() {
+/** The same row each time, so an offer that comes later reaches the one on the screen. */
+export function installRow() {
+    text.textContent = t('installHelp');
     button.textContent = t('install');
     refresh();
-    return button;
+    return row;
 }
 
 addEventListener('beforeinstallprompt', event => {

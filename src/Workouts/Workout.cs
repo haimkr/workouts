@@ -17,6 +17,7 @@ public sealed record WorkoutStep(ExerciseId Exercise, Amount? Amount = null, int
 public sealed record Workout(char Kind, Amount Amount, int Rest, int Rounds, IReadOnlyList<WorkoutStep> Steps, string? Name = null)
 {
     public const char Core = 'c';
+    public const char Strength = 's';
 
     public Amount AmountOf(WorkoutStep step) => step.Amount ?? Amount;
 

@@ -20,6 +20,9 @@ public class PageTests
         Assert.Equal(Regex.Matches(t.Value.En, @"\{\d\}").Select(m => m.Value).Order(), Regex.Matches(t.Value.He, @"\{\d\}").Select(m => m.Value).Order()));
 
     [Fact]
+    public void All_the_equipment_has_a_name() => Assert.All(Enum.GetValues<Equipment>(), e => Assert.Contains("needs-" + e.ToString().ToLowerInvariant(), PageTexts.Texts.Keys));
+
+    [Fact]
     public void Every_word_of_a_drawing_has_a_text() => Assert.All(Enum.GetValues<MoveWord>(), w => Assert.NotEmpty(PageTexts.Of(w).He));
 
     /// <summary>A changed text needs a new recording: change lines.json and record the line again.</summary>
@@ -39,14 +42,11 @@ public class PageTests
     public void Every_ready_workout_can_be_heard_in_Hebrew()
     {
         var sounds = Page.Sounds(Path.Combine(Root, "page"));
-        foreach (var level in Enum.GetValues<WorkoutLevel>())
+        Assert.All(ReadyWorkouts.All.SelectMany(w => w.Workout.Steps).Select(s => (int)s.Exercise).Distinct(), number =>
         {
-            foreach (var step in Enum.GetValues<CoreFocus>().SelectMany(focus => ReadyCore.Of(focus, level).Steps))
-            {
-                Assert.Contains($"he/{(int)step.Exercise}", sounds);
-                Assert.Contains($"he/{(int)step.Exercise}-how", sounds);
-            }
-        }
+            Assert.Contains($"he/{number}", sounds);
+            Assert.Contains($"he/{number}-how", sounds);
+        });
     }
 
     private static string Root { get; } = FindRoot();

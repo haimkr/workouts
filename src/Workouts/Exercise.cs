@@ -48,6 +48,18 @@ public enum ExerciseId
     ReverseCrunch = 37,
     SingleLegLower = 38,
     Scissors = 39,
+    HeelRaiseBoth = 40,
+    HipHingeTwo = 41,
+    SingleLegBridge = 42,
+    StepUp = 43,
+    ReverseLunge = 44,
+    SeatedTwist = 45,
+    GobletSquat = 46,
+    WeightedHinge = 47,
+    BandSideWalk = 48,
+    ToeReach = 49,
+    BallLegCurl = 50,
+    BallCrunch = 51,
 }
 
 public enum ExerciseGroup
@@ -57,6 +69,19 @@ public enum ExerciseGroup
     Pelvis,
     Core,
     Mobility,
+}
+
+/// <summary>What has to be at home for an exercise. A wall, a chair and a mat don't count.</summary>
+public enum Equipment
+{
+    /// <summary>One low step that doesn't move.</summary>
+    Step,
+    /// <summary>A large exercise ball.</summary>
+    Ball,
+    Dumbbells,
+    /// <summary>A short closed band for around the legs.</summary>
+    Loop,
+    Rope,
 }
 
 public enum SideRule
@@ -83,6 +108,8 @@ public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, Sid
     public bool IsTime { get; init; }
     /// <summary>Held without moving, so a drawing that goes up and down would mislead while the clock runs.</summary>
     public bool IsHeld { get; init; }
+    /// <summary>What it can't be done without.</summary>
+    public IReadOnlyList<Equipment> Needs { get; init; } = [];
     public const int MaxRevision = 99;
 
     /// <summary>
