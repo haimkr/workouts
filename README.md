@@ -2,13 +2,36 @@
 
 **The page: https://haimkr.github.io/workouts/** (Hebrew and English)
 
-A library of strengthening exercises with moving drawings, and a page for the phone where a workout is one short link. No account and no server: what you make stays in your browser.
+A library of strengthening exercises with moving drawings, and a page for the phone where a workout is one short link: belly, strength for running, upper body, an outdoor gym and release. A clock leads the workout, and in Hebrew a voice and music can too, also when the phone is locked.
+
+## Your training is your own business
+
+This was planned so that nobody has to be trusted with information about your training, because nobody gets it. There is no account, no sign-in, and no server or database of ours.
+
+- **What is kept, and where:** the workouts you save and your choices (language, level, equipment, songs) are kept only by your own browser, on your own device. We can't see them. They aren't cookies, so they aren't sent with each visit either.
+- **What isn't kept at all:** when you trained, what you did and whether you finished. The page doesn't write that down, not even on your device.
+- **The price of it:** nothing moves by itself to another phone, and clearing the browser's data deletes your workouts. The page can copy all of them as text, to keep elsewhere and bring back.
+- **What we don't control:** GitHub hosts the page and, like any host, sees that an address visited it. We added no statistics, and nothing is loaded from other sites.
+
+## How sharing works without saving anything
+
+The link is the workout. All of it is written in the link itself, after the `#`: the exercises by number, the seconds, the rests, the rounds and the name if it has one.
+
+    https://haimkr.github.io/workouts/#1.s.s30p15.2.6-9-14.z
+
+This one is 30 seconds of work and 15 of rest, twice through exercises 6, 9 and 14: squat, bridge and plank. The phone that opens it reads the link and builds the workout by itself. A browser doesn't send the part after the `#` to the server, so GitHub doesn't get it either.
+
+A link isn't a secret, though. Whoever has it can read the workout and pass it on, and so can the app you send it with. It can't be taken back either. It says nothing about who made it, unless you write that in the name.
+
+The rules of the code, its limits and the reasons are in [DESIGN.md](DESIGN.md): [the code in the link](DESIGN.md#5-the-code-in-the-link) and [making, editing and keeping](DESIGN.md#6-making-editing-and-keeping).
+
+## What is here
 
 - **src/Workouts:** the library, C# with nothing but .NET: exercises, texts in Hebrew and English, drawings, and the code of a workout.
 - **src/Workouts.PageBuilder** and **page:** write the ready page into `dist/`.
 - **tools/docker.sh** `test`, `page` or `serve`: the tests, the page, and a look at it on this computer. It needs Docker.
 
-The plan and the decisions are in [DESIGN.md](DESIGN.md).
+All the plan and the decisions, with the reasons, are in [DESIGN.md](DESIGN.md).
 
 ## Where it came from
 
