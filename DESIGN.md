@@ -114,6 +114,17 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 5. **The private program:** use the library as a submodule instead of its own copy (saved picks and ticks stay), then make, keep and bring in workouts, with a link, a QR code and the button in the email.
 6. **The collection,** then more exercises and kinds.
 
+7. **A workout that is heard** (an idea, not decided): see below.
+
+### A workout that is heard
+
+A whole workout led by voice, from the phone or from a speaker connected to it, so nobody has to look at the screen.
+
+- **What is said:** the exercise that comes next and how to do it (in the rest before it), what to watch in the middle, "change sides", the last seconds, the rest, and a word at the end. The texts are already in the library in both languages.
+- **The voice, to be tried:** the phone's own reading voice needs no files and no account, but not every phone has a good Hebrew one. Recorded sentences sound the same everywhere, but they are files to make, and their license has to be checked.
+- **Music, from the simple to the hard:** the person's own music app playing beside the page (to be tried: whether a phone lets both be heard); a steady beat that the page makes by itself, with no files and no license; music files with a license that allows it. Playing from a paid music account inside the page needs a sign-in and code from that company, against "nothing loaded from other sites" (§7), so it would be a separate decision.
+- **A locked phone:** the clock stops today when the screen locks. With a speaker one would want it to go on, and this may need the whole workout as one sound file.
+
 ## 11. Open questions
 
 | # | Question | Proposed |
@@ -123,3 +134,4 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 | W3 | By repetitions in the first version, or only by time? | The code allows both. The first page shows a workout with repetitions as a list, without the clock |
 | W4 | Which kinds come after core? | Strength for runners, mobility, warm-up: the exercises exist |
 | W5 | Ticks back to the private program? | Not at first |
+| W6 | The spoken workout: which voice, and is music needed at first? | Try the phone's own voice first, with the person's own music app beside it |
