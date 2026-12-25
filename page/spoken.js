@@ -6,10 +6,13 @@ import { language, say } from './ui.js';
 
 /** The music there is: its name, and its beats a minute. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
 const MUSIC = {
-    song: ['Electric Light', 150], 'song-2': ['Weekend In', 140], 'song-3': ['Summer Stay', 128], 'song-4': ['Lost Here', 160], drive: ['Drive', 140],
+    song: ['Electric Light', 150], 'song-7': ['Night Current', 140], 'song-5': ['Glass Hearts', 150], 'song-8': ['Open Road', 155], 'song-9': ['Steady Centre', 124],
+    'song-6': ['Underground', 128], 'song-2': ['Weekend In', 140], 'song-3': ['Summer Stay', 128], 'song-4': ['Lost Here', 160], drive: ['Drive', 140], calm: ['Long Exhale', 60],
 };
+/** The slow one, only for a workout of stretching and rolling. */
+export const CALM = 'calm';
 /** What a person can choose from. */
-export const SONGS = Object.keys(MUSIC);
+export const SONGS = Object.keys(MUSIC).filter(name => name !== CALM);
 export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const PIECE = 10 * RATE;

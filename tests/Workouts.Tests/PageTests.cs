@@ -32,6 +32,8 @@ public class PageTests
         var lines = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(Path.Combine(Root, "tools", "voice", "lines.json")))!;
         var texts = lines.SelectMany(l => l.Value.Keys.Select(name => $"{l.Key}/{name}")).Order(StringComparer.Ordinal);
         Assert.Equal(texts, Page.Sounds(Path.Combine(Root, "page")).Where(s => s.Contains('/')));
+        Assert.Equal(lines["he"].Keys.Order(), lines["en"].Keys.Order());
+        Assert.All(lines["en"].Where(l => int.TryParse(l.Key, out _)), l => Assert.Equal($"Next exercise: {Exercises.Get((ExerciseId)int.Parse(l.Key)).Name.En}.", l.Value));
         foreach (var (name, text) in lines["he"].Where(l => int.TryParse(l.Key, out _)))
         {
             // vowel marks are only for the voice, where it misreads a word
@@ -40,19 +42,34 @@ public class PageTests
     }
 
     [Fact]
-    public void Every_ready_workout_can_be_heard_in_Hebrew()
+    public void Every_ready_workout_can_be_heard()
     {
         var sounds = Page.Sounds(Path.Combine(Root, "page"));
         Assert.All(ReadyWorkouts.All.SelectMany(w => w.Workout.Steps).Select(s => (int)s.Exercise).Distinct(), number =>
         {
             Assert.Contains($"he/{number}", sounds);
             Assert.Contains($"he/{number}-how", sounds);
+            Assert.Contains($"en/{number}", sounds);
+            Assert.Contains($"en/{number}-how", sounds);
         });
-        var lines = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(Path.Combine(Root, "tools", "voice", "lines.json")))!["he"];
-        Assert.All(ReadyWorkouts.All, w => // spoken.js finds the opening by the same rule
-            Assert.Equal($"מתחילים אימון {PageTexts.Of(w.Goal).He}: {w.Name.He}", lines["open-" + Regex.Replace(w.Name.En.ToLowerInvariant(), "[^a-z0-9]+", "-")]));
+        var lines = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(Path.Combine(Root, "tools", "voice", "lines.json")))!;
+        Assert.All(ReadyWorkouts.All, w =>
+        {
+            var opening = "open-" + Regex.Replace(w.Name.En.ToLowerInvariant(), "[^a-z0-9]+", "-"); // spoken.js finds it by the same rule
+            Assert.Equal($"מתחילים אימון {PageTexts.Of(w.Goal).He}: {w.Name.He}", lines["he"][opening]);
+            Assert.Equal($"Starting a workout. {PageTexts.Of(w.Goal).En}: {w.Name.En}.", lines["en"][opening]);
+        });
         Assert.All(PageTexts.Kinds.Keys, kind => Assert.Contains($"he/open-{kind}", sounds));
     }
+
+    [Fact]
+    public void Every_exercise_shows_where_it_is_felt() => Assert.All(Exercises.All.Where(e => e.Id != ExerciseId.PelvicFloor), e =>
+    {
+        var (main, also) = Muscles.Of(e.Id);
+        Assert.NotEmpty(main);
+        Assert.Empty(main.Intersect(also));
+        Assert.All(main.Concat(also), p => Assert.Contains("part-" + p.ToString().ToLowerInvariant(), PageTexts.Texts.Keys));
+    });
 
     private static string Root { get; } = FindRoot();
 

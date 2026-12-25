@@ -89,6 +89,39 @@ export function announce(text) {
     document.getElementById('say').textContent = text;
 }
 
+/** The parts of the body in the small picture: from the front in the left figure, from the back in the right one. Both sides are alike, so most are drawn once and mirrored. */
+const SIDE_PARTS = {
+    shoulders: '<path d="M15.5 27.5h.1M44.5 27.5h.1M75.5 27.5h.1M104.5 27.5h.1" stroke-width="9"/>',
+    chest: '<path d="M23 32.5h3" stroke-width="8"/>',
+    frontarm: '<path d="M13.3 34l-1.5 8" stroke-width="5.5"/>',
+    backarm: '<path d="M73.3 34l-1.5 8" stroke-width="5.5"/>',
+    forearm: '<path d="M10 49l-1.5 9M50 49l1.5 9M70 49l-1.5 9M110 49l1.5 9" stroke-width="5"/>',
+    belly: '<path d="M27.7 42v14" stroke-width="5"/>',
+    sides: '<path d="M21.5 42l.3 13" stroke-width="3.5"/>',
+    hipfront: '<path d="M21.5 62l4 4.5" stroke-width="5"/>',
+    hipside: '<path d="M79.5 60l-.3 4" stroke-width="4.5"/>',
+    buttocks: '<path d="M85.6 64.5v1.5" stroke-width="8.5"/>',
+    thighfront: '<path d="M24 73l-.4 14" stroke-width="7"/>',
+    thighback: '<path d="M84 76l-.4 12" stroke-width="7"/>',
+    upperback: '<path d="M82.5 29l4.5 11" stroke-width="7"/>',
+    lowerback: '<path d="M87.6 48v7" stroke-width="4.5"/>',
+    calves: '<path d="M83.4 99v7" stroke-width="7"/>',
+    feet: '<path d="M23.3 119l-2.5 3" stroke-width="6"/>',
+};
+const FIGURE = '<circle cx="30" cy="11" r="8"/><path d="M17.5 26.5h25L39 46l2 17H19l2-17z" stroke-width="6"/><path d="M15 28l-4 18-2.5 15M45 28l4 18 2.5 15" stroke-width="7"/><path d="M24.5 66l-1 26v26l-2 4M35.5 66l1 26v26l2 4" stroke-width="9.5"/>';
+
+/** Where the exercise is felt: the front and the back of the body, and the same in words. */
+function muscles({ main, also }) {
+    if (main.length === 0) {
+        return null;
+    }
+    const picture = el('div', { class: 'body-map', 'aria-hidden': 'true' });
+    const both = part => ['shoulders', 'forearm'].includes(part) ? SIDE_PARTS[part] : SIDE_PARTS[part] + `<g transform="translate(${/M(7|8)/.test(SIDE_PARTS[part]) ? 180 : 60})scale(-1 1)">${SIDE_PARTS[part]}</g>`;
+    picture.innerHTML = `<svg viewBox="0 0 120 126"><g class="body">${FIGURE}<g transform="translate(60)">${FIGURE}</g></g>${[...also.map(p => [p, 'helps']), ...main.map(p => [p, 'works'])].map(([p, css]) => `<g class="${css}">${both(p)}</g>`).join('')}</svg>`;
+    const words = (key, list) => list.length > 0 ? el('p', {}, el('strong', {}, t(key)), ' ', list.map(p => t(`part-${p}`)).join(', ')) : null;
+    return el('div', { class: 'muscles' }, picture, el('div', {}, words('musclesMain', main), words('musclesAlso', also)));
+}
+
 let tabs = 0;
 
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */
@@ -96,7 +129,7 @@ export function about(exercise) {
     const id = `about-${++tabs}`;
     const line = (key, text) => text ? el('p', {}, el('strong', {}, t(key)), ' ', say(text)) : null;
     const parts = [
-        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch)],
+        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), muscles(exercise)],
         ['whyWho', line('why', exercise.why), line('who', exercise.who)],
         ['change', line('easier', exercise.makeEasier), line('harder', exercise.makeHarder)],
     ];

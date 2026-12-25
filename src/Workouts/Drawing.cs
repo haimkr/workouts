@@ -47,6 +47,8 @@ public static class Drawing
         public P? ShoulderF { get; init; }
         /// <summary>How far the middle of the back is above the straight line; below it when negative.</summary>
         public double? Arch { get; init; }
+        /// <summary>A back that bends: from the shoulder to the hip.</summary>
+        public P[]? Spine { get; init; }
         /// <summary>From the hands to its furthest point.</summary>
         public P[]? Rope { get; init; }
         /// <summary>The middle of an exercise ball.</summary>
@@ -60,8 +62,8 @@ public static class Drawing
         /// <summary>Seen from the front, both arms are before the body.</summary>
         public bool HasArmsInFront { get; init; }
 
-        public P[] Back() => Arch is not { } arch ? [Shoulder, Hip]
-            : [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(Shoulder, Hip, k) + new P(0, -4 * arch * k * (1 - k)))];
+        public P[] Back() => Spine ?? (Arch is not { } arch ? [Shoulder, Hip]
+            : [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(Shoulder, Hip, k) + new P(0, -4 * arch * k * (1 - k)))]);
     }
 
     [Flags]
@@ -376,36 +378,63 @@ public static class Drawing
         return Lying(leg, leg);
     }
 
-    private static P CurledShoulder(double angle) => LyingHip + Up(angle - 90, Torso);
+    /// <summary>
+    /// A back that bends as a real one does: the part beside the start stays in its direction, and the rest curls, a little more at each point.
+    /// </summary>
+    /// <param name="from">The end that stays: the hip in a crunch, the shoulder when the pelvis comes up.</param>
+    /// <param name="lean">The direction there, in degrees from straight up.</param>
+    /// <param name="bend">How much the direction has changed at the other end.</param>
+    private static P[] Bent(P from, double lean, double bend, double flat = 0.3)
+    {
+        const int Fine = 60, Parts = 6;
+        var points = new P[Parts + 1];
+        points[0] = from;
+        for (var i = 0; i < Fine; i++)
+        {
+            from += Up(lean + (bend * Math.Max(0, (((i + 0.5) / Fine) - flat) / (1 - flat))), Torso / Fine);
+            if ((i + 1) % (Fine / Parts) == 0)
+            {
+                points[(i + 1) / (Fine / Parts)] = from;
+            }
+        }
+        return points;
+    }
+
+    /// <summary>On the back, with the lower back on the floor and the chest curled up by so many degrees. From the shoulder to the hip.</summary>
+    private static P[] CurledBack(double degrees) => [.. Bent(LyingHip, -88, degrees).Reverse()];
 
     private static Body HollowHold(double t)
     {
-        var shoulder = CurledShoulder(Lerp(2, 20, t));
+        var back = CurledBack(Lerp(0, 42, t));
+        var shoulder = back[0];
         var leg = StraightLeg(Lerp(1, 22, t));
         var hand = shoulder + new P(38, Lerp(4, -6, t));
         return Lying(shoulder, shoulder + Up(Lerp(-84, -52, t), 17), leg, leg) with
         {
+            Spine = back,
             HandN = hand, HandF = hand + new P(-2, 2), ElbowN = Lerp(shoulder, hand, 0.5), ElbowF = Lerp(shoulder, hand, 0.5) + new P(-1, 1),
         };
     }
 
     private static Body CurlUp(double t)
     {
-        var shoulder = CurledShoulder(Lerp(2, 17, t));
+        var back = CurledBack(Lerp(0, 30, t));
+        var shoulder = back[0];
         var hand = new P(82, 137);
         return Lying(shoulder, shoulder + Up(Lerp(-84, -62, t), 17), OnToe(new P(143, Floor), 0), StraightLeg(-1)) with
-            { HandN = hand, HandF = hand, ElbowN = new P(67, 136), ElbowF = new P(66, 136) };
+            { Spine = back, HandN = hand, HandF = hand, ElbowN = new P(67, 136), ElbowF = new P(66, 136) };
     }
 
     /// <summary>On the back, the shoulders off the floor and the hands beside the head. The turn, from -1 to 1, brings the near or the far elbow forward.</summary>
     private static Body Curled(double lift, double turn, Foot near, Foot far)
     {
-        var shoulder = CurledShoulder(Lerp(2, 25, lift));
+        var back = CurledBack(Lerp(0, 54, lift));
+        var shoulder = back[0];
         var head = shoulder + Up(Lerp(-84, -48, lift), 17);
         var hand = head + new P(1, 5);
         P Elbow(double forward) => shoulder + Up(Lerp(-32, 48, forward), Arm);
         var (n, f) = Sides(turn);
-        return Lying(shoulder, head, near, far) with { HandN = hand, HandF = hand, ElbowN = Elbow(n), ElbowF = Elbow(f) };
+        return Lying(shoulder, head, near, far) with { Spine = back, HandN = hand, HandF = hand, ElbowN = Elbow(n), ElbowF = Elbow(f) };
     }
 
     private static readonly Foot Standing = OnToe(new P(140, Floor), 0), StandingFar = OnToe(new P(136, Floor), 0);
@@ -415,12 +444,12 @@ public static class Drawing
 
     private static Body HeelReach(double t)
     {
-        var body = Curled(0.55, 0, OnToe(new P(130, Floor), 0), OnToe(new P(127, Floor), 0));
+        var body = Curled(0.6 - (0.08 * Math.Abs(t)), 0, OnToe(new P(130, Floor), 0), OnToe(new P(127, Floor), 0));
         P Hand(double k) => new(Lerp(90, 109, k), 133);
         var (near, far) = Sides(t);
-        var shoulder = body.Shoulder + new P(0, 2 * Math.Abs(t));
+        var shoulder = body.Shoulder;
         var (n, f) = (Hand(near), Hand(far));
-        return body with { Shoulder = shoulder, HandN = n, HandF = f, ElbowN = Lerp(shoulder, n, 0.5) + new P(-1, 2), ElbowF = Lerp(shoulder, f, 0.5) + new P(-1, 2) };
+        return body with { HandN = n, HandF = f, ElbowN = Lerp(shoulder, n, 0.5) + new P(-1, 2), ElbowF = Lerp(shoulder, f, 0.5) + new P(-1, 2) };
     }
 
     private static Body Bicycle(double t)
@@ -437,10 +466,11 @@ public static class Drawing
 
     private static Body ReverseCrunch(double t)
     {
-        var hip = Lerp(LyingHip, new P(89, 119), t);
+        var back = Bent(LyingShoulder, 91, -62 * t, 0.35); // the pelvis curls up, and the shoulders stay on the floor
+        var hip = back[^1];
         var leg = Short(Lerp(InTheAir.Ankle, new P(100, 82), t), Lerp(new P(4, -8), new P(1, -9), t));
         var knee = Joint(hip, leg.Ankle, Thigh, Shin, 1);
-        return Lying(leg, leg) with { Hip = hip, KneeN = knee, KneeF = knee };
+        return Lying(leg, leg) with { Spine = back, Hip = hip, KneeN = knee, KneeF = knee };
     }
 
     private static Body SingleLegLower(double t)
@@ -466,10 +496,11 @@ public static class Drawing
     private static Body BackExtension(double t)
     {
         var hip = new P(94, 133);
-        var shoulder = hip + Up(Lerp(88, 70, t), Torso);
+        P[] back = [.. Bent(hip, 88, Lerp(0, -40, t), 0).Reverse()];
+        var shoulder = back[0];
         var hand = Lerp(new P(98, 136), new P(97, 121), t);
         var (knee, foot) = (new P(62, 134), Short(new P(30, 133), new P(-12, 4)));
-        return new Body(shoulder + Up(Lerp(86, 66, t), 17), shoulder, hip, knee, foot, knee, foot, Lerp(shoulder, hand, 0.5), hand, Lerp(shoulder, hand, 0.5), hand);
+        return new Body(shoulder + Up(Lerp(86, 66, t), 17), shoulder, hip, knee, foot, knee, foot, Lerp(shoulder, hand, 0.5), hand, Lerp(shoulder, hand, 0.5), hand) { Spine = back };
     }
 
     /// <summary>On both feet, a hand on the wall.</summary>
@@ -547,11 +578,12 @@ public static class Drawing
 
     private static Body ToeReach(double t)
     {
-        var shoulder = CurledShoulder(Lerp(2, 25, t));
+        var back = CurledBack(Lerp(0, 54, t));
+        var shoulder = back[0];
         var hand = shoulder + (Lerp(new P(12, -37), new P(27, -28), t));
         var leg = StraightLeg(84);
         return Lying(shoulder, shoulder + Up(Lerp(-84, -48, t), 17), leg, leg) with
-            { HandN = hand, HandF = hand + new P(-3, 1), ElbowN = Lerp(shoulder, hand, 0.5), ElbowF = Lerp(shoulder, hand, 0.5) + new P(-2, 1) };
+            { Spine = back, HandN = hand, HandF = hand + new P(-3, 1), ElbowN = Lerp(shoulder, hand, 0.5), ElbowF = Lerp(shoulder, hand, 0.5) + new P(-2, 1) };
     }
 
     private const double Ball = 19;
@@ -568,11 +600,12 @@ public static class Drawing
     private static Body BallCrunch(double t)
     {
         var hip = new P(104, 97);
-        var shoulder = hip + Up(Lerp(-94, -68, t), Torso);
+        P[] back = [.. Bent(hip, Lerp(-92, -84, t), Lerp(-22, 48, t), 0.1).Reverse()]; // over the ball, and up from it
+        var shoulder = back[0];
         var head = shoulder + Up(Lerp(-94, -52, t), 17);
         var (near, far) = (OnToe(new P(152, Floor), 0), OnToe(new P(146, Floor), 0));
         var elbow = shoulder + Up(-50, Arm);
-        return new Body(head, shoulder, hip, Joint(hip, near.Ankle, Thigh, Shin, 1), near, Joint(hip, far.Ankle, Thigh, Shin, 1), far, elbow, head + new P(1, 5), elbow, head + new P(1, 5)) { Ball = new P(88, Floor - Ball) };
+        return new Body(head, shoulder, hip, Joint(hip, near.Ankle, Thigh, Shin, 1), near, Joint(hip, far.Ankle, Thigh, Shin, 1), far, elbow, head + new P(1, 5), elbow, head + new P(1, 5)) { Spine = back, Ball = new P(88, Floor - Ball) };
     }
 
     private static Body WeightedBridge(double t)
@@ -603,7 +636,8 @@ public static class Drawing
     private static Body WeightedCrunch(double t)
     {
         var body = Curled(t, 0, Standing, StandingFar);
-        var along = (body.Hip - body.Shoulder) * (1 / Torso);
+        var chest = body.Spine![1] - body.Shoulder;
+        var along = chest * (1 / Math.Sqrt((chest.X * chest.X) + (chest.Y * chest.Y)));
         var hand = body.Shoulder + (along * 13) + (new P(along.Y, -along.X) * 11);
         var elbow = body.Shoulder + (along * 18) + new P(0, 3);
         return body with { HandN = hand, HandF = hand, ElbowN = elbow, ElbowF = elbow, Weight = [hand + (along * -8), hand + (along * 8)] };
@@ -1269,9 +1303,27 @@ public static class Drawing
 
     private const int StepsPerPhase = 8;
 
-    /// <summary>A lying or kneeling figure needs no room above it.</summary>
-    private static bool IsLow(List<Body> bodies) =>
-        bodies.All(b => new[] { b.Head, b.Shoulder, b.Hip, b.KneeN, b.KneeF, b.FootN.Toe, b.FootF.Toe, b.HandN, b.HandF, b.ElbowN, b.ElbowF }.All(p => p.Y >= 60));
+    /// <summary>
+    /// What is seen: close to the figure, so that it is large on a phone. Never closer than 150 wide, or a small movement would look like a big one.
+    /// A drawing with a wall, a chair or a bar keeps its whole width.
+    /// </summary>
+    private static (int Left, int Top, int Width) Frame(List<Body> bodies, string behind)
+    {
+        var points = bodies.SelectMany(b => new[] { b.Shoulder, b.Hip, b.KneeN, b.KneeF, b.FootN.Toe, b.FootF.Toe, b.FootN.Heel, b.FootF.Heel, b.HandN, b.HandF, b.ElbowN, b.ElbowF }
+            .Concat(b.Rope ?? []).Concat(b.Weight ?? []).Concat(b.WeightF ?? []).Concat(b.Band ?? []).SelectMany(p => Around(p, 10))
+            .Concat(Around(b.Head, 12)).Concat(b.Ball is { } ball ? Around(ball, 21) : []).Concat(b.Roller is { } roller ? Around(roller, 10) : [])).ToList();
+        var top = (int)Math.Floor(points.Min(p => p.Y)) - 3;
+        if (behind != Mat && behind != FloorLine)
+        {
+            return (0, points.Min(p => p.Y) >= 50 ? 46 : -30, 200);
+        }
+        top = Math.Clamp(top, -30, 74);
+        var (least, most) = (points.Min(p => p.X) - 3, points.Max(p => p.X) + 3);
+        var width = (int)Math.Clamp(Math.Ceiling(most - least), 150, 200);
+        return ((int)Math.Clamp(Math.Round((least + most - width) / 2), 0, 200 - width), top, width);
+    }
+
+    private static P[] Around(P p, double r) => [new(p.X - r, p.Y - r), new(p.X + r, p.Y + r)];
 
     /// <summary>The styles the drawings need.</summary>
     public static string Css
@@ -1311,8 +1363,9 @@ public static class Drawing
         times[^1] = 1;
         var bodies = moments.Select(move.At).ToList();
 
+        var (left, top, width) = Frame(bodies, move.Behind);
         var s = new StringBuilder();
-        s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(second is not null ? "20 -30 280 192" : IsLow(bodies) ? "0 46 200 116" : "0 -30 200 192")}\" aria-hidden=\"true\">");
+        s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(second is not null ? "20 -30 280 192" : $"{left} {top} {width} {162 - top}")}\" aria-hidden=\"true\">");
         s.Append(move.Behind);
         if (second is not null)
         {
@@ -1326,7 +1379,7 @@ public static class Drawing
         {
             Draw(s, [.. moments.Select(SecondAt)], second.Works, timing);
         }
-        Words(s, move.Phases, total, clock, second is null ? 100 : 160);
+        Words(s, move.Phases, total, clock, second is null ? left + (width / 2) : 160);
         s.Append("</g><g class=\"ex-still\">");
         Draw(s, [move.At(1)], move.Works, null);
         if (second is not null)
@@ -1407,7 +1460,7 @@ public static class Drawing
         }
         if (works.HasFlag(Muscle.Core))
         {
-            Limb("ex-works", b => b.HipF is { } hipF ? [Lerp(b.Shoulder, b.ShoulderF!.Value, 0.5) + new P(0, 14), Lerp(b.Hip, hipF, 0.5) + new P(0, -6)] : b.Arch is null ? [Lerp(b.Shoulder, b.Hip, 0.35), Lerp(b.Shoulder, b.Hip, 0.85)] : b.Back()[2..6]);
+            Limb("ex-works", b => b.HipF is { } hipF ? [Lerp(b.Shoulder, b.ShoulderF!.Value, 0.5) + new P(0, 14), Lerp(b.Hip, hipF, 0.5) + new P(0, -6)] : b.Back() is { Length: > 2 } back ? back[2..6] : [Lerp(b.Shoulder, b.Hip, 0.35), Lerp(b.Shoulder, b.Hip, 0.85)]);
         }
         if (works.HasFlag(Muscle.FarThigh))
         {

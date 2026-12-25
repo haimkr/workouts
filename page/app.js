@@ -8,7 +8,7 @@ import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
-import { bringFile, canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
+import { bringFile, CALM, canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
 
@@ -24,6 +24,20 @@ let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
 const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => SONGS.includes(name))); // so a song that is new is heard
+const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => name === CALM || SONGS.includes(name)));
+/** At least half of it is stretching and rolling: there a fast song isn't wanted, unless a person chooses it. */
+const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
+const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : SONGS;
+const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : !silent.has(name);
+function hear(workout, name, isWanted) {
+    if (isCalm(workout)) {
+        isWanted ? calmOn.add(name) : calmOn.delete(name);
+        save('calmSongs', [...calmOn].join(','));
+    } else {
+        isWanted ? silent.delete(name) : silent.add(name);
+        save('songsOff', [...silent].join(','));
+    }
+}
 let shift = 0;
 let shownDay = '';
 let message = null;
@@ -129,17 +143,37 @@ const facts = workout => [
     needsText(needsOf(workout)),
 ].filter(x => x).join(' · ');
 
-/** The moving figure of the first exercise. It is the only one that moves by itself on a page, and a tap stops it. */
-function stage(number) {
-    const box = el('button', {
-        type: 'button', class: 'stage', 'aria-label': t('stage', nameOf(number)), 'aria-pressed': 'false', onclick: () => {
-            const svg = box.querySelector('svg');
+/**
+ * The moving figure of an exercise. It is the only one that moves by itself on a page, and a tap stops it. The small arrows on
+ * its sides go through the exercises of the workout.
+ */
+function stage(workout) {
+    const numbers = [...new Set(workout.steps.map(s => s.exercise))];
+    let at = 0;
+    const picture = el('button', {
+        type: 'button', class: 'stage', onclick: () => {
+            const svg = picture.querySelector('svg');
             const isPaused = !svg.animationsPaused();
             isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
-            box.setAttribute('aria-pressed', String(isPaused));
+            picture.setAttribute('aria-pressed', String(isPaused));
         },
-    }, drawing(number, false));
-    return box;
+    });
+    const name = el('p', { class: 'on-stage' });
+    const put = () => {
+        picture.replaceChildren(drawing(numbers[at], false));
+        picture.setAttribute('aria-label', t('stage', nameOf(numbers[at])));
+        picture.setAttribute('aria-pressed', 'false');
+        name.textContent = numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
+    };
+    const turn = (key, by) => el('button', {
+        type: 'button', class: `turn ${key}`, 'aria-label': t(key), onclick: () => {
+            at = (at + by + numbers.length) % numbers.length;
+            put();
+            announce(name.textContent);
+        },
+    }, icon('next'));
+    put();
+    return el('div', { class: 'stages' }, picture, ...(numbers.length > 1 ? [turn('previousExercise', -1), turn('nextExercise', 1)] : []), name);
 }
 
 /** What is most important to know, always in sight above the start; the rest opens. */
@@ -151,7 +185,7 @@ const note = () => message ? el('p', { class: 'message', role: 'status' }, messa
 
 /** A workout with all that is needed to start it. */
 const hero = (label, workout, about) => el('section', { class: 'card hero' },
-    stage(workout.steps[0].exercise),
+    stage(workout),
     typeof label === 'string' ? el('p', { class: 'label' }, label) : label,
     el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
     about ? el('p', {}, about) : null,
@@ -549,11 +583,10 @@ const sampleButton = name => {
 
 function speaker(workout, parts) {
     const status = el('p', { class: 'small', role: 'status' });
-    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...SONGS.map(name => el('div', { class: 'song' }, el('label', {},
+    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...songsFor(workout).map(name => el('div', { class: 'song' }, el('label', {},
         el('input', {
-            type: 'checkbox', value: name, checked: !silent.has(name), onchange: e => {
-                e.target.checked ? silent.delete(name) : silent.add(name);
-                save('songsOff', [...silent].join(','));
+            type: 'checkbox', value: name, checked: isHeard(workout, name), onchange: e => {
+                hear(workout, name, e.target.checked);
                 show(); // a sound that is ready has the songs from before
                 document.querySelector(`.speaker [value="${name}"]`).focus();
             },
@@ -563,7 +596,7 @@ function speaker(workout, parts) {
             button.disabled = choose.disabled = true;
             status.textContent = t('speakerWait');
             try {
-                const made = await makeTrack(workout, parts, SONGS.filter(name => !silent.has(name)));
+                const made = await makeTrack(workout, parts, songsFor(workout).filter(name => isHeard(workout, name)));
                 const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
                 button.replaceWith(ready);
                 status.textContent = t('speakerReady', minutes(made.parts));
@@ -616,7 +649,7 @@ function startTrack(workout, { sound, parts, songAt, nextSong }) {
         audio,
         isChanging: false, // for the moment in which the sound is replaced its clock says nothing
         song: () => songAt(audio.currentTime),
-        hasMore: SONGS.length - silent.size > 1,
+        hasMore: songsFor(workout).filter(name => isHeard(workout, name)).length > 1,
         /** Makes the rest of the sound with the next song, while this one is still heard, and goes on from the same place. */
         async next() {
             const longer = await nextSong(audio.currentTime + 1);

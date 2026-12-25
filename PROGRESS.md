@@ -5,7 +5,7 @@ Read this first in every session, and update it at the end of one.
 - **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (111 exercises), 83 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
-- **Next:** try the spoken workout (built for all the ready workouts, in Hebrew) on a locked iPhone and on Android. If it works: the other exercises and English. Also installing on a real phone.
+- **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
 - **Revisions:** no links were sent to people yet, so exercises can still change without raising their revision. From the first link sent on, the rule in DESIGN §5 holds.
 - **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
@@ -34,3 +34,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | The buttons that start a workout, alone or with the voice, stay in sight. The name of the song is shown, with a button for the next song, and the person marks which songs are heard. |
 | 2026-12-25 | An outdoor gym, a new goal: 13 exercises on a pull-up bar, parallel bars and a bench, and 11 ready workouts, with the voice. A second view beside 13 drawings, and a button to hear each song before choosing it. |
 | 2026-12-26 | The README explains what is kept and how sharing works. `main` is protected from deletion and force-pushing. Counting of opens and of started workouts with Cloudflare, from small pages that don't have the workout in their address. |
+| 2026-12-26 | The voice in English too. Six new songs, one of them calm and only for release. In the picture of a workout, small arrows go through its exercises. The back bends in crunches, the figure is larger, and each explanation has a small picture of the parts of the body that work. |

@@ -92,7 +92,7 @@ public class ExerciseTests
                     foreach (var p in values.SelectMany(v => v.Split(' ')).Select(p => p.Split(',')))
                     {
                         Assert.InRange(Number(p[0]), frame[0], frame[0] + frame[2]);
-                        Assert.InRange(Number(p[1]), -30, 146);
+                        Assert.InRange(Number(p[1]), frame[1], 146);
                     }
                 }
             }

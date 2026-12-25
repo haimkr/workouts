@@ -75,6 +75,8 @@ public static class Page
             .Select(f => Path.ChangeExtension(Path.GetRelativePath(folder, f), null).Replace('\\', '/')).Order(StringComparer.Ordinal)];
     }
 
+    private static IEnumerable<string> Parts(IReadOnlyList<BodyPart> parts) => parts.Select(p => p.ToString().ToLowerInvariant());
+
     /// <summary>All the exercises, texts and drawings, and the ready workouts as codes, so the page doesn't work them out again.</summary>
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
@@ -82,7 +84,7 @@ public static class Page
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
-            Group = e.Group.ToString(), e.Level, e.Sets, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Svg = Drawing.Svg(e.Id),
+            Group = e.Group.ToString(), e.Level, e.Sets, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Main = Parts(Muscles.Of(e.Id).Main), Also = Parts(Muscles.Of(e.Id).Also), Svg = Drawing.Svg(e.Id),
         }),
         Moves = Enum.GetValues<MoveWord>().ToDictionary(w => w.ToString(), PageTexts.Of),
         Groups = Enum.GetValues<ExerciseGroup>().ToDictionary(g => g.ToString(), PageTexts.Of),
