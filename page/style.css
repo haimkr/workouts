@@ -57,6 +57,7 @@ button:disabled { opacity: .45; cursor: default; }
 summary { cursor: pointer; min-height: 2rem; }
 .choices, .buttons { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.5rem; margin-top: 1.5rem; }
+footer p { flex: 100%; margin: 0; text-align: center; }
 footer button { display: inline-flex; align-items: center; gap: .4rem; }
 footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .segments { display: flex; gap: .25rem; padding: .2rem; margin: .5rem 0; border-radius: 16px; background: var(--soft); }

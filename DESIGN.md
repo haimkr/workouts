@@ -120,7 +120,8 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **A note before the exercises of every workout:** for healthy adults, when to stop, when to ask a professional first; that no professional has checked the content, where it comes from, and that using it is at one's own responsibility. The README says the same.
 - **Texts say only what works in an exercise.** A claim about health or performance needs a source. The pelvic floor exercise has its number, but waits for a text with a source for everyone.
 - Names from links are only ever shown as text, and a Content-Security-Policy lets in only the page's own files.
-- No statistics about visitors, no cookies and nothing loaded from other sites. GitHub itself sees visits, as any host does.
+- **Counting, and only two numbers:** the page was opened, and a workout was started. The second says more about whether it is of use. It is done with Cloudflare Web Analytics, without cookies. Its script reads the address of the page it is in, and here the address holds the workout. So it runs in `count-opened.html` or `count-started.html`, in a frame, and sends only the address of that small page (checked by watching what is sent). A frame without an origin (`sandbox`) would also keep it from ever reaching our page, but Cloudflare refuses requests from one, so this rests on trust in Cloudflare's script. Blockers and use without a connection aren't counted, so the numbers are low estimates. `#uncounted` leaves a browser out.
+- No cookies, and nothing else is loaded from other sites. GitHub itself sees visits, as any host does.
 
 ## 8. The collection
 

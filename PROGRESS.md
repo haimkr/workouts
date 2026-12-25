@@ -33,3 +33,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | Five more kinds of rope jumping and three workouts with them. At the bottom of the page: sharing the site, and a link to the project. |
 | 2026-12-25 | The buttons that start a workout, alone or with the voice, stay in sight. The name of the song is shown, with a button for the next song, and the person marks which songs are heard. |
 | 2026-12-25 | An outdoor gym, a new goal: 13 exercises on a pull-up bar, parallel bars and a bench, and 11 ready workouts, with the voice. A second view beside 13 drawings, and a button to hear each song before choosing it. |
+| 2026-12-26 | The README explains what is kept and how sharing works. `main` is protected from deletion and force-pushing. Counting of opens and of started workouts with Cloudflare, from small pages that don't have the workout in their address. |

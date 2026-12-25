@@ -20,6 +20,9 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 
 self.addEventListener('fetch', event => {
     const { request } = event;
+    if (request.destination === 'iframe') {
+        return; // only for counting: without a connection it must not become the page itself
+    }
     if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) {
         return;
     }

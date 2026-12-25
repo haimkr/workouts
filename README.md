@@ -6,12 +6,13 @@ A library of strengthening exercises with moving drawings, and a page for the ph
 
 ## Your training is your own business
 
-This was planned so that nobody has to be trusted with information about your training, because nobody gets it. There is no account, no sign-in, and no server or database of ours.
+This was planned so that nobody has to be trusted with your workouts, because nobody gets them. There is no account, no sign-in, and no server or database of ours.
 
 - **What is kept, and where:** the workouts you save and your choices (language, level, equipment, songs) are kept only by your own browser, on your own device. We can't see them. They aren't cookies, so they aren't sent with each visit either.
 - **What isn't kept at all:** when you trained, what you did and whether you finished. The page doesn't write that down, not even on your device.
+- **What is counted:** how many times the page was opened, and how many times a workout was started, so we know whether it is of use. This is done with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which uses no cookies. Its script runs in a small page of its own beside ours, and sends the address of that small page, not the one with the workout. Like any service, Cloudflare sees that a browser called it, and learns general things such as the country and the kind of browser. Opening the page with `#uncounted` at the end of the address leaves that browser out, and `#counted` takes it back in.
 - **The price of it:** nothing moves by itself to another phone, and clearing the browser's data deletes your workouts. The page can copy all of them as text, to keep elsewhere and bring back.
-- **What we don't control:** GitHub hosts the page and, like any host, sees that an address visited it. We added no statistics, and nothing is loaded from other sites.
+- **What we don't control:** GitHub hosts the page and, like any host, sees that an address visited it. Except for the counting, nothing is loaded from other sites.
 
 ## How sharing works without saving anything
 

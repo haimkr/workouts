@@ -7,7 +7,7 @@ A library of exercises and a static page for the phone where a workout is one sh
 
 ## Working rules
 - **Don't start building until I say so.** A request for design or planning means documents only.
-- .NET 10 and C# for the library, the page builder and the tests (xUnit). The page is plain HTML, CSS and JavaScript, with nothing loaded from other sites.
+- .NET 10 and C# for the library, the page builder and the tests (xUnit). The page is plain HTML, CSS and JavaScript, with nothing loaded from other sites, except Cloudflare's visit counter in a small page of its own (DESIGN §7).
 - The library depends on nothing but .NET: no database, no Blazor.
 - **An exercise's public number never changes and is never used again.** Old workout links must keep working; the list of example codes tests both the C# and the JavaScript side.
 - A link is input from a stranger: check every limit, and show names as plain text only.

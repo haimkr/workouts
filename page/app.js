@@ -1,6 +1,7 @@
 import data from './data.js';
 import { changeExercises, readCode, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
+import { choice, count } from './count.js';
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
@@ -97,7 +98,8 @@ const footer = () => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: t('shareSiteText'), url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')));
+    return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+        el('p', { class: 'small muted' }, t('counting')));
 };
 
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
@@ -449,6 +451,7 @@ const edit = code => editor({
 
 function start(workout) {
     wakeSound();
+    count('started');
     keepScreenOn(true);
     message = null;
     document.body.classList.remove('has-menu');
@@ -585,6 +588,7 @@ function speaker(workout, parts) {
 }
 
 function startTrack(workout, { sound, parts, songAt, nextSong }) {
+    count('started');
     let url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const session = navigator.mediaSession;
@@ -799,10 +803,13 @@ document.addEventListener('visibilitychange', () => {
     } else if (!running && new Date().toDateString() !== shownDay) {
         shift = 0;
         show();
+        count('opened'); // another day in a page that stayed open
     }
 });
 
 addEventListener('hashchange', () => {
+    const chosen = !running && choice();
+    keptMessage = chosen ? t(chosen) : keptMessage;
     if (running) {
         send('pause');
         if (!confirm(t('leave'))) {
@@ -816,4 +823,7 @@ addEventListener('hashchange', () => {
     show();
 });
 
+const chosen = choice();
+message = chosen && t(chosen);
 show();
+setTimeout(() => count('opened'), 3000); // not before a new version was looked for: loading it would count twice
