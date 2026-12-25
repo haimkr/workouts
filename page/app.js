@@ -4,6 +4,7 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
+import { SECONDS, together, twiceInARow } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { canSpeak, makeTrack, MUSIC } from './spoken.js';
@@ -17,6 +18,8 @@ const changesHalfway = number => data.exercises[number].side === 'halfway';
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
 setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 let level = oneOf(load('level'), ['1', '2', '3'], '1');
+let order = oneOf(load('order'), ['rounds', 'row'], 'rounds'); // of the ready workouts
+let seconds = oneOf(load('seconds'), SECONDS, '45');
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
 const songs = [...Object.keys(MUSIC), 'none'];
 let music = oneOf(load('music'), songs, 'song');
@@ -30,8 +33,32 @@ let running = null; // {parts, state, timer, show}
 
 const isTimed = workout => workout.steps.every(s => s.unit === 's');
 const minutesOf = workout => minutes(timeline(workout, changesHalfway));
-/** A ready workout, with its name in the language of the page. */
-const readyWorkout = ready => ({ ...readCode(ready.code, isKnown).workout, name: say(ready.name) });
+/** A ready workout in the order that was chosen, with its name in the language of the page. */
+const readyWorkout = (ready, inOrder = order, forSeconds = seconds) => {
+    const workout = { ...readCode(ready.code, isKnown).workout, name: say(ready.name) };
+    return inOrder === 'row' ? twiceInARow(workout, Number(forSeconds), changesHalfway) : workout;
+};
+/** The ready workout of a code, in any order. Its name in the code tells which one to compare with. */
+function readyOf(code) {
+    const name = readCode(code, isKnown).workout?.name;
+    const ready = data.ready.find(r => say(r.name) === name);
+    return ready && [['rounds'], ...SECONDS.map(s => ['row', s])].some(o => writeCode(readyWorkout(ready, ...o)) === code) ? ready : undefined;
+}
+
+/** In rounds, or each exercise twice in a row. The choice holds for all the ready workouts. */
+function orders(ready) {
+    const chosen = change => value => {
+        change(value);
+        if (tidy(location.hash) !== '') {
+            history.replaceState(null, '', '#' + writeCode(readyWorkout(ready))); // the address is the workout in sight
+        }
+    };
+    return el('div', { class: 'orders' },
+        el('p', { class: 'label' }, t('order')),
+        segments('order', t('order'), [['rounds', t('orderRounds')], ['row', t('orderRow')]], order, chosen(v => save('order', order = v))),
+        order === 'row' ? segments('seconds', t('seconds'), SECONDS.map(s => [s, s === '60' ? t('minute') : t('stepTime', s)]), seconds, chosen(v => save('seconds', seconds = v))) : null,
+        el('p', { class: 'small muted' }, t(order === 'row' ? 'orderRowHelp' : 'orderRoundsHelp')));
+}
 
 const isEditing = code => code === 'new' || code.startsWith('edit.');
 
@@ -82,8 +109,9 @@ const needsText = needs => needs.length === 0 ? t('needsNone') : needs.map(n => 
 /** The few facts that help to decide: how long, how many exercises, and what it needs. */
 const facts = workout => [
     isTimed(workout) ? t('about', minutesOf(workout)) : null,
-    workout.steps.length === 1 ? t('exercisesOne') : t('exercisesMany', workout.steps.length),
+    together(workout.steps).length === 1 ? t('exercisesOne') : t('exercisesMany', together(workout.steps).length),
     workout.rounds > 1 ? t('roundsCount', workout.rounds) : null,
+    together(workout.steps).some(g => g.times > 1) ? t('orderRow') : null,
     needsText(needsOf(workout)),
 ].filter(x => x).join(' · ');
 
@@ -146,7 +174,8 @@ function daily() {
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         segments('level', t('level'), levels(), level, v => save('level', level = v)),
         hero(t('today'), workout, say(all[place].about),
-            all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null),
+            all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
+            orders(all[place])),
         speaker(workout),
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
@@ -206,22 +235,27 @@ function sent(code) {
         return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
     }
     const isMine = parse(load('mine')).includes(code);
+    const ready = readyOf(code);
     return el('main', {},
         note(),
         updates(code, workout),
-        hero(t(isMine ? 'menuMine' : data.ready.some(r => writeCode(readyWorkout(r)) === code) ? 'readyOne' : 'sent'), workout, null,
+        hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
             el('div', { class: 'pair' },
                 el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, code) }, t('send')),
-                isMine ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('save')))),
+                isMine ? null : el('button', { type: 'button', onclick: () => keep(workout) }, t('save'))),
+            ready && !isMine ? orders(ready) : null),
         isTimed(workout) ? speaker(workout) : null,
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')));
 }
 
+/** Seconds of each side, when they are whole ones. */
+const amountOf = step => step.unit === 's' && changesHalfway(step.exercise) && step.amount % 2 === 0 ? t('eachSide', step.amount / 2) : t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount);
+
 const list = workout => el('section', {},
     el('h2', {}, t('exercises')),
-    ...workout.steps.map((step, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
-        `${t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount)} · ${t('stepRest', step.rest)}`)),
+    ...together(workout.steps).map(({ step, times }, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
+        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`)),
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */

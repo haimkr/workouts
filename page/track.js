@@ -35,7 +35,7 @@ export function withTimeToExplain(parts, lengths) {
 
 /**
  * What is heard and when, in seconds. Before an exercise: its name, the first time also how it is done, and "starting in
- * ten seconds". In it: "half a minute more", the change of sides, and now and then a short word. What would fall on
+ * ten seconds". In it: "half a minute more", the change of sides, and a short reminder whenever the exercise comes back. What would fall on
  * something more important is left out.
  * @param {object[]} parts from withTimeToExplain()
  */
@@ -48,7 +48,9 @@ export function plan(parts, lengths) {
         }
     };
     const explained = new Set();
-    const tipped = new Set();
+    /** The same exercise again, one right after the other. */
+    const isAgain = i => parts.slice(0, i).findLast(p => p.part === 'work')?.exercise === parts[i].exercise;
+    const nameOf = i => isAgain(i) && lengths.again !== undefined ? 'again' : String(parts[i].exercise);
     let start = 0;
     let works = 0;
     parts.forEach((part, i) => {
@@ -59,7 +61,7 @@ export function plan(parts, lengths) {
             works++;
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
-                say(String(exercise), start + 0.5, 1); // no rest came before it
+                say(nameOf(i), start + 0.5, 1); // no rest came before it
             } else {
                 say('go', start + 0.3, 2);
             }
@@ -73,17 +75,14 @@ export function plan(parts, lengths) {
             if (works % 2 === 0 && seconds >= 30) {
                 say('ten', end - 10, 3);
             }
-            if (explained.has(exercise) && !tipped.has(exercise) && seconds >= 25) {
-                if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
-                    tipped.add(exercise); // the second time, instead of explaining again
-                    say(`${exercise}-tip`, start + seconds * 0.2, 4);
-                }
+            if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
+                say(`${exercise}-tip`, start + 3, 2); // each time it comes back, instead of explaining again
             }
         } else {
             if (part.part === 'rest') {
                 beeps.push({ name: 'rest', at: start });
             }
-            say(String(exercise), start + NAME_AT, 1);
+            say(nameOf(i), start + NAME_AT, 1);
             if (!explained.has(exercise)) {
                 explained.add(exercise);
                 const at = start + NAME_AT + (lengths[exercise] ?? 0) + GAP;

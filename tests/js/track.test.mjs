@@ -14,9 +14,14 @@ test('an exercise is explained the first time, then ten seconds, a start and hal
     assert.deepEqual(said(plan(minute, lengths).voice), [
         '14@0.7', '14-how@3.3', 'starting@20', 'go@30.3', 'half@60',
         '15@90.7', '15-how@93.3', 'starting@111', 'go@121.3', 'side@151.3', 'ten@171',
-        '14@181.7', 'starting@201', 'go@211.3', '14-tip@223', 'half@241',
-        '15@271.7', 'starting@291', 'go@301.3', '15-tip@313', 'side@331.3', 'ten@351',
+        '14@181.7', 'starting@201', 'go@211.3', '14-tip@214', 'half@241',
+        '15@271.7', 'starting@291', 'go@301.3', '15-tip@304', 'side@331.3', 'ten@351',
         'end@361.9']);
+});
+
+test('the same exercise again is not called the next one', () => {
+    const twice = plan(withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 30, 15), step(14, 30, 15), step(24, 30, 15)] }, () => false), lengths), { ...lengths, again: 1.5 });
+    assert.deepEqual(said(twice.voice).filter(v => /^(14|24|again)/.test(v)), ['14@0.7', '14-how@3.3', 'again@60.7', '14-tip@78', '24@105.7', '24-how@108.3']);
 });
 
 test('without recorded explanations nothing gets longer, and without a rest one is made for the explanation', () => {
