@@ -136,13 +136,16 @@ ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .actions p { flex: 100%; margin: 0; text-align: center; }
 .actions p:empty { display: none; }
 .speaker .gear legend { font-weight: 700; }
-.speaker .gear span span { display: block; min-height: 0; padding: .3rem 0; border: 0; background: none; color: inherit; line-height: 1.25; }
-.speaker .gear span span::before { content: none; }
+.genre { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; padding-bottom: .5rem; }
+.genre .whole { flex: 1 0 100%; }
+.genre .whole span, .genre .whole input:checked + span { padding: 0; border-color: transparent; background: none; color: inherit; }
+.genre .whole span::before, .genre .whole input:checked + span::before { content: ""; flex: none; width: 1.35rem; height: 1.35rem; margin-inline-end: .5rem; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 6px; line-height: 1; font-size: .9rem; }
+.genre .whole input:checked + span::before { content: "✓"; background: var(--accent); color: var(--on-accent); }
+.genre .whole input:indeterminate + span::before { content: "–"; background: none; color: var(--accent); }
 .song { display: flex; align-items: center; gap: .15rem; }
 .sample { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; border-color: transparent; background: none; color: var(--accent); }
 .sample.is-waiting { opacity: .5; }
 .speaker .gear .sample .icon { display: grid; min-height: 0; padding: 0; border: 0; background: none; }
-.speaker .gear small { display: block; font-weight: 400; }
 .playing { display: flex; align-items: center; justify-content: center; gap: .5rem 1rem; flex-wrap: wrap; margin: .75rem 0 0; font-weight: 600; }
 .playing button { min-height: 2.75rem; border-color: currentColor; background: none; }
 .card > .orders:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

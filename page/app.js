@@ -8,7 +8,7 @@ import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
-import { bringFile, CALM, canSpeak, makeTrack, SONGS, titleOf } from './spoken.js';
+import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, exerciseCard, icon, language, load, nameOf, save, say, setLanguage, still, t } from './ui.js';
 
@@ -583,14 +583,23 @@ const sampleButton = name => {
 
 function speaker(workout, parts) {
     const status = el('p', { class: 'small', role: 'status' });
-    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...songsFor(workout).map(name => el('div', { class: 'song' }, el('label', {},
-        el('input', {
-            type: 'checkbox', value: name, checked: isHeard(workout, name), onchange: e => {
-                hear(workout, name, e.target.checked);
-                show(); // a sound that is ready has the songs from before
-                document.querySelector(`.speaker [value="${name}"]`).focus();
-            },
-        }), el('span', {}, el('span', {}, el('bdi', {}, titleOf(name)), el('small', {}, t('music-' + name))))), sampleButton(name))));
+    const mark = (names, isWanted, place) => {
+        names.forEach(name => hear(workout, name, isWanted));
+        show(); // a sound that is ready has the songs from before
+        document.querySelector(`.speaker [value="${place}"]`).focus();
+    };
+    const box = (value, names, title) => {
+        const heard = names.filter(name => isHeard(workout, name)).length;
+        const input = el('input', { type: 'checkbox', value, checked: heard === names.length, onchange: e => mark(names, e.target.checked, value) });
+        input.indeterminate = heard > 0 && heard < names.length;
+        return el('label', {}, input, el('span', {}, title));
+    };
+    const choose = el('fieldset', { class: 'gear' }, el('legend', {}, t('music')), ...GENRES.map(genre => {
+        const names = songsFor(workout).filter(name => genreOf(name) === genre);
+        return names.length === 0 ? null : el('div', { class: 'genre', role: 'group', 'aria-label': t('genre-' + genre) },
+            el('div', { class: 'whole' }, box('genre-' + genre, names, t('genre-' + genre))),
+            ...names.map(name => el('div', { class: 'song' }, box(name, [name], el('bdi', {}, titleOf(name))), sampleButton(name))));
+    }).filter(x => x));
     const button = el('button', {
         type: 'button', onclick: async () => {
             button.disabled = choose.disabled = true;

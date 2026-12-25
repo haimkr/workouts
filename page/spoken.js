@@ -4,11 +4,16 @@ import list, { folder } from './sounds.js';
 import { changeAt, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
-/** The music there is: its name, and its beats a minute. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
+/** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
 const MUSIC = {
-    song: ['Electric Light', 150], 'song-7': ['Night Current', 140], 'song-5': ['Glass Hearts', 150], 'song-8': ['Open Road', 155], 'song-9': ['Steady Centre', 124],
-    'song-6': ['Underground', 128], 'song-2': ['Weekend In', 140], 'song-3': ['Summer Stay', 128], 'song-4': ['Lost Here', 160], drive: ['Drive', 140], calm: ['Long Exhale', 60],
+    song: ['Electric Light', 150, 'club'], 'song-7': ['Night Current', 140, 'trance'], 'song-5': ['Glass Hearts', 150, 'club'], 'song-10': ['Power Push', 150, 'power'],
+    'song-8': ['Open Road', 155, 'trance'], 'song-9': ['Steady Centre', 124, 'steady'], 'song-13': ['Rise Again Louder', 134, 'power'], 'song-6': ['Underground', 128, 'club'],
+    'song-2': ['Weekend In', 140, 'party'], 'song-11': ['Run and Climb', 150, 'power'], 'song-3': ['Summer Stay', 128, 'party'], 'song-12': ['Iron Hours', 128, 'power'],
+    'song-4': ['Lost Here', 160, 'party'], drive: ['Drive', 140, 'steady'], calm: ['Long Exhale', 60, 'calm'],
 };
+/** The genres, as they are shown. */
+export const GENRES = ['calm', 'trance', 'club', 'power', 'steady', 'party'];
+export const genreOf = name => MUSIC[name][2];
 /** The slow one, only for a workout of stretching and rolling. */
 export const CALM = 'calm';
 /** What a person can choose from. */
@@ -78,7 +83,7 @@ const beginWith = (names, first) => names.map((_, i) => names[(first + i) % name
  * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<Blob>}>} */
 export async function makeTrack(workout, parts, chosen) {
     const opening = openingOf(workout);
-    const wanted = new Set([opening, 'in-30', 'in-40', 'in-50', 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
+    const wanted = new Set([opening, 'in-30', 'in-40', 'in-50', 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', ...workout.steps.flatMap(s => [`${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
     const voices = await Promise.all(names.map(name => bring(`${language}/${name}`)));
     const sounds = Object.fromEntries(names.map((name, i) => [name === opening ? 'opening' : name, voices[i]]));

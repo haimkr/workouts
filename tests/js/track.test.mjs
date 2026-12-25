@@ -44,6 +44,16 @@ test('the same exercise again is not called the next one', () => {
     assert.deepEqual(said(twice.voice).filter(v => /^(14|24|again)/.test(v)), ['14@0.7', '14-how@3.3', 'again@60.7', '14-tip@78', '24@105.7', '24-how@108.3']);
 });
 
+test('after a set and after an exercise it says so, and that now is a rest, if there is time for it', () => {
+    const more = { ...lengths, again: 1.5, done: 0.8, 'done-set': 2.4, 'done-exercise': 2.6 };
+    const voice = rest => said(plan(withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 30, rest), step(14, 30, 0), step(24, 30, 0)] }, () => false), more), more).voice)
+        .filter(v => /^(done|again|24@)/.test(v));
+    assert.deepEqual(voice(15), ['done-set@60.4', 'again@63.4', 'done-exercise@105.4', '24@108.6']);
+    assert.deepEqual(voice(5), ['done@60.4', 'again@61.8', 'done-exercise@95.4', '24@98.6']);
+    const rounds = plan(withTimeToExplain(timeline({ rounds: 2, steps: [step(14), step(15)] }, () => false), more), more).voice;
+    assert.deepEqual(rounds.filter(v => v.name.startsWith('done')).map(v => v.name), ['done-set', 'done-set', 'done-exercise']); // in a round it comes back
+});
+
 test('without recorded explanations nothing gets longer, and without a rest one is made for the explanation', () => {
     assert.deepEqual(withTimeToExplain(parts, { 14: 2 }), parts);
     const noRest = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 40, 0), step(15, 40, 0)] }, n => n === 15), lengths);
@@ -51,7 +61,7 @@ test('without recorded explanations nothing gets longer, and without a rest one 
 });
 
 test('nobody speaks over somebody, also in short parts and without rests', () => {
-    const all = { ...lengths, done: 0.8, ...Object.fromEntries([5, 10, 25, 30, 45, 60].flatMap(s => [[`for-${s}`, 1.6], [`each-${Math.floor(s / 2)}`, 2.4]])) };
+    const all = { ...lengths, done: 0.8, again: 1.5, 'done-set': 2.4, 'done-exercise': 2.6, ...Object.fromEntries([5, 10, 25, 30, 45, 60].flatMap(s => [[`for-${s}`, 1.6], [`each-${Math.floor(s / 2)}`, 2.4]])) };
     for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10], [60, 30]]) {
         const { voice } = plan(withTimeToExplain(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), all), all);
         assert.equal(voice.filter(v => v.name.endsWith('-how')).length, 2, `${amount}/${rest}`);

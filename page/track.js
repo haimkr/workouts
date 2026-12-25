@@ -17,8 +17,23 @@ const OPENINGS = [30, 40, 50]; // "in 30 seconds": the shortest in which the fir
 /** Which recording says how long this exercise is: "for 40 seconds", or "30 seconds on each side". */
 const lengthOf = part => part.sideAt === null ? `for-${part.ms / 1000}` : `each-${Math.floor(part.sideAt / 1000)}`;
 
-/** When the name of what comes next is said. In a rest, "done" comes before it. */
-const nameAt = (part, lengths) => part.part !== 'ready' && lengths.done !== undefined ? DONE_AT + lengths.done + GAP : NAME_AT;
+/**
+ * What is said when the exercise before this part is over: in a rest "that's the set", or "that's this exercise" if it doesn't come back, and "now rest".
+ * Only "done" where no rest comes, or where a short one has no time for more.
+ * @param {string} next the recording that names what comes after it
+ */
+function doneOf(parts, i, part, next, lengths) {
+    const over = parts.slice(0, i).findLast(p => p.part === 'work')?.exercise;
+    const long = parts.slice(i).some(p => p.part === 'work' && p.exercise === over) ? 'done-set' : 'done-exercise';
+    const fits = part.ms === undefined || DONE_AT + lengths[long] + GAP + (lengths[next] ?? 0) + 3 <= part.ms / 1000; // three seconds for the ticks
+    return part.part === 'rest' && lengths[long] !== undefined && fits ? long : 'done';
+}
+
+/** When the name of what comes next is said. After an exercise, what doneOf() gives comes before it. */
+function nameAt(parts, i, part, next, lengths) {
+    const done = lengths[doneOf(parts, i, part, next, lengths)];
+    return part.part !== 'ready' && done !== undefined ? DONE_AT + done + GAP : NAME_AT;
+}
 
 /**
  * The same workout with time for the voice: before an exercise that comes for the first time, the rest is as long
@@ -36,14 +51,14 @@ export function withTimeToExplain(parts, lengths) {
             return [part];
         }
         const work = part.part === 'work' ? part : parts[i + 1];
-        const before = part.part === 'work' && i > 0 ? { part: 'rest' } : part;
+        const before = i > 0 ? { part: 'rest' } : part; // as long as is needed, so without its length of now
         const said = (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP
             + (lengths[lengthOf(work)] === undefined ? 0 : lengths[lengthOf(work)] + GAP) + COUNTDOWN;
         const opensBefore = i === 0 && lengths.opening !== undefined ? OPENINGS.find(n => lengths[`in-${n}`] + GAP + said <= n) : undefined;
         if (opensBefore) {
             return [{ ...part, ms: 1000 * (Math.ceil(NAME_AT + lengths.opening + GAP) + opensBefore), opensBefore }];
         }
-        const needed = 1000 * Math.ceil(nameAt(before, lengths) + said - 1e-6);
+        const needed = 1000 * Math.ceil(nameAt(parts, i, before, String(part.exercise), lengths) + said - 1e-6);
         return part.part === 'work'
             ? [{ ...part, part: i === 0 ? 'ready' : 'rest', ms: needed, sideAt: null }, part] // there was no rest here
             : [{ ...part, ms: Math.max(part.ms, needed) }];
@@ -53,7 +68,7 @@ export function withTimeToExplain(parts, lengths) {
 /**
  * What is heard and when, in seconds. First which workout it is, and when it starts. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
  * ten seconds". In it: "half a minute more", "ten seconds more", the change of sides, and a short reminder whenever the exercise comes back.
- * After it: "done". What would fall on something more important is left out.
+ * After it: that the set or the exercise is over, and that now is a rest. What would fall on something more important is left out.
  * @param {object[]} parts from withTimeToExplain()
  */
 export function plan(parts, lengths) {
@@ -76,7 +91,7 @@ export function plan(parts, lengths) {
         if (part.part === 'work') {
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
-                const at = start + nameAt(part, lengths); // no rest came before it
+                const at = start + nameAt(parts, i, part, nameOf(i), lengths); // no rest came before it
                 say('done', start + DONE_AT, 1);
                 say(nameOf(i), at, 1);
                 say(lengthOf(part), at + (lengths[nameOf(i)] ?? 0) + GAP, 2);
@@ -102,11 +117,9 @@ export function plan(parts, lengths) {
         } else {
             if (part.part === 'rest') {
                 beeps.push({ name: 'rest', at: start });
+                say(doneOf(parts, i, part, nameOf(i), lengths), start + DONE_AT, 1);
             }
-            if (part.part === 'rest') {
-                say('done', start + DONE_AT, 1);
-            }
-            let named = start + nameAt(part, lengths);
+            let named = start + nameAt(parts, i, part, nameOf(i), lengths);
             if (part.opensBefore) {
                 say('opening', named, 1);
                 say(`in-${part.opensBefore}`, end - part.opensBefore, 1);
