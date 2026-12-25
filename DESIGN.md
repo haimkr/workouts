@@ -110,7 +110,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 1. **The library** (built): copy the exercises, texts and drawings out of the private program, cleaned, with fixed numbers. Done on my PC, because only it has that program. The program itself isn't touched yet.
 2. **Workout and code** (built): the model, reading and writing the code, limits, example codes for tests.
 3. **Page, first version** (built): the workout of the day, open a link, the clock. Then the scan, making the repository public, and GitHub Pages. This already answers "see it on the phone while training".
-4. **Making and keeping workouts** on the page, with sending and backup, the home screen, and use without a connection. An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
+4. **Making and keeping workouts** on the page, with sending and backup (built), the home screen, and use without a connection (not yet). An iPhone keeps the storage of a home-screen page apart from Safari, so a link has to be pasted there.
 5. **The private program:** use the library as a submodule instead of its own copy (saved picks and ticks stay), then make, keep and bring in workouts, with a link, a QR code and the button in the email.
 6. **The collection,** then more exercises and kinds.
 
@@ -118,12 +118,13 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 ### A workout that is heard
 
-A whole workout led by voice, from the phone or from a speaker connected to it, so nobody has to look at the screen.
+A whole workout led by voice, from the phone or from a speaker connected to it, for people who aren't in front of the screen. It also has to go on when the phone is locked.
 
 - **What is said:** the exercise that comes next and how to do it (in the rest before it), what to watch in the middle, "change sides", the last seconds, the rest, and a word at the end. The texts are already in the library in both languages.
-- **The voice, to be tried:** the phone's own reading voice needs no files and no account, but not every phone has a good Hebrew one. Recorded sentences sound the same everywhere, but they are files to make, and their license has to be checked.
-- **Music, from the simple to the hard:** the person's own music app playing beside the page (to be tried: whether a phone lets both be heard); a steady beat that the page makes by itself, with no files and no license; music files with a license that allows it. Playing from a paid music account inside the page needs a sign-in and code from that company, against "nothing loaded from other sites" (§7), so it would be a separate decision.
-- **A locked phone:** the clock stops today when the screen locks. With a speaker one would want it to go on, and this may need the whole workout as one sound file.
+- **The voice: small recorded files,** a few for each exercise and some for all of them ("change sides", "rest", numbers), in Hebrew and in English. Decided: not the phone's own reading voice, which isn't good enough in Hebrew. They can be read by a person or made once by a paid service; Google's has Hebrew, and its free monthly amount is far more than these texts need. Before using one, check that its terms allow publishing the files. A file belongs to the text it says, so a test must fail when a text changes and its file doesn't.
+- **The lock: one long sound.** A phone stops the page's clock and its sound effects when it locks, and one sound that starts another isn't reliable then. So before the start the page puts the voice, the beeps and the music together into one sound as long as the workout, and plays it like a song. The clock on the screen follows the place in the sound. To be tried on an iPhone early, before recording everything: there are reports of trouble when the page is opened from the home screen.
+- **Music: our own.** `tools/music/make.mjs` makes three tunes by arithmetic alone (steady 120 beats a minute, calm 84, drive 140), each a loop of about a minute and a half. Nothing of others is in them. The music goes down while the voice speaks. Free music sites are not a simple answer: Pixabay, for one, doesn't allow passing its files on as they are, which a public repository does. Only music marked CC0 fits, checked for each file.
+- **Not now:** playing from a paid music account inside the page. It needs a sign-in and code from that company, against "nothing loaded from other sites" (§7).
 
 ## 11. Open questions
 
@@ -134,4 +135,4 @@ A whole workout led by voice, from the phone or from a speaker connected to it, 
 | W3 | By repetitions in the first version, or only by time? | The code allows both. The first page shows a workout with repetitions as a list, without the clock |
 | W4 | Which kinds come after core? | Strength for runners, mobility, warm-up: the exercises exist |
 | W5 | Ticks back to the private program? | Not at first |
-| W6 | The spoken workout: which voice, and is music needed at first? | Try the phone's own voice first, with the person's own music app beside it |
+| W6 | The spoken workout: who reads the recorded files, a person or a service? | Try one exercise both ways and listen |
