@@ -25,4 +25,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | A new version of the page loads by itself, also in a tab that was left open, and the install button is at the top. |
 | 2026-12-25 | First try on a real Android phone: the voice failed because the open page was from before a publish. The sounds now keep their address. Marking the equipment one has while making a workout. |
 | 2026-12-25 | The voice works on a real Android phone. A reminder each time an exercise comes back, and a choice: each exercise a few times in a row (the default, two or three times by the exercise), or in rounds. |
-| 2026-12-25 | 29 more ready workouts: 16 with equipment for belly and running, and 13 for the upper body, a new goal. 22 more exercises with drawings and voice, a long band as equipment, and share buttons for WhatsApp. |
+| 2026-12-25 | 29 more ready workouts: 16 with equipment for belly and running, and 13 for the upper body, a new goal. 22 more exercises with drawings and voice, a long band as equipment, and a small share icon wherever a workout is seen. |

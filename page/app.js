@@ -141,7 +141,7 @@ const note = () => message ? el('p', { class: 'message', role: 'status' }, messa
 const hero = (label, workout, about, ...more) => el('section', { class: 'card hero' },
     stage(workout.steps[0].exercise),
     el('p', { class: 'label' }, label),
-    el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))),
+    el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
@@ -152,14 +152,12 @@ const hero = (label, workout, about, ...more) => el('section', { class: 'card he
 /** What a friend sees above the link: the name of the workout and what it takes. */
 const shared = workout => `${workout.name ?? t('defaultName')}\n${facts(workout)}`;
 
-/** Opens WhatsApp with the message ready; the person there chooses to whom. Nothing goes out before that tap. */
-const whatsappAddress = workout => 'https://wa.me/?text=' + encodeURIComponent(`${shared(workout)}\n${linkOf(writeCode(workout))}`);
-
-const whatsapp = (workout, properties = { class: 'button' }) => el('a', { href: whatsappAddress(workout), target: '_blank', rel: 'noopener noreferrer', ...properties }, icon('chat'), el('span', {}, t('whatsapp')));
-
-const shareRow = workout => el('div', { class: 'pair' },
-    whatsapp(workout),
-    el('button', { type: 'button', onclick: e => sendLink(e.currentTarget, writeCode(workout)) }, t('send')));
+/** A small icon, the same wherever a workout is seen. It opens the phone's own menu, and the person chooses where to. */
+const share = workout => {
+    const label = `${t('send')}: ${workout.name ?? t('defaultName')}`;
+    const button = el('button', { type: 'button', class: 'share', 'aria-label': label, title: t('send'), onclick: () => sendLink(button, workout) }, icon('share'));
+    return button;
+};
 
 function readyCard(ready) {
     const workout = readyWorkout(ready);
@@ -169,7 +167,7 @@ function readyCard(ready) {
             el('strong', {}, say(ready.name)),
             el('span', { class: 'line' }, say(ready.about)),
             el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), ...needsOf(workout).map(n => t('needs-' + n))].join(' · ')))),
-        whatsapp(workout, { class: 'chat', 'aria-label': `${t('whatsapp')}: ${say(ready.name)}` }));
+        share(workout));
 }
 
 const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
@@ -190,7 +188,6 @@ function daily() {
         segments('level', t('level'), levels(), level, v => save('level', level = v)),
         hero(t('today'), workout, say(all[place].about),
             all.length > 1 ? el('button', { type: 'button', class: 'plain wide', onclick: () => { shift++; message = null; show(); } }, t('other')) : null,
-            shareRow(workout),
             orders(all[place])),
         speaker(workout),
         list(workout),
@@ -256,7 +253,6 @@ function sent(code) {
         note(),
         updates(code, workout),
         hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : 'sent'), workout, null,
-            shareRow(workout),
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
         isTimed(workout) ? speaker(workout) : null,
@@ -314,18 +310,20 @@ async function copyLink(button, text) {
     }
 }
 
-async function sendLink(button, code) {
-    const url = linkOf(code);
-    if (!navigator.share) {
-        return copyLink(button, url);
-    }
-    try {
-        await navigator.share({ url });
-    } catch (error) {
-        if (error.name !== 'AbortError') {
-            await copyLink(button, url);
+async function sendLink(button, workout) {
+    const url = linkOf(writeCode(workout));
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: workout.name ?? t('defaultName'), text: shared(workout), url });
+            return;
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                return;
+            }
         }
     }
+    await copyLink(button, `${shared(workout)}\n${url}`);
+    setTimeout(() => button.replaceChildren(icon('share')), 2000);
 }
 
 // ---- my workouts ----
@@ -366,6 +364,7 @@ function mine() {
             const about = workout && workout.steps.every(s => s.unit === 's') ? t('roundsMany', workout.rounds, minutes(timeline(workout, changesHalfway))) : '';
             return el('li', {},
                 el('a', { href: '#' + code }, el('strong', {}, el('bdi', {}, name)), el('span', { class: 'small muted amount' }, workout?.rounds === 1 && about ? t('roundsOne', minutes(timeline(workout, changesHalfway))) : about)),
+                workout ? share(workout) : null,
                 el('button', {
                     type: 'button', 'aria-label': `${t('delete')}: ${name}`, onclick: () => {
                         if (confirm(t('deleteAsk', name))) {
@@ -407,7 +406,7 @@ const edit = code => editor({
     minutesOf,
     // The address holds the draft, so a refresh doesn't lose it.
     onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'new')),
-    send: sendLink, whatsapp,
+    share,
 });
 
 // ---- the clock ----
@@ -584,7 +583,8 @@ function player(parts, workout) {
     coming.className = 'coming';
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
     const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
-    const box = el('main', { class: 'player' }, progress, place, phase, clock, name, picture, coming,
+    const sharing = share(workout);
+    const box = el('main', { class: 'player' }, progress, sharing, place, phase, clock, name, picture, coming,
         el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
         details,
         el('details', {}, el('summary', {}, t('noBeep')), el('p', {}, t('sound'))),
@@ -613,6 +613,7 @@ function player(parts, workout) {
         put(name, v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise)));
         put(coming, v.next ? t('next', nameOf(v.next)) : '\u00a0');
         put(pause, isPaused ? t('goOn') : t('pause'));
+        sharing.hidden = !isPaused; // while it runs a wrong tap would take the person away
         if (state.index !== shownIndex) {
             [...progress.children].forEach((bar, i) => { bar.className = i < v.at ? 'is-done' : i === v.at ? 'is-now' : ''; });
             // A hold is still while the clock runs: a drawing that goes down would tell the person to stop.
