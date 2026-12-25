@@ -4,7 +4,7 @@ import { begin, beginning, minutes, next, place, timeline, view } from './clock.
 import { placeInCycle } from './day.js';
 import { keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
-import { SECONDS, together, twiceInARow } from './order.js';
+import { inARow, SECONDS, TIMES, together } from './order.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { canSpeak, makeTrack, MUSIC } from './spoken.js';
@@ -18,7 +18,8 @@ const changesHalfway = number => data.exercises[number].side === 'halfway';
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
 setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 let level = oneOf(load('level'), ['1', '2', '3'], '1');
-let order = oneOf(load('order'), ['rounds', 'row'], 'rounds'); // of the ready workouts
+let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready workouts
+let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
 const songs = [...Object.keys(MUSIC), 'none'];
@@ -34,18 +35,18 @@ let running = null; // {parts, state, timer, show}
 const isTimed = workout => workout.steps.every(s => s.unit === 's');
 const minutesOf = workout => minutes(timeline(workout, changesHalfway));
 /** A ready workout in the order that was chosen, with its name in the language of the page. */
-const readyWorkout = (ready, inOrder = order, forSeconds = seconds) => {
+const readyWorkout = (ready, inOrder = order, howMany = times, forSeconds = seconds) => {
     const workout = { ...readCode(ready.code, isKnown).workout, name: say(ready.name) };
-    return inOrder === 'row' ? twiceInARow(workout, Number(forSeconds), changesHalfway) : workout;
+    return inOrder === 'row' ? inARow(workout, howMany, Number(forSeconds), n => ({ sets: data.exercises[n].sets, hasSides: changesHalfway(n) })) : workout;
 };
 /** The ready workout of a code, in any order. Its name in the code tells which one to compare with. */
 function readyOf(code) {
     const name = readCode(code, isKnown).workout?.name;
     const ready = data.ready.find(r => say(r.name) === name);
-    return ready && [['rounds'], ...SECONDS.map(s => ['row', s])].some(o => writeCode(readyWorkout(ready, ...o)) === code) ? ready : undefined;
+    return ready && [['rounds'], ...TIMES.flatMap(n => SECONDS.map(s => ['row', n, s]))].some(o => writeCode(readyWorkout(ready, ...o)) === code) ? ready : undefined;
 }
 
-/** In rounds, or each exercise twice in a row. The choice holds for all the ready workouts. */
+/** Each exercise a few times in a row, or in rounds. The choice holds for all the ready workouts. */
 function orders(ready) {
     const chosen = change => value => {
         change(value);
@@ -55,9 +56,10 @@ function orders(ready) {
     };
     return el('div', { class: 'orders' },
         el('p', { class: 'label' }, t('order')),
-        segments('order', t('order'), [['rounds', t('orderRounds')], ['row', t('orderRow')]], order, chosen(v => save('order', order = v))),
-        order === 'row' ? segments('seconds', t('seconds'), SECONDS.map(s => [s, s === '60' ? t('minute') : t('stepTime', s)]), seconds, chosen(v => save('seconds', seconds = v))) : null,
-        el('p', { class: 'small muted' }, t(order === 'row' ? 'orderRowHelp' : 'orderRoundsHelp')));
+        segments('order', t('order'), [['row', t('orderRow')], ['rounds', t('orderRounds')]], order, chosen(v => save('order', order = v))),
+        order === 'row' ? segments('times', t('times'), TIMES.map(n => [n, t('times-' + n)]), times, chosen(v => save('times', times = v))) : null,
+        order === 'row' && times !== 'auto' ? segments('seconds', t('seconds'), SECONDS.map(s => [s, s === '60' ? t('minute') : t('stepTime', s)]), seconds, chosen(v => save('seconds', seconds = v))) : null,
+        el('p', { class: 'small muted' }, t(order !== 'row' ? 'orderRoundsHelp' : times === 'auto' ? 'orderAutoHelp' : 'orderRowHelp')));
 }
 
 const isEditing = code => code === 'new' || code.startsWith('edit.');

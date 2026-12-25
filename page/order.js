@@ -1,21 +1,28 @@
-// The same workout in another order: each exercise twice in a row, and then the next one. Pure, so it is tested in Node.
+// The same workout in another order: all the times of an exercise in a row, and then the next one. Pure, so it is tested in Node.
 export const SECONDS = ['30', '45', '60'];
+export const TIMES = ['auto', '2', '3'];
+const LONGEST_SIDE = 60;
 
 /**
- * One time through the exercises, two sets of each. An exercise of one side at a time is one long set: the right side for so
- * many seconds, and then the left. A step that is short on purpose, such as small hops, stays short.
- * @param {(number: number) => boolean} changesHalfway
+ * Once through the exercises, each a few times in a row. With 'auto' it is as many times as is usual for that exercise, and
+ * the seconds of the workout; a workout of one round is short on purpose, and stays so. Else two or three times, for so many
+ * seconds; a step that is short on purpose, such as small hops, stays short. An exercise of one side at a time is the right
+ * side and then the left, which count as two times.
+ * @param {(number: number) => {sets: number, hasSides: boolean}} about
  */
-export function twiceInARow(workout, seconds, changesHalfway) {
+export function inARow(workout, times, seconds, about) {
     const steps = workout.steps.filter((step, i, all) => all.findIndex(s => s.exercise === step.exercise) === i);
     return {
         ...workout, rounds: 1, steps: steps.flatMap(step => {
-            const isShort = step.amount < workout.amount;
-            if (changesHalfway(step.exercise)) {
-                return [{ ...step, amount: 2 * seconds }];
+            const { sets, hasSides } = about(step.exercise);
+            let count = times === 'auto' ? (workout.rounds === 1 ? 1 : sets) : Number(times);
+            let amount = times === 'auto' ? step.amount : step.amount < workout.amount ? Math.min(step.amount, seconds) : seconds;
+            if (hasSides) {
+                const all = times === 'auto' ? amount * count : 2 * seconds * (count - 1);
+                count = all > 2 * LONGEST_SIDE || (times !== 'auto' && count > 2) ? 2 : 1;
+                amount = all / count;
             }
-            const set = { ...step, amount: isShort ? Math.min(step.amount, seconds) : seconds };
-            return [set, set];
+            return Array(count).fill({ ...step, amount });
         }),
     };
 }

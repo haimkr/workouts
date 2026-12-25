@@ -24,4 +24,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-25 | With the advice of a UX and a sport adviser (both AI): a new look and first screen, 12 more exercises (some with a step, a ball, dumbbells or a band), 24 ready workouts for belly and for running with filters, and the voice for all of them. |
 | 2026-12-25 | A new version of the page loads by itself, also in a tab that was left open, and the install button is at the top. |
 | 2026-12-25 | First try on a real Android phone: the voice failed because the open page was from before a publish. The sounds now keep their address. Marking the equipment one has while making a workout. |
-| 2026-12-25 | The voice works on a real Android phone. A reminder each time an exercise comes back, and a choice: in rounds, or each exercise twice in a row. |
+| 2026-12-25 | The voice works on a real Android phone. A reminder each time an exercise comes back, and a choice: each exercise a few times in a row (the default, two or three times by the exercise), or in rounds. |

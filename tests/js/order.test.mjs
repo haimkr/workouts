@@ -1,20 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { together, twiceInARow } from '../../page/order.js';
+import { inARow, together } from '../../page/order.js';
 
 const step = (exercise, amount = 40) => ({ exercise, unit: 's', amount, rest: 15, revision: 0 });
 const workout = { kind: 'c', name: null, unit: 's', amount: 40, rest: 15, rounds: 3, steps: [step(4, 20), step(24), step(7, 60), step(24), step(14)] };
-const short = steps => steps.map(s => `${s.exercise}:${s.amount}`);
+const about = number => ({ sets: { 4: 3, 24: 2, 7: 2, 14: 3, 1: 3 }[number], hasSides: number === 7 || number === 1 });
+const short = steps => together(steps).map(g => `${g.times}x${g.step.exercise}:${g.step.amount}`);
 
-test('each exercise twice in a row, one side and then the other, and once through', () => {
-    const w = twiceInARow(workout, 60, n => n === 7);
+test('by the exercise: its usual number of times, one side and then the other, and once through', () => {
+    const w = inARow(workout, 'auto', 60, about);
     assert.equal(w.rounds, 1);
-    assert.deepEqual(short(w.steps), ['4:20', '4:20', '24:60', '24:60', '7:120', '14:60', '14:60']);
+    assert.deepEqual(short(w.steps), ['3x4:20', '2x24:40', '1x7:120', '3x14:40']);
+    assert.deepEqual(short(inARow({ ...workout, steps: [step(1, 60)] }, 'auto', 60, about).steps), ['2x1:90']); // no side for more than a minute
     assert.equal(workout.rounds, 3); // the first one doesn't change
 });
 
-test('the same exercise in a row is shown once, with how many times', () => {
-    const w = twiceInARow(workout, 30, n => n === 7);
-    assert.deepEqual(together(w.steps).map(g => `${g.times}x${g.step.exercise}:${g.step.amount}`), ['2x4:20', '2x24:30', '1x7:60', '2x14:30']);
-    assert.equal(together(workout.steps).length, 5);
+test('a short workout stays short when it goes by the exercise', () => {
+    assert.deepEqual(short(inARow({ ...workout, rounds: 1 }, 'auto', 60, about).steps), ['1x4:20', '1x24:40', '1x7:60', '1x14:40']);
 });
+
+test('two or three times for as long as was chosen', () => {
+    assert.deepEqual(short(inARow(workout, '2', 60, about).steps), ['2x4:20', '2x24:60', '1x7:120', '2x14:60']);
+    assert.deepEqual(short(inARow({ ...workout, rounds: 1 }, '3', 30, about).steps), ['3x4:20', '3x24:30', '2x7:60', '3x14:30']);
+});
+
+test('steps that differ are not put together', () => assert.equal(together(workout.steps).length, 5));
