@@ -75,7 +75,7 @@ function show() {
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.toggle('has-menu', !isEditor);
-    app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page());
+    app.replaceChildren(header(), ...(isEditor ? [] : [menu(code)]), page(), ...(isEditor ? [] : [footer()]));
 }
 
 const header = () => el('header', {},
@@ -88,6 +88,14 @@ const header = () => el('header', {},
             show();
         },
     }, language === 'he' ? 'English' : 'עברית'));
+
+/** An installed page shows no address, so the way to pass the page on is here. */
+const footer = () => {
+    const button = el('button', {
+        type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: t('shareSiteText'), url: `${location.origin}${location.pathname}` }),
+    }, icon('share'), t('shareSite'));
+    return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')));
+};
 
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'readyList', 'ready'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
     el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
@@ -154,7 +162,7 @@ const shared = workout => `${workout.name ?? t('defaultName')}\n${facts(workout)
 /** A small icon, the same wherever a workout is seen. It opens the phone's own menu, and the person chooses where to. */
 const share = workout => {
     const label = `${t('send')}: ${workout.name ?? t('defaultName')}`;
-    const button = el('button', { type: 'button', class: 'share', 'aria-label': label, title: t('send'), onclick: () => sendLink(button, workout) }, icon('share'));
+    const button = el('button', { type: 'button', class: 'share', 'aria-label': label, title: t('send'), onclick: () => sendLink(button, { title: workout.name ?? t('defaultName'), text: shared(workout), url: linkOf(writeCode(workout)) }) }, icon('share'));
     return button;
 };
 
@@ -224,7 +232,8 @@ function readyWorkouts() {
     /** Under the name of its goal, when both goals are in sight. */
     const byGoal = chosen => goals().flatMap(([g, text]) => {
         const some = chosen.filter(x => x.ready.goal === g).map(x => readyCard(x.ready));
-        return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some].filter(x => x);
+        const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
+        return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some, about].filter(x => x);
     });
     const pill = (name, options) => el('select', { 'aria-label': t(name), onchange: e => { filters[name] = e.target.value; refresh(); } },
         el('option', { value: '' }, t(name)), ...options.map(([v, text]) => el('option', { value: v, selected: v === filters[name] }, text)));
@@ -239,9 +248,7 @@ function readyWorkouts() {
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
         row,
         el('div', { class: 'found' }, count, clear),
-        found,
-        el('p', { class: 'small muted' }, t('focusHelp')),
-        el('p', { class: 'small muted' }, t('releaseHelp')));
+        found);
 }
 
 function sent(code) {
@@ -312,11 +319,10 @@ async function copyLink(button, text) {
     }
 }
 
-async function sendLink(button, workout) {
-    const url = linkOf(writeCode(workout));
+async function sendLink(button, { title, text, url }) {
     if (navigator.share) {
         try {
-            await navigator.share({ title: workout.name ?? t('defaultName'), text: shared(workout), url });
+            await navigator.share({ title, text, url });
             return;
         } catch (error) {
             if (error.name === 'AbortError') {
@@ -324,8 +330,9 @@ async function sendLink(button, workout) {
             }
         }
     }
-    await copyLink(button, `${shared(workout)}\n${url}`);
-    setTimeout(() => button.replaceChildren(icon('share')), 2000);
+    const before = [...button.childNodes];
+    await copyLink(button, `${text}\n${url}`);
+    setTimeout(() => button.replaceChildren(...before), 2000);
 }
 
 // ---- my workouts ----

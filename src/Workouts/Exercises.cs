@@ -75,7 +75,7 @@ public static class Exercises
         },
         new(ExerciseId.JumpRope, ExerciseGroup.Calf, 3, SideRule.None)
         {
-            Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.Hops,
+            Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.RopeBeside, Harder = ExerciseId.RopeRun,
             Name = new("Jump rope", "קפיצה בחבל"),
             Why = new("Works the calves and feet, and takes rhythm and coordination.", "מפעיל את השוקיים וכפות הרגליים, ודורש קצב וקואורדינציה."),
             Who = new("Those who already hop with ease and want rhythm and more effort. Needs a rope and room above the head.", "למי שכבר קופצים בקלות ורוצים קצב ומאמץ גדול יותר. צריך חבל ומקום מעל הראש."),
@@ -83,7 +83,7 @@ public static class Exercises
             [
                 new("Stand tall with a jump rope, elbows close to the body, the handles at hip height.", "לעמוד זקוף עם חבל קפיצה, המרפקים קרובים לגוף והידיות בגובה הירך."),
                 new("Turn the rope from the wrists, not from the shoulders.", "לסובב את החבל מפרק כף היד, לא מהכתפיים."),
-                new("Jump low, only as much as the rope needs, and land quietly on the front of the foot.", "לקפוץ נמוך, רק כמה שהחבל צריך, ולנחות בשקט על החלק הקדמי של כף הרגל."),
+                new("Jump low, only as much as the rope needs, and land quietly on the front of the foot. The heels don't come down, and the rope doesn't touch the legs.", "לקפוץ נמוך, רק כמה שהחבל צריך, ולנחות בשקט על החלק הקדמי של כף הרגל. העקבים לא יורדים, והחבל לא נוגע ברגליים."),
             ],
             Watch = new("For when a heel raise on one leg is easy and free of pain. Start short and make it longer slowly.", "מתאים כשעליית עקב על רגל אחת קלה ובלי כאב. מתחילים בזמן קצר ומאריכים לאט."),
             MakeEasier = new("The same movement without a rope.", "אותה תנועה בלי חבל."),
@@ -1494,6 +1494,85 @@ public static class Exercises
             ],
             Watch = new("There is no need to reach the heels.", "לא חייבים להגיע לעקבים."),
             MakeEasier = new("A pillow between the thighs and the calves.", "כרית בין הירכיים לשוקיים."),
+        },
+        new(ExerciseId.RopeBeside, ExerciseGroup.Calf, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Needs = [Equipment.Rope], Harder = ExerciseId.JumpRope,
+            Name = new("Jumping with the rope at the side", "קפיצה כשהחבל בצד"),
+            Why = new("Teaches the rhythm of the rope, and nobody trips.", "מלמד את הקצב של החבל, ואי אפשר להיתקל בו."),
+            Who = new("Those who are new to the rope, and hop in place with ease and without pain. Needs a rope and room at the side.", "למי שמתחילים עם חבל, וכבר קופצים במקום בקלות ובלי כאב. צריך חבל ומקום בצד."),
+            How =
+            [
+                new("Hold both handles in one hand, beside the hip.", "להחזיק את שתי הידיות ביד אחת, ליד הירך."),
+                new("Turn the rope beside the body, from the wrist.", "לסובב את החבל לצד הגוף, מפרק כף היד."),
+                new("Jump low each time it hits the floor. The heels don't come down.", "לקפוץ נמוך בכל פעם שהוא נוגע ברצפה. העקבים לא יורדים."),
+            ],
+            Watch = new("The jump goes with the sound of the rope.", "הקפיצה יחד עם הצליל של החבל."),
+            MakeEasier = new("Only turn the rope, and rise on the toes instead of jumping.", "רק לסובב, ולעלות על קצות האצבעות במקום לקפוץ."),
+            MakeHarder = new("Go on to jumping over the rope.", "לעבור לקפיצה מעל החבל."),
+        },
+        new(ExerciseId.RopeRun, ExerciseGroup.Calf, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.JumpRope, Harder = ExerciseId.RopeHighKnees,
+            Name = new("Running with the rope", "ריצה קלה בחבל"),
+            Why = new("Works the calves one leg at a time, in a rhythm like running.", "מפעיל את השוקיים רגל אחר רגל, בקצב שמזכיר ריצה."),
+            Who = new("Those who jump rope with ease and without pain, and want variety. Needs a rope and room above the head.", "למי שכבר קופצים בחבל בקלות ובלי כאב, ורוצים גיוון. צריך חבל ומקום מעל הראש."),
+            How =
+            [
+                new("Turn the rope from the wrists, elbows close to the body.", "לסובב את החבל מפרק כף היד, המרפקים קרובים לגוף."),
+                new("With each turn, land on the other foot, as in an easy run in place.", "בכל סיבוב לנחות על הרגל השנייה, כמו ריצה קלה במקום."),
+                new("Jump low. The heels don't come down to the floor, and the rope passes without touching the legs.", "קופצים נמוך. העקבים לא יורדים לרצפה, והחבל עובר בלי לגעת ברגליים."),
+            ],
+            Watch = new("Small steps. If the rope touches the legs, slow down.", "צעדים קטנים. אם החבל נוגע ברגליים, מאטים."),
+            MakeEasier = new("Two feet together.", "שתי הרגליים יחד."),
+            MakeHarder = new("Lift the knees.", "להרים את הברכיים."),
+        },
+        new(ExerciseId.RopeFrontBack, ExerciseGroup.Calf, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.JumpRope,
+            Name = new("Rope, forward and back", "קפיצה בחבל קדימה ואחורה"),
+            Why = new("Adds control: each landing is in another place.", "מוסיף שליטה: כל נחיתה במקום אחר."),
+            Who = new("Those who jump rope with ease and without pain, and want variety. Needs a rope and room above the head.", "למי שכבר קופצים בחבל בקלות ובלי כאב, ורוצים גיוון. צריך חבל ומקום מעל הראש."),
+            How =
+            [
+                new("Jump rope with both feet together.", "לקפוץ בחבל עם שתי הרגליים יחד."),
+                new("One jump a little forward, and the next a little back, about the length of a foot.", "קפיצה אחת מעט קדימה, והבאה מעט אחורה, בערך אורך של כף רגל."),
+                new("Jump low. The heels don't come down to the floor, and the rope passes without touching the legs.", "קופצים נמוך. העקבים לא יורדים לרצפה, והחבל עובר בלי לגעת ברגליים."),
+            ],
+            Watch = new("The feet move, the body stays tall.", "הרגליים זזות, והגוף נשאר זקוף."),
+            MakeEasier = new("Jump in place.", "לקפוץ במקום."),
+            MakeHarder = new("From side to side.", "מצד לצד."),
+        },
+        new(ExerciseId.RopeHighKnees, ExerciseGroup.Calf, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.RopeRun,
+            Name = new("Rope with high knees", "קפיצה בחבל עם ברכיים גבוהות"),
+            Why = new("Harder work for the calves and the front of the hips, and it raises the pulse quickly.", "עבודה קשה יותר לשוקיים ולקדמת הירך, והדופק עולה מהר."),
+            Who = new("Those who jump rope with ease and without pain, and want variety. Needs a rope and room above the head.", "למי שכבר קופצים בחבל בקלות ובלי כאב, ורוצים גיוון. צריך חבל ומקום מעל הראש."),
+            How =
+            [
+                new("Start running with the rope, from foot to foot.", "להתחיל בריצה קלה בחבל, מרגל לרגל."),
+                new("Lift each knee towards the height of the hip.", "להרים כל ברך לכיוון גובה האגן."),
+                new("Land quietly on the front of the foot, back tall.", "לנחות בשקט על החלק הקדמי של כף הרגל, בגב זקוף."),
+            ],
+            Watch = new("Don't lean back to lift the knees.", "לא נשענים אחורה כדי להרים ברכיים."),
+            MakeEasier = new("Lower knees.", "ברכיים נמוכות יותר."),
+            MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
+        },
+        new(ExerciseId.RopeOneLeg, ExerciseGroup.Calf, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.RopeRun,
+            Name = new("Rope on one leg", "קפיצה בחבל על רגל אחת"),
+            Why = new("The hardest for one calf, which carries every landing alone.", "הקשה ביותר לשוק אחת, שסופגת לבד כל נחיתה."),
+            Who = new("Only those who run with the rope with ease and rise on each leg without pain. Needs a rope.", "רק למי שרצים בחבל בקלות, ועולים על כל רגל לבד בלי כאב. צריך חבל."),
+            How =
+            [
+                new("Jump rope on one foot, the other bent behind.", "לקפוץ בחבל על רגל אחת, והשנייה כפופה מאחור."),
+                new("Very low jumps, from the ankle.", "קפיצות נמוכות מאוד, מהקרסול."),
+                new("Change legs in the middle.", "להחליף רגל באמצע."),
+            ],
+            Watch = new("Stop at any pain in the foot, ankle or calf.", "עוצרים בכל כאב בכף הרגל, בקרסול או בשוק."),
+            MakeEasier = new("Two jumps on each leg in turn.", "שתי קפיצות על כל רגל לסירוגין."),
         },
     ];
 

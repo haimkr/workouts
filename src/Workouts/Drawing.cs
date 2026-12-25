@@ -136,20 +136,47 @@ public static class Drawing
         return body with { HandN = hand, ElbowN = Joint(body.Shoulder, hand, Arm, Fore, -1) };
     }
 
-    private static Body Hop(double t)
+    private static Body Hop(double t, double x = 0, bool onOne = false)
     {
         var air = Math.Max(0, (t - 0.45) / 0.55);
-        var near = OnToe(new P(112, Floor - (13 * air)), Lerp(10, 48, t));
-        var far = OnToe(new P(107, Floor - (13 * air)), Lerp(10, 48, t));
-        var hip = new P(102, near.Ankle.Y - Lerp(57, 63.5, t));
+        var near = OnToe(new P(112 + x, Floor - (13 * air)), Lerp(10, 48, t));
+        var hip = new P(102 + x, near.Ankle.Y - Lerp(57, 63.5, t));
+        var far = onOne ? OnAnkle(hip + new P(-17, 45), 50) : OnToe(new P(107 + x, Floor - (13 * air)), Lerp(10, 48, t));
         return Side(hip, 4, near, far, hip + new P(16, -14), hip + new P(12, -12));
     }
 
     /// <summary>One turn of the rope: over the head, down in front, and under the feet at the top of the jump.</summary>
-    private static Body JumpRope(double t)
+    private static Body JumpRope(double t) => WithRope(Hop(InTheTurn(t)), t);
+
+    private static double InTheTurn(double turns) => (1 - Math.Cos(2 * Math.PI * turns)) / 2;
+
+    /// <summary>Two turns: one jump forward and one back.</summary>
+    private static Body RopeFrontBack(double t) => WithRope(Hop(InTheTurn(2 * t), -9 * Math.Cos(2 * Math.PI * t)), 2 * t);
+
+    /// <summary>Both handles in one hand, the other on the hip.</summary>
+    private static Body RopeBeside(double t)
     {
-        var turn = 2 * Math.PI * t;
-        var body = Hop((1 - Math.Cos(turn)) / 2);
+        var body = WithRope(Hop(InTheTurn(t)), t);
+        var hand = body.Hip + new P(2, -8);
+        return body with { HandF = hand, ElbowF = Joint(body.Shoulder, hand, Arm, Fore, -1) };
+    }
+
+    /// <summary>Two turns, from foot to foot: both are in the air when the rope passes. The lifted ankle comes to this place from the hip.</summary>
+    private static Body RopeRun(double t, P lifted, double pitch)
+    {
+        var up = (1 - Math.Cos(2 * Math.PI * t)) / 2;
+        var hip = new P(102, Floor - 68 - (4 * InTheTurn(2 * t)));
+        Foot At(double x, double lift)
+        {
+            var down = OnToe(new P(x, Floor), 14).Ankle;
+            return OnAnkle(Lerp(down, hip + lifted, lift), Lerp(14, pitch, lift));
+        }
+        return WithRope(Side(hip, 4, At(111, up), At(107, 1 - up)), 2 * t);
+    }
+
+    private static Body WithRope(Body body, double turns)
+    {
+        var turn = 2 * Math.PI * turns;
         var hand = body.Hip + new P(19, -9);
         var end = new P(104 + (50 * Math.Sin(turn)), 55 - (82 * Math.Cos(turn)));
         var late = new P(-Math.Cos(turn), -Math.Sin(turn)) * 11; // the middle of the rope is behind the hand
@@ -941,6 +968,10 @@ public static class Drawing
         return new Body(shoulder + Lerp(new P(16, -3), new P(15, 6), t), shoulder, hip, knee, foot, knee, foot, Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, handF, Arm, Fore, -1), handF);
     }
 
+    /// <summary>So many turns of the rope at an even speed.</summary>
+    private static Phase[] Turns(int turns) =>
+        [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.24, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
+
     private static Phase[] SideBySide(double out_, MoveWord word, double hold, double back, MoveWord backWord) =>
     [
         new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
@@ -961,8 +992,8 @@ public static class Drawing
         ExerciseId.HeelRaise => new(t => HeelRaise(t, 62.5), RaiseAndLower, Muscle.Calf, StepAndWall),
         ExerciseId.HeelRaiseBent => new(t => HeelRaise(t, 54), RaiseAndLower, Muscle.Calf, StepAndWall),
         ExerciseId.HeelHold => new(t => HeelRaise(Lerp(0.25, 1, t), 62.5), Hold, Muscle.Calf, StepAndWall),
-        ExerciseId.Hops => new(Hop, [new(0.2, 0, 1, MoveWord.Jump), new(0.08, 1, 1, MoveWord.Jump), new(0.2, 1, 0, MoveWord.Jump), new(0.1, 0, 0, MoveWord.Jump)], Muscle.Calf, FloorLine),
-        ExerciseId.JumpRope => new(JumpRope, [.. Enumerable.Range(0, 4).Select(i => new Phase(0.24, i / 4.0, (i + 1) / 4.0, MoveWord.Jump, IsEven: true))], Muscle.Calf, FloorLine),
+        ExerciseId.Hops => new(t => Hop(t), [new(0.2, 0, 1, MoveWord.Jump), new(0.08, 1, 1, MoveWord.Jump), new(0.2, 1, 0, MoveWord.Jump), new(0.1, 0, 0, MoveWord.Jump)], Muscle.Calf, FloorLine),
+        ExerciseId.JumpRope => new(JumpRope, Turns(1), Muscle.Calf, FloorLine),
         ExerciseId.Squat => new(Squat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.SplitSquat => new(SplitSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.HipHinge => new(HipHinge, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
@@ -1050,6 +1081,11 @@ public static class Drawing
         ExerciseId.BallUpperBack => new(t => BallAtWall(t, 31), [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.4, 1, 1), new(2.6, 1, 0, MoveWord.Up), new(0.4, 0, 0)], Muscle.Chest, FloorLine + Box(BackWall - 5, -24, 5, Floor + 26)),
         ExerciseId.HamstringStretch => new(HamstringStretch, Hold, Muscle.Thigh, Mat),
         ExerciseId.ChildPose => new(ChildPose, [new(2, 0, 1, MoveWord.Back), new(1, 1, 1, MoveWord.Hold)], Muscle.Core, Mat),
+        ExerciseId.RopeBeside => new(RopeBeside, Turns(1), Muscle.Calf, FloorLine),
+        ExerciseId.RopeRun => new(t => RopeRun(t, new P(0, 42), 38), Turns(2), Muscle.Calf, FloorLine),
+        ExerciseId.RopeFrontBack => new(RopeFrontBack, Turns(2), Muscle.Calf, FloorLine),
+        ExerciseId.RopeHighKnees => new(t => RopeRun(t, new P(26, 24), 15), Turns(2), Muscle.Calf | Muscle.Thigh, FloorLine),
+        ExerciseId.RopeOneLeg => new(t => WithRope(Hop(InTheTurn(t), onOne: true), t), Turns(1), Muscle.Calf, FloorLine),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Muscle.Core | Muscle.Glute, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };

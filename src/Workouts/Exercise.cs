@@ -103,6 +103,11 @@ public enum ExerciseId
     BallUpperBack = 92,
     HamstringStretch = 93,
     ChildPose = 94,
+    RopeBeside = 95,
+    RopeRun = 96,
+    RopeFrontBack = 97,
+    RopeHighKnees = 98,
+    RopeOneLeg = 99,
 }
 
 public enum ExerciseGroup
