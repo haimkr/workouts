@@ -247,10 +247,53 @@ function drive() {
     return t;
 }
 
+/** For the gym and for belly work: faster and harder than drive, and each part builds up to the next. */
+function gym() {
+    const t = new Tune(152, 64, 41);
+    const chords = [[45, 57, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]];
+    const riff = [[0, 69], [0.75, 69], [1.5, 72], [2.25, 69], [3, 67], [3.5, 64], [4, 69], [4.75, 69], [5.5, 74], [6.25, 72], [7, 67], [7.5, 69]];
+    for (let bar = 0; bar < 64; bar++) {
+        const at = bar * 4;
+        const part = Math.floor(bar / 8); // 0 to 7
+        const inPart = bar % 8;
+        const chord = chords[Math.floor(bar / 2) % 4];
+        const isBuild = part === 1 || part === 4;             // the drums grow, then the full part comes
+        const isFull = part === 2 || part === 3 || part >= 5;
+        const isGap = isBuild && inPart === 7;                 // a breath before it
+        if (!isGap) {
+            each(4, 1, b => t.kick(at + b, 1));
+            each(4, 0.5, b => t.bass(at + b, 0.4, chord[0] - 12 + (b % 2 === 1.5 ? 12 : 0), 0.3));
+        }
+        if (isFull || part === 0) {
+            t.clap(at + 1, 0.42); t.clap(at + 3, 0.42);
+            each(4, 1, b => t.hat(at + b + 0.5, 0.2, true));
+            each(4, 0.25, (b, i) => t.shaker(at + b, i % 4 === 2 ? 0.02 : 0.055));
+        }
+        if (isBuild && !isGap) {
+            const step = inPart < 4 ? 1 : inPart < 6 ? 0.5 : 0.25;
+            each(4, step, b => t.clap(at + b, 0.1 + 0.035 * (inPart + b / 4)));
+        }
+        if (isGap) { t.clap(at + 3, 0.4); t.clap(at + 3.5, 0.45); }
+        t.pad(at, 4, chord.slice(1), isBuild ? 0.05 : 0.03);
+        if (isFull || isBuild) {
+            const bright = isBuild ? 2 + Math.floor(inPart / 1.5) : 7;
+            const up = [1, 2, 3, 2, 1, 3, 2, 3];
+            each(4, 0.25, (b, i) => t.saw(at + b, 0.18, chord[up[i % 8]] + 12, 0.055, { bright, fade: 11, pan: i % 2 ? 0.5 : -0.5, echo: 0.25, ducked: true }));
+        }
+        if (isFull && bar % 2 === 0) {
+            for (const [b, n] of riff) {
+                for (const detune of [-0.09, 0, 0.09]) t.saw(at + b, 0.42, n + (part === 7 ? 12 : 0), 0.075, { bright: 9, fade: 4, detune, pan: detune * 6, echo: 0.22, ducked: true });
+            }
+        }
+        if (isFull && inPart === 7) each(2, 0.25, b => t.clap(at + 2 + b, 0.12 + b * 0.14));
+    }
+    return t;
+}
+
 const folder = process.argv[2];
 const only = process.argv[3];
 mkdirSync(folder, { recursive: true });
-for (const [name, make] of Object.entries({ steady, calm, drive })) {
+for (const [name, make] of Object.entries({ steady, calm, drive, gym })) {
     if (only && only !== name) continue;
     writeFileSync(join(folder, `${name}.wav`), make().finish());
     console.log(name);
