@@ -12,21 +12,25 @@ const NAME_AT = 0.7; // after the beep
 const DONE_AT = 0.4;
 const GAP = 0.6;
 const COUNTDOWN = 10;
-const OPENINGS = [30, 40, 50]; // "in 30 seconds": the shortest in which the first explanation fits
+const OPENING = 30; // the very beginning takes no longer, unless the explanation alone does
+const ROUND_RESTS = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60]; // seconds, as they were recorded
+const LONG_WORK = 50;       // seconds: with room for a word in the middle
+const CHEERS = ['keep-1', 'keep-2', 'keep-3'];
+const TICKS = 3;    // the last seconds of it, after the words
 
 /** Which recording says how long this exercise is: "for 40 seconds", or "30 seconds on each side". */
 const lengthOf = part => part.sideAt === null ? `for-${part.ms / 1000}` : `each-${Math.floor(part.sideAt / 1000)}`;
 
 /**
- * What is said when the exercise before this part is over: in a rest "that's the set", or "that's this exercise" if it doesn't come back, and "now rest".
+ * What is said when the exercise before this part is over: in a rest "that's the set", or "that's this exercise" if it doesn't come back, and "rest for 20 seconds".
  * Only "done" where no rest comes, or where a short one has no time for more.
  * @param {string} next the recording that names what comes after it
  */
 function doneOf(parts, i, part, next, lengths) {
     const over = parts.slice(0, i).findLast(p => p.part === 'work')?.exercise;
     const long = parts.slice(i).some(p => p.part === 'work' && p.exercise === over) ? 'done-set' : 'done-exercise';
-    const fits = part.ms === undefined || DONE_AT + lengths[long] + GAP + (lengths[next] ?? 0) + 3 <= part.ms / 1000; // three seconds for the ticks
-    return part.part === 'rest' && lengths[long] !== undefined && fits ? long : 'done';
+    const fits = name => lengths[name] !== undefined && (part.ms === undefined || DONE_AT + lengths[name] + GAP + (lengths[next] ?? 0) + TICKS <= part.ms / 1000);
+    return part.part !== 'rest' ? 'done' : [`${long}-${part.ms / 1000}`, long].find(fits) ?? 'done';
 }
 
 /** When the name of what comes next is said. After an exercise, what doneOf() gives comes before it. */
@@ -35,12 +39,22 @@ function nameAt(parts, i, part, next, lengths) {
     return part.part !== 'ready' && done !== undefined ? DONE_AT + done + GAP : NAME_AT;
 }
 
+/** What is said at the very beginning, one after the other: which workout it is, the first exercise, and how it is done. */
+function openingOf(part, lengths) {
+    let at = NAME_AT;
+    return ['opening', String(part.exercise), `${part.exercise}-how`].filter(name => lengths[name] !== undefined).map(name => {
+        const said = { name, at, end: at + lengths[name] };
+        at = said.end + GAP;
+        return said;
+    });
+}
+
 /**
  * The same workout with time for the voice: before an exercise that comes for the first time, the rest is as long
  * as its explanation and ten more seconds to get ready. Every other rest stays as it was. The very beginning also has time to say
- * which workout it is and when it starts: `opensBefore` is that number of seconds.
+ * which workout it is, but it starts right after the words: nobody has to rest there.
  * @param {object[]} parts from timeline()
- * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, done, opening, in-30, for-40, each-30, 14, 14-how, 14-tip
+ * @param {Record<string, number>} lengths of the recorded sounds, in seconds, by name: side, end, ten, half, starting, go, done, opening, for-40, each-30, 14, 14-how, 14-tip
  */
 export function withTimeToExplain(parts, lengths) {
     const known = new Set();
@@ -51,12 +65,24 @@ export function withTimeToExplain(parts, lengths) {
             return [part];
         }
         const work = part.part === 'work' ? part : parts[i + 1];
+        if (i === 0 && part.part === 'ready') {
+            const words = openingOf(part, lengths).at(-1).end;
+            const long = lengths[lengthOf(work)];
+            const all = long !== undefined && words + GAP + long + TICKS <= OPENING ? words + GAP + long : words;
+            return [{ ...part, ms: Math.max(part.ms, 1000 * Math.ceil(all + TICKS - 1e-6)) }];
+        }
         const before = i > 0 ? { part: 'rest' } : part; // as long as is needed, so without its length of now
         const said = (lengths[part.exercise] ?? 0) + GAP + lengths[`${part.exercise}-how`] + GAP
             + (lengths[lengthOf(work)] === undefined ? 0 : lengths[lengthOf(work)] + GAP) + COUNTDOWN;
-        const opensBefore = i === 0 && lengths.opening !== undefined ? OPENINGS.find(n => lengths[`in-${n}`] + GAP + said <= n) : undefined;
-        if (opensBefore) {
-            return [{ ...part, ms: 1000 * (Math.ceil(NAME_AT + lengths.opening + GAP) + opensBefore), opensBefore }];
+        // A round number of seconds, so that it can be said how long the rest is.
+        const least = part.part === 'rest' ? part.ms / 1000 : 0;
+        const round = i === 0 ? undefined : [least, ...ROUND_RESTS.filter(n => n > least)].find(n => {
+            const rest = { part: 'rest', ms: n * 1000 };
+            const line = doneOf(parts, i, rest, String(part.exercise), lengths);
+            return line.endsWith(`-${n}`) && nameAt(parts, i, rest, String(part.exercise), lengths) + said <= n;
+        });
+        if (round !== undefined) {
+            return part.part === 'work' ? [{ ...part, part: 'rest', ms: round * 1000, sideAt: null }, part] : [{ ...part, ms: round * 1000 }];
         }
         const needed = 1000 * Math.ceil(nameAt(parts, i, before, String(part.exercise), lengths) + said - 1e-6);
         return part.part === 'work'
@@ -66,8 +92,8 @@ export function withTimeToExplain(parts, lengths) {
 }
 
 /**
- * What is heard and when, in seconds. First which workout it is, and when it starts. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
- * ten seconds". In it: "half a minute more", "ten seconds more", the change of sides, and a short reminder whenever the exercise comes back.
+ * What is heard and when, in seconds. First which workout it is. Before an exercise: its name, the first time also how it is done, how long it is, and "starting in
+ * ten seconds". In it: "half a minute more", "ten seconds more", the change of sides, and a short reminder whenever the exercise comes back; in a long one always, and later one more word.
  * After it: that the set or the exercise is over, and that now is a rest. What would fall on something more important is left out.
  * @param {object[]} parts from withTimeToExplain()
  */
@@ -84,6 +110,7 @@ export function plan(parts, lengths) {
     const isAgain = i => parts.slice(0, i).findLast(p => p.part === 'work')?.exercise === parts[i].exercise;
     const nameOf = i => isAgain(i) && lengths.again !== undefined ? 'again' : String(parts[i].exercise);
     let start = 0;
+    let longOnes = 0;
     parts.forEach((part, i) => {
         const seconds = part.ms / 1000;
         const end = start + seconds;
@@ -94,7 +121,9 @@ export function plan(parts, lengths) {
                 const at = start + nameAt(parts, i, part, nameOf(i), lengths); // no rest came before it
                 say('done', start + DONE_AT, 1);
                 say(nameOf(i), at, 1);
-                say(lengthOf(part), at + (lengths[nameOf(i)] ?? 0) + GAP, 2);
+                if (nameOf(i) !== 'again') {
+                    say(lengthOf(part), at + (lengths[nameOf(i)] ?? 0) + GAP, 2);
+                }
             } else {
                 say('go', start + 0.3, 2);
             }
@@ -113,28 +142,41 @@ export function plan(parts, lengths) {
             }
             if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
                 say(`${exercise}-tip`, start + 3, 2); // each time it comes back, instead of explaining again
+            } else if (seconds >= LONG_WORK) {
+                say(`${exercise}-tip`, start + 9, 3);
+            }
+            if (seconds >= LONG_WORK) {
+                say(CHEERS[longOnes++ % CHEERS.length], part.sideAt === null ? start + 20 : start + part.sideAt / 1000 + 8, 4);
             }
         } else {
+            const isRepeat = part.part === 'rest' && nameOf(i) === 'again';
+            // One sentence says all of it at once: "that's the set, rest for 45 seconds, and then the same exercise again".
+            const whole = isRepeat && DONE_AT + lengths[`again-${seconds}`] + TICKS <= seconds ? `again-${seconds}` : null;
             if (part.part === 'rest') {
                 beeps.push({ name: 'rest', at: start });
-                say(doneOf(parts, i, part, nameOf(i), lengths), start + DONE_AT, 1);
+                say(whole ?? doneOf(parts, i, part, nameOf(i), lengths), start + DONE_AT, 1);
             }
             let named = start + nameAt(parts, i, part, nameOf(i), lengths);
-            if (part.opensBefore) {
+            const isOpening = i === 0 && part.part === 'ready';
+            if (isOpening && lengths.opening !== undefined && openingOf(part, lengths).at(-1).end + TICKS <= end + 1e-6) {
                 say('opening', named, 1);
-                say(`in-${part.opensBefore}`, end - part.opensBefore, 1);
-                named = end - part.opensBefore + lengths[`in-${part.opensBefore}`] + GAP;
+                named += lengths.opening + GAP;
             }
-            say(nameOf(i), named, 1);
+            if (!whole) {
+                say(nameOf(i), named, 1);
+            }
             let lengthAt = named + (lengths[nameOf(i)] ?? 0) + GAP;
             if (!explained.has(exercise)) {
                 explained.add(exercise);
-                if (lengthAt + lengths[`${exercise}-how`] <= end - COUNTDOWN) {
+                if (lengthAt + lengths[`${exercise}-how`] <= end - (isOpening ? TICKS : COUNTDOWN) + 1e-6) {
                     say(`${exercise}-how`, lengthAt, 1);
                     lengthAt += lengths[`${exercise}-how`] + GAP;
                 }
             }
-            say(lengthOf(parts[i + 1]), lengthAt, 1);
+            // How long it is was said before the first time, and right after "the same exercise" it sounds as if it begins now.
+            if (!isRepeat && (!isOpening || lengthAt + lengths[lengthOf(parts[i + 1])] <= end - TICKS + 1e-6)) {
+                say(lengthOf(parts[i + 1]), lengthAt, 1);
+            }
             if (seconds >= COUNTDOWN + 4) {
                 say('starting', end - COUNTDOWN, 1.5);
             }
@@ -183,6 +225,24 @@ export function playlist(songs) {
         const before = all[(n + all.length - 1) % all.length];
         return n > 0 && at < before.fade ? before.samples[before.length + at] * (1 - at / before.fade) + now * (at / before.fade) : now;
     };
+    /** The same for many samples in a row, which is much quicker than one by one. */
+    play.fill = (out, from) => {
+        for (let i = 0; i < out.length;) {
+            find(from + i);
+            const { samples, length } = all[n % all.length];
+            const before = all[(n + all.length - 1) % all.length];
+            const melt = n > 0 ? before.fade : 0;
+            const shift = from - start;
+            const end = Math.min(out.length, length - shift);
+            for (; i < end && i + shift < melt; i++) {
+                const at = i + shift;
+                out[i] = before.samples[before.length + at] * (1 - at / melt) + samples[at] * (at / melt);
+            }
+            for (; i < end; i++) {
+                out[i] = samples[i + shift];
+            }
+        }
+    };
     /** Which of the songs is heard at this sample. */
     play.which = i => {
         find(i);
@@ -197,6 +257,15 @@ export function changeAt(sample, before, after) {
         const into = (i - sample) / (RATE / 2);
         return into < 0 ? before(i) : into < 1 ? before(i) * (1 - into) + after(i - sample) * into : after(i - sample);
     };
+    play.fill = (out, from) => {
+        const within = i => Math.max(0, Math.min(out.length, i - from));
+        const [change, done] = [within(sample), within(sample + RATE / 2)];
+        change > 0 && before.fill(out.subarray(0, change), from);
+        for (let i = change; i < done; i++) {
+            out[i] = play(from + i);
+        }
+        done < out.length && after.fill(out.subarray(done), from + done - sample);
+    };
     return play;
 }
 
@@ -209,14 +278,20 @@ export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
             const n = Math.min(count, total - from);
             const out = new Float32Array(n);
             const near = voice.filter(v => v.end + RAMP > from / RATE && v.at - RAMP < (from + n) / RATE);
+            const music = new Float64Array(n);
+            musicAt.fill(music, from);
+            const away = new Float64Array(n).fill(RAMP); // how far the nearest voice is, in seconds
+            for (const v of near) {
+                const last = Math.min(n, Math.ceil((v.end + RAMP) * RATE) - from + 1);
+                for (let i = Math.max(0, Math.floor((v.at - RAMP) * RATE) - from); i < last; i++) {
+                    const t = (from + i) / RATE;
+                    away[i] = Math.min(away[i], Math.max(0, v.at - t, t - v.end));
+                }
+            }
             for (let i = 0; i < n; i++) {
                 const t = (from + i) / RATE;
-                let away = RAMP;
-                for (const v of near) {
-                    away = Math.min(away, Math.max(0, v.at - t, t - v.end));
-                }
-                const level = UNDER_VOICE + (1 - UNDER_VOICE) * away / RAMP;
-                out[i] = musicAt(from + i) * MUSIC * level * Math.min(1, t, (seconds - t) / 3);
+                const level = UNDER_VOICE + (1 - UNDER_VOICE) * away[i] / RAMP;
+                out[i] = music[i] * MUSIC * level * Math.min(1, t, (seconds - t) / 3);
             }
             const add = (at, length, sample) => {
                 const first = Math.round(at * RATE) - from;
@@ -231,7 +306,11 @@ export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
                 const [hz, long] = BEEPS[name];
                 add(at, Math.round(long * RATE), i => 0.35 * Math.sin(2 * Math.PI * hz * i / RATE) * Math.min(1, i / 400) * Math.exp(-3 * i / (long * RATE)));
             }
-            return Int16Array.from(out, x => Math.round(Math.max(-1, Math.min(1, x)) * 32_767));
+            const whole = new Int16Array(n);
+            for (let i = 0; i < n; i++) {
+                whole[i] = Math.round(Math.max(-1, Math.min(1, out[i])) * 32_767);
+            }
+            return whole;
         },
     };
 }

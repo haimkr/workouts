@@ -56,7 +56,7 @@ public class PageTests
         Assert.All(ReadyWorkouts.All, w =>
         {
             var opening = "open-" + Regex.Replace(w.Name.En.ToLowerInvariant(), "[^a-z0-9]+", "-"); // spoken.js finds it by the same rule
-            Assert.Equal($"מתחילים אימון {PageTexts.Of(w.Goal).He}: {w.Name.He}", lines["he"][opening]);
+            Assert.Equal($"מתחילים אימון {PageTexts.Of(w.Goal).He}: {w.Name.He}", Regex.Replace(lines["he"][opening], "[\u0591-\u05C7]", ""));
             Assert.Equal($"Starting a workout. {PageTexts.Of(w.Goal).En}: {w.Name.En}.", lines["en"][opening]);
         });
         Assert.All(PageTexts.Kinds.Keys, kind => Assert.Contains($"he/open-{kind}", sounds));

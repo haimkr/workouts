@@ -893,9 +893,10 @@ function startTrack(workout, { sound, parts, songAt, nextSong }) {
                 audio.currentTime = at;
             };
             track.isChanging = true;
-            url = URL.createObjectURL(longer);
+            url = URL.createObjectURL(longer.sound);
             try {
                 await use(url);
+                longer.use(); // and with it the name on the screen
                 URL.revokeObjectURL(old);
             } catch (error) { // the phone can't play it: back to the sound that was
                 URL.revokeObjectURL(url);

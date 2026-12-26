@@ -10,46 +10,63 @@ const said = list => list.map(v => `${v.name}@${Math.round(v.at * 10) / 10}`);
 
 test('an exercise is explained the first time, then ten seconds, a start and half a minute more', () => {
     const minute = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 60, 30), step(15, 60, 30)] }, n => n === 15), lengths);
-    assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 30', 'work 60', 'rest 31', 'work 60', 'rest 30', 'work 60', 'rest 30', 'work 60']);
+    assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 23', 'work 60', 'rest 31', 'work 60', 'rest 30', 'work 60', 'rest 30', 'work 60']);
     assert.deepEqual(said(plan(minute, lengths).voice), [
-        '14@0.7', '14-how@3.3', 'starting@20', 'go@30.3', 'half@60', 'ten@80',
-        '15@90.7', '15-how@93.3', 'starting@111', 'go@121.3', 'ten@141', 'side@151.3', 'ten@171',
-        '14@181.7', 'starting@201', 'go@211.3', '14-tip@214', 'half@241', 'ten@261',
-        '15@271.7', 'starting@291', 'go@301.3', '15-tip@304', 'ten@321', 'side@331.3', 'ten@351',
-        'end@361.9']);
+        '14@0.7', '14-how@3.3', 'go@23.3', '14-tip@32', 'half@53', 'ten@73',
+        '15@83.7', '15-how@86.3', 'starting@104', 'go@114.3', '15-tip@123', 'ten@134', 'side@144.3', 'ten@164',
+        '14@174.7', 'starting@194', 'go@204.3', '14-tip@207', 'half@234', 'ten@254',
+        '15@264.7', 'starting@284', 'go@294.3', '15-tip@297', 'ten@314', 'side@324.3', 'ten@344',
+        'end@354.9']);
 });
 
 test('how long an exercise is, ten seconds more in each one, and done when it is over', () => {
     const more = { ...lengths, done: 0.8, 'for-40': 1.5, 'each-22': 1.9 };
     const long = withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 40, 15), step(15, 45, 0), step(14, 40, 0)] }, n => n === 15), more);
-    assert.deepEqual(long.map(p => `${p.part} ${p.ms / 1000}`), ['ready 32', 'work 40', 'rest 35', 'work 45', 'work 40']);
+    assert.deepEqual(long.map(p => `${p.part} ${p.ms / 1000}`), ['ready 25', 'work 40', 'rest 35', 'work 45', 'work 40']);
     assert.deepEqual(said(plan(long, more).voice), [
-        '14@0.7', '14-how@3.3', 'for-40@19.9', 'starting@22', 'go@32.3', 'ten@62',
-        'done@72.4', '15@73.8', '15-how@76.4', 'each-22@94', 'starting@97', 'go@107.3', 'ten@119.5', 'side@129.8', 'ten@142',
-        'done@152.4', '14@153.8', 'for-40@156.4', 'ten@182', 'end@192.9']);
+        '14@0.7', '14-how@3.3', 'for-40@19.9', 'go@25.3', 'ten@55',
+        'done@65.4', '15@66.8', '15-how@69.4', 'each-22@87', 'starting@90', 'go@100.3', 'ten@112.5', 'side@122.8', 'ten@135',
+        'done@145.4', '14@146.8', 'for-40@149.4', 'ten@175', 'end@185.9']);
 });
 
-test('it opens with the workout and when it starts, in the shortest time in which the explanation fits', () => {
-    const open = how => {
-        const more = { ...lengths, '14-how': how, opening: 3, 'in-30': 1.5, 'in-40': 1.5, 'in-50': 1.5 };
-        const long = withTimeToExplain(timeline({ rounds: 1, steps: [step(14)] }, () => false), more);
-        return [long[0].ms / 1000, ...said(plan(long, more).voice).slice(0, 5)];
+test('it opens with the workout and how the first exercise is done, and starts right after the words', () => {
+    const open = (how, long) => {
+        const more = { ...lengths, '14-how': how, opening: 3, 'for-40': long };
+        const first = withTimeToExplain(timeline({ rounds: 1, steps: [step(14)] }, () => false), more);
+        return [first[0].ms / 1000, ...said(plan(first, more).voice).filter(v => Number(v.split('@')[1]) < first[0].ms / 1000)];
     };
-    assert.deepEqual(open(12), [35, 'opening@0.7', 'in-30@5', '14@7.1', '14-how@9.7', 'starting@25']);
-    assert.deepEqual(open(16), [45, 'opening@0.7', 'in-40@5', '14@7.1', '14-how@9.7', 'starting@35']);
+    assert.deepEqual(open(12, 1.5), [24, 'opening@0.7', '14@4.3', '14-how@6.9', 'for-40@19.5']);
+    assert.deepEqual(open(18, 1.5), [30, 'opening@0.7', '14@4.3', '14-how@6.9', 'for-40@25.5']);
+    assert.deepEqual(open(19, 1.5), [29, 'opening@0.7', '14@4.3', '14-how@6.9']); // no more than half a minute
+});
+
+test('one sentence at the beginning of a rest says how long it is, and that the same exercise comes again', () => {
+    const more = { ...lengths, again: 1.5, 'again-45': 4, 'for-60': 1.5, 'done-set': 2, 'done-exercise': 2, 'done-exercise-45': 3, 'done-exercise-35': 3, 'done-set-15': 3 };
+    const voice = steps => { const all = withTimeToExplain(timeline({ rounds: steps.rounds ?? 1, steps }, () => false), more); return [all.map(p => p.ms / 1000), said(plan(all, more).voice).filter(v => /^(done|again|for|24@|15@)/.test(v))]; };
+    assert.deepEqual(voice([step(14, 60, 45), step(14, 60, 45), step(24, 60, 0)]),
+        [[25, 60, 45, 60, 45, 60], ['for-60@19.9', 'again-45@85.4', 'done-exercise-45@190.4', '24@194', 'for-60@213.2']]);
+    assert.deepEqual(voice([step(14, 60, 15), step(24, 40, 0)])[0], [25, 60, 35, 40]); // as long as the explanation needs, and round
+});
+
+test('a long exercise has a reminder and a word, and a short one only when it comes back', () => {
+    const more = { ...lengths, 'keep-1': 2, 'keep-2': 2, 'keep-3': 2 };
+    const heard = (amount, side) => said(plan(withTimeToExplain(timeline({ rounds: 2, steps: [step(14, amount, 30)] }, () => side), more), more).voice).filter(v => /tip|keep/.test(v));
+    assert.deepEqual(heard(60, false), ['14-tip@32', 'keep-1@43', '14-tip@116', 'keep-2@133']);
+    assert.deepEqual(heard(60, true), ['14-tip@32', 'keep-1@61', '14-tip@116', 'keep-2@151']);
+    assert.deepEqual(heard(40, false), ['14-tip@96']);
 });
 
 test('the same exercise again is not called the next one', () => {
     const twice = plan(withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 30, 15), step(14, 30, 15), step(24, 30, 15)] }, () => false), lengths), { ...lengths, again: 1.5 });
-    assert.deepEqual(said(twice.voice).filter(v => /^(14|24|again)/.test(v)), ['14@0.7', '14-how@3.3', 'again@60.7', '14-tip@78', '24@105.7', '24-how@108.3']);
+    assert.deepEqual(said(twice.voice).filter(v => /^(14|24|again)/.test(v)), ['14@0.7', '14-how@3.3', 'again@53.7', '14-tip@71', '24@98.7', '24-how@101.3']);
 });
 
 test('after a set and after an exercise it says so, and that now is a rest, if there is time for it', () => {
     const more = { ...lengths, again: 1.5, done: 0.8, 'done-set': 2.4, 'done-exercise': 2.6 };
     const voice = rest => said(plan(withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 30, rest), step(14, 30, 0), step(24, 30, 0)] }, () => false), more), more).voice)
         .filter(v => /^(done|again|24@)/.test(v));
-    assert.deepEqual(voice(15), ['done-set@60.4', 'again@63.4', 'done-exercise@105.4', '24@108.6']);
-    assert.deepEqual(voice(5), ['done@60.4', 'again@61.8', 'done-exercise@95.4', '24@98.6']);
+    assert.deepEqual(voice(15), ['done-set@53.4', 'again@56.4', 'done-exercise@98.4', '24@101.6']);
+    assert.deepEqual(voice(5), ['done@53.4', 'again@54.8', 'done-exercise@88.4', '24@91.6']);
     const rounds = plan(withTimeToExplain(timeline({ rounds: 2, steps: [step(14), step(15)] }, () => false), more), more).voice;
     assert.deepEqual(rounds.filter(v => v.name.startsWith('done')).map(v => v.name), ['done-set', 'done-set', 'done-exercise']); // in a round it comes back
 });
@@ -57,11 +74,11 @@ test('after a set and after an exercise it says so, and that now is a rest, if t
 test('without recorded explanations nothing gets longer, and without a rest one is made for the explanation', () => {
     assert.deepEqual(withTimeToExplain(parts, { 14: 2 }), parts);
     const noRest = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 40, 0), step(15, 40, 0)] }, n => n === 15), lengths);
-    assert.deepEqual(noRest.map(p => `${p.part} ${p.exercise} ${p.ms / 1000}`), ['ready 14 30', 'work 14 40', 'rest 15 31', 'work 15 40', 'work 14 40', 'work 15 40']);
+    assert.deepEqual(noRest.map(p => `${p.part} ${p.exercise} ${p.ms / 1000}`), ['ready 14 23', 'work 14 40', 'rest 15 31', 'work 15 40', 'work 14 40', 'work 15 40']);
 });
 
 test('nobody speaks over somebody, also in short parts and without rests', () => {
-    const all = { ...lengths, done: 0.8, again: 1.5, 'done-set': 2.4, 'done-exercise': 2.6, ...Object.fromEntries([5, 10, 25, 30, 45, 60].flatMap(s => [[`for-${s}`, 1.6], [`each-${Math.floor(s / 2)}`, 2.4]])) };
+    const all = { ...lengths, done: 0.8, again: 1.5, 'done-set': 2.4, 'done-exercise': 2.6, 'keep-1': 2, ...Object.fromEntries([10, 15, 18, 25, 30, 35, 40, 45].flatMap(n => [[`again-${n}`, 5.5], [`done-set-${n}`, 3.4], [`done-exercise-${n}`, 3.6]])), ...Object.fromEntries([5, 10, 25, 30, 45, 60].flatMap(s => [[`for-${s}`, 1.6], [`each-${Math.floor(s / 2)}`, 2.4]])) };
     for (const [amount, rest] of [[5, 0], [10, 5], [25, 0], [30, 18], [45, 10], [60, 30]]) {
         const { voice } = plan(withTimeToExplain(timeline({ rounds: 3, steps: [step(14, amount, rest), step(15, amount, rest)] }, n => n === 15), all), all);
         assert.equal(voice.filter(v => v.name.endsWith('-how')).length, 2, `${amount}/${rest}`);
@@ -113,6 +130,16 @@ test('it knows which song is heard, and the next song begins from its beginning'
     const rising = { samples: Float32Array.from({ length: 10 * RATE }, (_, i) => i / RATE / 10), melt: 0 };
     const play = changeAt(5 * RATE, before, playlist([rising]));
     assert.deepEqual([4, 4.99, 6, 9, 2].map(s => Math.round(play(Math.round(s * RATE)) * 100) / 100), [0.1, 0.1, 0.1, 0.4, 0.1]);
+});
+
+test('many samples at once are the same as one by one', () => {
+    const song = (step, seconds) => ({ samples: Float32Array.from({ length: seconds * RATE }, (_, i) => (i * step % 997) / 997), melt: RATE });
+    const play = changeAt(9 * RATE + 5, playlist([song(3, 4), song(7, 5)]), playlist([song(11, 3), song(13, 4)]));
+    const all = new Float64Array(20 * RATE);
+    for (let from = 0; from < all.length; from += 77_777) {
+        play.fill(all.subarray(from, from + 77_777), from);
+    }
+    assert.ok(all.every((x, i) => x === play(i)));
 });
 
 test('a WAV header says how long it is', () => {
