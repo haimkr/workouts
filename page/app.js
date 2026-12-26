@@ -1,5 +1,6 @@
 import data from './data.js';
 import { extendProgram, extendWorkout, swap, swapProgram } from './add-to.js';
+import { body, PARTS } from './body.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
@@ -448,23 +449,53 @@ const pill = (chosen, name, title, options, refresh) => el('select', {
 const lists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['programs', 'programs'], ['exercises', 'exercises']].map(([page, text]) =>
     el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
 
-const shownExercises = { group: '', level: '', text: '' };
+const shownExercises = { group: '', level: '', text: '', part: '' };
+let isBodyOpen = false;
 
 function exercisesPage() {
     const numbers = Object.keys(data.exercises).map(Number).filter(n => !data.exercises[n].notRecommended)
         .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
-    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '' }); gearShown.clear(); show(); } }, t('clear'));
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '', part: '' }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
         const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || e.group === shownExercises.group)
-            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text));
-        found.replaceChildren(...Object.entries(data.groups).flatMap(([group, name]) => {
-            const some = chosen.filter(([, e]) => e.group === group).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n)), alone(n, t('doOne'))));
-            return some.length === 0 ? [] : [...(shownExercises.group ? [] : [el('h2', {}, say(name))]), ...some];
+            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
+        // By the group, or when a part of the body was chosen first those where it works the most.
+        const { part } = shownExercises;
+        const parts = part ? [['main', 'partMain'], ['also', 'partAlso']].map(([key, title]) => [([, e]) => e[key].includes(part), t(title, t('part-' + part))])
+            : Object.entries(data.groups).map(([group, name]) => [([, e]) => e.group === group, say(name)]);
+        found.replaceChildren(...parts.flatMap(([isIn, name]) => {
+            const some = chosen.filter(isIn).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n)), alone(n, t('doOne'))));
+            return some.length === 0 ? [] : [...(shownExercises.group && !part ? [] : [el('h2', {}, name)]), ...some];
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
-        clear.hidden = !shownExercises.group && !shownExercises.level && !shownExercises.text.trim() && gearShown.size === 0;
+        putBody(chosen.length);
+        clear.hidden = !part && !shownExercises.group && !shownExercises.level && !shownExercises.text.trim() && gearShown.size === 0;
+    };
+    const bodyCard = el('section', { class: 'card body-card', id: 'body' });
+    const bodyButton = el('button', {
+        type: 'button', class: 'wide', 'aria-controls': 'body', onclick: () => {
+            isBodyOpen = !isBodyOpen;
+            putBody(null);
+        },
+    });
+    const choosePart = part => {
+        shownExercises.part = part;
+        refresh();
+    };
+    let counted = 0;
+    const putBody = many => {
+        counted = many ?? counted;
+        const { part } = shownExercises;
+        bodyCard.hidden = !isBodyOpen;
+        bodyButton.setAttribute('aria-expanded', String(isBodyOpen));
+        bodyButton.classList.toggle('is-on', part !== '');
+        bodyButton.replaceChildren(icon('body'), part ? t('bodyChosen', t('part-' + part)) : t('bodyOpen'));
+        const names = el('select', { id: 'part', onchange: e => { choosePart(e.target.value); document.getElementById('part').focus(); } }, el('option', { value: '' }, t('all')),
+            ...PARTS.map(p => el('option', { value: p, selected: p === part }, t('part-' + p))));
+        bodyCard.replaceChildren(el('p', {}, t('bodyHelp')), body(part, choosePart), el('label', { class: 'field' }, el('span', {}, t('bodyNames')), names),
+            ...(part ? [el('button', { type: 'button', class: 'main wide', disabled: counted === 0, onclick: () => count.scrollIntoView({ block: 'center' }) }, counted === 1 ? t('bodyShowOne') : t('bodyShow', counted))] : []));
     };
     const gear = gearFilter([...new Set(numbers.flatMap(n => data.exercises[n].needs))], refresh);
     refresh();
@@ -472,6 +503,7 @@ function exercisesPage() {
         lists('exercises'),
         el('section', { class: 'intro' }, el('h1', {}, t('exercises')), el('p', {}, t('exercisesHelp'))),
         searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
+        bodyButton, bodyCard,
         el('div', { class: 'pills' },
             pill(shownExercises, 'group', t('group'), Object.entries(data.groups).map(([g, name]) => [g, say(name)]), refresh),
             pill(shownExercises, 'level', t('level'), levels(), refresh),

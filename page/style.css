@@ -285,6 +285,17 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .body-map .body path:nth-of-type(n+2) { fill: none; }
 .body-map .works { stroke: #ff7a00; }
 .body-map .helps { stroke: #f3c08c; }
+.body-choice { display: flex; justify-content: center; gap: .5rem; padding: .75rem .25rem .4rem; border-radius: 16px; background: var(--stage); }
+.body-side { flex: 0 1 11rem; min-width: 0; text-align: center; }
+.body-side .muted { color: #4d626a; }
+.body-side svg { display: block; width: 100%; max-height: 24rem; stroke-linejoin: round; stroke-linecap: round; }
+.body-side .body { fill: #c3d2d8; }
+.body-side [data-part] { fill: #8aa3ad; stroke: var(--stage); stroke-width: 1.5; cursor: pointer; transition: fill .15s; }
+.body-side .lines { fill: none; }
+.body-side .is-chosen { fill: #ff7a00; }
+@media (hover: hover) { .body-side [data-part]:not(.is-chosen):hover { fill: #5f8391; } }
+.search + .wide { margin-top: .5rem; }
+.body-card .field { margin: .75rem 0; }
 
 /* ---- family workouts, and the screen of a television (tv.js) ---- */
 .family video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; margin-bottom: .75rem; }

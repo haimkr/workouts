@@ -61,3 +61,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Clearer for someone who is here for the first time: buttons that say what is sent, "App" with a short explanation instead of "Install", and a speech bubble for ideas, wishes and mistakes, with the same words in both forms. What is sent says that these are common exercises and not a personal plan. |
 | 2026-12-26 | Planned, not built: "Add to a workout" and "Add to a program" (DESIGN §7). Why there are no videos for a television is in DESIGN §7 too. |
 | 2026-12-26 | "Add to a workout" in the details of an exercise and "Add to a program" in a workout, with undo; whoever has none yet can make one with it inside. Ideas that wait are now GitHub issues. |
+| 2026-12-26 | Exercises by muscle: a drawn body, front and back, on which a part is chosen, or by its name. |
