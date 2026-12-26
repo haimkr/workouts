@@ -2,6 +2,7 @@
  {
   "note": "plain",
   "code": "1.c.s40p20.3.5-12-7-21.z",
+  "now": "2.IhkEMKDAOFQK9z",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -45,6 +46,7 @@
  {
   "note": "own amounts and rests",
   "code": "1.s.s40p20.2.5-12r10-7s60p30-21p0.z",
+  "now": "2.MhkCMKDGQoO5LFVAmmz",
   "result": "ok",
   "workout": {
    "kind": "s",
@@ -88,6 +90,7 @@
  {
   "note": "repetitions, the same exercise twice",
   "code": "1.c.r10p0.1.6-6.z",
+  "now": "2.IkKAAQwGAtGz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -117,10 +120,11 @@
  {
   "note": "Hebrew name",
   "code": "1.c.s40p20.3.n15HXmNef.5-12.z",
+  "now": "2.IoISYGQQQoMAHfz",
   "result": "ok",
   "workout": {
    "kind": "c",
-   "name": "\u05d1\u05d8\u05df",
+   "name": "בטן",
    "rounds": 3,
    "steps": [
     {
@@ -146,10 +150,11 @@
  {
   "note": "mixed name",
   "code": "1.c.s40p20.3.n15HXlden16gg4oCTIGNvcmUgMg.5.z",
+  "now": "2.IowRsZB_6D8P8_9L8UHyRkEAKABxz",
   "result": "ok",
   "workout": {
    "kind": "c",
-   "name": "\u05d1\u05d5\u05e7\u05e8 \u2013 core 2",
+   "name": "בוקר – core 2",
    "rounds": 3,
    "steps": [
     {
@@ -168,6 +173,7 @@
  {
   "note": "markup is only text",
   "code": "1.c.s40p20.3.nPGltZyBzcmM9eCBvbmVycm9yPWFsZXJ0KDEpPg.5.z",
+  "now": "2.Itv5xLTgnIfzuAPcWUny-dCwsqfEfI_E_PGQQAobhz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -190,6 +196,7 @@
  {
   "note": "unknown kind, lower limits",
   "code": "1.q.s5p0.1.1.z",
+  "now": "2.MDwCgAAEAuZz",
   "result": "ok",
   "workout": {
    "kind": "q",
@@ -212,6 +219,7 @@
  {
   "note": "upper limits of repetitions and rest",
   "code": "1.c.r200p600.1.30.z",
+  "now": "2.InI-WAAPAJdz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -234,6 +242,7 @@
  {
   "note": "exactly the longest time",
   "code": "1.c.s1800p0.4.14.z",
+  "now": "2.Ij-EAMA4AOBz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -256,6 +265,7 @@
  {
   "note": "most rounds",
   "code": "1.c.s5p0.20.14.z",
+  "now": "2.IjwChMA4Ak9z",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -278,6 +288,7 @@
  {
   "note": "most steps",
   "code": "1.c.s5p0.1.14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14-14.z",
+  "now": "2.IjwCgDo4HA4HA4HA4HA4HA4HA4HA4HA4HA4HA4HA4HA4HA4HA4HAcIz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -503,10 +514,11 @@
  {
   "note": "longest name",
   "code": "1.c.s40p20.1.n15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15DXkNeQ15A.5.z",
+  "now": "2.IqcIQhCEIQhCEIQhCEIQhCEIQhCEIQhCEIQhMgABQ3Xz",
   "result": "ok",
   "workout": {
    "kind": "c",
-   "name": "\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0\u05d0",
+   "name": "אאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאא",
    "rounds": 1,
    "steps": [
     {
@@ -525,6 +537,7 @@
  {
   "note": "revisions",
   "code": "1.c.s40p20.3.5v1-12s50p30v99-7.z",
+  "now": "2.IhkEIKkCMehsYcA7iz",
   "result": "ok",
   "workout": {
    "kind": "c",
@@ -572,7 +585,7 @@
  },
  {
   "note": "newer version",
-  "code": "2.c.x",
+  "code": "3.c.x",
   "result": "newer"
  },
  {
@@ -582,7 +595,7 @@
  },
  {
   "note": "newer version, longer than ours",
-  "code": "2.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "code": "3.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
   "result": "newer"
  },
  {
@@ -742,12 +755,12 @@
  },
  {
   "note": "Arabic digits",
-  "code": "1.c.s\u0664\u0660p20.3.5.z",
+  "code": "1.c.s٤٠p20.3.5.z",
   "result": "bad"
  },
  {
   "note": "full-width digits",
-  "code": "1.c.s\uff14\uff10p20.3.5.z",
+  "code": "1.c.s４０p20.3.5.z",
   "result": "bad"
  },
  {
@@ -883,6 +896,52 @@
  {
   "note": "no revision",
   "code": "1.c.s40p20.3.5v.z",
+  "result": "bad"
+ },
+ {
+  "note": "packed, only the version",
+  "code": "2.",
+  "result": "bad"
+ },
+ {
+  "note": "packed, no end mark",
+  "code": "2.MhkCMKDGQoO5LFVAmm",
+  "result": "bad"
+ },
+ {
+  "note": "packed, cut",
+  "code": "2.MhkCMKD",
+  "result": "bad"
+ },
+ {
+  "note": "packed, small letters",
+  "code": "2.mhkcmkdgqoo5lfvammz",
+  "result": "bad"
+ },
+ {
+  "note": "packed, a program",
+  "code": "2.AAAABIz",
+  "result": "newer"
+ },
+ {
+  "note": "packed, another kind of content",
+  "code": "2.oAAAKJz",
+  "result": "newer"
+ },
+ {
+  "note": "packed, something after it",
+  "code": "2.IhDAAcQZez",
+  "result": "newer"
+ },
+ {
+  "note": "packed, an unknown exercise",
+  "code": "2.IhDAAf6gYDz",
+  "result": "unknown",
+  "at": 1
+ },
+ {
+  "note": "packed, more bits than needed",
+  "code": "2.IhDAAcAAA9cz",
   "result": "bad"
  }
 ]

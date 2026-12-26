@@ -1,5 +1,5 @@
 // The person's own workouts: a list of codes, the newest first. Pure, so it is tested in Node; app.js keeps it in the browser.
-import { readCode, tidy, writeCode } from './code.js';
+import { readCode, renew, tidy, writeCode } from './code.js';
 
 const nameOf = code => readCode(code, () => true).workout?.name ?? null;
 
@@ -22,16 +22,16 @@ export function add(codes, workout, nameWithout) {
 
 /** Finds the workouts in pasted text, links or codes, and adds those that aren't there. */
 export function bringBack(codes, text) {
-    const found = text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readCode(code, () => true).result === 'ok');
+    const found = text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readCode(code, () => true).result === 'ok').map(renew);
     const added = [...new Set(found)].filter(code => !codes.includes(code));
     return { codes: [...added, ...codes], found: new Set(found).size, added: added.length };
 }
 
-/** What was kept, without anything that isn't a workout. */
+/** What was kept, without anything that isn't a workout. One that was kept in the first way of writing comes in that of now. */
 export function parse(saved) {
     try {
         const codes = JSON.parse(saved ?? '[]');
-        return Array.isArray(codes) ? codes.filter(c => typeof c === 'string' && readCode(c, () => true).result === 'ok') : [];
+        return Array.isArray(codes) ? [...new Set(codes.filter(c => typeof c === 'string' && readCode(c, () => true).result === 'ok').map(renew))] : [];
     } catch {
         return [];
     }

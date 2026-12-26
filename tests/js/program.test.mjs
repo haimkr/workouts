@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { readCode, writeCode } from '../../page/code.js';
+import { readCode, renew, writeCode } from '../../page/code.js';
 import { bringPrograms, countOf, fromWeek, parsePrograms, place, readProgram, workoutAt, writeProgram } from '../../page/program.js';
 
 const examples = JSON.parse(readFileSync(new URL('../programs.json', import.meta.url), 'utf8'));
@@ -15,14 +15,15 @@ for (const { note, code, result, program, at } of examples) {
         assert.equal(read.at, at);
         if (program) {
             const { workouts, ...rest } = read.program;
-            assert.deepEqual({ ...rest, codes: workouts.map(writeCode) }, program);
+            assert.deepEqual({ ...rest, codes: workouts.map(writeCode) }, { ...program, codes: program.codes.map(renew) });
             assert.equal(writeProgram(read.program), code);
-            assert.equal(readCode(code, all).result, 'newer'); // a page from before programs asks to refresh
+            assert.equal(readCode(code, all).result, 'newer');
         }
     });
 }
 
-const { code, program: { codes } } = examples[1];
+const { code } = examples[1];
+const codes = examples[1].program.codes.map(renew);
 const { program } = readProgram(code, all);
 
 test('a code that was cut or changed in one letter never opens', () => {

@@ -25,7 +25,7 @@ public class ProgramTests
         Assert.Equal(agreed.GetProperty("name").GetString(), p.Name);
         Assert.Equal(agreed.GetProperty("weeks").GetInt32(), p.Weeks);
         Assert.Equal(agreed.GetProperty("week").EnumerateArray().Select(x => x.GetInt32()), p.Week);
-        Assert.Equal(agreed.GetProperty("codes").EnumerateArray().Select(x => x.GetString()), p.Workouts.Select(WorkoutCode.Write));
+        Assert.Equal(agreed.GetProperty("codes").EnumerateArray().Select(x => WorkoutCode.Write(WorkoutCode.Read(x.GetString()).Workout!)), p.Workouts.Select(WorkoutCode.Write));
         Assert.Equal((More(agreed.GetProperty("seconds")), More(agreed.GetProperty("rounds"))), (p.MoreSeconds, p.MoreRounds));
         Assert.Equal(code, ProgramCode.Write(p));
         Assert.Equal(CodeStatus.Newer, WorkoutCode.Read(code).Status);

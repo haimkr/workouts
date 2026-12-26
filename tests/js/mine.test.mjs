@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { readCode, tidyName, writeCode } from '../../page/code.js';
+import { readCode, renew, tidyName, writeCode } from '../../page/code.js';
 import { add, bringBack, parse } from '../../page/mine.js';
 
 const read = code => readCode(code, () => true).workout;
 const nameIn = code => read(code).name;
-const A = '1.c.s40p20.3.5-12.z';
-const B = '1.c.s30p20.1.14.z';
+const OLD = '1.c.s40p20.3.5-12.z';
+const A = renew(OLD);
+const B = renew('1.c.s30p20.1.14.z');
 
 test('writing what was read gives the same code', () => {
     const good = JSON.parse(readFileSync(new URL('../codes.json', import.meta.url), 'utf8')).filter(e => e.result === 'ok');
     assert.ok(good.length > 10);
     for (const { code } of good) {
-        assert.equal(writeCode(read(code)), code);
+        assert.equal(writeCode(read(code)), renew(code));
     }
 });
 
@@ -45,7 +46,7 @@ test('saving never changes an older workout, and the same name gets a number', (
 });
 
 test('workouts come back from pasted text, once each', () => {
-    const text = `שלום\nhttps://example.org/workouts/#${A}\n${B}. https://example.org/#nothing ${A}`;
+    const text = `שלום\nhttps://example.org/workouts/#${A}\n${B}. https://example.org/#nothing ${OLD}`;
     assert.deepEqual(bringBack([B], text), { codes: [A, B], found: 2, added: 1 });
     assert.deepEqual(bringBack([B], 'x'), { codes: [B], found: 0, added: 0 });
 });
@@ -54,5 +55,5 @@ test('broken storage is an empty list and never an error', () => {
     for (const saved of [null, '', '{', '{}', '[1,null,"x"]']) {
         assert.deepEqual(parse(saved), []);
     }
-    assert.deepEqual(parse(JSON.stringify([A, 'x', B])), [A, B]);
+    assert.deepEqual(parse(JSON.stringify([OLD, 'x', B, A])), [A, B]); // one that was kept in the old way isn't there twice
 });

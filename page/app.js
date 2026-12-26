@@ -1,5 +1,5 @@
 import data from './data.js';
-import { changeExercises, readCode, tidy, writeCode } from './code.js';
+import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
@@ -94,7 +94,11 @@ function show() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
-    const code = tidy(location.hash);
+    let code = tidy(location.hash);
+    if (code.startsWith('1.') && renew(code) !== code) {
+        code = renew(code); // an old link: the address becomes the short one, which is also what is sent on
+        history.replaceState(null, '', '#' + code);
+    }
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }

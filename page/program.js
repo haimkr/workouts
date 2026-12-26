@@ -1,15 +1,12 @@
 // A few workouts for a few weeks, as one code in a link (DESIGN.md §5). The C# side is src/Workouts/ProgramCode.cs, and tests/programs.json
 // holds both to the same answers: a change here needs the same change there. Pure, so it is tested in Node.
 import { isName, tidy, writeCode } from './code.js';
-import { packer, unpacker } from './packed.js';
+import { LETTERS, packer, PROGRAM, putWorkout, readWorkout, unpacker } from './packed.js';
 
 export const MAX = { length: 900, weeks: 12, workouts: 6, inWeek: 7, seconds: 30, rounds: 5 };
 
-const KINDS = 'abcdefghijklmnopqrstuvwxyz';
-/** What is inside, in three bits. Another number is from a later version of the page. */
-const PROGRAM = 0;
-
-export const isProgram = code => code.startsWith('2.');
+/** Whether a code is of a program and not of one workout: the first three bits say what is inside. */
+export const isProgram = code => code.startsWith('2.') && LETTERS.indexOf(code[2] ?? '-') >> 3 === PROGRAM;
 
 /**
  * @param {string} code
@@ -22,9 +19,7 @@ export function readProgram(code, isKnown) {
         return { result: 'bad' };
     }
     try {
-        if (packed.take(3) !== PROGRAM) {
-            return { result: 'newer' };
-        }
+        packed.take(3); // that it is a program
         const [weeks, name] = [packed.take(4) + 1, packed.name()];
         const week = Array.from({ length: packed.take(3) + 1 }, () => packed.take(3) + 1);
         const rule = count => packed.take(1) === 0 ? null : { from: packed.take(4) + 2, amount: packed.take(count) + 1 };
@@ -42,48 +37,6 @@ export function readProgram(code, isKnown) {
             return { result: 'bad' };
         }
         throw error;
-    }
-}
-
-function readWorkout(packed) {
-    const [kind, name] = [KINDS[packed.take(5)] ?? '?', packed.name()];
-    const amounts = () => packed.take(1) === 0 ? ['s', packed.work()] : ['r', packed.take(8)];
-    const [unit, amount] = amounts();
-    const [rest, rounds] = [packed.rest(), packed.take(5) + 1];
-    const steps = Array.from({ length: packed.take(5) + 1 }, () => {
-        const step = { exercise: packed.long(), unit, amount, rest, revision: 0 };
-        if (packed.take(1) === 1) {
-            const [hasAmount, hasRest, hasRevision] = [packed.take(1), packed.take(1), packed.take(1)];
-            [step.unit, step.amount] = hasAmount ? amounts() : [unit, amount];
-            step.rest = hasRest ? packed.rest() : rest;
-            step.revision = hasRevision ? packed.take(7) : 0;
-        }
-        return step;
-    });
-    return { kind, name, unit, amount, rest, rounds, steps };
-}
-
-function putWorkout(packed, { kind, name, unit, amount, rest, rounds, steps }) {
-    const putAmount = (u, a) => {
-        packed.put(u === 's' ? 0 : 1, 1);
-        u === 's' ? packed.work(a) : packed.put(a, 8);
-    };
-    packed.put(KINDS.indexOf(kind), 5);
-    packed.name(name);
-    putAmount(unit, amount);
-    packed.rest(rest);
-    packed.put(rounds - 1, 5);
-    packed.put(steps.length - 1, 5);
-    for (const s of steps) {
-        const own = [s.unit !== unit || s.amount !== amount, s.rest !== rest, s.revision > 0];
-        packed.long(s.exercise);
-        packed.put(own.includes(true) ? 1 : 0, 1);
-        if (own.includes(true)) {
-            own.forEach(isOwn => packed.put(isOwn ? 1 : 0, 1));
-            own[0] && putAmount(s.unit, s.amount);
-            own[1] && packed.rest(s.rest);
-            own[2] && packed.put(s.revision, 7);
-        }
     }
 }
 

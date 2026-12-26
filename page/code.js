@@ -1,5 +1,7 @@
 // Reads the code of a workout in a link (DESIGN.md §5). The C# side is src/Workouts/WorkoutCode.cs, and tests/codes.json
 // holds both to the same answers: a change here needs the same change there.
+import { packer, putWorkout, readWorkout, unpacker, WORKOUT } from './packed.js';
+
 const MAX = { length: 700, steps: 30, seconds: 1800, repetitions: 200, rest: 600, rounds: 20, name: 40, revision: 99, total: 7200 };
 const MIN_SECONDS = 5;
 
@@ -21,13 +23,39 @@ export const tidy = text => text.replace(/^[\s#\u200e\u200f\u202a-\u202e\u2066-\
  * @returns {{result: 'ok'|'bad'|'newer'|'unknown', workout?: object, at?: number}} seconds are for both sides together, repetitions for each side
  */
 export function readCode(code, isKnown) {
-    const version = VERSION.exec(code);
-    if (!version) {
+    const version = VERSION.exec(code)?.[1];
+    return version === '1' ? readFirst(code, isKnown) : version === '2' ? readPacked(code, isKnown) : { result: version ? 'newer' : 'bad' };
+}
+
+/** The second way to write a code, and the one that is written now. */
+function readPacked(code, isKnown) {
+    const packed = code.length <= MAX.length && code.endsWith('z') ? unpacker(code.slice(2, -1)) : null;
+    if (packed === null) {
         return { result: 'bad' };
     }
-    if (version[1] !== '1') {
-        return { result: 'newer' };
+    try {
+        if (packed.take(3) !== WORKOUT) {
+            return { result: 'newer' };
+        }
+        const workout = readWorkout(packed);
+        if (packed.take(1) === 1) {
+            return { result: 'newer' }; // something that this page doesn't know comes after it
+        }
+        if (writeCode(workout) !== code) {
+            return { result: 'bad' }; // outside the limits, or not the one way to write it
+        }
+        const unknown = workout.steps.findIndex(s => !isKnown(s.exercise));
+        return unknown >= 0 ? { result: 'unknown', at: unknown + 1 } : { result: 'ok', workout };
+    } catch (error) {
+        if (error instanceof RangeError) {
+            return { result: 'bad' };
+        }
+        throw error;
     }
+}
+
+/** The first way to write a code. It isn't written any more, and links that were sent with it keep working. */
+function readFirst(code, isKnown) {
     const whole = code.length <= MAX.length && WHOLE.exec(code);
     if (!whole) {
         return { result: 'bad' };
@@ -57,11 +85,29 @@ export function readCode(code, isKnown) {
 }
 
 /** The code of a workout, as readCode gives it, or null when it is outside the limits. */
-export function writeCode({ kind, name, unit, amount, rest, rounds, steps }) {
+export function writeCode(workout) {
+    if (writeFirst(workout) === null) {
+        return null;
+    }
+    const packed = packer();
+    packed.put(WORKOUT, 3);
+    putWorkout(packed, workout);
+    packed.put(0, 1); // nothing more
+    return `2.${packed.text()}z`; // a letter at the end, because a message may leave a dash out of the link
+}
+
+/** The same workout in the way that is written now. A code that can't be read stays as it is. */
+export function renew(code) {
+    const { result, workout } = readCode(code, () => true);
+    return result === 'ok' ? writeCode(workout) : code;
+}
+
+/** As the first version wrote it. It still checks the limits of a workout. */
+function writeFirst({ kind, name, unit, amount, rest, rounds, steps }) {
     const parts = steps.map(s => String(s.exercise)
         + (s.unit === unit && s.amount === amount ? '' : s.unit + s.amount) + (s.rest === rest ? '' : 'p' + s.rest) + (s.revision > 0 ? 'v' + s.revision : ''));
     const code = `1.${kind}.${unit}${amount}p${rest}.${rounds}.${name ? `n${encodeName(name)}.` : ''}${parts.join('-')}.z`;
-    return readCode(code, () => true).result === 'ok' ? code : null;
+    return readFirst(code, () => true).result === 'ok' ? code : null;
 }
 
 const encodeName = name => btoa(String.fromCharCode(...new TextEncoder().encode(name))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -79,13 +125,8 @@ export function tidyName(text) {
  * @param {(step: {exercise: number, revision: number}) => {exercise: number, revision: number}} change
  */
 export function changeExercises(code, change) {
-    const fields = code.split('.');
-    fields[fields.length - 2] = fields.at(-2).split('-').map(part => {
-        const [, exercise, unit, amount, rest, revision] = ONE_STEP.exec(part);
-        const now = change({ exercise: Number(exercise), revision: Number(revision ?? 0) });
-        return `${now.exercise}${unit ? unit + amount : ''}${rest ? 'p' + rest : ''}${now.revision > 0 ? 'v' + now.revision : ''}`;
-    }).join('-');
-    return fields.join('.');
+    const { workout } = readCode(code, () => true);
+    return writeCode({ ...workout, steps: workout.steps.map(step => ({ ...step, ...change(step) })) });
 }
 
 const isAmount = (unit, amount) => unit === 's' ? amount >= MIN_SECONDS && amount <= MAX.seconds : amount >= 1 && amount <= MAX.repetitions;

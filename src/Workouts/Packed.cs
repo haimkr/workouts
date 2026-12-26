@@ -3,12 +3,15 @@ using System.Text;
 namespace Workouts;
 
 /// <summary>
-/// Packs a program into few characters: numbers in as many bits as they need, six bits in each character of the link. The page does the same in page/packed.js.
+/// Packs a workout or a program into few characters: numbers in as many bits as they need, six bits in each character of the link. The page does the same in page/packed.js.
 /// A sign at the end holds twelve bits that come from all the others, so a letter that changed on the way is noticed.
 /// </summary>
 internal static class Packed
 {
     internal const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+    /// <summary>What is inside, in the first three bits. Another number is from a later version.</summary>
+    internal const int Program = 0, Workout = 1;
 
     /// <summary>The common times in four bits; another one is written whole after 15. A list never changes: old links are read with it.</summary>
     internal static readonly int[] Work = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 80, 90, 100, 120];
@@ -160,4 +163,62 @@ internal sealed class Unpacker
     }
 
     private int Listed(int[] list, int count) => Take(4) is var at && at < list.Length ? list[at] : Take(count);
+}
+
+/// <summary>A workout, alone or in a program.</summary>
+internal static class PackedWorkout
+{
+    public static void Put(Packer packed, Workout w)
+    {
+        packed.Put(w.Kind - 'a', 5);
+        packed.Name(w.Name);
+        PutAmount(packed, w.Amount);
+        packed.Rest(w.Rest);
+        packed.Put(w.Rounds - 1, 5);
+        packed.Put(w.Steps.Count - 1, 5);
+        foreach (var s in w.Steps)
+        {
+            var (hasAmount, hasRest, hasRevision) = (w.AmountOf(s) != w.Amount, w.RestOf(s) != w.Rest, s.Revision > 0);
+            packed.Long((int)s.Exercise);
+            packed.Flag(hasAmount || hasRest || hasRevision);
+            if (hasAmount || hasRest || hasRevision)
+            {
+                packed.Flag(hasAmount);
+                packed.Flag(hasRest);
+                packed.Flag(hasRevision);
+                if (hasAmount) PutAmount(packed, w.AmountOf(s));
+                if (hasRest) packed.Rest(w.RestOf(s));
+                if (hasRevision) packed.Put(s.Revision, 7);
+            }
+        }
+    }
+
+    public static Workout Read(Unpacker packed)
+    {
+        var (kind, name, amount) = ((char)('a' + packed.Take(5)), packed.Name(), ReadAmount(packed));
+        var (rest, rounds) = (packed.Rest(), packed.Take(5) + 1);
+        var steps = new WorkoutStep[packed.Take(5) + 1];
+        for (var i = 0; i < steps.Length; i++)
+        {
+            var exercise = (ExerciseId)packed.Long();
+            var (hasAmount, hasRest, hasRevision) = packed.Flag() ? (packed.Flag(), packed.Flag(), packed.Flag()) : (false, false, false);
+            steps[i] = new WorkoutStep(exercise, hasAmount ? ReadAmount(packed) : null, hasRest ? packed.Rest() : null, hasRevision ? packed.Take(7) : 0);
+        }
+        return new Workout(kind, amount, rest, rounds, steps, name);
+    }
+
+    private static void PutAmount(Packer packed, Amount amount)
+    {
+        packed.Flag(!amount.IsTime);
+        if (amount.IsTime)
+        {
+            packed.Work(amount.Value);
+        }
+        else
+        {
+            packed.Put(amount.Value, 8);
+        }
+    }
+
+    private static Amount ReadAmount(Unpacker packed) => packed.Flag() ? new Amount(packed.Take(8), false) : Amount.Seconds(packed.Work());
 }

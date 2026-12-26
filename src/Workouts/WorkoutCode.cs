@@ -49,10 +49,50 @@ public static partial class WorkoutCode
         {
             return bad;
         }
-        if (version.Groups[1].Value != "1")
+        return version.Groups[1].Value switch
         {
-            return new ReadCode(CodeStatus.Newer);
+            "1" => ReadFirst(code),
+            "2" => ReadPacked(code),
+            _ => new ReadCode(CodeStatus.Newer),
+        };
+    }
+
+    /// <summary>The second way to write a code, and the one that is written now.</summary>
+    private static ReadCode ReadPacked(string code)
+    {
+        var bad = new ReadCode(CodeStatus.Bad);
+        if (code.Length is < 4 or > MaxLength || code[^1] != 'z' || Unpacker.Of(code[2..^1]) is not { } packed)
+        {
+            return bad;
         }
+        try
+        {
+            if (packed.Take(3) != Packed.Workout)
+            {
+                return new ReadCode(CodeStatus.Newer);
+            }
+            var workout = PackedWorkout.Read(packed);
+            if (packed.Flag())
+            {
+                return new ReadCode(CodeStatus.Newer); // something that this version doesn't know comes after it
+            }
+            if (Problem(workout) is not null || Pack(workout) != code)
+            {
+                return bad; // outside the limits, or not the one way to write it
+            }
+            var unknown = workout.Steps.ToList().FindIndex(s => Exercises.Find(s.Exercise) is null);
+            return unknown >= 0 ? new ReadCode(CodeStatus.UnknownExercise, UnknownAt: unknown + 1) : new ReadCode(CodeStatus.Ok, workout);
+        }
+        catch (FormatException)
+        {
+            return bad;
+        }
+    }
+
+    /// <summary>The first way to write a code. It isn't written any more, and links that were sent with it keep working.</summary>
+    private static ReadCode ReadFirst(string code)
+    {
+        var bad = new ReadCode(CodeStatus.Bad);
         if (code.Length > MaxLength || Whole().Match(code) is not { Success: true } whole)
         {
             return bad;
@@ -94,21 +134,17 @@ public static partial class WorkoutCode
         {
             throw new ArgumentException($"Exercise {unknown.Exercise} isn't in the library.", nameof(workout));
         }
-        return Written(workout);
+        return Pack(workout);
     }
 
     /// <summary>The code of a workout that was already checked.</summary>
-    internal static string Written(Workout workout)
+    internal static string Pack(Workout workout)
     {
-        var s = new StringBuilder();
-        s.Append(CultureInfo.InvariantCulture, $"1.{workout.Kind}.{Of(workout.Amount)}p{workout.Rest}.{workout.Rounds}.");
-        if (workout.Name is { } name)
-        {
-            s.Append('n').Append(Base64Url.EncodeToString(Encoding.UTF8.GetBytes(name))).Append('.');
-        }
-        s.AppendJoin('-', workout.Steps.Select(step => string.Create(CultureInfo.InvariantCulture,
-            $"{(int)step.Exercise}{(step.Amount is { } a && a != workout.Amount ? Of(a) : "")}{(step.Rest is { } r && r != workout.Rest ? $"p{r}" : "")}{(step.Revision > 0 ? $"v{step.Revision}" : "")}")));
-        return s.Append(".z").ToString();
+        var packed = new Packer();
+        packed.Put(Packed.Workout, 3);
+        PackedWorkout.Put(packed, workout);
+        packed.Flag(false); // nothing more
+        return $"2.{packed.Text()}z"; // a letter at the end, because a message may leave a dash out of the link
     }
 
     /// <summary>What a name may hold: plain Latin, Hebrew letters and a few marks. No hidden or direction characters.</summary>
@@ -145,8 +181,6 @@ public static partial class WorkoutCode
             return null;
         }
     }
-
-    private static string Of(Amount amount) => string.Create(CultureInfo.InvariantCulture, $"{(amount.IsTime ? 's' : 'r')}{amount.Value}");
 
     private static Amount ReadAmount(Group unit, Group value) => new(Int(value), unit.Value == "s");
 

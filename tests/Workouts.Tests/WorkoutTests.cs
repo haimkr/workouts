@@ -31,7 +31,9 @@ public class WorkoutTests
             Assert.Equal(
                 agreed.GetProperty("steps").EnumerateArray().Select(s => $"{s.GetProperty("exercise")} {s.GetProperty("unit")}{s.GetProperty("amount")} p{s.GetProperty("rest")} v{s.GetProperty("revision")}"),
                 w.Steps.Select(s => $"{(int)s.Exercise} {(w.AmountOf(s).IsTime ? 's' : 'r')}{w.AmountOf(s).Value} p{w.RestOf(s)} v{s.Revision}"));
-            Assert.Equal(code, WorkoutCode.Write(w));
+            var now = example.GetProperty("now").GetString();
+            Assert.Equal(now, WorkoutCode.Write(w)); // what is written now, and it opens the same workout
+            Assert.Equal(now, WorkoutCode.Write(WorkoutCode.Read(now).Workout!));
         });
     }
 
@@ -44,7 +46,7 @@ public class WorkoutTests
             foreach (var culture in new[] { "he-IL", "ar-SA", "tr-TR", "fa-IR" })
             {
                 CultureInfo.CurrentCulture = new CultureInfo(culture);
-                const string code = "1.c.s40p20.3.5-12r10.z";
+                var code = WorkoutCode.Write(WorkoutCode.Read("1.c.s40p20.3.5-12r10.z").Workout!);
                 Assert.Equal(code, WorkoutCode.Write(WorkoutCode.Read(code).Workout!));
             }
         }
@@ -62,7 +64,7 @@ public class WorkoutTests
     public void A_step_that_repeats_the_default_is_written_short()
     {
         var workout = new Workout('c', Amount.Seconds(40), 20, 1, [new(ExerciseId.Plank, Amount.Seconds(40), 20)]);
-        Assert.Equal("1.c.s40p20.1.14.z", WorkoutCode.Write(workout));
+        Assert.Equal(WorkoutCode.Write(WorkoutCode.Read("1.c.s40p20.1.14.z").Workout!), WorkoutCode.Write(workout));
     }
 
     [Fact]

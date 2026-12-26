@@ -72,6 +72,12 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 
 ## 5. The code in the link
 
+**Version 2 is what is written now,** for one workout and for a program: `2.`, the packed bits, and a `z`. It says the same as version 1 in about two thirds of the characters (next part: how it is packed). The library writes it too.
+
+    https://<page>/#2.<packed>z
+
+**Version 1 is only read.** Links that were sent with it work for ever, and the shared examples check it. When one is opened the address becomes the short one, and so do the workouts that were kept with it. It is also the easiest way to see what is in a code:
+
     https://<page>/#1.c.s40p20.3.5-12r10-7s60p30-21.z
                     | | |      | |                  the end mark
                     | | |      | the exercises in order, some with their own amount or rest
@@ -98,10 +104,10 @@ A few workouts for a few weeks, that can be shared and kept like one workout, al
     https://<page>/#2.<packed>z
 
 - **What is in it:** a name, 1 to 12 weeks, up to 6 different workouts, their order in a week of up to 7, and how it gets harder: from one week on, so many more seconds in each exercise (on each side of one that has two), so many more rounds, or both. The same week comes again every week. A workout that would grow over the limits of a workout stays as it was.
-- **It is packed:** each number takes as many bits as it needs, a common letter of a name takes five, and six bits make one character of the link. With our own ready workouts and Hebrew names, the whole link of a program of three workouts is about 150 characters and of six about 230 (290 with the longest). Written like the code of a workout it would be 317 and 521. One workout today is 87 to 156.
+- **It is packed:** each number takes as many bits as it needs, a common letter of a name takes five, and six bits make one character of the link. With our own ready workouts and Hebrew names, the whole link of a program of three workouts is about 150 characters and of six about 230 (290 with the longest). Written like the code of a workout it would be 317 and 521. One workout is packed in the same way.
 - **Safe on the way:** two characters at the end come from all the others, and there is one way to write each program. A link that was cut, or in which one letter changed, doesn't open. The last character is always a `z`, because a message may leave a dash at the end out of the link.
-- **Room for later:** the code says what is inside (now only a program) and whether something more comes after it. A page that doesn't know what it finds asks to refresh, and so does a page from before programs.
-- **The links of one workout stay as they are.** Packed they would be about 72 characters and not 109, but a link that is short already isn't worth one that an older page can't open. The old links have to work anyway.
+- **Room for later:** the code says what is inside (now only a program) and whether something more comes after it. A page that doesn't know what it finds asks to refresh.
+- **What a page from before does:** it says that the link is from a newer version and asks to refresh. With a connection it finds the new version by itself, so this is rare. That is what the number at the start is for.
 - **No days of the week and no dates:** "the next workout" and not "Sunday". Who missed a day goes on from the same place.
 - **The place in a program is only on the phone,** and not in the link: whoever gets it begins at the start. A workout of the program that was finished moves it on, and one can also move on or back by hand, so a workout that was skipped isn't written as done.
 - **Changing a program makes a new one,** as with a workout. Whoever has the old link keeps the old program. So a coach who changes something sends a new link.
