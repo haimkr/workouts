@@ -19,6 +19,7 @@ public sealed record Workout(char Kind, Amount Amount, int Rest, int Rounds, IRe
     public const char Core = 'c';
     public const char Strength = 's';
     public const char Mobility = 'm';
+    public const char WarmUp = 'w';
 
     public Amount AmountOf(WorkoutStep step) => step.Amount ?? Amount;
 

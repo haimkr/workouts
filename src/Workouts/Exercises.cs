@@ -29,7 +29,7 @@ public static class Exercises
         {
             Sets = 3, Amount = 12, Needs = [Equipment.Step], Easier = ExerciseId.HeelRaiseBoth,
             Name = new("Heel raise with a bent knee", "עליית עקב בברך כפופה"),
-            Why = new("Works the calf, and more of its deep muscle (soleus) than with a straight knee.", "מחזק את השוק, ויותר את השריר העמוק שלו (הסוליה) מאשר בברך ישרה."),
+            Why = new("Works the calf. With a bent knee its upper muscle helps a little less, and more is left to the deep one (soleus).", "מחזק את השוק. בברך כפופה השריר העליון שלו עוזר קצת פחות, ויותר נשאר לשריר העמוק (הסוליה)."),
             Who = new("Those who already do the heel raise with a straight knee and want to add to it. Needs a step and a wall.", "למי שכבר עושים עליית עקב בברך ישרה ורוצים להוסיף עליה. צריך מדרגה וקיר."),
             How =
             [
@@ -1444,7 +1444,7 @@ public static class Exercises
                 new("Lean on it, and bend the knees slowly so the ball rolls.", "להישען עליו, ולכופף לאט ברכיים כדי שהכדור יתגלגל."),
                 new("On a tight place, stop for a few breaths.", "במקום תפוס, לעצור לכמה נשימות."),
             ],
-            Watch = new("On the soft part, not on a bone. A tingling down the leg means move the ball.", "על החלק הרך, לא על עצם. אם יש זרמים ברגל, מזיזים את הכדור."),
+            Watch = new("On the soft part, not on a bone. If the leg tingles or goes numb, move the ball, and stop if it doesn't pass.", "על החלק הרך, לא על עצם. אם הרגל נרדמת או שיש בה זרמים, מזיזים את הכדור, ואם זה לא עובר, מפסיקים."),
             MakeEasier = new("Lean less.", "להישען פחות."),
             MakeHarder = new("Lean more.", "להישען יותר."),
         },

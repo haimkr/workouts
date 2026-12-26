@@ -88,6 +88,8 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .segments:has(label:nth-of-type(5)) label { flex-basis: 30%; }
   .segments:has(label:nth-of-type(7):last-of-type) label:first-of-type { flex-basis: 100%; }
 }
+.search { display: block; margin: .75rem 0 .25rem; }
+.search input { border: 1px solid var(--edge); background: var(--card); color: inherit; width: 100%; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; font-size: 1.05rem; }
 .pills { display: flex; gap: .5rem; margin: .5rem 0 0; }
 .pills select { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
 .pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }

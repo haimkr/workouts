@@ -19,6 +19,10 @@ public enum WorkoutGoal
     Release,
     /// <summary>With what is found outside: a pull-up bar, parallel bars and a bench. All of it needs some of them.</summary>
     Park,
+    /// <summary>Legs, pushing, pulling and the belly in one workout, without equipment.</summary>
+    Whole,
+    /// <summary>A few easy minutes before another workout. All of it is of one level.</summary>
+    WarmUp,
 }
 
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
@@ -225,6 +229,24 @@ public static class ReadyWorkouts
             ExerciseId.PullUp, ExerciseId.Dip, new(ExerciseId.LowBarRow, 40), new(ExerciseId.PushUp, 40), ExerciseId.HangingKneeRaise),
         Of(WorkoutGoal.Park, WorkoutLevel.Hard, new("The whole outdoor gym", "גינת כושר מלאה"), new("Everything: a bar, parallel bars, a bench and legs.", "הכול: מתח, מקבילים, ספסל ורגליים."), 20, 45, 2,
             ExerciseId.ChinUp, new(ExerciseId.BenchStepUp, 60), ExerciseId.Dip, new(ExerciseId.SplitSquat, 60), ExerciseId.NegativePullUp, ExerciseId.SupportKneeRaise),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Easy, new("From head to toe", "מכף רגל ועד ראש"), new("Starts standing and ends on the floor, and then once more.", "מתחילים בעמידה, מסיימים על הרצפה, ועוד פעם."), 30, 15, 2,
+            ExerciseId.Squat, ExerciseId.WallPushUp, ExerciseId.HeelRaiseBoth, ExerciseId.PronePull, ExerciseId.Bridge, ExerciseId.KneePlank),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Easy, new("All of it standing", "הכול בעמידה"), new("No mat and no lying down.", "בלי מזרן ובלי לשכב."), 30, 15, 2,
+            ExerciseId.MarchInPlace, ExerciseId.Squat, ExerciseId.WallPushUp, ExerciseId.HipHingeTwo, new(ExerciseId.SingleLegStand, 40), ExerciseId.HeelRaiseBoth),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Medium, new("Push, pull and legs", "דחיפה, משיכה ורגליים"), new("The arms rest while the legs work.", "הידיים נחות כשהרגליים עובדות."), 40, 20, 2,
+            ExerciseId.PushUp, ExerciseId.ReverseLunge, ExerciseId.PronePull, new(ExerciseId.SingleLegBridge, 60), ExerciseId.Plank),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Medium, new("A little faster", "קצת יותר מהר"), new("Shorter rests, and a side plank to finish.", "מנוחות קצרות יותר, ופלאנק צד לסיום."), 40, 15, 2,
+            ExerciseId.HighKnees, ExerciseId.Squat, ExerciseId.ShoulderTap, ExerciseId.MountainClimber, ExerciseId.BackExtension, new(ExerciseId.SidePlank, 60)),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Hard, new("Strong all over", "חזק מכל הכיוונים"), new("Each leg works by itself, and hard push-ups.", "כל רגל עובדת לבד, ושכיבות סמיכה קשות."), 40, 20, 2,
+            new(ExerciseId.SplitSquat, 60), ExerciseId.PikePushUp, new(ExerciseId.HipHinge, 60), ExerciseId.PushUp, ExerciseId.LegLower, new(ExerciseId.SidePlankDip, 60)),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Hard, new("Three round challenge", "אתגר שלושה סיבובים"), new("Three rounds with little rest.", "שלושה סיבובים עם מעט מנוחה."), 40, 15, 3,
+            ExerciseId.Hops, ExerciseId.PushUp, ExerciseId.ReverseLunge, ExerciseId.MountainClimber, new(ExerciseId.HollowHold, 20)),
+        Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Short warm-up", "חימום קצר"), new("A little of the whole body, before any workout.", "קצת מכל הגוף, לפני כל אימון."), 30, 10, 1,
+            ExerciseId.MarchInPlace, ExerciseId.HeelRaiseBoth, ExerciseId.Squat, new(ExerciseId.LegSwing, 40), ExerciseId.WallPushUp, ExerciseId.HipHingeTwo, ExerciseId.JogInPlace),
+        Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Warm-up for the arms", "חימום לידיים ולכתפיים"), new("Before push-ups, bars or dumbbells.", "לפני שכיבות סמיכה, מתח או משקולות."), 30, 10, 1,
+            ExerciseId.JogInPlace, ExerciseId.WallSlide, ExerciseId.WallPushUp, new(ExerciseId.BackRotation, 60), ExerciseId.PronePull, ExerciseId.KneePushUp),
+        Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Warm-up on the floor", "חימום על הרצפה"), new("Before a belly workout, on a mat.", "לפני אימון בטן, על מזרן."), 30, 10, 1,
+            ExerciseId.CatCow, ExerciseId.BirdDog, ExerciseId.Bridge, ExerciseId.HeelTap, ExerciseId.KneeTuck, new(ExerciseId.KneeSidePlank, 40)),
     ];
 
     /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without that level gives what it has, and one that always needs equipment gives a workout with it.</summary>
@@ -244,6 +266,6 @@ public static class ReadyWorkouts
     }
 
     private static ReadyWorkout Of(WorkoutGoal goal, WorkoutLevel level, Text name, Text about, int work, int rest, int rounds, params Step[] steps) =>
-        new(goal, level, name, about, new Workout(goal switch { WorkoutGoal.Belly => Workout.Core, WorkoutGoal.Release => Workout.Mobility, _ => Workout.Strength }, Amount.Seconds(work), rest, rounds,
+        new(goal, level, name, about, new Workout(goal switch { WorkoutGoal.Belly => Workout.Core, WorkoutGoal.Release => Workout.Mobility, WorkoutGoal.WarmUp => Workout.WarmUp, _ => Workout.Strength }, Amount.Seconds(work), rest, rounds,
             [.. steps.Select(s => new WorkoutStep(s.Exercise, s.Work is { } own ? Amount.Seconds(own) : null, s.Rest, Exercises.Get(s.Exercise).Revision))]));
 }

@@ -542,7 +542,16 @@
     "done-exercise-120": "סיימנו את התרגיל. נחים שתי דקות.",
     "keep-1": "ממשיכים לנשום, ולא עוצרים את האוויר.",
     "keep-2": "קשה מדי? נחים רגע, וחוזרים.",
-    "keep-3": "יפה מאוד, עוד קצת."
+    "keep-3": "יפה מאוד, עוד קצת.",
+    "open-from-head-to-toe": "מתחילים אימון כל הגוף: מכף רגל ועד ראש",
+    "open-all-of-it-standing": "מתחילים אימון כל הגוף: הכול בעמידה",
+    "open-push-pull-and-legs": "מתחילים אימון כל הגוף: דחיפה, משיכה ורגליים",
+    "open-a-little-faster": "מתחילים אימון כל הגוף: קצת יותר מהר",
+    "open-strong-all-over": "מתחילים אימון כל הגוף: חזק מכל הכיוונים",
+    "open-three-round-challenge": "מתחילים אימון כל הגוף: אתגר שלושה סיבובים",
+    "open-short-warm-up": "מתחילים אימון חימום: חימום קצר",
+    "open-warm-up-for-the-arms": "מתחילים אימון חימום: חימום לידיים ולכתפיים",
+    "open-warm-up-on-the-floor": "מתחילים אימון חימום: חימום על הרצפה"
   },
   "en": {
     "side": "Change sides.",
@@ -1087,6 +1096,15 @@
     "done-exercise-120": "That's this exercise done. Rest for two minutes.",
     "keep-1": "Keep breathing, and don't hold your breath.",
     "keep-2": "Too hard? Rest for a moment, and come back.",
-    "keep-3": "Very good, a little more."
+    "keep-3": "Very good, a little more.",
+    "open-from-head-to-toe": "Starting a workout. Whole body: From head to toe.",
+    "open-all-of-it-standing": "Starting a workout. Whole body: All of it standing.",
+    "open-push-pull-and-legs": "Starting a workout. Whole body: Push, pull and legs.",
+    "open-a-little-faster": "Starting a workout. Whole body: A little faster.",
+    "open-strong-all-over": "Starting a workout. Whole body: Strong all over.",
+    "open-three-round-challenge": "Starting a workout. Whole body: Three round challenge.",
+    "open-short-warm-up": "Starting a workout. Warm-up: Short warm-up.",
+    "open-warm-up-for-the-arms": "Starting a workout. Warm-up: Warm-up for the arms.",
+    "open-warm-up-on-the-floor": "Starting a workout. Warm-up: Warm-up on the floor."
   }
 }

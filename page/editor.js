@@ -1,7 +1,8 @@
 // Puts a workout together. It never changes a saved one: what comes out is a new code.
 import data from './data.js';
 import { tidyName, writeCode } from './code.js';
-import { announce, el, equipment, exerciseCard, language, load, nameOf, save, say, t } from './ui.js';
+import { fits } from './search.js';
+import { announce, el, equipment, exerciseCard, language, load, nameOf, save, say, searchBox, t } from './ui.js';
 
 const SECONDS = [10, 15, 20, 30, 40, 45, 60, 75, 90, 120, 180, 300];
 const RESTS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -108,9 +109,17 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
     const picker = el('div');
     const groups = Object.keys(data.groups);
     let shownGroup = null;
-    const pick = group => picker.replaceChildren(...Object.keys(data.exercises).map(Number)
-        .filter(number => data.exercises[number].group === (shownGroup = group) && !data.exercises[number].notRecommended && data.exercises[number].needs.every(n => have.has(n)))
-        .sort(orders[order])
+    let shownLevel = '';
+    let written = '';
+    /** Who writes a name knows what to look for, so then all the exercises are searched, also with equipment that wasn't marked. */
+    const isShown = (number, e) => !e.notRecommended && (written.trim() ? fits(number, e.name, written)
+        : e.group === shownGroup && (!shownLevel || String(e.level) === shownLevel) && e.needs.every(n => have.has(n)));
+    const pick = group => {
+        shownGroup = group;
+        const some = Object.keys(data.exercises).map(Number).filter(number => isShown(number, data.exercises[number])).sort(orders[order]);
+        choices.hidden = written.trim() !== '';
+        found.textContent = some.length === 0 ? t('exercisesNone') : some.length === 1 ? t('exercisesOne') : t('exercisesMany', some.length);
+        picker.replaceChildren(...some
         .map(number => el('div', { class: 'pick' },
             exerciseCard(number, nameOf(number)),
             el('button', {
@@ -120,7 +129,18 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
                     announce(t('added', nameOf(number)));
                 },
             }, t('add')))));
+    };
+    const found = el('p', { class: 'facts', role: 'status' });
+    const levels = [['', t('all')], ...[1, 2, 3].map(l => [String(l), t('level' + l)])];
     const firstGroup = groups.includes('Core') ? 'Core' : groups[0];
+
+    const choices = el('div', {},
+        gear,
+        el('p', { class: 'small muted' }, t('gearHelp')),
+        el('div', { class: 'choices' },
+            field(t('group'), select({ id: 'group' }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick)),
+            field(t('level'), select({ id: 'level' }, levels, '', value => { shownLevel = value; pick(shownGroup); })),
+            field(t('sort'), select({ id: 'sort' }, Object.keys(orders).map(o => [o, t('sort-' + o)]), order, value => { save('sort', order = value); pick(shownGroup); }))));
 
     const page = el('main', {},
         note,
@@ -139,12 +159,8 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
             el('div', { class: 'buttons' }, buttons.start, buttons.save, sharing, el('a', { href: '#mine', class: 'button' }, t('back')))),
         el('section', {},
             el('h2', {}, t('choose')),
-            gear,
-            el('p', { class: 'small muted' }, t('gearHelp')),
-            el('div', { class: 'choices' },
-                field(t('group'), select({ id: 'group' }, groups.map(g => [g, say(data.groups[g])]), firstGroup, pick)),
-                field(t('sort'), select({ id: 'sort' }, Object.keys(orders).map(o => [o, t('sort-' + o)]), order, value => { save('sort', order = value); pick(shownGroup); }))),
-            picker));
+            searchBox('', text => { written = text; pick(shownGroup); }),
+            choices, found, picker));
     pick(firstGroup);
     changed();
     return page;

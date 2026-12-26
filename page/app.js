@@ -5,7 +5,9 @@ import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
+import { add as addDone, parse as parseDone, week } from './log.js';
 import { inARow, isSet, SECONDS, TIMES, together } from './order.js';
+import { fits as isNamed } from './search.js';
 import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
@@ -13,7 +15,7 @@ import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, searchBox, setLanguage, still, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -164,7 +166,7 @@ function helpPage() {
         note(),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
-        about(t('helpOwn'), ...says('helpOwnMake', 'helpOwnKept', 'helpOwnShare')),
+        about(t('helpOwn'), ...says('helpOwnMake', 'helpOwnKept', 'helpOwnShare', 'doneWhere')),
         about(t('helpTv'), ...says('tvAny')),
         about(t('helpInstall'), ...says('installHelp', 'installMenu', 'installIphone')),
         about(t('helpSafety'), ...says('safety', 'responsibility')),
@@ -432,29 +434,30 @@ const pill = (chosen, name, title, options, refresh) => el('select', {
 const twoLists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['exercises', 'exercises']].map(([page, text]) =>
     el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
 
-const shownExercises = { group: '', level: '' };
+const shownExercises = { group: '', level: '', text: '' };
 
 function exercisesPage() {
     const numbers = Object.keys(data.exercises).map(Number).filter(n => !data.exercises[n].notRecommended)
         .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
-    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '' }); gearShown.clear(); show(); } }, t('clear'));
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '' }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
-        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([, e]) => (!shownExercises.group || e.group === shownExercises.group)
-            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs));
+        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || e.group === shownExercises.group)
+            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text));
         found.replaceChildren(...Object.entries(data.groups).flatMap(([group, name]) => {
             const some = chosen.filter(([, e]) => e.group === group).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n)), alone(n, t('doOne'))));
             return some.length === 0 ? [] : [...(shownExercises.group ? [] : [el('h2', {}, say(name))]), ...some];
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
-        clear.hidden = !shownExercises.group && !shownExercises.level && gearShown.size === 0;
+        clear.hidden = !shownExercises.group && !shownExercises.level && !shownExercises.text.trim() && gearShown.size === 0;
     };
     const gear = gearFilter([...new Set(numbers.flatMap(n => data.exercises[n].needs))], refresh);
     refresh();
     return el('main', {},
         twoLists('exercises'),
         el('section', { class: 'intro' }, el('h1', {}, t('exercises')), el('p', {}, t('exercisesHelp'))),
+        searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
         el('div', { class: 'pills' },
             pill(shownExercises, 'group', t('group'), Object.entries(data.groups).map(([g, name]) => [g, say(name)]), refresh),
             pill(shownExercises, 'level', t('level'), levels(), refresh),
@@ -640,6 +643,34 @@ function change(how) {
     return save('mine', JSON.stringify(result.codes)) ? result : null;
 }
 
+/** Writes that a workout was done, on this device only. A workout that can't be a link isn't written. */
+function record(workout, minutes) {
+    const code = writeCode({ ...workout, name: workout.name ?? t('defaultName') });
+    return code !== null && save('done', JSON.stringify(addDone(parseDone(load('done')), code, minutes, new Date())));
+}
+
+/** What the person did, under their workouts. */
+function doneCard(refresh) {
+    const all = parseDone(load('done'));
+    const last = week(all, new Date());
+    const without = some => refresh(save('done', JSON.stringify(some)) ? null : t('notSaved'));
+    const row = (e, i) => {
+        const name = readCode(e.code, isKnown).workout?.name ?? t('defaultName');
+        const day = new Date(`${e.day}T12:00`).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'numeric' });
+        return el('li', {},
+            el('a', { href: '#' + e.code }, el('strong', {}, el('bdi', {}, name)), el('span', { class: 'small muted amount' }, `${day} · ${t('doneMinutes', e.minutes)}`)),
+            el('button', { type: 'button', 'aria-label': `${t('delete')}: ${name}, ${day}`, onclick: () => without(parseDone(load('done')).filter((_, at) => at !== i)) }, t('delete')));
+    };
+    const SHOWN = 7;
+    return el('section', {},
+        el('h2', {}, t('done')),
+        all.length === 0 ? el('p', {}, t('doneNone')) : el('p', {}, last.count === 0 ? t('doneWeekNone') : last.count === 1 ? t('doneWeekOne', last.minutes) : t('doneWeek', last.count, last.minutes)),
+        all.length === 0 ? null : el('ul', { class: 'card mine' }, ...all.slice(0, SHOWN).map(row)),
+        all.length <= SHOWN ? null : el('details', { class: 'card' }, el('summary', {}, t('doneEarlier', all.length - SHOWN)), el('ul', { class: 'mine' }, ...all.slice(SHOWN).map((e, i) => row(e, i + SHOWN)))),
+        el('p', { class: 'small muted' }, t('doneWhere')),
+        all.length === 0 ? null : el('button', { type: 'button', class: 'plain', onclick: () => confirm(t('doneClearAsk')) && without([]) }, t('doneClear')));
+}
+
 function keep(workout) {
     const result = change(codes => add(codes, workout, t('defaultName')));
     message = result ? t('saved', readCode(result.code, isKnown).workout?.name) : t('notSaved');
@@ -677,6 +708,7 @@ function mine() {
                     },
                 }, t('delete')));
         })),
+        doneCard(refresh),
         el('details', { class: 'card' },
             el('summary', {}, t('backup')),
             el('p', { class: 'small' }, t('mineWhere')),
@@ -732,7 +764,7 @@ function start(workout) {
     message = null;
     document.body.classList.remove('has-menu');
     const parts = timeline(workout, changesHalfway);
-    running = { parts, state: begin(performance.now()), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
+    running = { workout, parts, state: begin(performance.now()), timer: setInterval(() => send('tick'), 100), show: player(parts, workout) };
     running.show();
     scrollTo(0, 0);
 }
@@ -964,7 +996,7 @@ function startTrack(workout, { sound, parts, songAt, nextSong }) {
             }
         },
     };
-    running = { parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout, track) };
+    running = { workout, parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout, track) };
     audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
     running.show();
     scrollTo(0, 0);
@@ -1003,13 +1035,14 @@ function sendToTrack(event) {
 }
 
 function end(text) {
+    const isRecorded = text === 'finished' && record(running.workout, minutes(running.parts));
     const done = { steps: running.parts.filter(p => p.part === 'work').length, minutes: minutes(running.parts) };
     clearInterval(running.timer);
     running.track?.leave(running.state.status === 'over');
     running.large?.close();
     running = null;
     keepScreenOn(false);
-    message = !text ? null : text === 'finished' ? t('finished', done.steps, done.minutes) : t(text);
+    message = !text ? null : text === 'finished' ? `${t('finished', done.steps, done.minutes)}${isRecorded ? ' ' + t('recorded') : ''}` : t(text);
     announce('');
     show();
     scrollTo(0, 0);
