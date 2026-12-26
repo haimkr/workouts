@@ -62,6 +62,9 @@ public static class Drawing
         /// <summary>Seen from the front, both arms are before the body.</summary>
         public bool HasArmsInFront { get; init; }
 
+        /// <summary>Seen half from the side: the farther side is behind the body, though its hip and shoulder are seen.</summary>
+        public bool IsTurned { get; init; }
+
         public P[] Back() => Spine ?? (Arch is not { } arch ? [Shoulder, Hip]
             : [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(Shoulder, Hip, k) + new P(0, -4 * arch * k * (1 - k)))]);
     }
@@ -200,6 +203,61 @@ public static class Drawing
         {
             HandN = hand, HandF = hand + new P(-3, 1), ElbowN = Joint(body.Shoulder, hand, Arm, Fore, -1), ElbowF = Joint(body.Shoulder, hand + new P(-3, 1), Arm, Fore, -1),
             Rope = [.. Enumerable.Range(0, 7).Select(i => i / 6.0).Select(k => Lerp(hand, end, k) + (late * Math.Sin(Math.PI * k)))],
+        };
+    }
+
+    /// <summary>A place in space: how far forward, how high above the floor, and how far to the right of the person.</summary>
+    private readonly record struct Space(double Ahead, double High, double Right)
+    {
+        public static Space operator +(Space a, Space b) => new(a.Ahead + b.Ahead, a.High + b.High, a.Right + b.Right);
+        public static Space operator -(Space a, Space b) => new(a.Ahead - b.Ahead, a.High - b.High, a.Right - b.Right);
+        public static Space operator *(Space a, double k) => new(a.Ahead * k, a.High * k, a.Right * k);
+        public double Length => Math.Sqrt((Ahead * Ahead) + (High * High) + (Right * Right));
+    }
+
+    /// <summary>How it is seen by one who stands before the person, to the right of them, and looks a little down.</summary>
+    private static P Seen(Space p)
+    {
+        const double Turn = 34, Down = 12;
+        var x = (p.Ahead * Math.Cos(Rad(Turn))) - (p.Right * Math.Sin(Rad(Turn)));
+        var near = (p.Ahead * Math.Sin(Rad(Turn))) + (p.Right * Math.Cos(Rad(Turn)));
+        return new P(100 + x, Floor - 6 - (p.High * Math.Cos(Rad(Down))) + (near * Math.Sin(Rad(Down))));
+    }
+
+    /// <summary>The joint between two bones in space, bent to this direction.</summary>
+    private static Space Joint(Space a, Space b, double first, double second, Space toward)
+    {
+        var d = b - a;
+        var length = Math.Clamp(d.Length, 1, first + second);
+        var u = d * (1 / Math.Max(d.Length, 0.001));
+        var along = ((first * first) - (second * second) + (length * length)) / (2 * length);
+        var across = toward - (u * ((toward.Ahead * u.Ahead) + (toward.High * u.High) + (toward.Right * u.Right)));
+        return a + (u * along) + (across * (Math.Sqrt(Math.Max(0, (first * first) - (along * along))) / Math.Max(across.Length, 0.001)));
+    }
+
+    /// <summary>The squat, worked out in space: the knees go forward and out, over the feet, and the hips go back and down between them.</summary>
+    private static Body SquatInSpace(double t, bool hasWeight = false)
+    {
+        var lean = Lerp(3, 36, t);
+        var middle = new Space(Lerp(0, -21, t), Lerp(70, 35, t), 0);
+        var chest = middle + new Space(Torso * Math.Sin(Rad(lean)), Torso * Math.Cos(Rad(lean)), 0);
+        (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
+        {
+            var hip = middle + new Space(0, 0, 8 * side);
+            var ankle = new Space(0, 7, 12 * side);
+            var ahead = new Space(Math.Cos(Rad(18)), 0, Math.Sin(Rad(18)) * side); // where the toes point, and the knees too
+            var shoulder = chest + new Space(0, 0, 14 * side);
+            var raised = Rad(Lerp(4, 88, t)); // the arms go up in an arc, almost straight
+            var hand = hasWeight ? chest + new Space(17, -9, 2 * side) : shoulder + new Space(39.5 * Math.Sin(raised), -39.5 * Math.Cos(raised), 0);
+            var elbow = Joint(shoulder, hand, Arm, Fore, hasWeight ? new Space(0, -1, 0.5 * side) : new Space(-0.5, -0.5, 0.5 * side));
+            return (Seen(hip), Seen(Joint(hip, ankle, Thigh, Shin, ahead)), new Foot(Seen(ankle + (ahead * -4) + new Space(0, -5, 0)), Seen(ankle), Seen(ankle + (ahead * 14) + new Space(0, -5, 0))), Seen(shoulder), Seen(elbow), Seen(hand));
+        }
+        var (near, far) = (Half(1), Half(-1));
+        var weight = chest + new Space(19, -9, 0);
+        return new Body(Seen(chest + new Space(17 * Math.Sin(Rad(lean * 0.6)), 20, 0)), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
+        {
+            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true,
+            Weight = hasWeight ? [Seen(weight + new Space(0, 8, 0)), Seen(weight + new Space(0, -8, 0))] : null,
         };
     }
 
@@ -1147,9 +1205,9 @@ public static class Drawing
     private static Phase[] Turns(int turns) =>
         [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.24, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
 
-    private static Phase[] SideBySide(double out_, MoveWord word, double hold, double back, MoveWord backWord) =>
+    private static Phase[] SideBySide(double ahead, MoveWord word, double hold, double back, MoveWord backWord) =>
     [
-        new(out_, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(out_, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
+        new(ahead, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(ahead, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
     ];
 
     /// <summary>From one side to the other without a stop in the middle.</summary>
@@ -1173,7 +1231,7 @@ public static class Drawing
         ExerciseId.HeelHold => new(t => HeelRaise(Lerp(0.25, 1, t), 63.8), Hold, Muscle.Calf, StepAndWall),
         ExerciseId.Hops => new(t => Hop(t), [new(0.2, 0, 1, MoveWord.Jump), new(0.08, 1, 1, MoveWord.Jump), new(0.2, 1, 0, MoveWord.Jump), new(0.1, 0, 0, MoveWord.Jump)], Muscle.Calf, FloorLine),
         ExerciseId.JumpRope => new(JumpRope, Turns(1), Muscle.Calf, FloorLine),
-        ExerciseId.Squat => new(Squat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
+        ExerciseId.Squat => new(t => SquatInSpace(t), LowerAndRise, Muscle.Thigh | Muscle.FarThigh, FloorLine),
         ExerciseId.SplitSquat => new(SplitSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.HipHinge => new(HipHinge, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.Bridge => new(t => Bridge(t), RaiseAndLower, Muscle.Glute, Mat),
@@ -1211,7 +1269,7 @@ public static class Drawing
         ExerciseId.StepUp => new(StepUp, RaiseAndLower, Muscle.Thigh | Muscle.Glute, FloorLine + Box(112, Floor - StepHeight + 3, 50, StepHeight)),
         ExerciseId.ReverseLunge => new(ReverseLunge, SideBySide(1.7, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Muscle.Thigh | Muscle.FarThigh | Muscle.Glute, FloorLine),
         ExerciseId.SeatedTwist => new(SeatedTwist, SideToSide(1.4, 0.4), Muscle.Core, Mat),
-        ExerciseId.GobletSquat => new(GobletSquat, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
+        ExerciseId.GobletSquat => new(t => SquatInSpace(t, hasWeight: true), LowerAndRise, Muscle.Thigh | Muscle.FarThigh, FloorLine),
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Muscle.Thigh | Muscle.Glute, FloorLine),
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Muscle.Glute, FloorLine),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Muscle.Core, Mat),
@@ -1295,8 +1353,6 @@ public static class Drawing
     /// </summary>
     private static View? Second(ExerciseId exercise) => exercise switch
     {
-        ExerciseId.Squat => new(t => SquatFront(t), Muscle.Thigh | Muscle.FarThigh, ""),
-        ExerciseId.GobletSquat => new(GobletSquatFront, Muscle.Thigh | Muscle.FarThigh, ""),
         ExerciseId.BandSquat => new(BandSquat, Muscle.Thigh | Muscle.FarThigh, ""),
         ExerciseId.DiscSquat => new(t => Raised(SquatFront(0.75 * t), DiscHeight), Muscle.Thigh | Muscle.FarThigh, Line(new P(74 + BesideIt, Floor - 2), new P(126 + BesideIt, Floor - 2), "ex-disc")),
         ExerciseId.SitToStand => new(t => SquatFront(0.9 * (1 - t)), Muscle.Thigh | Muscle.FarThigh, Box(74 + BesideIt, 60, 52, 5) + Box(74 + BesideIt, Seat, 52, 5) + Box(74 + BesideIt, 60, 4, Floor - 57) + Box(122 + BesideIt, 60, 4, Floor - 57)),
@@ -1325,13 +1381,6 @@ public static class Drawing
         var body = BandSquat(t) with { Band = null };
         var (hand, handF) = (body.Shoulder + Lerp(new P(-11, 38), new P(1, 3), t), body.ShoulderF!.Value + Lerp(new P(11, 38), new P(-1, 3), t));
         return body with { HandN = hand, HandF = handF, ElbowN = body.Shoulder + Lerp(new P(-10, 19), new P(-3, 8), t), ElbowF = body.ShoulderF!.Value + Lerp(new P(10, 19), new P(3, 8), t) };
-    }
-
-    private static Body GobletSquatFront(double t)
-    {
-        var body = BandSquat(t) with { Band = null };
-        var middle = Lerp(body.HandN, body.HandF, 0.5);
-        return body with { Weight = [middle + new P(0, -8), middle + new P(0, 8)] };
     }
 
     /// <summary>One foot is on the step all the time, and the other one goes up to it.</summary>
@@ -1521,6 +1570,10 @@ public static class Drawing
         if (!isFront)
         {
             Limb("ex-far ex-thigh", b => [b.HipF ?? b.Hip, b.KneeF]);
+            if (bodies[0].IsTurned && works.HasFlag(Muscle.FarThigh))
+            {
+                Limb("ex-far ex-works", b => [Lerp(b.HipF!.Value, b.KneeF, 0.25), Lerp(b.HipF!.Value, b.KneeF, 0.8)]);
+            }
         }
         Limb(far + "ex-shoe", b => [b.FootF.Heel, b.FootF.Toe]);
         s.Append(between);
@@ -1564,7 +1617,7 @@ public static class Drawing
         {
             Limb("ex-works", b => b.HipF is { } hipF ? [Lerp(b.Shoulder, b.ShoulderF!.Value, 0.5) + new P(0, 14), Lerp(b.Hip, hipF, 0.5) + new P(0, -6)] : b.Back() is { Length: > 2 } back ? back[2..6] : [Lerp(b.Shoulder, b.Hip, 0.35), Lerp(b.Shoulder, b.Hip, 0.85)]);
         }
-        if (works.HasFlag(Muscle.FarThigh))
+        if (works.HasFlag(Muscle.FarThigh) && !bodies[0].IsTurned)
         {
             Limb("ex-works", b => [Lerp(b.HipF ?? b.Hip, b.KneeF, b.HipF is null ? 0.05 : 0.25), Lerp(b.HipF ?? b.Hip, b.KneeF, b.HipF is null ? 0.7 : 0.8)]);
         }

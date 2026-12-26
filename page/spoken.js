@@ -6,6 +6,7 @@ import { language, say } from './ui.js';
 
 /** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
 const MUSIC = {
+    'song-22': ['Wild Dog Park', 142, 'trance'], 'song-23': ['Not Even a Fire Ant', 140, 'trance'],
     'song-20': ['Lion Behind Me', 142, 'trance'], 'song-21': ['Run the Red Light', 140, 'trance'],
     'song-14': ['Paper Lanterns', 126, 'club'], 'song-16': ['Lions and Dogs', 150, 'party'], 'song-15': ['Second Wind', 145, 'power'],
     'song-17': ['Northern Line', 138, 'trance'], 'song-19': ['Mirror Ball', 150, 'club'], 'song-18': ['Safari Lap', 132, 'party'],

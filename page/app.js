@@ -98,7 +98,7 @@ function show() {
 }
 
 const header = () => el('header', {},
-    el('a', { href: '#', class: 'brand' }, t('title')),
+    el('a', { href: '#', class: 'brand' }, t('title'), el('small', { class: 'muted' }, versionText())),
     installButton(),
     reportLink(),
     el('button', {
@@ -126,10 +126,10 @@ function reportLink() {
 
 const VERSION = versionIn(import.meta.url)?.slice(2, 8) ?? '';
 /** When this version was published, and its sign, so a person can say which one is on the screen. */
-function versionLine() {
+function versionText() {
     const built = new Date(document.querySelector('meta[name=built]')?.content);
     const day = isNaN(built) ? '' : built.toLocaleString(language === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-    return el('p', { class: 'small muted version' }, t('version', day, VERSION));
+    return [day, VERSION].filter(x => x).join(' · ');
 }
 
 /** An installed page shows no address, so the way to pass the page on is here. */
@@ -138,7 +138,7 @@ const footer = () => {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: t('shareSiteText'), url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
     return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
-        el('p', { class: 'small muted' }, t('counting')), versionLine());
+        el('p', { class: 'small muted' }, t('counting')));
 };
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
@@ -333,7 +333,10 @@ const stepper = (at, count) => {
 };
 
 function daily() {
-    const plain = data.ready.filter(r => r.goal === goal && needsOf(readyWorkout(r)).length === 0);
+    // Without equipment, because nobody said what there is; but who chooses a gym in a park is there, and all of its workouts need it.
+    const ofGoal = data.ready.filter(r => r.goal === goal);
+    const without = ofGoal.filter(r => needsOf(readyWorkout(r)).length === 0);
+    const plain = without.length > 0 ? without : ofGoal;
     const hasLevels = new Set(plain.map(r => r.level)).size > 1;
     const all = hasLevels ? plain.filter(r => String(r.level) === level) : plain;
     const at = ((shift % all.length) + all.length) % all.length; // from that of today
@@ -346,7 +349,7 @@ function daily() {
         el('section', { class: 'intro' },
             el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
-        segments('goal', t('goal'), goals().filter(([g]) => data.ready.some(r => r.goal === g && needsOf(readyWorkout(r)).length === 0)), goal, v => save('goal', goal = v)),
+        segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
         ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place])),
         list(workout),
