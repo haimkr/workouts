@@ -10,6 +10,8 @@ const WHOLE = new RegExp(`^1\\.([a-z])\\.([sr])(${NUMBER})p(${NUMBER})\\.(${NUMB
 const ONE_STEP = new RegExp(`^(${NUMBER})(?:([sr])(${NUMBER}))?(?:p(${NUMBER}))?(?:v(${NUMBER}))?$`);
 const NAME = /^(?! )(?!.* {2})[ -~\u05D0-\u05EA\u05F3\u05F4\u05BE\u2013]+(?<! )$/;
 
+export const isName = name => name.length <= MAX.name && NAME.test(name);
+
 /** Takes away what a message or a mail program may have added around a code. */
 export const tidy = text => text.replace(/^[\s#\u200e\u200f\u202a-\u202e\u2066-\u2069]+|[\s.,;:!?)\]"'\u200e\u200f\u202a-\u202e\u2066-\u2069]+$/g, '');
 
@@ -94,7 +96,7 @@ function readName(encoded) {
         const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
         const again = btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
         const name = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
-        return again === encoded && name.length <= MAX.name && NAME.test(name) ? name : undefined;
+        return again === encoded && isName(name) ? name : undefined;
     } catch {
         return undefined;
     }

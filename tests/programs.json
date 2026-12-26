@@ -1,0 +1,176 @@
+[
+ {
+  "note": "one workout, no name",
+  "code": "2.AAAQhgCODAYVz",
+  "result": "ok",
+  "program": {
+   "weeks": 1,
+   "name": null,
+   "week": [
+    1
+   ],
+   "seconds": null,
+   "rounds": null,
+   "codes": [
+    "1.c.s30p15.1.14-24.z"
+   ]
+  }
+ },
+ {
+  "note": "three workouts, Hebrew name, grows",
+  "code": "2.DxenmiUGhGmbbBCiSYEIYAjgwSicjapTgGGIyBEGA7ksJUDMv6h8Jg-GB9G_wPkoV4DiCECbXghBA3Tz",
+  "result": "ok",
+  "program": {
+   "weeks": 8,
+   "name": "שמונה שבועות",
+   "week": [
+    1,
+    2,
+    1,
+    3
+   ],
+   "seconds": {
+    "from": 3,
+    "amount": 5
+   },
+   "rounds": {
+    "from": 5,
+    "amount": 1
+   },
+   "codes": [
+    "1.c.s30p15.1.14-24.z",
+    "1.s.s40p20.2.n16jXktec15nXmdedINeV15LXkQ.6-7s60p30-9p0.z",
+    "1.m.r10p7.3.nSG9wcyAmIENvLiAy.4-19s33v2.z"
+   ]
+  }
+ },
+ {
+  "note": "English name, only more rounds",
+  "code": "2.F532dJPccHwwJ0KEmSC1JRORtUpwDDEZAiDAdyWEqAQhgCODAp6z",
+  "result": "ok",
+  "program": {
+   "weeks": 12,
+   "name": "Strong & steady",
+   "week": [
+    1,
+    2
+   ],
+   "seconds": null,
+   "rounds": {
+    "from": 12,
+    "amount": 5
+   },
+   "codes": [
+    "1.s.s40p20.2.n16jXktec15nXmdedINeV15LXkQ.6-7s60p30-9p0.z",
+    "1.c.s30p15.1.14-24.z"
+   ]
+  }
+ },
+ {
+  "note": "only more seconds",
+  "code": "2.Awo_-gf-g-RwAAAh0zL-ofCYPhgfRv8D5KFeA4ghAm14IQQLVz",
+  "result": "ok",
+  "program": {
+   "weeks": 2,
+   "name": "ג׳ – 1",
+   "week": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "seconds": {
+    "from": 2,
+    "amount": 30
+   },
+   "rounds": null,
+   "codes": [
+    "1.m.r10p7.3.nSG9wcyAmIENvLiAy.4-19s33v2.z"
+   ]
+  }
+ },
+ {
+  "note": "an unknown exercise in the second",
+  "code": "2.BiCCEMARwYBCGAI4H-oA8Zz",
+  "result": "unknown",
+  "at": 2
+ },
+ {
+  "note": "empty",
+  "code": "",
+  "result": "bad"
+ },
+ {
+  "note": "only the version",
+  "code": "2.",
+  "result": "bad"
+ },
+ {
+  "note": "no end mark",
+  "code": "2.DxenmiUGhGmbbBCiSYEIYAjgwSicjapTgGGIyBEGA7ksJUDMv6h8Jg-GB9G_wPkoV4DiCECbXghBA3T",
+  "result": "bad"
+ },
+ {
+  "note": "cut in the middle",
+  "code": "2.DxenmiUGhGmbbBCiSYEIYAjgwSicjapTgGGIyB",
+  "result": "bad"
+ },
+ {
+  "note": "one letter changed",
+  "code": "2.DxenmiUGhGmbbBCiSYAIYAjgwSicjapTgGGIyBEGA7ksJUDMv6h8Jg-GB9G_wPkoV4DiCECbXghBA3Tz",
+  "result": "bad"
+ },
+ {
+  "note": "small letters only",
+  "code": "2.dxenmiughgmbbbcisyeiyajgwsicjaptgggiybega7ksjudmv6h8jg-gb9g_wpkov4dicecbxghba3tz",
+  "result": "bad"
+ },
+ {
+  "note": "a workout",
+  "code": "1.c.s30p15.1.14-24.z",
+  "result": "bad"
+ },
+ {
+  "note": "another kind of content",
+  "code": "2.IAAAPuz",
+  "result": "newer"
+ },
+ {
+  "note": "something after the workouts",
+  "code": "2.AAAQhgAOIWaz",
+  "result": "newer"
+ },
+ {
+  "note": "places that skip one",
+  "code": "2.AAQQhgAOBCGAA4Asbz",
+  "result": "bad"
+ },
+ {
+  "note": "the same workout twice",
+  "code": "2.ACCCEMABwIQwAHALJz",
+  "result": "bad"
+ },
+ {
+  "note": "thirteen weeks",
+  "code": "2.GAAQhgAOAe3z",
+  "result": "bad"
+ },
+ {
+  "note": "harder after its end",
+  "code": "2.AgIkCEMABwD5z",
+  "result": "bad"
+ },
+ {
+  "note": "more bits than needed",
+  "code": "2.AAAQhgAOAAA0cz",
+  "result": "bad"
+ },
+ {
+  "note": "a time from the list written whole",
+  "code": "2.AAAR4HjAAcAvbz",
+  "result": "bad"
+ }
+]

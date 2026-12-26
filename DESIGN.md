@@ -91,21 +91,23 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **The address is as permanent as the code:** changing the name of the repository would break every link that was sent. So the name is final before the page is public.
 - No date, no person and no health data. The link is also the backup of a workout.
 
-### A program in one link (a plan, not built)
+### A program in one link
 
-A few workouts for a few weeks, that can be shared and kept like one workout.
+A few workouts for a few weeks, that can be shared and kept like one workout, also by a coach with a whole group.
 
-- **Is the link short enough? Yes, if the program repeats.** We measured it with our own ready workouts, all with Hebrew names: a program of three workouts comes to about 300 characters and one of six to about 510, or 690 with the longest. Without the names inside it, 190 and 290. One workout today is 87 to 156. So a week of different workouts fits, and eight weeks of different ones (24) don't belong in a link. As a QR code, three workouts should still be easy to scan and six are dense; that has to be tried on a phone.
-- **What is in it:** the version, a name, the number of weeks, two to six different workouts, and their order in a week. A program of eight weeks with three workouts holds three workouts and not twenty-four.
-- **The form:** `p1.<weeks>.<name>.<order>.<workout>!<workout>.z`. The order is the places of the workouts (`1-2-1-3`), and each workout is written as in a link of its own, without the version and the end mark. It is a new kind of code, so the old links don't change; a page that doesn't know it asks to refresh.
-- **Getting harder is one short rule,** not another copy of each workout: from week n, so many more seconds or one more round (`w3s5`, `w5r1`), inside the limits of a workout. Whoever wants different workouts each week makes a few programs.
-- **No days of the week and no dates:** "the next workout" and not "Sunday". Who missed a day goes on from the same place, and nothing personal is in the link.
-- **Progress isn't in the link.** It is on the phone, from the list of what was done: "week 2, workout 3 of 4". A program that was sent begins at its start for whoever opens it.
-- **On the page:** a card in "mine" with the next workout and a start button, the whole program under it, and in "build" a choice of kept workouts and their order. Each of its workouts can be opened and shared alone.
-- **Limits:** 1,500 characters, 12 weeks, 6 different workouts, 7 in a week. Each workout is checked like a workout that came alone.
-- **Ready programs** come after that, two or three: their order and progress are our judgement, with the same safety text, and no promise of a result.
-- **In steps:** 1. the code, in C# and JavaScript, with examples in `tests/codes.json`; 2. opening, keeping and the next workout; 3. building one; 4. ready programs.
-- **Open:** whether skipping a workout counts as done, and whether a program may change when a link was already sent (as with a workout, a change makes a new one).
+    https://<page>/#2.<packed>z
+
+- **What is in it:** a name, 1 to 12 weeks, up to 6 different workouts, their order in a week of up to 7, and how it gets harder: from one week on, so many more seconds in each exercise (on each side of one that has two), so many more rounds, or both. The same week comes again every week. A workout that would grow over the limits of a workout stays as it was.
+- **It is packed:** each number takes as many bits as it needs, a common letter of a name takes five, and six bits make one character of the link. With our own ready workouts and Hebrew names, the whole link of a program of three workouts is about 150 characters and of six about 230 (290 with the longest). Written like the code of a workout it would be 317 and 521. One workout today is 87 to 156.
+- **Safe on the way:** two characters at the end come from all the others, and there is one way to write each program. A link that was cut, or in which one letter changed, doesn't open. The last character is always a `z`, because a message may leave a dash at the end out of the link.
+- **Room for later:** the code says what is inside (now only a program) and whether something more comes after it. A page that doesn't know what it finds asks to refresh, and so does a page from before programs.
+- **The links of one workout stay as they are.** Packed they would be about 72 characters and not 109, but a link that is short already isn't worth one that an older page can't open. The old links have to work anyway.
+- **No days of the week and no dates:** "the next workout" and not "Sunday". Who missed a day goes on from the same place.
+- **The place in a program is only on the phone,** and not in the link: whoever gets it begins at the start. A workout of the program that was finished moves it on, and one can also move on or back by hand, so a workout that was skipped isn't written as done.
+- **Changing a program makes a new one,** as with a workout. Whoever has the old link keeps the old program. So a coach who changes something sends a new link.
+- **Whoever sends it is responsible for the choice.** A program or a workout that isn't one of ours says that the sender chose the exercises and that the page didn't check that they suit the person, beside the usual safety text.
+- **Ready programs:** three of four weeks, without equipment. The choice, the order and the growth are our judgement, and the page says so and promises no result.
+- `Packed.cs` and `ProgramCode.cs` in C# and `packed.js` and `program.js` on the page do the same, and `tests/programs.json` holds both to the same answers. A list of common times or letters never changes, because old links are read with it.
 
 ## 6. Making, editing and keeping
 

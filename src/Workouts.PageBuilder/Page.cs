@@ -89,6 +89,7 @@ public static class Page
     {
         Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
         Family = FamilyWorkouts.All.Select(w => new { w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
+        Programs = ReadyPrograms.All.Select(p => new { Goal = p.Goal.ToString().ToLowerInvariant(), Level = (int)p.Level, p.Name, p.About, Code = new { En = ProgramCode.Write(p.En), He = ProgramCode.Write(p.He) } }),
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {

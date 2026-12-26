@@ -7,6 +7,8 @@ import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
 import { inARow, isSet, SECONDS, TIMES, together } from './order.js';
+import { bringPrograms, countOf, fromWeek, isProgram, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
+import { programEditor } from './program-editor.js';
 import { fits as isNamed } from './search.js';
 import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
@@ -96,9 +98,9 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, family: familyPage, help: helpPage, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
-    const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
+    const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
     app.replaceChildren(header(), menu(code), page(), ...(isEditor ? [] : [footer()]));
     if (sample && !document.querySelector('.sample')) {
@@ -166,7 +168,7 @@ function helpPage() {
         note(),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
-        about(t('helpOwn'), ...says('helpOwnMake', 'helpOwnKept', 'helpOwnShare', 'doneWhere')),
+        about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'doneWhere')),
         about(t('helpTv'), ...says('tvAny')),
         about(t('helpInstall'), ...says('installHelp', 'installMenu', 'installIphone')),
         about(t('helpSafety'), ...says('safety', 'responsibility')),
@@ -178,7 +180,7 @@ function helpPage() {
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code === 'exercises' || code === 'family' ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : ['exercises', 'family', 'programs', 'newprogram'].includes(code) ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -384,6 +386,7 @@ function daily() {
         el('section', { class: 'intro' },
             el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
+        nextInProgram(),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
         ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place])),
@@ -430,8 +433,8 @@ const pill = (chosen, name, title, options, refresh) => el('select', {
     },
 }, el('option', { value: '' }, title), ...options.map(([v, text]) => el('option', { value: v, selected: v === chosen[name] }, text)));
 
-/** The ready workouts and the exercises are two lists of one page of the menu. */
-const twoLists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['exercises', 'exercises']].map(([page, text]) =>
+/** The ready workouts, the programs and the exercises are lists of one page of the menu. */
+const lists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['programs', 'programs'], ['exercises', 'exercises']].map(([page, text]) =>
     el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
 
 const shownExercises = { group: '', level: '', text: '' };
@@ -455,7 +458,7 @@ function exercisesPage() {
     const gear = gearFilter([...new Set(numbers.flatMap(n => data.exercises[n].needs))], refresh);
     refresh();
     return el('main', {},
-        twoLists('exercises'),
+        lists('exercises'),
         el('section', { class: 'intro' }, el('h1', {}, t('exercises')), el('p', {}, t('exercisesHelp'))),
         searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
         el('div', { class: 'pills' },
@@ -491,7 +494,7 @@ function readyWorkouts() {
     const gear = gearFilter([...new Set(all.flatMap(x => x.needs))], refresh);
     refresh();
     return el('main', {},
-        twoLists('ready'),
+        lists('ready'),
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
         familyLink(),
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
@@ -559,8 +562,8 @@ function sent(code) {
     const ready = readyOf(code);
     return el('main', {},
         note(),
-        updates(code, workout),
-        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, null,
+        updates(workout.steps, how => changeExercises(code, how)),
+        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, isMine || ready || new Set(workout.steps.map(s => s.exercise)).size === 1 ? null : t('sentBy'),
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready) : null),
         list(workout),
@@ -577,9 +580,9 @@ const list = workout => el('section', {},
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */
-function updates(code, workout) {
+function updates(steps, change) {
     const isOld = step => data.exercises[step.exercise].revision > step.revision;
-    const old = [...new Set(workout.steps.filter(isOld).map(s => s.exercise))];
+    const old = [...new Set(steps.filter(isOld).map(s => s.exercise))];
     if (old.length === 0) {
         return null;
     }
@@ -589,7 +592,7 @@ function updates(code, workout) {
     const update = () => {
         keptMessage = t('updated');
         // The new code has the revisions of today, so this is asked again only when an exercise changes again.
-        location.hash = changeExercises(code, step => {
+        location.hash = change(step => {
             const exercise = isOld(step) ? chosen.get(step.exercise) : step.exercise;
             return isOld(step) ? { exercise, revision: data.exercises[exercise].revision } : step;
         });
@@ -671,6 +674,157 @@ function doneCard(refresh) {
         all.length === 0 ? null : el('button', { type: 'button', class: 'plain', onclick: () => confirm(t('doneClearAsk')) && without([]) }, t('doneClear')));
 }
 
+// ---- programs ----
+
+const programName = program => program.name ?? t('programDefault');
+/** The person's place in a program that is kept, or in one that was only opened, as long as the page is open. */
+const visited = new Map();
+const placeOfProgram = code => parsePrograms(load('programs')).find(p => p.code === code)?.at ?? visited.get(code) ?? 0;
+
+/** Moving in a program keeps it: who did a workout of it goes on from there the next time. */
+function moveIn(code, at) {
+    visited.set(code, at);
+    return save('programs', JSON.stringify(placeIn(parsePrograms(load('programs')), code, at)));
+}
+
+const programFacts = program => [t(program.weeks === 1 ? 'programOneWeek' : 'programManyWeeks', program.weeks), t(program.week.length === 1 ? 'programOnce' : 'programTimes', program.week.length)].join(' · ');
+const programPlace = (program, at) => at >= countOf(program) ? t('programDone')
+    : t('programPlace', Math.floor(at / program.week.length) + 1, program.weeks, at % program.week.length + 1, program.week.length);
+const programRules = program => [
+    program.seconds ? t('programSeconds', program.seconds.from, program.seconds.amount) : null,
+    program.rounds ? t(program.rounds.amount === 1 ? 'programRound' : 'programRounds', program.rounds.from, program.rounds.amount) : null,
+].filter(x => x).join(' ');
+
+const shareProgram = program => {
+    const button = el('button', {
+        type: 'button', class: 'share', 'aria-label': `${t('send')}: ${programName(program)}`, title: t('send'),
+        onclick: () => sendLink(button, { title: programName(program), text: `${programName(program)}\n${programFacts(program)}`, url: linkOf(writeProgram(program)) }),
+    }, icon('share'));
+    return button;
+};
+
+function keepProgram(program) {
+    const code = writeProgram(program);
+    const isKept = code !== null && moveIn(code, placeOfProgram(code));
+    message = isKept ? t('programSaved', programName(program)) : t('notSaved');
+    isKept && location.hash !== '#' + code ? go(code) : show();
+    scrollTo(0, 0);
+}
+
+/** A program from a link, a ready one or a kept one: the workout that comes now, with its start, and the week it is in. */
+function followed(code) {
+    const { result, program, at: unknownAt } = readProgram(code, isKnown);
+    if (result !== 'ok') {
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('program')), el('p', { role: 'alert' }, t(result === 'unknown' ? 'programUnknown' : result, unknownAt)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
+    }
+    const total = countOf(program);
+    const at = Math.min(placeOfProgram(code), total);
+    const isOver = at === total;
+    const isMine = parsePrograms(load('programs')).some(p => p.code === code);
+    const isReady = data.programs.some(p => Object.values(p.code).includes(code));
+    const workout = isOver ? null : { ...workoutAt(program, at, changesHalfway), program: code, at };
+    const size = program.week.length;
+    const first = Math.floor(Math.min(at, total - 1) / size) * size; // of the week
+    const move = to => {
+        message = moveIn(code, to) ? null : t('notSaved');
+        show();
+        announce(programPlace(program, to));
+    };
+    const update = how => writeProgram(fromWeek(program.week.map(p => program.workouts[p - 1]).map(w => ({ ...w, steps: w.steps.map(s => ({ ...s, ...how(s) })) })), program));
+    return el('main', {},
+        note(),
+        el('section', { class: 'card' },
+            el('div', { class: 'titled' }, el('h1', {}, el('bdi', {}, programName(program))), shareProgram(program)),
+            el('p', { class: 'facts' }, programFacts(program)),
+            el('p', {}, el('strong', {}, programPlace(program, at))),
+            el('progress', { max: total, value: at, 'aria-label': t('programProgress', at, total) }),
+            isOver ? el('button', { type: 'button', class: 'main wide', onclick: () => move(0) }, t('programAgain')) : null,
+            isMine || isReady ? null : el('p', {}, t('sentBy')),
+            isMine ? null : el('button', { type: 'button', class: 'wide', onclick: () => keepProgram(program) }, t('programKeep'))),
+        updates(program.workouts.flatMap(w => w.steps), how => {
+            const now = update(how);
+            isMine && now && moveIn(now, at);
+            return now ?? code;
+        }),
+        ...(workout ? hero(t('programNext'), workout, null) : []),
+        el('div', { class: 'buttons' },
+            at === 0 ? null : el('button', { type: 'button', onclick: () => move(at - 1) }, t('programBack')),
+            isOver ? null : el('button', { type: 'button', onclick: () => move(at + 1) }, t('programSkip'))),
+        el('section', {},
+            el('h2', {}, t('programInWeek', first / size + 1)),
+            el('ol', { class: 'card mine' }, ...program.week.map((_, i) => {
+                const one = workoutAt(program, first + i, changesHalfway);
+                const isBehind = first + i < at;
+                return el('li', {}, el('a', { href: '#' + writeCode(one), 'aria-current': first + i === at ? 'step' : null }, el('strong', {}, `${isBehind ? '✓' : i + 1 + '.'} `, el('bdi', {}, one.name ?? t('defaultName'))),
+                    isBehind ? el('span', { class: 'only-heard' }, t('programBehind')) : null,
+                    el('span', { class: 'small muted amount' }, facts(one))));
+            })),
+            programRules(program) ? el('p', {}, programRules(program)) : null,
+            el('p', { class: 'small muted' }, t('programWhere'))),
+        el('a', { class: 'button wide', href: '#edit.' + code }, t('programEdit')));
+}
+
+/** The ready programs, and the way to make one. */
+function programsPage() {
+    return el('main', {},
+        note(),
+        lists('programs'),
+        el('section', { class: 'intro' }, el('h1', {}, t('programs')), el('p', {}, t('programsHelp'))),
+        el('a', { href: '#newprogram', class: 'button main wide' }, t('programMake')),
+        myPrograms(),
+        el('section', {}, el('h2', {}, t('programsReady')),
+            ...data.programs.map(({ level, name, about, code }) => {
+                const { program } = readProgram(code[language], isKnown);
+                return el('div', { class: 'card shareable' }, el('a', { href: '#' + code[language], class: 'ready' }, still(program.workouts[0].steps[0].exercise),
+                    el('span', {}, el('strong', {}, say(name)), el('span', { class: 'line' }, say(about)), el('span', { class: 'facts' }, `${t('level' + level)} · ${programFacts(program)}`))), shareProgram(program));
+            }),
+            el('p', { class: 'small muted' }, t('programsJudgement'))));
+}
+
+/** On the first page: the program that was used last, as long as it isn't over. */
+function nextInProgram() {
+    const { code, at } = parsePrograms(load('programs'))[0] ?? {};
+    const { result, program } = code ? readProgram(code, isKnown) : {};
+    return result !== 'ok' || at >= countOf(program) ? null : el('div', { class: 'card shareable' }, el('a', { href: '#' + code, class: 'ready' },
+        still(workoutAt(program, at, changesHalfway).steps[0].exercise),
+        el('span', {}, el('strong', {}, el('bdi', {}, programName(program))), el('span', { class: 'line' }, t('programNext'), ': ', el('bdi', {}, workoutAt(program, at, changesHalfway).name ?? t('defaultName'))),
+            el('span', { class: 'facts' }, programPlace(program, at)))));
+}
+
+/** The programs that are kept, each with the place in it. */
+function myPrograms() {
+    const all = parsePrograms(load('programs'));
+    return all.length === 0 ? null : el('section', {},
+        el('h2', {}, t('programsMine')),
+        el('ul', { class: 'card mine' }, ...all.map(({ code, at }) => {
+            const { program } = readProgram(code, () => true);
+            const name = programName(program);
+            return el('li', {},
+                el('a', { href: '#' + code }, el('strong', {}, el('bdi', {}, name)), el('span', { class: 'small muted amount' }, programPlace(program, at))),
+                shareProgram(program),
+                el('button', {
+                    type: 'button', 'aria-label': `${t('delete')}: ${name}`, onclick: () => {
+                        if (confirm(t('deleteAsk', name))) {
+                            visited.delete(code);
+                            const isKept = save('programs', JSON.stringify(parsePrograms(load('programs')).filter(p => p.code !== code)));
+                            message = isKept ? null : t('notSaved');
+                            show();
+                        }
+                    },
+                }, t('delete')));
+        })));
+}
+
+function editProgram(code) {
+    const own = parse(load('mine')).map(c => readCode(c, isKnown)).filter(r => r.result === 'ok').map(r => r.workout);
+    return programEditor({
+        program: code ? readProgram(code, isKnown).program : null,
+        from: { own, ready: data.ready.map(r => ({ goal: r.goal, level: r.level, workout: readyWorkout(r, 'rounds') })) },
+        note: note(), keep: keepProgram, share: shareProgram, minutesOf, needsOf, hasSides: changesHalfway,
+        onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'newprogram')),
+    });
+}
+
 function keep(workout) {
     const result = change(codes => add(codes, workout, t('defaultName')));
     message = result ? t('saved', readCode(result.code, isKnown).workout?.name) : t('notSaved');
@@ -684,6 +838,7 @@ function keep(workout) {
 
 function mine() {
     const codes = parse(load('mine'));
+    const programs = parsePrograms(load('programs'));
     const box = el('textarea', { id: 'paste', rows: 3, dir: 'ltr' });
     const refresh = text => {
         message = text;
@@ -708,16 +863,19 @@ function mine() {
                     },
                 }, t('delete')));
         })),
+        myPrograms(),
         doneCard(refresh),
         el('details', { class: 'card' },
             el('summary', {}, t('backup')),
             el('p', { class: 'small' }, t('mineWhere')),
-            codes.length === 0 ? null : el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, codes.map(linkOf).join('\n')) }, t('copyAll')),
+            codes.length + programs.length === 0 ? null : el('button', { type: 'button', onclick: e => copyLink(e.currentTarget, [...codes, ...programs.map(p => p.code)].map(linkOf).join('\n')) }, t('copyAll')),
             el('p', {}, el('label', { for: 'paste' }, t('paste')), box),
             el('button', {
                 type: 'button', onclick: () => {
                     const result = change(all => bringBack(all, box.value));
-                    refresh(result ? t('brought', result.found, result.added) : t('notSaved'));
+                    const more = bringPrograms(parsePrograms(load('programs')), box.value);
+                    const isKept = result && save('programs', JSON.stringify(more.all));
+                    refresh(isKept ? t('brought', result.found + more.found, result.added + more.added) : t('notSaved'));
                     scrollTo(0, 0);
                 },
             }, t('bring'))));
@@ -737,6 +895,9 @@ function openEditor(workout) {
 }
 
 function edit(code) {
+    if (code && isProgram(code)) {
+        return editProgram(code);
+    }
     const isNew = code === null || code === building;
     return editor({
         workout: code ? readCode(code, isKnown).workout : null,
@@ -1035,6 +1196,10 @@ function sendToTrack(event) {
 }
 
 function end(text) {
+    const { program, at } = running.workout; // when it is one of a program
+    if (text === 'finished' && program) {
+        moveIn(program, at + 1);
+    }
     const isRecorded = text === 'finished' && record(running.workout, minutes(running.parts));
     const done = { steps: running.parts.filter(p => p.part === 'work').length, minutes: minutes(running.parts) };
     clearInterval(running.timer);

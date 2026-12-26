@@ -551,7 +551,17 @@
     "open-three-round-challenge": "מתחילים אימון כל הגוף: אתגר שלושה סיבובים",
     "open-short-warm-up": "מתחילים אימון חימום: חימום קצר",
     "open-warm-up-for-the-arms": "מתחילים אימון חימום: חימום לידיים ולכתפיים",
-    "open-warm-up-on-the-floor": "מתחילים אימון חימום: חימום על הרצפה"
+    "open-warm-up-on-the-floor": "מתחילים אימון חימום: חימום על הרצפה",
+    "for-25": "למשך עשרים וחמש שניות",
+    "for-35": "למשך שלושים וחמש שניות",
+    "for-50": "למשך חמישים שניות",
+    "for-55": "למשך חמישים וחמש שניות",
+    "for-65": "למשך שישים וחמש שניות",
+    "for-70": "למשך שבעים שניות",
+    "each-25": "עשרים וחמש שניות לכל צד",
+    "each-35": "שלושים וחמש שניות לכל צד",
+    "each-40": "ארבּעים שניות לכל צד",
+    "each-50": "חמישים שניות לכל צד"
   },
   "en": {
     "side": "Change sides.",
@@ -1105,6 +1115,16 @@
     "open-three-round-challenge": "Starting a workout. Whole body: Three round challenge.",
     "open-short-warm-up": "Starting a workout. Warm-up: Short warm-up.",
     "open-warm-up-for-the-arms": "Starting a workout. Warm-up: Warm-up for the arms.",
-    "open-warm-up-on-the-floor": "Starting a workout. Warm-up: Warm-up on the floor."
+    "open-warm-up-on-the-floor": "Starting a workout. Warm-up: Warm-up on the floor.",
+    "for-25": "For twenty-five seconds.",
+    "for-35": "For thirty-five seconds.",
+    "for-50": "For fifty seconds.",
+    "for-55": "For fifty-five seconds.",
+    "for-65": "For sixty-five seconds.",
+    "for-70": "For seventy seconds.",
+    "each-25": "Twenty-five seconds on each side.",
+    "each-35": "Thirty-five seconds on each side.",
+    "each-40": "Forty seconds on each side.",
+    "each-50": "Fifty seconds on each side."
   }
 }

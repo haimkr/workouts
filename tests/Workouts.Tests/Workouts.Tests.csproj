@@ -9,6 +9,7 @@
     <ProjectReference Include="../../src/Workouts/Workouts.csproj" />
     <ProjectReference Include="../../src/Workouts.PageBuilder/Workouts.PageBuilder.csproj" />
     <None Include="../codes.json" Link="codes.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../programs.json" Link="programs.json" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

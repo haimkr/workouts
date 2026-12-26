@@ -94,6 +94,12 @@ public static partial class WorkoutCode
         {
             throw new ArgumentException($"Exercise {unknown.Exercise} isn't in the library.", nameof(workout));
         }
+        return Written(workout);
+    }
+
+    /// <summary>The code of a workout that was already checked.</summary>
+    internal static string Written(Workout workout)
+    {
         var s = new StringBuilder();
         s.Append(CultureInfo.InvariantCulture, $"1.{workout.Kind}.{Of(workout.Amount)}p{workout.Rest}.{workout.Rounds}.");
         if (workout.Name is { } name)
@@ -113,7 +119,7 @@ public static partial class WorkoutCode
             && name.All(c => c is >= ' ' and <= '~' or >= '\u05D0' and <= '\u05EA' or '\u05F3' or '\u05F4' or '\u05BE' or '\u2013');
     }
 
-    private static string? Problem(Workout w)
+    internal static string? Problem(Workout w)
     {
         if (w.Kind is < 'a' or > 'z') return "The kind is one letter, a to z.";
         if (w.Name is { } name && !IsName(name)) return "The name is too long or has a character that isn't allowed.";
