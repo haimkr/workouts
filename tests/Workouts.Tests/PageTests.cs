@@ -41,6 +41,17 @@ public class PageTests
         }
     }
 
+    /// <summary>The files have only numbers, so the list beside them is how a person finds a song.</summary>
+    [Fact]
+    public void Every_song_is_in_the_list_beside_the_files()
+    {
+        var songs = Page.Sounds(Path.Combine(Root, "page")).Where(s => !s.Contains('/')).ToList();
+        var list = File.ReadAllText(Path.Combine(Root, "page", "sound", "README.md"));
+        var titles = Regex.Matches(File.ReadAllText(Path.Combine(Root, "page", "spoken.js")), @"'?([\w-]+)'?: \['([^']+)', \d+, '\w+'\]").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        Assert.Equal(songs.Order(), titles.Keys.Order());
+        Assert.All(titles, t => Assert.Contains($"| {t.Value} | [{t.Key}.mp3]({t.Key}.mp3) |", list));
+    }
+
     [Fact]
     public void Every_ready_workout_can_be_heard()
     {
