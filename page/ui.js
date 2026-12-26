@@ -133,7 +133,7 @@ export function about(exercise) {
     const id = `about-${++tabs}`;
     const line = (key, text) => text ? el('p', {}, el('strong', {}, t(key)), ' ', say(text)) : null;
     const parts = [
-        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), muscles(exercise)],
+        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), line('feet', exercise.feet), muscles(exercise)],
         ['whyWho', line('why', exercise.why), line('who', exercise.who)],
         ['change', line('easier', exercise.makeEasier), line('harder', exercise.makeHarder)],
     ];

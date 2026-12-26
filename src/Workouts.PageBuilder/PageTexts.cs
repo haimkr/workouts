@@ -184,6 +184,7 @@ public static class PageTexts
         ["whyWho"] = new("Why and for whom", "למה ולמי"),
         ["change"] = new("Easier or harder", "קל או קשה יותר"),
         ["watch"] = new("Watch:", "לשים לב:"),
+        ["feet"] = new("On the feet:", "ברגליים:"),
         ["why"] = new("Why it is good:", "למה זה טוב:"),
         ["who"] = new("For whom:", "למי זה מתאים:"),
         ["mine"] = new("My workouts", "האימונים שלי"),

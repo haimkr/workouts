@@ -31,7 +31,7 @@ public static partial class Drawing
     /// <summary>The other way round: the head is where the feet were.</summary>
     private static Body Mirrored(Body b)
     {
-        static Foot F(Foot f) => new(Mirror(f.Heel), Mirror(f.Ankle), Mirror(f.Toe));
+        static Foot F(Foot f) => new(Mirror(f.Heel), Mirror(f.Ankle), Mirror(f.Toe)) { Bend = f.Bend is { } bend ? Mirror(bend) : null };
         return new Body(Mirror(b.Head), Mirror(b.Shoulder), Mirror(b.Hip), Mirror(b.KneeN), F(b.FootN), Mirror(b.KneeF), F(b.FootF), Mirror(b.ElbowN), Mirror(b.HandN), Mirror(b.ElbowF), Mirror(b.HandF))
             { Weight = b.Weight?.Select(Mirror).ToArray() };
     }
@@ -120,7 +120,7 @@ public static partial class Drawing
         return $"#{Part(16):x2}{Part(8):x2}{Part(0):x2}";
     }
 
-    private static void Draw(StringBuilder s, IReadOnlyList<Body> bodies, IReadOnlyList<BodyPart> works, Legs legs, string? timing, string between = "")
+    private static void Draw(StringBuilder s, IReadOnlyList<Body> bodies, IReadOnlyList<BodyPart> works, Legs legs, bool isBare, string? timing, string between = "")
     {
         var first = bodies[0];
         var isTurned = first.IsTurned;
@@ -217,19 +217,28 @@ public static partial class Drawing
                         : Path(skin, "M0-5.2C7-5.4 18-4.4 33-2.8L33 2.9C27 3 22 5.6 13 6.1C7 6.3 3 5.6 0 5.2A5.2 5.2 0 0 1 0-5.2Z", edge)
                             + Path(Dark(skin, .88), "M3 3.6C10 5 18 3.4 33 1.4L33 2.9C27 3 22 5.6 13 6.1C8 6.3 5 5.8 3 5.4Z"))
                     + (isWorking && works.Contains(BodyPart.Calves) ? (isFront ? Muscled("M5 0C9-4 16-3.4 21 0C16 3.4 9 4 5 0Z", "M8.5-.8Q13-1.8 17-.7") : Muscled("M4 2.6C8-1.4 16-1 21 2.2C16 5.4 9 6 4 2.6Z", "M7.5 2Q12.5.5 17 1.7")) : "")
-                    + (isFront ? "" : Oval(edge, 28.4, 0, 1.3, 1.3)) // the ankle
-                    + Path(white, "M30-3.4L35-3.4 35 3.4 30 3.5Z"));
+                    + (isFront || isBare ? "" : Oval(edge, 28.4, 0, 1.3, 1.3)) // the ankle
+                    + (isBare ? "" : Path(white, "M30-3.2L34-3.2 34 3.2 30 3.3Z")));
+                // A foot is about 15% of the height of a person, and a shoe is only a little longer.
                 if (isFront)
                 {
-                    Bone(b => foot(b).Ankle, b => foot(b).Toe, 7.6,
-                        Path(white, "M3-4.8C9-6 12.6-3.6 12.6 0C12.6 3.6 9 6 3 4.8Z") + Path(shoe, "M-2.6-3.2C0-4.6 3.6-5.2 6.6-4.8C10-4.2 11.2-2.2 11.2 0C11.2 2.2 10 4.2 6.6 4.8C3.6 5.2 0 4.6-2.6 3.2Z") + Crease(white, "M1.4-1.8V1.8M3.8-2V2", .9), 0.85);
+                    Bone(b => foot(b).Ankle, b => foot(b).Toe, 7.6, isBare
+                        ? Oval(skin, 0, 0, 2.9, 2.9) + Path(skin, "M-2.4-2.8C1-3.2 4-3.9 7-3.9C9.6-3.6 10.6-1.8 10.4.4C10.2 2.6 8.8 3.8 6.6 3.7C3.6 3.6 1 3.1-2.4 2.8Z") + Crease(edge, "M0-2.9C2-3.2 4.5-3.9 7-3.9C9.6-3.6 10.6-1.8 10.4.4C10.2 2.6 8.8 3.8 6.6 3.7C4.4 3.6 2 3.2 0 2.9", .7) + Crease(edge, "M7.6-1.4H10M7.8.4H10.2M7.6 2H9.6", .7)
+                        : Path(white, "M3-4C8-5 11-3 11 0C11 3 8 5 3 4Z") + Path(shoe, "M-2.4-3C0-3.9 3.2-4.3 5.8-4C8.8-3.5 9.8-1.8 9.8 0C9.8 1.8 8.8 3.5 5.8 4C3.2 4.3 0 3.9-2.4 3Z") + Crease(white, "M1.2-1.5V1.5M3.4-1.7V1.7", .8), 0.85);
                 }
                 else
                 {
-                    Bone(b => Whole(foot(b)).Heel, b => Whole(foot(b)).Toe, 19,
-                        Path(shoe, "M-3.6 2C-4.4-3-3-7 1-8.4C4-9.2 6.6-8.4 8.4-6C11-4 15-3.6 18.4-2C20.6-.8 21.2.8 21 2.4Z")
-                        + Crease(white, "M6.4-7.2L8.2-4.4M8.6-5.6L10-3.4", 1)
-                        + Path(white, "M-3.8 1.2L21.2 1.2C21.4 3 20.6 3.7 19.4 3.7L-2.4 3.7C-3.6 3.7-4 2.6-3.8 1.2Z"), 0.85);
+                    // The toes are a part of their own, so that the foot bends where a foot bends. They come first, under the ball of the foot.
+                    Bone(b => Whole(foot(b)).Ball, b => Whole(foot(b)).Toe, 19 - FootToBall, isBare
+                        ? Path(skin, "M-.6-2.2C2.4-2 4.9-1 5.3.9C5.5 2.7 4.6 3.6 3 3.6L-.6 3.6Z") + Crease(edge, "M0-2.2C2.4-2 4.9-1 5.3.9C5.5 2.7 4.6 3.6 3 3.6L0 3.6", .7) + Crease(edge, "M1.8.9Q3 .2 4.3.6", .7)
+                        : Path(shoe, "M-.6-2.4C2.4-2.2 4.8-.8 5 2L-.6 2Z") + Path(white, "M-.6 1.6L5 1.6C5.4 3 4.6 3.7 3.4 3.7L-.6 3.7Z"), 0.85);
+                    Bone(b => Whole(foot(b)).Heel, b => Whole(foot(b)).Ball, FootToBall, isBare
+                        ? Oval(skin, 5, -7, 3, 3) + Oval(skin, 14.5, .7, 2.9, 2.9)
+                            + Path(skin, "M1.6-7.6C.2-4.6-1.2-2-.6 1C-.4 2.8.6 3.6 2.4 3.6C5 3.7 6 2.6 8.4 2.6C11 2.6 12.6 3.6 14.6 3.6L14.6-2.2C11.6-3.2 9-5 7.8-7.8Z")
+                            + Crease(edge, "M1.5-7.2C.2-4.6-1.2-2-.6 1C-.4 2.8.6 3.6 2.4 3.6C5 3.7 6 2.6 8.4 2.6C11 2.6 12.6 3.6 14.6 3.6M7.9-7.4C9-5 11.6-3.2 14.6-2.2", .7) + Oval(edge, 5, -5.8, 1.2, 1.2)
+                        : Oval(white, 14.5, .6, 3.1, 3.1) + Oval(shoe, 14.5, .1, 2.6, 2.6)
+                            + Path(shoe, "M-1.2 2C-1.8-2-1-5.4 1-7.4C3.8-8.2 6-7.6 7.6-5.6C9.4-4 12-3 14.6-2.4L14.6 2Z") + Crease(white, "M6-6.4L7.6-4.2M8-5L9.2-3.2", .9)
+                            + Path(white, "M-1.4 1.6L14.6 1.6L14.6 3.7L-.2 3.7C-1.3 3.7-1.6 2.8-1.4 1.6Z"), 0.85);
                 }
             }
             void Upper() =>
