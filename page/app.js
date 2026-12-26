@@ -818,12 +818,22 @@ function speaker(workout, parts) {
     const button = el('button', {
         type: 'button', onclick: async () => {
             button.disabled = choose.disabled = true;
-            status.textContent = t('speakerWait');
+            const bar = el('progress', { max: 1, value: 0, 'aria-label': t('speakerWait') });
+            const stage = el('span', {}, t('speakerWait'));
+            const percent = el('span', { 'aria-hidden': 'true' });
+            status.replaceChildren(stage, ' ', percent, bar);
+            let done = 0;
+            const progress = (what, part) => {
+                done = Math.max(done, part); // a file that began again doesn't take it back
+                stage.textContent === t('speaker-' + what) || (stage.textContent = t('speaker-' + what));
+                percent.textContent = `${Math.round(done * 100)}%`;
+                bar.value = done;
+            };
             try {
-                const made = await makeTrack(workout, parts, songsFor(workout).filter(name => isHeard(workout, name)));
+                const made = await makeTrack(workout, parts, songsFor(workout).filter(name => isHeard(workout, name)), progress);
                 const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
                 button.replaceWith(ready);
-                status.textContent = t('speakerReady', minutes(made.parts));
+                status.replaceChildren(t('speakerReady', minutes(made.parts)), el('span', { class: 'took muted' }, t('speakerTook', made.took.megabytes, made.took.bringing, made.took.joining)));
             } catch (error) {
                 console.error(error);
                 await lookForUpdate(true); // perhaps this page is an old one, whose sounds are gone

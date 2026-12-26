@@ -1,7 +1,7 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import list, { folder, songFolder } from './sounds.js';
-import { changeAt, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { changeAt, fewNew, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
 /** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
@@ -28,6 +28,9 @@ export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const PIECE = 10 * RATE;
 const LONGEST_SONG = 180; // seconds: so many songs are surely needed, and they are brought together
+const SONG_SIZE = 50; // in words, for the progress
+const BRINGING = .7; // of the progress, and the rest is for joining the voice and the music
+let brought = 0; // bytes, also from what the phone keeps
 const file = name => new URL(`../${name.includes('/') ? folder : songFolder}/${name}.mp3`, import.meta.url);
 
 /** Whether the voice knows all the exercises of this workout, in the language of the page. */
@@ -35,20 +38,61 @@ export function canSpeak(workout, parts) {
     return workout.steps.every(s => list.includes(`${language}/${s.exercise}`)) && parts.reduce((sum, p) => sum + p.ms, 0) <= MAX_SECONDS * 1000;
 }
 
-/** The file of a sound, as it is. @param {boolean} isQuick when there is another one to use instead: it waits less and doesn't try again. */
-export async function bringFile(name, isQuick = false) {
+/**
+ * The file of a sound, as it is. A connection that stopped would never answer, so it is left when nothing came for a while;
+ * a slow one, from which something still comes, goes on.
+ * @param {boolean} isQuick when there is another one to use instead: it waits less and doesn't try again.
+ * @param {function(number): void} came is told which part of the file is here, from 0 to 1.
+ */
+export async function bringFile(name, isQuick = false, came = () => { }) {
     const load = async () => {
-        const response = await fetch(file(name), { signal: AbortSignal.timeout(isQuick ? 20_000 : 45_000) }); // a connection that stopped would never answer
-        if (!response.ok) {
-            throw new Error(`${name}: ${response.status}`);
+        const stop = new AbortController();
+        let timer;
+        const wait = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => stop.abort(new Error(`${name}: nothing came`)), isQuick ? 8_000 : 15_000);
+        };
+        try {
+            wait();
+            const response = await fetch(file(name), { signal: stop.signal });
+            if (!response.ok) {
+                throw new Error(`${name}: ${response.status}`);
+            }
+            const length = Number(response.headers.get('Content-Length'));
+            const chunks = [];
+            let size = 0;
+            for (const reader = response.body.getReader(); ;) {
+                wait();
+                const { done, value } = await reader.read();
+                if (done) {
+                    break;
+                }
+                chunks.push(value);
+                size += value.length;
+                came(length > 0 ? Math.min(1, size / length) : 0);
+            }
+            brought += size;
+            came(1);
+            return await new Blob(chunks).arrayBuffer();
+        } finally {
+            clearTimeout(timer);
         }
-        return await response.arrayBuffer();
     };
     return isQuick ? await load() : await load().catch(load); // a phone loses the connection for a moment
 }
 
-async function bring(name, isQuick) {
-    const bytes = await bringFile(name, isQuick);
+/** Those of the songs that the phone keeps already (root/sw.js). */
+async function keptSongs(names) {
+    try {
+        const found = await Promise.all(names.map(name => caches.match(file(name), { ignoreVary: true })));
+        return new Set(names.filter((_, i) => found[i]));
+    } catch {
+        return new Set(); // a browser without it, or one that keeps nothing
+    }
+}
+
+async function bring(name, isQuick, came) {
+    const bytes = await bringFile(name, isQuick, came);
     const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
     return decoded.getChannelData(0);
 }
@@ -66,8 +110,9 @@ function openingOf({ name, kind }) {
  * @param {Map} kept the songs that were already brought.
  * @param {string?} current the song that is heard now, which must not be the first one.
  * @param {Map} coming songs that are already on their way.
+ * @param {function} follow gives what is told how much of a song came.
  */
-async function musicOf(names, seconds, kept, current = null, coming = new Map()) {
+async function musicOf(names, seconds, kept, current = null, coming = new Map(), follow = () => undefined) {
     if (names.length === 0) {
         return { play: playlist([{ samples: new Float32Array(RATE), melt: 0 }]), nameAt: () => null };
     }
@@ -83,7 +128,7 @@ async function musicOf(names, seconds, kept, current = null, coming = new Map())
         }
         waiting.delete(name);
         try {
-            kept.has(name) || kept.set(name, await (coming.get(name) ?? bring(name, current !== null || failures > 0)));
+            kept.has(name) || kept.set(name, await (coming.get(name) ?? bring(name, current !== null || failures > 0, follow(name))));
         } catch (error) {
             console.warn(error);
             if (++failures === 3) {
@@ -108,23 +153,35 @@ const beginWith = (names, first) => names.map((_, i) => names[(first + i) % name
 
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
  * @param {string[]} chosen some of SONGS; each time in another order.
- * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
-export async function makeTrack(workout, parts, chosen) {
-    const turns = mixed(chosen, genreOf, name => ONE_SINGER.includes(name));
+ * @param {function('bring'|'mix', number): void} progress what is done now, and how much of all of it is done, from 0 to 1.
+ * @returns {Promise<{sound: Blob, parts: object[], took: object, songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
+export async function makeTrack(workout, parts, chosen, progress = () => { }) {
+    const began = performance.now();
+    const broughtBefore = brought;
+    const here = await keptSongs(chosen);
+    const turns = fewNew(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name));
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', 'keep-1', 'keep-2', 'keep-3',
         ...[...new Set([...workout.steps.map(s => s.rest), 25, 30, 35, 40, 45, 50])].flatMap(rest => [`done-set-${rest}`, `done-exercise-${rest}`]), ...workout.steps.flatMap(s => [`again-${s.rest}`, `${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
-    const surely = Math.ceil(parts.reduce((sum, p) => sum + p.ms, 0) / 1000 / LONGEST_SONG);
-    const coming = new Map(turns.slice(0, surely).map(name => [name, bring(name)]));
+    const seconds = parts.reduce((sum, p) => sum + p.ms, 0) / 1000;
+    const surely = Math.ceil(seconds / LONGEST_SONG);
+    const came = new Map(); // how much of each file came; a song is as large as some fifty words
+    const first = turns.slice(0, surely);
+    const all = names.length + Math.min(turns.length, Math.max(surely, Math.ceil(seconds * 1.2 / 150))) * SONG_SIZE; // about as many as are needed in the end
+    const follow = (name, size) => part => {
+        came.set(name, size * part);
+        progress('bring', BRINGING * Math.min(1, [...came.values()].reduce((sum, x) => sum + x, 0) / all));
+    };
+    const coming = new Map(first.map(name => [name, bring(name, false, follow(name, SONG_SIZE))]));
     coming.forEach(song => song.catch(() => { })); // musicOf() sees to it
-    const voices = await Promise.all(names.map(name => bring(`${language}/${name}`)));
+    const voices = await Promise.all(names.map(name => bring(`${language}/${name}`, false, follow(`${language}/${name}`, 1))));
     const sounds = Object.fromEntries(names.map((name, i) => [name === opening ? 'opening' : name, voices[i]]));
     const lengths = Object.fromEntries(Object.entries(sounds).map(([name, samples]) => [name, samples.length / RATE]));
     const longer = withTimeToExplain(parts, lengths);
     const heard = plan(longer, lengths);
     const kept = new Map();
-    let music = await musicOf(turns, heard.seconds, kept, null, coming);
+    let music = await musicOf(turns, heard.seconds, kept, null, coming, name => follow(name, SONG_SIZE));
     coming.clear();
     let pieces = [];
     /** Makes the pieces from this one to the end. Nothing changes until use(), when the new sound is really heard. */
@@ -133,6 +190,7 @@ export async function makeTrack(workout, parts, chosen) {
         const made = [];
         for (let from = first * PIECE; from < total; from += PIECE) {
             made.push(new Blob([mix(from, PIECE)])); // the browser may keep a Blob outside the memory
+            progress('mix', BRINGING + (1 - BRINGING) * Math.min(1, (from + PIECE) / total));
             if (!document.hidden) { // a locked phone makes every wait a long one
                 await new Promise(done => setTimeout(done)); // so the page doesn't freeze
             }
@@ -140,10 +198,12 @@ export async function makeTrack(workout, parts, chosen) {
         const all = [...pieces.slice(0, first), ...made];
         return { sound: new Blob([wavHeader(total), ...all], { type: 'audio/wav' }), use: () => { pieces = all; } };
     };
+    const joining = performance.now();
     const { sound, use } = await make(music.play, 0);
     use();
     return {
         sound,
+        took: { megabytes: ((brought - broughtBefore) / 1e6).toFixed(1), bringing: Math.round((joining - began) / 1000), joining: Math.round((performance.now() - joining) / 1000) },
         parts: longer,
         songAt: seconds => music.nameAt(Math.round(seconds * RATE)),
         /** The same sound with the next song from this moment on. What was heard before it stays as it was. */

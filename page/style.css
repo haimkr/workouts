@@ -4,12 +4,19 @@
   --bg: #f7f4ee; --card: #fff; --fg: #18262b; --muted: #52636a; --line: #ddd8cd; --edge: #7d8a90; --accent: #0b6a83; --on-accent: #fff;
   --soft: #e0eff2; --stage: #ddedf0; --warm: #f28c28; --shadow: 0 1px 2px #18262b14, 0 6px 20px #18262b0f;
   --work: #d3f0dc; --rest: #d5e7fa; --side2: #ffe1b0; --paused: #e3e3e6;
+  /* what is tapped stands a little above the page: a light upper edge, a shadow under it, and fine lines as of cloth */
+  --raised: inset 0 1px 0 #fff, 0 1px 1px #18262b1f, 0 3px 7px #18262b1a; --raised-main: inset 0 1px 0 #ffffff4d, 0 1px 2px #18262b4d, 0 4px 9px #0b6a8340;
+  --pressed: inset 0 2px 4px #18262b33; --track: inset 0 1px 3px #18262b24; --face: linear-gradient(#fff, #f3f1eb); --seam: #d3d6d3;
+  --face-main: repeating-linear-gradient(135deg, #ffffff0d 0 2px, #0000 2px 6px), linear-gradient(#0b6a83, #085469);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11191c; --card: #1b272b; --fg: #edf3f4; --muted: #a9b9bf; --line: #35474e; --edge: #71868f; --accent: #6cc7de; --on-accent: #08242c;
     --soft: #20424c; --stage: #c9dee3; --warm: #ffa347; --shadow: 0 0 0 1px #35474e;
     --work: #12402a; --rest: #17375a; --side2: #6b4300; --paused: #34373c;
+    --raised: inset 0 1px 0 #ffffff1f, 0 1px 2px #0008, 0 3px 7px #0005; --raised-main: inset 0 1px 0 #ffffff80, 0 1px 2px #0008, 0 4px 9px #0005;
+    --pressed: inset 0 2px 4px #0008; --track: inset 0 1px 4px #0007; --face: linear-gradient(#26363b, #1d2a2f); --seam: #40545c;
+    --face-main: repeating-linear-gradient(135deg, #ffffff14 0 2px, #0000 2px 6px), linear-gradient(#7bd0e5, #59b5cd);
   }
 }
 * { box-sizing: border-box; }
@@ -45,15 +52,17 @@ nav [aria-current] .icon { background: var(--soft); }
 
 /* ---- what is tapped ---- */
 .orders { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
-button, select, .button { font: inherit; min-height: 3rem; padding: .4rem 1rem; border: 1px solid var(--edge); border-radius: 14px; background: var(--card); color: inherit; }
+button, select, .button { font: inherit; min-height: 3rem; padding: .4rem 1rem; border: 1px solid var(--edge); border-radius: 14px; background: var(--face); color: inherit; box-shadow: var(--raised); }
 button, .button { font-weight: 600; cursor: pointer; }
 select { padding-inline: .6rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.main { background: var(--face-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: var(--raised-main); }
 .wide { width: 100%; }
 .main.wide { min-height: 3.5rem; font-size: 1.2rem; }
 .plain { border-color: transparent; background: none; color: var(--accent); }
+:is(.plain, .share, .sample, .stage, .pause, .turn, .tabs button, .playing button) { box-shadow: none; }
 button:active, .button:active, .ready:active { transform: scale(.98); }
+button:not(.plain, .share, .sample, .stage, .pause, .turn, .tabs button):active, .button:active { box-shadow: var(--pressed); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 summary { cursor: pointer; min-height: 2rem; }
@@ -62,21 +71,24 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: c
 footer p { flex: 100%; margin: 0; text-align: center; }
 footer button { display: inline-flex; align-items: center; gap: .4rem; }
 footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.segments { display: flex; gap: .25rem; padding: .2rem; margin: .5rem 0; border-radius: 16px; background: var(--soft); }
-.segments label { flex: 1; position: relative; }
-.segments a { flex: 1; display: grid; place-items: center; min-height: 2.75rem; border-radius: 12px; color: inherit; font-weight: 600; text-decoration: none; }
-.segments a[aria-current] { background: var(--accent); color: var(--on-accent); }
-.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.segments span { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 12px; font-weight: 600; text-align: center; }
-.segments input:checked + span { background: var(--accent); color: var(--on-accent); }
+.segments { display: flex; gap: .4rem; padding: .4rem; margin: .5rem 0; border-radius: 18px; background: var(--soft); box-shadow: var(--track); }
+.segments label { flex: 1; position: relative; display: flex; }
+.segments :is(a, span) { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .2rem .3rem; border: 1px solid var(--seam); border-radius: 12px; background: var(--face); box-shadow: var(--raised); color: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; }
+.segments a[aria-current], .segments input:checked + span { background: var(--face-main); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--raised-main); }
+.segments a:active, .segments input:active + span { box-shadow: var(--pressed); }
+.segments input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .segments input:focus-visible + span { outline: 3px solid var(--fg); outline-offset: 2px; }
-/* five or six choices stand in two rows on a phone, so that a long word stays inside */
-@media (max-width: 36rem) { .segments:has(label:nth-of-type(5)) { flex-wrap: wrap; } .segments:has(label:nth-of-type(5)) label { flex-basis: 30%; } }
+/* five choices or more stand in rows of three on a phone, so that a long word stays inside; of seven, the first ("all") has a row of its own */
+@media (max-width: 36rem) {
+  .segments:has(label:nth-of-type(5)) { flex-wrap: wrap; }
+  .segments:has(label:nth-of-type(5)) label { flex-basis: 30%; }
+  .segments:has(label:nth-of-type(7):last-of-type) label:first-of-type { flex-basis: 100%; }
+}
 .pills { display: flex; gap: .5rem; margin: .5rem 0 0; }
 .pills select { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
 .pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
 .pills button::after { content: " ▾"; }
-.pills .is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.pills .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .pills option { background: var(--card); color: var(--fg); }
 .found { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
 
@@ -88,8 +100,8 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .gear legend { padding: 0 0 .4rem; }
 .gear label { position: relative; }
 .gear input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.gear span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--card); font-weight: 600; }
-.gear input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.gear span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--face); box-shadow: var(--raised); font-weight: 600; }
+.gear input:checked + span { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); }
 .gear input + span::before { content: "+"; flex: none; width: 1.1em; margin-inline-end: .3rem; text-align: center; } /* always as wide, so nothing moves when it is marked */
 .gear input:checked + span::before { content: "✓"; }
 .gear input:focus-visible + span { outline: 3px solid var(--fg); outline-offset: 2px; }
@@ -164,17 +176,22 @@ ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .actions:has(.is-ready) .main:not(.is-ready) { flex: .6; border-color: var(--accent); background: var(--card); color: var(--accent); }
 .actions p { flex: 100%; margin: 0; text-align: center; }
 .actions p:empty { display: none; }
+.took { display: block; font-size: .85em; }
+progress { appearance: none; display: block; width: 100%; height: .6rem; margin-top: .4rem; border: 0; border-radius: 999px; overflow: hidden; background: var(--soft); box-shadow: var(--track); }
+progress::-webkit-progress-bar { background: none; }
+progress::-webkit-progress-value { border-radius: 999px; background: var(--face-main); }
+progress::-moz-progress-bar { border-radius: 999px; background: var(--face-main); }
 .speaker summary { min-height: 2.75rem; align-content: center; }
 .genre { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; padding-bottom: .5rem; }
 .genre .whole { flex: 1 0 100%; }
-.genre .whole span, .genre .whole input:checked + span { padding: 0; border-color: transparent; background: none; color: inherit; }
+.genre .whole span, .genre .whole input:checked + span { padding: 0; box-shadow: none; border-color: transparent; background: none; color: inherit; }
 .genre .whole span::before, .genre .whole input:checked + span::before { content: ""; flex: none; width: 1.35rem; height: 1.35rem; margin-inline-end: .5rem; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 6px; line-height: 1; font-size: .9rem; }
 .genre .whole input:checked + span::before { content: "✓"; background: var(--accent); color: var(--on-accent); }
 .genre .whole input:indeterminate + span::before { content: "–"; background: none; color: var(--accent); }
 .song { display: flex; align-items: center; gap: .15rem; }
 .sample { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; border-color: transparent; background: none; color: var(--accent); }
 .sample.is-waiting { opacity: .5; }
-.speaker .gear .sample .icon { display: grid; min-height: 0; padding: 0; border: 0; background: none; }
+.speaker .gear .sample .icon { box-shadow: none; display: grid; min-height: 0; padding: 0; border: 0; background: none; }
 .playing { display: flex; align-items: center; justify-content: center; gap: .5rem 1rem; flex-wrap: wrap; margin: .75rem 0 0; font-weight: 600; }
 .playing button { min-height: 2.75rem; border-color: currentColor; background: none; }
 .card > .orders:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

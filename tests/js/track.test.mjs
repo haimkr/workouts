@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginning, place, timeline } from '../../page/clock.js';
-import { changeAt, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
+import { changeAt, fewNew, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from '../../page/track.js';
 
 const step = (exercise, amount = 40, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const parts = timeline({ rounds: 2, steps: [step(14), step(15), step(24)] }, number => number === 15);
@@ -171,4 +171,9 @@ test('songs are mixed each time, no song is lost, and the start has no genre twi
     assert.equal(new Set(orders.map(order => order[0])).size, names.length);
     assert.deepEqual(mixed(['a1', 'a3'], genre, seldom, () => 0), ['a1', 'a3']);
     assert.deepEqual(mixed([], genre, seldom), []);
+});
+
+test('one new song in a workout, and then those that the phone has', () => {
+    const order = here => fewNew(['a', 'b', 'c', 'd'], name => here.includes(name)).join('');
+    assert.deepEqual([order(''), order('bd'), order('abcd')], ['abcd', 'abdc', 'abcd']);
 });
