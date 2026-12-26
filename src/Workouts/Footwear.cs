@@ -11,9 +11,10 @@ public static class Footwear
     [
         1, 2, 3, 4, 5, 6, 7, 8, 12, 19, 40, 41, 43, 44, 46, 47, 48, 53, 57, 60, 66, 67, 68, 69, 70, 71, 72, 82, 83, 84,
         .. Enumerable.Range(95, 18), // from the rope at the side to the step-up on a bench
+        121, 122, 123, 124, 125,
     ];
 
-    private static readonly HashSet<int> Jumps = [4, 5, 95, 96, 97, 98, 99];
+    private static readonly HashSet<int> Jumps = [4, 5, 95, 96, 97, 98, 99, 122, 123, 124, 125];
 
     /// <summary>The feet push against the floor, so a sock would slip.</summary>
     private static readonly HashSet<int> Pushing = [6, 7, 8, 9, 14, 15, 23, 29, 41, 42, 44, 57, 60, 62, 63, 65, 74, 75, 76, 77, 78, 82, 83, 91, 92, 119, 120];

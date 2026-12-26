@@ -216,6 +216,44 @@ public static partial class Drawing
         return WithRope(Side(hip, 4, At(111, up), At(107, 1 - up)), 2 * t);
     }
 
+    /// <summary>The ankle of a leg whose knee is as high as the hip, from the hip.</summary>
+    private static readonly P KneeUp = new(27, 25);
+
+    /// <summary>Two steps, from foot to foot, and between them both are in the air.</summary>
+    private static Body RunInPlace(double t, P lifted, double pitch)
+    {
+        var up = InTheTurn(t);
+        var hip = new P(102, Floor - 68 - (4 * InTheTurn(2 * t)));
+        Foot At(double x, double lift) => OnAnkle(Lerp(OnToe(new P(x, Floor), 14).Ankle, hip + lifted, lift), Lerp(14, pitch, lift), lift);
+        return WithArms(Side(hip, 4, At(111, up), At(107, 1 - up)), up);
+    }
+
+    /// <summary>One knee and then the other, with one foot always down; or with a small jump on it, so high.</summary>
+    private static Body StepsInPlace(double t, double jump)
+    {
+        var wave = -Math.Cos(2 * Math.PI * t);
+        var (near, far) = (Math.Max(0, wave), Math.Max(0, -wave));
+        var air = jump * wave * wave;
+        var hip = new P(102, Floor - 69 - air);
+        Foot At(double x, double lift, double other) => lift > 0
+            ? OnAnkle(Lerp(OnToe(new P(x, Floor), 0).Ankle, hip + KneeUp, lift), 12 * lift, lift)
+            : OnToe(new P(x, Floor - air), jump * 4 * other * other, jump > 0 ? other : 0);
+        return WithArms(Side(hip, 3, At(112, near, far), At(108, far, near)), (1 + wave) / 2);
+    }
+
+    /// <summary>The arms of a runner: bent elbows, and each arm goes forward with the other leg. 1 is the near knee up.</summary>
+    private static Body WithArms(Body body, double near)
+    {
+        (P Elbow, P Hand) Arms(double back)
+        {
+            var ahead = Lerp(32, -48, back);
+            var elbow = body.Shoulder + Up(180 - ahead, Arm);
+            return (elbow, elbow + Up(180 - ahead - Lerp(100, 82, back), Fore));
+        }
+        var (n, f) = (Arms(near), Arms(1 - near));
+        return body with { ElbowN = n.Elbow, HandN = n.Hand, ElbowF = f.Elbow, HandF = f.Hand };
+    }
+
     private static Body WithRope(Body body, double turns)
     {
         var turn = 2 * Math.PI * turns;
@@ -1361,6 +1399,10 @@ public static partial class Drawing
     private static Phase[] Turns(int turns) =>
         [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.24, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
 
+    /// <summary>One step of each leg, over and over at an even pace.</summary>
+    private static Phase[] Steps(double seconds, MoveWord word) =>
+        [.. Enumerable.Range(0, 4).Select(i => new Phase(seconds / 4, i / 4.0, (i + 1) / 4.0, word, IsEven: true))];
+
     private static Phase[] SideBySide(double ahead, MoveWord word, double hold, double back, MoveWord backWord) =>
     [
         new(ahead, 0, 1, word), new(hold, 1, 1, word), new(back, 1, 0, backWord), new(ahead, 0, -1, word), new(hold, -1, -1, word), new(back, -1, 0, backWord),
@@ -1483,6 +1525,11 @@ public static partial class Drawing
         ExerciseId.GluteStretch => new(GluteStretch, HoldAfter(2, MoveWord.Back), Legs.Near, Mat),
         ExerciseId.ThighFrontStretch => new(ThighFrontStretch, HoldAfter(2, MoveWord.Up), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
         ExerciseId.CalfStretch => new(CalfStretch, HoldAfter(2, MoveWord.Forward), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
+        ExerciseId.MarchInPlace => new(t => StepsInPlace(t, 0), Steps(2.2, MoveWord.Switch), Legs.Near, FloorLine),
+        ExerciseId.JogInPlace => new(t => RunInPlace(t, new P(-6, 46), 40), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.ButtKicks => new(t => RunInPlace(t, new P(-18, 11), 118), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.HighKnees => new(t => RunInPlace(t, KneeUp, 15), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.SkipInPlace => new(t => StepsInPlace(t, 9), Steps(1.8, MoveWord.Jump), Legs.Near, FloorLine),
         ExerciseId.RopeBeside => new(RopeBeside, Turns(1), Legs.Near, FloorLine),
         ExerciseId.RopeRun => new(t => RopeRun(t, new P(0, 42), 38), Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeFrontBack => new(RopeFrontBack, Turns(2), Legs.Near, FloorLine),

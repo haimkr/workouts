@@ -1915,6 +1915,86 @@ public static class Exercises
             MakeEasier = new("A shorter step.", "צעד קצר יותר."),
             MakeHarder = new("Bend the back knee a little too, with the heel down.", "לכופף קצת גם את הברך האחורית, כשהעקב למטה."),
         },
+        new(ExerciseId.MarchInPlace, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 40, IsTime = true, Harder = ExerciseId.JogInPlace,
+            Name = new("Marching in place", "צעידה במקום"),
+            Why = new("An easy start: the hips and the arms move, and the pulse begins to rise.", "התחלה קלה: האגן והידיים זזים, והדופק מתחיל לעלות."),
+            Who = new("Almost anyone, before a run or any other workout.", "כמעט לכל אחד, לפני ריצה או לפני כל אימון אחר."),
+            How =
+            [
+                new("Stand tall, with the elbows bent.", "לעמוד זקוף, עם מרפקים כפופים."),
+                new("Lift one knee, and swing the opposite arm forward.", "להרים ברך אחת, ולהניע קדימה את היד הנגדית."),
+                new("Put the foot down quietly and change legs.", "להניח את כף הרגל בשקט ולהחליף רגל."),
+            ],
+            Watch = new("The back stays tall. There is no need to lift the knee above the hip.", "הגב נשאר זקוף. אין צורך להרים את הברך מעל גובה האגן."),
+            MakeEasier = new("Lower knees, with a hand on a wall.", "ברכיים נמוכות יותר, עם יד על קיר."),
+            MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
+        },
+        new(ExerciseId.JogInPlace, ExerciseGroup.Calf, 1, SideRule.None)
+        {
+            Sets = 1, Amount = 40, IsTime = true, Easier = ExerciseId.MarchInPlace, Harder = ExerciseId.HighKnees,
+            Name = new("Easy run in place", "ריצה קלה במקום"),
+            Why = new("Warms the legs up with small, light steps.", "מחמם את הרגליים בצעדים קטנים וקלים."),
+            Who = new("Those who walk and climb stairs without pain, before a run or a workout.", "למי שהולכים ועולים במדרגות בלי כאב, לפני ריצה או אימון."),
+            How =
+            [
+                new("Run in place with small steps, the feet close to the floor.", "לרוץ במקום בצעדים קטנים, כשכפות הרגליים קרובות לרצפה."),
+                new("Bent elbows, loose shoulders and hands.", "מרפקים כפופים, כתפיים וידיים רפויות."),
+                new("Land quietly under the body, with soft knees.", "לנחות בשקט מתחת לגוף, בברכיים רכות."),
+            ],
+            Watch = new("Slow enough to talk. If a landing hurts, go back to marching.", "לאט, כך שאפשר לדבר. אם הנחיתה כואבת, חוזרים לצעידה."),
+            MakeEasier = new("Marching in place.", "צעידה במקום."),
+            MakeHarder = new("Quicker small steps, just as quiet.", "צעדים קטנים ומהירים יותר, שקטים באותה מידה."),
+        },
+        new(ExerciseId.ButtKicks, ExerciseGroup.Calf, 2, SideRule.None)
+        {
+            Sets = 1, Amount = 30, IsTime = true, Easier = ExerciseId.JogInPlace,
+            Name = new("Run with heels to the buttocks", "ריצה עם עקב לישבן"),
+            Why = new("Bends the knees quickly, and moves the front of the thigh.", "מכופף את הברכיים מהר, ומניע את הירך הקדמית."),
+            Who = new("Those who run in place with ease and without knee pain.", "למי שרצים במקום בקלות ובלי כאב בברך."),
+            How =
+            [
+                new("Start with an easy run in place.", "להתחיל בריצה קלה במקום."),
+                new("Bring each heel up behind, toward the buttock.", "להביא כל עקב למעלה מאחור, לכיוון הישבן."),
+                new("Land quietly on the front of the foot.", "לנחות בשקט על החלק הקדמי של כף הרגל."),
+            ],
+            Watch = new("The heel doesn't have to touch. The knees point down, and the back doesn't arch.", "העקב לא חייב לגעת. הברכיים פונות למטה, והגב לא מתקשת."),
+            MakeEasier = new("One heel at a time, walking.", "עקב אחד בכל פעם, בהליכה."),
+            MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
+        },
+        new(ExerciseId.HighKnees, ExerciseGroup.Calf, 2, SideRule.None)
+        {
+            Sets = 1, Amount = 20, IsTime = true, Easier = ExerciseId.JogInPlace, Harder = ExerciseId.RopeHighKnees,
+            Name = new("Run with high knees", "ריצה עם ברכיים גבוהות"),
+            Why = new("Works the front of the hips and the calves, and raises the pulse quickly.", "עובד על קדמת האגן והשוקיים, והדופק עולה מהר."),
+            Who = new("Those who run in place with ease and without pain.", "למי שרצים במקום בקלות ובלי כאב."),
+            How =
+            [
+                new("Start with an easy run in place.", "להתחיל בריצה קלה במקום."),
+                new("Lift each knee towards the height of the hip, and swing the opposite arm.", "להרים כל ברך לכיוון גובה האגן, ולהניע את היד הנגדית."),
+                new("Land quietly on the front of the foot.", "לנחות בשקט על החלק הקדמי של כף הרגל."),
+            ],
+            Watch = new("Don't lean back to lift the knees. Lower knees are better than a bent back.", "לא נשענים אחורה כדי להרים ברכיים. עדיף ברכיים נמוכות יותר מגב כפוף."),
+            MakeEasier = new("Marching with high knees, without a jump.", "צעידה עם ברכיים גבוהות, בלי קפיצה."),
+            MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
+        },
+        new(ExerciseId.SkipInPlace, ExerciseGroup.Calf, 2, SideRule.None)
+        {
+            Sets = 1, Amount = 30, IsTime = true, Easier = ExerciseId.MarchInPlace,
+            Name = new("Skips with a knee lift", "דילוגים עם הרמת ברך"),
+            Why = new("Practises rhythm, and a light push from the front of the foot.", "מתרגל קצב ודחיפה קלה מקדמת כף הרגל."),
+            Who = new("Those who run in place with ease and without pain.", "למי שרצים במקום בקלות ובלי כאב."),
+            How =
+            [
+                new("Start by marching in place.", "להתחיל בצעידה במקום."),
+                new("With each knee that goes up, make a small jump on the other foot.", "עם כל ברך שעולה, לעשות קפיצה קטנה על הרגל השנייה."),
+                new("Land quietly and change legs. The opposite arm swings forward.", "לנחות בשקט ולהחליף רגל. היד הנגדית זזה קדימה."),
+            ],
+            Watch = new("A small jump is enough. The rhythm matters more than the height.", "מספיקה קפיצה קטנה. הקצב חשוב יותר מהגובה."),
+            MakeEasier = new("Marching, and only rising on the toes in place of the jump.", "צעידה, ובמקום הקפיצה רק לעלות על האצבעות."),
+            MakeHarder = new("Move slowly forward while skipping.", "להתקדם לאט תוך כדי דילוג."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

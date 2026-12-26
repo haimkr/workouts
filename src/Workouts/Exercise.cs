@@ -129,6 +129,11 @@ public enum ExerciseId
     GluteStretch = 118,
     ThighFrontStretch = 119,
     CalfStretch = 120,
+    MarchInPlace = 121,
+    JogInPlace = 122,
+    ButtKicks = 123,
+    HighKnees = 124,
+    SkipInPlace = 125,
 }
 
 public enum ExerciseGroup

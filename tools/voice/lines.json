@@ -485,7 +485,23 @@
     "120-tip": "העקב האחורי נשאר למטה",
     "open-shoulders-and-chest": "מתחילים אימון גמישות ושחרור: כתפיים וחזה",
     "open-a-break-from-sitting": "מתחילים אימון גמישות ושחרור: הפסקה מישיבה",
-    "open-range-of-movement-whole-body": "מתחילים אימון גמישות ושחרור: טווח תנועה לכל הגוף"
+    "open-range-of-movement-whole-body": "מתחילים אימון גמישות ושחרור: טווח תנועה לכל הגוף",
+    "121": "התרגיל הבא: צעידה במקום",
+    "121-how": "עומדים זקוף, והמרפקים כפופים. מרימים ברך אחת, ומניעים קדימה את היד הנגדית. מניחים את כף הרגל בשקט ומחליפים רגל, בקצב קבוע.",
+    "121-tip": "גב זקוף, וצעדים שקטים",
+    "122": "התרגיל הבא: ריצה קלה במקום",
+    "122-how": "רצים במקום בצעדים קטנים וקלים. המרפקים כפופים והכתפיים רפויות. נוחתים בשקט מתחת לגוף, בקצב שאפשר לדבר בו.",
+    "122-tip": "צעדים קטנים ושקטים",
+    "123": "התרגיל הבא: ריצה עם עקב לישבן",
+    "123-how": "רצים במקום, ומביאים כל עקב למעלה מאחור, לכיוון הישבן. הברכיים פונות למטה. נוחתים בשקט על החלק הקדמי של כף הרגל. העקב לא חייב לגעת.",
+    "123-tip": "הברכיים למטה, והגב זקוף",
+    "124": "התרגיל הבא: ריצה עם ברכיים גבוהות",
+    "124-how": "רצים במקום, ומרימים כל ברך לכיוון גובה האגן. היד הנגדית זזה איתה. נוחתים בשקט על החלק הקדמי של כף הרגל. לא נשענים אחורה.",
+    "124-tip": "גב זקוף, ונחיתה שקטה",
+    "125": "התרגיל הבא: דילוגים עם הרמת ברך",
+    "125-how": "מתחילים בצעידה במקום. עם כל ברך שעולה, עושים קפיצה קטנה על הרגל השנייה. נוחתים בשקט ומחליפים רגל. היד הנגדית זזה קדימה. מספיקה קפיצה קטנה.",
+    "125-tip": "הקצב חשוב, לא הגובה",
+    "open-warm-up-with-running-drills": "מתחילים אימון חיזוק לריצה: חימום עם תרגילי ריצה"
   },
   "en": {
     "side": "Change sides.",
@@ -973,6 +989,22 @@
     "120-tip": "The back heel stays down.",
     "open-shoulders-and-chest": "Starting a workout. Flexibility and release: Shoulders and chest.",
     "open-a-break-from-sitting": "Starting a workout. Flexibility and release: A break from sitting.",
-    "open-range-of-movement-whole-body": "Starting a workout. Flexibility and release: Range of movement, whole body."
+    "open-range-of-movement-whole-body": "Starting a workout. Flexibility and release: Range of movement, whole body.",
+    "121": "Next exercise: Marching in place.",
+    "121-how": "Stand tall, with bent elbows. Lift one knee and swing the opposite arm forward. Put the foot down quietly and change legs, at a steady pace.",
+    "121-tip": "A tall back, and quiet feet.",
+    "122": "Next exercise: Easy run in place.",
+    "122-how": "Run in place with small, light steps. The elbows are bent and the shoulders are loose. Land quietly under the body, slowly enough to talk.",
+    "122-tip": "Small and quiet steps.",
+    "123": "Next exercise: Run with heels to the buttocks.",
+    "123-how": "Run in place, and bring each heel up behind you, toward the buttock. The knees point down. Land quietly on the front of the foot. The heel does not have to touch.",
+    "123-tip": "The knees point down, and the back stays tall.",
+    "124": "Next exercise: Run with high knees.",
+    "124-how": "Run in place, and lift each knee toward the height of the hip. The opposite arm swings with it. Land quietly on the front of the foot. Do not lean back.",
+    "124-tip": "A tall back, and quiet landings.",
+    "125": "Next exercise: Skips with a knee lift.",
+    "125-how": "Start by marching in place. With each knee that goes up, make a small jump on the other foot. Land quietly and change legs. The opposite arm swings forward. A small jump is enough.",
+    "125-tip": "The rhythm matters, not the height.",
+    "open-warm-up-with-running-drills": "Starting a workout. Strength for running: Warm-up with running drills."
   }
 }

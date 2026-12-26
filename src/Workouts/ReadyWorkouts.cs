@@ -79,6 +79,8 @@ public static class ReadyWorkouts
             ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, new(ExerciseId.SideLegRaise, 60), ExerciseId.KneePlank),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("Before a run", "לפני הריצה"), new("Light movement before going out.", "תנועה קלה לפני שיוצאים."), 30, 10, 1,
             new(ExerciseId.LegSwing, 40), new(ExerciseId.AnkleRock, 40), ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, ExerciseId.Squat, ExerciseId.HeelRaiseBoth),
+        Of(WorkoutGoal.Run, WorkoutLevel.Medium, new("Warm-up with running drills", "חימום עם תרגילי ריצה"), new("From marching to skips, all in place.", "מצעידה ועד דילוגים, הכול במקום."), 30, 15, 1,
+            new(ExerciseId.MarchInPlace, 40), new(ExerciseId.LegSwing, 40), new(ExerciseId.AnkleRock, 40), new(ExerciseId.JogInPlace, 40), ExerciseId.ButtKicks, ExerciseId.SkipInPlace, new(ExerciseId.HighKnees, 20)),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("Easy strength", "חיזוק קל"), new("Legs, calves and hips, without equipment.", "רגליים, שוקיים ואגן, בלי ציוד."), 40, 20, 2,
             ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, ExerciseId.Bridge, new(ExerciseId.SideLegRaise, 60)),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("Hips and core", "אגן וליבה"), new("All on the floor, for the hips and the belly.", "הכול על הרצפה, לאגן ולבטן."), 40, 20, 2,

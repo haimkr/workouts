@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (119 exercises), 86 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (124 exercises), 87 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
@@ -50,3 +50,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | For a television: "Large screen" in any workout that runs, for a phone that projects its screen, and a trial of one family workout as a video that the browser sends to the television (not published). The screen stays on with the voice too. |
 | 2026-12-26 | Decided: no videos for a television. They are heavy, have to be made again after each change, and can't show a workout that a person has just made. The large screen with the phone's own projection takes their place (DESIGN §7). |
 | 2026-12-26 | Eight stretches and movements without equipment (chest, upper back, shoulders, side, inner thigh, buttock, front of the thigh, calf), three workouts with them, and the goal is now called "Flexibility and release". |
+| 2026-12-26 | Five running drills in place (marching, easy run, heels to the buttocks, high knees, skips) and a warm-up with them. No advice on a personal running style (DESIGN §4). |
