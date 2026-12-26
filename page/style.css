@@ -99,6 +99,12 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .pills button::after { content: " ▾"; }
 .pills .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .pills option { background: var(--card); color: var(--fg); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .75rem 0; }
+.choices button { min-height: 4rem; font-size: 1.1rem; font-weight: 600; }
+.choices.is-small { margin: .5rem 0 0; }
+.choices.is-small button { min-height: 2.75rem; font-size: 1rem; }
+.choices + .wide { margin-top: .75rem; }
+.choices [aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .found { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
 
 .gear .mark { display: flex; gap: .5rem; flex-basis: 100%; }

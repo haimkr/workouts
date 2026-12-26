@@ -112,7 +112,7 @@ A few workouts for a few weeks, that can be shared and kept like one workout, al
 - **The place in a program is only on the phone,** and not in the link: whoever gets it begins at the start. A workout of the program that was finished moves it on, and one can also move on or back by hand, so a workout that was skipped isn't written as done.
 - **Changing a program makes a new one,** as with a workout. Whoever has the old link keeps the old program. So a coach who changes something sends a new link.
 - **Whoever sends it is responsible for the choice.** A program or a workout that isn't one of ours says that the sender chose the exercises and that the page didn't check that they suit the person, beside the usual safety text.
-- **Ready programs:** three of four weeks, without equipment. The choice, the order and the growth are our judgement, and the page says so and promises no result.
+- **Ready programs:** 14 of four weeks, made of ready workouts: without equipment, with a chair, dumbbells or a band, and three for an outdoor gym, one after the other. Each shows what it needs, and the list can be narrowed by goal and equipment. The choice, the order and the growth are our judgement, and the page says so and promises no result.
 - `Packed.cs` and `ProgramCode.cs` in C# and `packed.js` and `program.js` on the page do the same, and `tests/programs.json` holds both to the same answers. A list of common times or letters never changes, because old links are read with it.
 
 ## 6. Making, editing and keeping
@@ -166,6 +166,12 @@ A few workouts for a few weeks, that can be shared and kept like one workout, al
   - The exercise goes to the end, with the times of that workout. Where each exercise is done a few times in a row, so is the new one. A workout or program that is full says so and can't be chosen.
   - **It changes the one that is kept** and doesn't leave a copy with a number after its name. A short message says where it was added, with "undo". A link that was already sent doesn't change, as always.
   - In a program that has begun, the person stays in the same week and at the same workout, although each week is now longer.
+- **"Build me a workout"** (`page/builder.js` chooses, `page/build-page.js` asks): four questions, one at a time: how long, what equipment there is, what to work on (an area, or one muscle on the picture) and how hard. Each can be left to us.
+  - The result is an ordinary workout, with a link, a voice and a PDF, and it can be changed and kept. "Another workout" gives the next one for the same answers.
+  - **Fixed rules, no server and no AI:** only exercises of that level or easier, and only with the equipment that was marked; the level and the equipment that were asked for come first; two exercises in a row don't work the same muscle where there is a choice; easy movements first when there are ten minutes or more; and as many exercises and times as come nearest to the time.
+  - Where little fits, it says so, and what equipment would help. It doesn't fill the time with exercises that weren't asked for.
+  - "Make it a four-week program" takes this workout and two more for the same answers.
+  - **It doesn't ask about pain, health, age or weight.** The answers stay on the phone. The rules are our judgement, and the page says so.
 - **Sharing says what is sent.** Where one thing is open there is a button with words: send the workout, the exercise or the program. In a list, while editing and when the clock is paused it is one small icon. Both open the phone's own share menu with the kind, the name, the facts, a line that these are common exercises from a general list and not a personal plan or professional advice, and the link. Where there is no such menu, it copies them.
 - **Making a workout:** choose a kind, tap exercises to add them, move them, set times and rounds, then start, save or send.
 - **While training:** a large drawing, numbers that can be read from the floor, what comes next, a beep at each change, large pause and skip buttons. The screen stays on where the browser allows it.

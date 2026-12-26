@@ -75,6 +75,7 @@ export function still(number) {
 }
 
 const ICONS = {
+    wand: '<path d="M5 19L15 9M17 3v4M15 5h4M8 4v3M6.500 5.500h3M19 12v3M17.500 13.500h3"/>',
     today: '<path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/>',
     ready: '<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',
     mine: '<path d="M7 4h10v16l-5-4-5 4z"/>',

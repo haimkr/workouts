@@ -3,6 +3,7 @@ import { extendProgram, extendWorkout, swap, swapProgram } from './add-to.js';
 import { body, PARTS } from './body.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
+import { builder } from './build-page.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
@@ -90,6 +91,7 @@ function orders(ready) {
         el('p', { class: 'small muted' }, t(order !== 'row' ? 'orderRoundsHelp' : times === 'auto' ? 'orderAutoHelp' : 'orderRowHelp')));
 }
 
+const isBuilding = code => /^build(\.|$)/.test(code);
 const isEditing = code => code === 'new' || code.startsWith('edit.');
 
 function show() {
@@ -106,7 +108,7 @@ function show() {
     }
     const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
-    const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
+    const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
     app.replaceChildren(header(), menu(code), page(), ...(isEditor ? [] : [footer()]));
     if (sample && !document.querySelector('.sample')) {
@@ -186,7 +188,7 @@ function helpPage() {
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : ['exercises', 'family', 'programs', 'newprogram'].includes(code) ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : isBuilding(code) ? 'new' : ['exercises', 'family', 'programs', 'newprogram'].includes(code) ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -450,6 +452,7 @@ function daily() {
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
         ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place])),
+        buildLink(),
         list(workout),
         el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
         el('section', {},
@@ -587,6 +590,7 @@ function readyWorkouts() {
     return el('main', {},
         lists('ready'),
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
+        buildLink(),
         familyLink(),
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
         el('div', { class: 'pills' },
@@ -888,6 +892,7 @@ function followed(code) {
         el('section', { class: 'card' },
             el('h1', {}, el('bdi', {}, programName(program))),
             el('p', { class: 'facts' }, programFacts(program)),
+            el('p', {}, el('strong', {}, t('needs') + ': '), needsText(needsOfProgram(program))),
             shareProgram(program, true),
             el('p', {}, el('strong', {}, programPlace(program, at))),
             el('progress', { max: total, value: at, 'aria-label': t('programProgress', at, total) }),
@@ -918,19 +923,46 @@ function followed(code) {
 }
 
 /** The ready programs, and the way to make one. */
+/** Four questions, and a workout for the answers. */
+const buildPage = builder({
+    note, go, show, keepProgram, hero: (...all) => hero(...all), list: workout => list(workout), openEditor, keep: workout => keep(workout), minutesOf, levels,
+});
+const buildLink = () => el('a', { class: 'button wide', href: '#build' }, icon('wand'), t('build'));
+
+const shownPrograms = { goal: '' };
+const needsOfProgram = program => [...new Set(program.workouts.flatMap(needsOf))];
+
 function programsPage() {
+    const all = data.programs.map(p => {
+        const { program } = readProgram(p.code[language], isKnown);
+        return { ...p, program, needs: needsOfProgram(program) };
+    });
+    const found = el('div');
+    const count = el('p', { class: 'facts', role: 'status' });
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { shownPrograms.goal = ''; gearShown.clear(); show(); } }, t('clear'));
+    const refresh = () => {
+        const chosen = all.filter(p => (!shownPrograms.goal || p.goal === shownPrograms.goal) && hasGear(p.needs));
+        found.replaceChildren(...chosen.map(({ level, name, about, code, program, needs }) =>
+            el('div', { class: 'card shareable' }, el('a', { href: '#' + code[language], class: 'ready' }, still(program.workouts[0].steps[0].exercise),
+                el('span', {}, el('strong', {}, say(name)), el('span', { class: 'line' }, say(about)), el('span', { class: 'facts' }, `${t('level' + level)} · ${programFacts(program)}`), needTags(needs.length === 0 ? ['None'] : needs))),
+                shareProgram(program))));
+        count.textContent = chosen.length === 0 ? t('programsNone') : chosen.length === 1 ? t('programsOne') : t('programsMany', chosen.length);
+        clear.hidden = !shownPrograms.goal && gearShown.size === 0;
+    };
+    const gear = gearFilter([...new Set(all.flatMap(p => p.needs))], refresh);
+    refresh();
     return el('main', {},
         note(),
         lists('programs'),
         el('section', { class: 'intro' }, el('h1', {}, t('programs')), el('p', {}, t('programsHelp'))),
-        el('a', { href: '#newprogram', class: 'button main wide' }, t('programMake')),
+        buildLink(),
+        el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')),
         myPrograms(),
-        el('section', {}, el('h2', {}, t('programsReady')),
-            ...data.programs.map(({ level, name, about, code }) => {
-                const { program } = readProgram(code[language], isKnown);
-                return el('div', { class: 'card shareable' }, el('a', { href: '#' + code[language], class: 'ready' }, still(program.workouts[0].steps[0].exercise),
-                    el('span', {}, el('strong', {}, say(name)), el('span', { class: 'line' }, say(about)), el('span', { class: 'facts' }, `${t('level' + level)} · ${programFacts(program)}`))), shareProgram(program));
-            }),
+        el('section', {}, el('h2', {}, t('programsReady')), el('p', {}, t('programsGrow')),
+            el('div', { class: 'pills' }, pill(shownPrograms, 'goal', t('goal'), goals().filter(([g]) => data.programs.some(p => p.goal === g)), refresh), gear.button),
+            gear.tags,
+            el('div', { class: 'found' }, count, clear),
+            found,
             el('p', { class: 'small muted' }, t('programsJudgement'))));
 }
 
@@ -1055,7 +1087,7 @@ function edit(code) {
     const isNew = code === null || code === building;
     return editor({
         workout: code ? readCode(code, isKnown).workout : null, isNew,
-        note: note(), care: care(), start,
+        note: code === null ? el('div', {}, ...[note(), buildLink()].filter(x => x)) : note(), care: care(), start,
         keep: workout => {
             building = isNew ? null : building;
             keep(workout);
