@@ -7,9 +7,13 @@ import { load, save } from './ui.js';
 const SITE = 'haimkr.github.io';
 const frames = new Map();
 
+/** Whether this browser was left out of the counting. */
+export const isUncounted = () => !!load('uncounted');
+export const leaveOut = isOut => save('uncounted', isOut ? '1' : '');
+
 /** @param {'opened' | 'started'} what */
 export function count(what) {
-    if (location.hostname !== SITE || window.top !== window || !navigator.onLine || load('uncounted')) {
+    if (location.hostname !== SITE || window.top !== window || !navigator.onLine || isUncounted()) {
         return;
     }
     const frame = document.createElement('iframe');
@@ -25,7 +29,7 @@ export function count(what) {
 export function choice() {
     const chosen = { '#uncounted': 'uncounted', '#counted': 'counted' }[location.hash] ?? null;
     if (chosen) {
-        save('uncounted', chosen === 'uncounted' ? '1' : '');
+        leaveOut(chosen === 'uncounted');
         history.replaceState(null, '', location.pathname + location.search);
     }
     return chosen;

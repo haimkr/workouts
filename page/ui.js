@@ -79,6 +79,8 @@ const ICONS = {
     pause: '<path d="M9 6v12M15 6v12"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     bug: '<path d="M8 11a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0zM12 11v8M9.5 7.6a2.5 2.5 0 0 1 5 0M8 13H4M20 13h-4M8.4 9.6L5 7.5M15.6 9.6L19 7.5M8.4 16.5L5 19M15.6 16.5L19 19"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.1-1.5 2.2M12 17.2v.1"/>',
+    uncounted: '<path d="M4 7l3.5-2.5v15M12 8a4 4 0 1 1 7.2 2.6L12 19.5h8.5"/><path class="cross" d="M1.5 3.5l21 17M22.5 3.5l-21 17"/>',
     skip: '<path d="M6 6.5v11l8.5-5.5zM18 6.5v11"/>',
     song: '<path d="M9.5 17.5V6.5l9-2v11"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/>',
     tv: '<path d="M4 5.5h16v11H4zM9 20h6"/>',

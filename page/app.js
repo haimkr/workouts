@@ -1,7 +1,7 @@
 import data from './data.js';
 import { changeExercises, readCode, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
-import { choice, count } from './count.js';
+import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
@@ -92,7 +92,7 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, family: familyPage, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, family: familyPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.add('has-menu');
@@ -103,9 +103,10 @@ function show() {
 }
 
 const header = () => el('header', {},
-    el('a', { href: '#', class: 'brand' }, t('title'), el('small', { class: 'muted' }, versionText())),
+    el('a', { href: '#', class: 'brand' }, t('title'), isUncounted() ? el('span', { class: 'uncounted', role: 'img', 'aria-label': t('uncounted'), title: t('uncounted') }, icon('uncounted')) : null, el('small', { class: 'muted' }, versionText())),
     installButton(),
     reportLink(),
+    el('a', { class: 'report', href: '#help', 'aria-label': t('help'), title: t('help') }, icon('help')),
     el('button', {
         type: 'button', class: 'plain', lang: language === 'he' ? 'en' : 'he', onclick: () => {
             setLanguage(language === 'he' ? 'en' : 'he');
@@ -145,6 +146,31 @@ const footer = () => {
     return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
 };
+
+/** What a person may ask, each thing closed until it is wanted. */
+function helpPage() {
+    const about = (title, ...inside) => el('details', { class: 'card question' }, el('summary', {}, el('h2', {}, title)), ...inside);
+    const says = (...names) => names.map(name => el('p', {}, t(name)));
+    const leave = el('input', { type: 'checkbox', checked: isUncounted(), onchange: e => {
+        leaveOut(e.target.checked);
+        document.querySelector('header').replaceWith(header());
+    } });
+    const first = about(t('helpStart'), ...says('helpStartChoose', 'helpStartButtons', 'helpStartSides'));
+    first.open = true;
+    return el('main', {},
+        el('section', { class: 'intro' }, el('h1', {}, t('help')), el('p', {}, t('helpAbout'))),
+        note(),
+        first,
+        about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
+        about(t('helpOwn'), ...says('helpOwnMake', 'helpOwnKept', 'helpOwnShare')),
+        about(t('helpTv'), ...says('tvAny')),
+        about(t('helpInstall'), ...says('installHelp', 'installMenu', 'installIphone')),
+        about(t('helpSafety'), ...says('safety', 'responsibility')),
+        about(t('helpPrivacy'), ...says('counting', 'helpPrivacyKept'),
+            el('label', { class: 'choice' }, leave, el('span', {}, t('helpUncounted'))),
+            el('p', { class: 'small muted' }, t('helpUncountedSign'), ' ', icon('uncounted'))),
+        el('section', { class: 'card' }, el('p', {}, t('helpWrong'))));
+}
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
