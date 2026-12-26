@@ -30,3 +30,4 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | Wild Dog Park | [song-22.mp3](song-22.mp3) | 142 | trance |
 | Not Even a Fire Ant | [song-23.mp3](song-23.mp3) | 140 | trance |
 | Jackals at Dusk | [song-24.mp3](song-24.mp3) | 133 | party |
+| I Don’t Feed Jackals | [song-25.mp3](song-25.mp3) | 150 | power |
