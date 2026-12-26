@@ -51,5 +51,5 @@ The exercises were first made for a private training program. Along the way it b
 - **The page and the library** hold no code, fonts, pictures or sounds of others. The drawings are worked out by the code here, and the beeps are made by the browser. The library needs only .NET (MIT).
 - **Only for the tests,** and not part of what is published: xUnit and its runner (Apache-2.0), Microsoft.NET.Test.Sdk (MIT) and the packages they bring (MIT or Apache-2.0).
 - **This repository** has no license for now, so there is no general permission to use its code elsewhere. The page itself is free for everyone.
-- **Sounds:** the [songs](page/sound/README.md) were made with Google Flow Music, the tune `drive` with `tools/music/make.mjs`, and the voice with Google Cloud Text-to-Speech. All are made with AI, except the howls in "Jackals at Dusk" and "Wild Neighbors", which are real.
+- **Sounds:** the [songs](page/sound/README.md) were made with Google Flow Music, the tune `drive` with `tools/music/make.mjs`, and the voice with Google Cloud Text-to-Speech. All are made with AI, except the howls in the three songs about jackals, which are real.
 - The names of the exercises are common names, and the texts are written for this project.

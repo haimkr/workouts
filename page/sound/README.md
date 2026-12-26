@@ -1,6 +1,6 @@
 # The songs
 
-Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk" and "Wild Neighbors" are of real jackals: recordings by [Babadeda](https://freesound.org/people/Babadeda/sounds/737879/) and [denkmal](https://freesound.org/people/denkmal/sounds/539810/), free for any use (CC0). The voice is in `he` and `en`.
+Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk", "I Don’t Feed Jackals" and "Wild Neighbors" are of real jackals: recordings by [Babadeda](https://freesound.org/people/Babadeda/sounds/737879/) and [denkmal](https://freesound.org/people/denkmal/sounds/539810/), free for any use (CC0). The voice is in `he` and `en`.
 
 | Song | File | Beats a minute | Genre |
 | --- | --- | --- | --- |
