@@ -62,4 +62,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Planned, not built: "Add to a workout" and "Add to a program" (DESIGN §7). Why there are no videos for a television is in DESIGN §7 too. |
 | 2026-12-26 | "Add to a workout" in the details of an exercise and "Add to a program" in a workout, with undo; whoever has none yet can make one with it inside. Ideas that wait are now GitHub issues. |
 | 2026-12-26 | Exercises by muscle: a drawn body, front and back, on which a part is chosen, or by its name. |
-| 2026-12-27 | A workout as a PDF, with every position of each exercise and a QR code. Not published yet; not tried on a real phone. |
+| 2026-12-27 | A workout as a PDF, with every position of each exercise and a QR code. Not tried on a real phone. |
