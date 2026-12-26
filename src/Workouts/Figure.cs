@@ -327,9 +327,14 @@ public static partial class Drawing
         }
         if (isTurned)
         {
-            // Seen from a little above, the feet stand on the floor and not on its line: a shadow shows where.
-            var middle = Lerp(Lerp(first.FootN.Heel, first.FootN.Toe, 0.5), Lerp(first.FootF.Heel, first.FootF.Toe, 0.5), 0.5);
-            s.Append($"<ellipse class=\"ex-shadow\" cx=\"{N(middle.X)}\" cy=\"{N(middle.Y + 3)}\" rx=\"24\" ry=\"6\"/>");
+            // Seen from a little above, the feet stand on the floor and not on its line: a shadow shows where. It is as wide as all the places
+            // the feet come to, and a seat on the floor; a long one goes the way the person faces, which is a little down to the right.
+            var places = bodies.SelectMany(b => new[] { b.FootN.Heel, b.FootN.Toe, b.FootF.Heel, b.FootF.Toe })
+                .Concat(bodies.Where(b => b.Hip.Y > Floor - 25).SelectMany(b => new[] { b.Hip, b.HipF!.Value }).Select(p => new P(p.X, Floor - 10))).ToList();
+            var (least, most) = (places.Min(p => p.X), places.Max(p => p.X));
+            var isLong = most - least > 45;
+            var middle = new P((least + most) / 2, isLong ? Floor - 5 : ((first.FootN.Heel.Y + first.FootN.Toe.Y + first.FootF.Heel.Y + first.FootF.Toe.Y) / 4) + 3);
+            s.Append($"<ellipse class=\"ex-shadow\" cx=\"{N(middle.X)}\" cy=\"{N(middle.Y)}\" rx=\"{N(((most - least) / 2) + 5)}\" ry=\"{(isLong ? 7 : 6)}\"{(isLong ? $" transform=\"rotate(8 {N(middle.X)} {N(middle.Y)})\"" : "")}/>");
         }
 
         // From the front, with both arms before the body, no side is behind the other.
@@ -394,6 +399,9 @@ public static partial class Drawing
                 case BodyPart.Belly when first.HipF is null: Along(6, 2, 6, 3.6); break;
                 case BodyPart.Belly: Stripe(Works, 6, b => [Across(b, .5, .35), Across(b, .5, .85)]); break;
                 case BodyPart.Sides when first.HipF is null: Along(4, 2, 6, -3); break;
+                case BodyPart.Sides when isTurned:
+                    Stripe(Works, 5, b => [Across(b, .1, .4), Across(b, .12, .85)]);
+                    break;
                 case BodyPart.Sides:
                     Stripe(Works, 5, b => [Across(b, .96, .4), Across(b, .9, .85)]);
                     if (isEven)

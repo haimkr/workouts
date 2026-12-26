@@ -9,7 +9,7 @@
 .ex-shin { stroke-width: 9; }
 .ex-arm, .ex-shoe { stroke-width: 7; }
 .ex-head { stroke-width: 20; }
-.ex-shadow { fill: var(--line, #b9c2c8); opacity: .6; }
+.ex-shadow { fill: var(--line, #b9c2c8); opacity: .35; }
 .ex-rope { stroke-width: 2.5; }
 .ex-ball { stroke-width: 38; }
 .ex-roller { stroke-width: 15; }

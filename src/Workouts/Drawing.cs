@@ -257,7 +257,7 @@ public static partial class Drawing
     }
 
     /// <summary>The squat, worked out in space: the knees go forward and out, over the feet, and the hips go back and down between them.</summary>
-    private static Body SquatInSpace(double t, bool hasWeight = false)
+    private static Body SquatInSpace(double t, bool hasWeight = false, bool hasBand = false)
     {
         var lean = Lerp(3, 36, t);
         var middle = new Space(Lerp(0, -21, t), Lerp(70, 35, t), 0);
@@ -270,8 +270,8 @@ public static partial class Drawing
             var toes = new Space(Math.Cos(Rad(10)), 0, Math.Sin(Rad(10)) * side);
             var shoulder = chest + new Space(0, 0, 14 * side);
             var raised = Rad(Lerp(4, 88, t)); // the arms go up in an arc, almost straight
-            var hand = hasWeight ? chest + new Space(17, -9, 2 * side) : shoulder + new Space(39.5 * Math.Sin(raised), -39.5 * Math.Cos(raised), 0);
-            var elbow = Joint(shoulder, hand, Arm, Fore, hasWeight ? new Space(0, -1, 0.5 * side) : new Space(-0.5, -0.5, 0.5 * side));
+            var hand = hasWeight || hasBand ? chest + new Space(17, -9, 2 * side) : shoulder + new Space(39.5 * Math.Sin(raised), -39.5 * Math.Cos(raised), 0);
+            var elbow = Joint(shoulder, hand, Arm, Fore, hasWeight || hasBand ? new Space(0, -1, 0.5 * side) : new Space(-0.5, -0.5, 0.5 * side));
             return (Seen(hip), Seen(Joint(hip, ankle, Thigh, Shin, ahead)), new Foot(Seen(ankle + (toes * -4.5) + new Space(0, -5, 0)), Seen(ankle), Seen(ankle + (toes * 13.5) + new Space(0, -5, 0))), Seen(shoulder), Seen(elbow), Seen(hand));
         }
         var (near, far) = (Half(1), Half(-1));
@@ -280,7 +280,79 @@ public static partial class Drawing
         {
             HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true,
             Weight = hasWeight ? [Seen(weight + new Space(0, 8, 0)), Seen(weight + new Space(0, -8, 0))] : null,
+            Band = hasBand ? LoopBand(near.Hip, near.Knee, far.Hip, far.Knee) : null,
         };
+    }
+
+    /// <summary>A loop band a little above the knees: round the near thigh, and over to the far one.</summary>
+    private static P[] LoopBand(P hipN, P kneeN, P hipF, P kneeF)
+    {
+        static P Up(P hip, P knee) => FrontOf(hip - knee);
+        var (near, far) = (Lerp(hipN, kneeN, 0.76), Lerp(hipF, kneeF, 0.76));
+        return [near - (Up(hipN, kneeN) * 6), near + (Up(hipN, kneeN) * 5.5), far + (Up(hipF, kneeF) * 5.5)];
+    }
+
+    /// <summary>A foot in space, by the ball of it: the pitch lifts the heel, and the toes stay on the floor.</summary>
+    private static (Space Ankle, Foot Foot) FootInSpace(Space ball, double out_, double pitch)
+    {
+        var ahead = new Space(Math.Cos(Rad(out_)), 0, Math.Sin(Rad(out_)));
+        var (cos, sin) = (Math.Cos(Rad(pitch)), Math.Sin(Rad(pitch)));
+        var up = new Space(0, 1, 0);
+        var heel = ball + (ahead * (-FootToBall * cos)) + (up * (FootToBall * sin));
+        var ankle = ball + (ahead * ((-(FootToBall - 5) * cos) + (7 * sin))) + (up * (((FootToBall - 5) * sin) + (7 * cos)));
+        return (ankle, new Foot(Seen(heel), Seen(ankle), Seen(ball + (ahead * 4.5))) { Bend = Seen(ball) });
+    }
+
+    /// <summary>
+    /// A person in space. The chest may turn over the pelvis (degrees, to the right when positive), and with it the shoulders.
+    /// Each side gives its foot, where its knee points, its hand, and where its elbow points.
+    /// </summary>
+    private static Body InSpace(Space middle, Space chest, Space head, double turn, Func<int, (Space Ball, double Out, double Pitch, Space Knee)> leg, Func<int, (Space Hand, Space Elbow)> arm)
+    {
+        var right = new Space(-Math.Sin(Rad(turn)), 0, Math.Cos(Rad(turn)));
+        (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
+        {
+            var hip = middle + new Space(0, 0, 8 * side);
+            var (ball, out_, pitch, kneeWay) = leg(side);
+            var (ankle, foot) = FootInSpace(ball, out_ * side, pitch);
+            var shoulder = chest + (right * (14 * side));
+            var (hand, elbowWay) = arm(side);
+            return (Seen(hip), Seen(Joint(hip, ankle, Thigh, Shin, kneeWay)), foot, Seen(shoulder), Seen(Joint(shoulder, hand, Arm, Fore, elbowWay)), Seen(hand));
+        }
+        var (near, far) = (Half(1), Half(-1));
+        return new Body(Seen(head), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
+        {
+            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true,
+        };
+    }
+
+    /// <summary>One foot stays, and the other one goes a long step back. From -1 to 1: one side, standing, the other side.</summary>
+    private static Body LungeInSpace(double t)
+    {
+        var (near, far) = Sides(t);
+        var down = Math.Abs(t);
+        var middle = new Space(Lerp(8, -24, down), Lerp(70, 36, down), 0);
+        var chest = middle + new Space(Torso * Math.Sin(Rad(3)), Torso * Math.Cos(Rad(3)), 0);
+        return InSpace(middle, chest, chest + new Space(1, 20, 0), 0,
+            side =>
+            {
+                var k = side > 0 ? near : far;
+                return (new Space(Lerp(17, -58, k), 2 + (8 * Math.Sin(Math.PI * k)), 9 * side), 4, 52 * k, new Space(1, 0, 0.05 * side));
+            },
+            side => (middle + new Space(5, 9, 11 * side), new Space(-0.8, 0, side)));
+    }
+
+    /// <summary>Sitting and leaning back a little: the chest turns to one side and to the other, and the hands go with it.</summary>
+    private static Body TwistInSpace(double t)
+    {
+        var turn = 42 * t;
+        var middle = new Space(-22, 5, 0);
+        var chest = middle + new Space(-Torso * Math.Sin(Rad(24)), Torso * Math.Cos(Rad(24)), 0);
+        var ahead = new Space(Math.Cos(Rad(turn)), 0, Math.Sin(Rad(turn)));
+        var right = new Space(-Math.Sin(Rad(turn)), 0, Math.Cos(Rad(turn)));
+        return InSpace(middle, chest, chest + new Space(-3, 20, 0), turn,
+            side => (new Space(35, 2, 9 * side), 6, 0, new Space(0.3, 1, 0.12 * side)),
+            side => (chest + (ahead * 21) + (right * (1.5 * side)) + new Space(0, -13, 0), (right * side) + new Space(0, -0.7, 0)));
     }
 
     private static Body Squat(double t)
@@ -1286,8 +1358,8 @@ public static partial class Drawing
         ExerciseId.HipHingeTwo => new(HipHingeTwo, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.SingleLegBridge => new(SingleLegBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.StepUp => new(StepUp, RaiseAndLower, Legs.Near, FloorLine + Box(112, Floor - StepHeight + 3, 50, StepHeight)),
-        ExerciseId.ReverseLunge => new(ReverseLunge, SideBySide(1.7, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Legs.Both, FloorLine),
-        ExerciseId.SeatedTwist => new(SeatedTwist, SideToSide(1.4, 0.4), Legs.Near, Mat),
+        ExerciseId.ReverseLunge => new(LungeInSpace, SideBySide(1.7, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Legs.Both, FloorLine),
+        ExerciseId.SeatedTwist => new(TwistInSpace, SideToSide(1.4, 0.4), Legs.Near, Mat),
         ExerciseId.GobletSquat => new(t => SquatInSpace(t, hasWeight: true), LowerAndRise, Legs.Both, FloorLine),
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Legs.Both, FloorLine),
@@ -1299,7 +1371,7 @@ public static partial class Drawing
         ExerciseId.WeightedTwist => new(WeightedTwist, SideToSide(1.7, 0.4), Legs.Near, Mat),
         ExerciseId.WeightedCrunch => new(WeightedCrunch, Crunches, Legs.Near, Mat),
         ExerciseId.BandBridge => new(BandBridge, RaiseAndLower, Legs.Near, Mat),
-        ExerciseId.BandSquat => new(BandSquatSide, LowerAndRise, Legs.Near, FloorLine),
+        ExerciseId.BandSquat => new(t => SquatInSpace(t, hasBand: true), LowerAndRise, Legs.Both, FloorLine),
         ExerciseId.BallBridge => new(BallBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.BallPlank => new(BallPlank, Hold, Legs.Near, Mat),
         ExerciseId.WallPushUp => new(WallPushUp, [new(1.8, 0, 1, MoveWord.Forward), new(0.4, 1, 1), new(1.2, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Legs.Near, FloorLine + Box(143, -24, 5, Floor + 26)),
@@ -1372,18 +1444,15 @@ public static partial class Drawing
     /// </summary>
     private static View? Second(ExerciseId exercise) => exercise switch
     {
-        ExerciseId.BandSquat => new(BandSquat, Legs.Both, ""),
         ExerciseId.DiscSquat => new(t => Raised(SquatFront(0.75 * t), DiscHeight), Legs.Both, Line(new P(74 + BesideIt, Floor - 2), new P(126 + BesideIt, Floor - 2), "ex-disc")),
         ExerciseId.SitToStand => new(t => SquatFront(0.9 * (1 - t)), Legs.Both, Box(74 + BesideIt, 60, 52, 5) + Box(74 + BesideIt, Seat, 52, 5) + Box(74 + BesideIt, 60, 4, Floor - 57) + Box(122 + BesideIt, 60, 4, Floor - 57)),
         ExerciseId.StepUp => new(t => StepFront(t, StepHeight), Legs.Near, "", StepSeen(StepHeight)),
         ExerciseId.StepDown => new(t => StepFront(1 - t, StepHeight), Legs.Near, StepSeen(StepHeight)),
         ExerciseId.BenchStepUp => new(t => StepFront(t, Floor - 110), Legs.Near, "", BenchSeen),
-        ExerciseId.ReverseLunge => new(LungeFront, Legs.Both, ""),
         ExerciseId.SingleLegStand => new(t => OneLegFront(t), Legs.Near, ""),
         ExerciseId.DiscBalance => new(t => Raised(OneLegFront(t, DiscHeight), DiscHeight), Legs.Near, Disc(94 + BesideIt)),
         ExerciseId.ChinUp => new(t => PullUpBehind(t, 13, isPalmsAway: false), Legs.Near, BarSeen),
         ExerciseId.PullUp => new(t => PullUpBehind(t, 29, isPalmsAway: true), Legs.Near, BarSeen),
-        ExerciseId.SeatedTwist => new(SeatedTwistSide, Legs.Near, ""),
         ExerciseId.WeightedTwist => new(t => SeatedTwistSide(t) is var body ? body with { Weight = [body.HandN + new P(0, -8), body.HandN + new P(0, 8)] } : body, Legs.Near, ""),
         ExerciseId.RopeBeside => new(RopeBesideFront, Legs.Near, ""),
         _ => null,
