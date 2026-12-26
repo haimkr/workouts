@@ -72,6 +72,8 @@ public static partial class Drawing
 
         /// <summary>Seen half from the side: the farther side is behind the body, though its hip and shoulder are seen.</summary>
         public bool IsTurned { get; init; }
+        /// <summary>On a step, a chair or a disc, which has a shadow of its own.</summary>
+        public bool IsOnProp { get; init; }
 
         /// <summary>Where the fingers point, when a hand leans on a wall, a bench or a chair. On the floor it is worked out.</summary>
         public P? Palm { get; init; }
@@ -293,14 +295,14 @@ public static partial class Drawing
     }
 
     /// <summary>A foot in space, by the ball of it: the pitch lifts the heel, and the toes stay on the floor.</summary>
-    private static (Space Ankle, Foot Foot) FootInSpace(Space ball, double out_, double pitch)
+    private static (Space Ankle, Foot Foot) FootInSpace(Space ball, double toesOut, double pitch)
     {
-        var ahead = new Space(Math.Cos(Rad(out_)), 0, Math.Sin(Rad(out_)));
+        var ahead = new Space(Math.Cos(Rad(toesOut)), 0, Math.Sin(Rad(toesOut)));
         var (cos, sin) = (Math.Cos(Rad(pitch)), Math.Sin(Rad(pitch)));
         var up = new Space(0, 1, 0);
         var heel = ball + (ahead * (-FootToBall * cos)) + (up * (FootToBall * sin));
         var ankle = ball + (ahead * ((-(FootToBall - 5) * cos) + (7 * sin))) + (up * (((FootToBall - 5) * sin) + (7 * cos)));
-        return (ankle, new Foot(Seen(heel), Seen(ankle), Seen(ball + (ahead * 4.5))) { Bend = Seen(ball) });
+        return (ankle, new Foot(Seen(heel), Seen(ankle), Seen(ball + (ahead * 4.5) + (up * (pitch < 0 ? 4.5 * -sin : 0)))) { Bend = Seen(ball) });
     }
 
     /// <summary>
@@ -313,8 +315,8 @@ public static partial class Drawing
         (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
         {
             var hip = middle + new Space(0, 0, 8 * side);
-            var (ball, out_, pitch, kneeWay) = leg(side);
-            var (ankle, foot) = FootInSpace(ball, out_ * side, pitch);
+            var (ball, toesOut, pitch, kneeWay) = leg(side);
+            var (ankle, foot) = FootInSpace(ball, toesOut * side, pitch);
             var shoulder = chest + (right * (14 * side));
             var (hand, elbowWay) = arm(side);
             return (Seen(hip), Seen(Joint(hip, ankle, Thigh, Shin, kneeWay)), foot, Seen(shoulder), Seen(Joint(shoulder, hand, Arm, Fore, elbowWay)), Seen(hand));
@@ -342,25 +344,106 @@ public static partial class Drawing
             side => (middle + new Space(5, 9, 11 * side), new Space(-0.8, 0, side)));
     }
 
-    /// <summary>Sitting and leaning back a little: the chest turns to one side and to the other, and the hands go with it.</summary>
-    private static Body TwistInSpace(double t)
+    /// <summary>A box in space, as it is seen: its right side, its front and its top. The numbers are ahead, high and right, from and to.</summary>
+    private static string BoxInSpace(double a0, double a1, double h0, double h1, double r0, double r1)
     {
-        var turn = 42 * t;
+        string Face(string css, params Space[] corners) =>
+            $"<path class=\"{css}\" d=\"M{string.Join('L', corners.Select(Seen).Select(p => $"{N(p.X)} {N(p.Y)}"))}Z\"/>";
+        return Face("ex-prop", new(a0, h0, r1), new(a1, h0, r1), new(a1, h1, r1), new(a0, h1, r1))
+            + Face("ex-prop ex-front", new(a1, h0, r1), new(a1, h0, r0), new(a1, h1, r0), new(a1, h1, r1))
+            + Face("ex-prop ex-top", new(a0, h1, r1), new(a1, h1, r1), new(a1, h1, r0), new(a0, h1, r0));
+    }
+
+    private static string LegsInSpace(double a0, double a1, double high, double r) =>
+        BoxInSpace(a0, a0 + 3, 0, high, -r, 3 - r) + BoxInSpace(a1 - 3, a1, 0, high, -r, 3 - r) + BoxInSpace(a0, a0 + 3, 0, high, r - 3, r) + BoxInSpace(a1 - 3, a1, 0, high, r - 3, r);
+
+    /// <summary>The shadow on the floor under something, by its middle.</summary>
+    private static string ShadowInSpace(double ahead, double half)
+    {
+        var p = Seen(new Space(ahead, 0, 0));
+        return $"<ellipse class=\"ex-shadow\" cx=\"{N(p.X)}\" cy=\"{N(p.Y)}\" rx=\"{N(half)}\" ry=\"9\" transform=\"rotate(8 {N(p.X)} {N(p.Y)})\"/>";
+    }
+
+    private static string DiscInSpace(double size)
+    {
+        var (low, high) = (Seen(new Space(5, 0, 0)), Seen(new Space(5, DiscHeight - 1, 0)));
+        var flat = size * Math.Sin(Rad(12));
+        string Round(string colour, P p) => $"<ellipse fill=\"{colour}\" cx=\"{N(p.X)}\" cy=\"{N(p.Y)}\" rx=\"{N(size)}\" ry=\"{N(flat)}\"/>";
+        return ShadowInSpace(5, size + 9) + Round(Dark(BallColour, .85), low) + $"<path fill=\"{Dark(BallColour, .85)}\" d=\"M{N(low.X - size)} {N(low.Y)}L{N(high.X - size)} {N(high.Y)}L{N(high.X + size)} {N(high.Y)}L{N(low.X + size)} {N(low.Y)}Z\"/>" + Round(Light(BallColour, .8), high);
+    }
+
+    private static readonly string StepAhead = ShadowInSpace(-8, 52) + BoxInSpace(-17, 33, 0, StepHeight, -20, 20);
+    private static readonly string StepUnder = ShadowInSpace(10, 48) + BoxInSpace(-30, 18, 0, StepHeight, -20, 20);
+    private static readonly string BenchAhead = ShadowInSpace(-8, 54) + LegsInSpace(-15, 31, GymBenchHeight - 5, 24) + BoxInSpace(-17, 33, GymBenchHeight - 5, GymBenchHeight, -27, 27);
+    private static readonly string ChairUnder = ShadowInSpace(-22, 44) + BoxInSpace(-50, -47, 0, 36, -20, -17) + BoxInSpace(-50, -47, 36, 82, -20, 20)
+        + LegsInSpace(-50, -12, 31, 20) + BoxInSpace(-50, -12, 31, 36, -20, 20);
+    private const double GymBenchHeight = 29;
+
+    private static (Space, Space) HandOnHip(Space middle, int side) => (middle + new Space(5, 9, 11 * side), new Space(-0.8, 0, side));
+
+    private static Space Above(Space middle, double lean) => middle + new Space(Torso * Math.Sin(Rad(lean)), Torso * Math.Cos(Rad(lean)), 0);
+
+    private static Space HeadOver(Space chest, double lean) => chest + new Space(17 * Math.Sin(Rad(lean * 0.6)), 20, 0);
+
+    /// <summary>One foot is on a step of this height, and the other one comes up to it from the floor behind.</summary>
+    private static Body StepUpInSpace(double t, double height)
+    {
+        var lean = Lerp(16, 2, t);
+        var middle = new Space(Lerp(-34, 1, t), Lerp(65, 72 + height, t), 0);
+        var chest = Above(middle, lean);
+        return InSpace(middle, chest, HeadOver(chest, lean), 0,
+            side => side > 0 ? (new Space(9.5, 2 + height, 9), 5, 0, new Space(1, 0, 0.08))
+                : (new Space(Lerp(-46, 9.5, t), 2 + Lerp(0, height, t) + (14 * Math.Sin(Math.PI * t)), -9), 5, 0, new Space(1, 0, -0.05)),
+            side => (chest + new Space(4, -37.5, 17 * side), new Space(-1, 0, 0.4 * side))) with { IsOnProp = true };
+    }
+
+    /// <summary>One foot stays on the step, and the heel of the other one goes to the floor in front of it.</summary>
+    private static Body StepDownInSpace(double t)
+    {
+        var lean = Lerp(2, 14, t);
+        var middle = new Space(Lerp(2, -1, t), Lerp(72 + StepHeight, 65, t), 0);
+        var chest = Above(middle, lean);
+        return InSpace(middle, chest, HeadOver(chest, lean), 0,
+            side => side > 0 ? (new Space(9.5, 2 + StepHeight, 9), 5, 0, new Space(1, 0, 0.08))
+                : (new Space(Lerp(9.5, 36.5, t), Lerp(2 + StepHeight, 6.5, t) + (5 * Math.Sin(Math.PI * t)), -9), 5, Lerp(0, -18, t), new Space(1, 0, -0.05)),
+            side => HandOnHip(middle, side)) with { IsOnProp = true };
+    }
+
+    private static Body SitToStandInSpace(double t)
+    {
+        var sit = 1 - t;
+        var lean = 2 + (4 * sit) + (30 * Math.Sin(Math.PI * sit));
+        var middle = new Space(Lerp(0, -26, sit), Lerp(71.5, 44, sit), 0);
+        var chest = Above(middle, lean);
+        return InSpace(middle, chest, HeadOver(chest, lean), 0,
+            side => (new Space(9.5, 2, 10 * side), 8, 0, new Space(1, 0, 0.18 * side)),
+            side => (chest + new Space(Lerp(5, 35, sit), Lerp(-37.5, -12, sit), 14 * side), new Space(-0.5, -0.5, 0.5 * side))) with { IsOnProp = true };
+    }
+
+    /// <summary>One foot stays, the other one comes up in front. On a disc all of it is higher.</summary>
+    private static Body OneLegInSpace(double t, double height)
+    {
+        var middle = new Space(1, 72 + height, 0);
+        var chest = Above(middle, 2);
+        return InSpace(middle, chest, HeadOver(chest, 2), 0,
+            side => side > 0 ? (new Space(9.5, 2 + height, 5), 5, 0, new Space(1, 0, 0.05))
+                : (new Space(Lerp(9.5, 20, t), 2 + height + Lerp(0, 23, t), -8), 5, Lerp(0, 12, t), new Space(1, 0, -0.05)),
+            side => HandOnHip(middle, side)) with { IsOnProp = height > 0 };
+    }
+
+    /// <summary>Sitting and leaning back a little: the chest turns to one side and to the other, and the hands go with it.</summary>
+    private static Body TwistInSpace(double t, bool hasWeight = false)
+    {
+        var turn = 46 * t;
         var middle = new Space(-22, 5, 0);
         var chest = middle + new Space(-Torso * Math.Sin(Rad(24)), Torso * Math.Cos(Rad(24)), 0);
         var ahead = new Space(Math.Cos(Rad(turn)), 0, Math.Sin(Rad(turn)));
         var right = new Space(-Math.Sin(Rad(turn)), 0, Math.Cos(Rad(turn)));
+        var hands = chest + (ahead * 25) + new Space(0, -8, 0);
         return InSpace(middle, chest, chest + new Space(-3, 20, 0), turn,
             side => (new Space(35, 2, 9 * side), 6, 0, new Space(0.3, 1, 0.12 * side)),
-            side => (chest + (ahead * 21) + (right * (1.5 * side)) + new Space(0, -13, 0), (right * side) + new Space(0, -0.7, 0)));
-    }
-
-    private static Body Squat(double t)
-    {
-        var hip = Lerp(new P(100, 69), new P(78, 103), t);
-        var shoulder = hip + Up(Lerp(2, 40, t), Torso);
-        var hand = shoulder + Lerp(new P(6, 38), new P(39, 2), t);
-        return Side(hip, Lerp(2, 40, t), OnToe(new P(114, Floor), 0), OnToe(new P(108, Floor), 0), hand, hand + new P(-3, 2));
+            side => (hands + (right * (1.5 * side)), (right * side) + new Space(0, -0.7, 0)))
+            with { Weight = hasWeight ? [Seen(hands + new Space(0, 8, 0)), Seen(hands + new Space(0, -8, 0))] : null };
     }
 
     private static Body SplitSquat(double t)
@@ -689,47 +772,6 @@ public static partial class Drawing
 
     private const double StepHeight = 20;
 
-    private static Body StepUp(double t)
-    {
-        var far = OnToe(Lerp(new P(88, Floor), new P(138, Floor - StepHeight), t) + new P(0, -14 * Math.Sin(Math.PI * t)), 0);
-        return Side(Lerp(new P(94, 74), new P(130, 50), t), Lerp(14, 2, t), OnToe(new P(143, Floor - StepHeight), 0), far);
-    }
-
-    private static Body ReverseLunge(double t)
-    {
-        static Foot Leg(double k, double x) => OnToe(Lerp(new P(x, Floor), new P(37, Floor), k) + new P(0, -8 * Math.Sin(Math.PI * k)), 52 * k);
-        var (near, far) = Sides(t);
-        var hip = Lerp(new P(100, 69), new P(70, 104), Math.Abs(t));
-        return Side(hip, 3, Leg(near, 114), Leg(far, 110), hip + new P(8, -5), hip + new P(3, -5));
-    }
-
-    /// <summary>Sitting, from the front: the shoulders turn over the hips, and the hands go with them.</summary>
-    private static Body SeatedTwist(double t)
-    {
-        var (middle, half) = (100 + (5 * t), 15 - (3 * Math.Abs(t)));
-        var (shoulder, shoulderF, hand) = (new P(middle - half, 92), new P(middle + half, 92), new P(100 + (23 * t), 114 - (3 * Math.Abs(t))));
-        return new Body(new P(100 + (3 * t), 71), shoulder, new P(91, 131), new P(74, 101), Short(new P(82, 131), new P(-4, 6)), new P(126, 101), Short(new P(118, 131), new P(4, 6)),
-            Joint(shoulder, hand, Arm + 3, Fore + 3, -1), hand + new P(-2, 0), Joint(shoulderF, hand, Arm + 3, Fore + 3, 1), hand + new P(2, 0)) { HipF = new P(109, 131), ShoulderF = shoulderF, HasArmsInFront = true };
-    }
-
-    /// <summary>The same from the side: leaning back a little, the hands before the chest and turning away and back.</summary>
-    private static Body SeatedTwistSide(double t)
-    {
-        var hip = new P(80, 131);
-        var hand = hip + Up(-24, Torso) + new P(24 - (9 * Math.Abs(t)), 15);
-        return Side(hip, -24, OnToe(new P(140, Floor), 0), OnToe(new P(135, Floor), 0), hand, hand);
-    }
-
-    private static Body GobletSquat(double t)
-    {
-        var body = Squat(t);
-        var hand = body.Shoulder + new P(17, Lerp(12, 9, t));
-        return body with
-        {
-            HandN = hand, HandF = hand, ElbowN = body.Shoulder + new P(Lerp(4, 9, t), 21), ElbowF = body.Shoulder + new P(Lerp(2, 7, t), 21), Weight = [hand + new P(4, -8), hand + new P(4, 8)],
-        };
-    }
-
     private static Body WeightedHinge(double t)
     {
         var body = HipHingeTwo(t);
@@ -807,13 +849,6 @@ public static partial class Drawing
         return body with { HandF = hand, ElbowF = Joint(body.Shoulder, hand, Arm, Fore, -1), Weight = [hand + new P(-8, 3), hand + new P(6, 3)] };
     }
 
-    private static Body WeightedTwist(double t)
-    {
-        var body = SeatedTwist(t);
-        var hand = Lerp(body.HandN, body.HandF, 0.5);
-        return body with { Weight = [hand + new P(0, -8), hand + new P(0, 8)] };
-    }
-
     private static Body WeightedCrunch(double t)
     {
         var body = Curled(t, 0, Standing, StandingFar);
@@ -836,29 +871,6 @@ public static partial class Drawing
     {
         var body = Bridge(t);
         return body with { Band = BandAcross(body.Hip, body.KneeN) };
-    }
-
-    /// <summary>
-    /// From the front: the thighs come toward the one who looks, so they are seen short, and the knees stay over the feet. The chest
-    /// leans forward, so it is seen shorter too, and the head comes down with it.
-    /// </summary>
-    private static Body BandSquat(double t)
-    {
-        var down = 34 * t;
-        var (hip, hipF) = (new P(91.5, 69 + down), new P(108.5, 69 + down));
-        var (kneeN, kneeF) = (new P(Lerp(87, 80, t), Lerp(100, 107, t)), new P(Lerp(113, 120, t), Lerp(100, 107, t)));
-        var top = 29 + (43 * t);
-        var (shoulder, shoulderF) = (new P(86, top), new P(114, top));
-        var (handN, handF) = (new P(97, top + 17), new P(103, top + 17));
-        return new Body(new P(100, top - Lerp(20, 18, t)), shoulder, hip, kneeN, Short(new P(83, 131), new P(-3, 7)), kneeF, Short(new P(117, 131), new P(3, 7)),
-            new P(79, top + 17), handN, new P(121, top + 17), handF)
-            { HipF = hipF, ShoulderF = shoulderF, HasArmsInFront = true, Band = [Lerp(hip, kneeN, 0.75) + new P(-6, 0), Lerp(hipF, kneeF, 0.75) + new P(6, 0)] };
-    }
-
-    private static Body BandSquatSide(double t)
-    {
-        var body = GobletSquat(t);
-        return body with { Weight = null, Band = BandAcross(body.Hip, body.KneeN) };
     }
 
     /// <summary>The legs almost straight on the ball; only the pelvis moves.</summary>
@@ -1023,15 +1035,6 @@ public static partial class Drawing
 
     private const double DiscHeight = 9;
 
-    /// <summary>One foot stays, the other one comes up in front. On a disc all of it is higher.</summary>
-    private static Body OneLegStand(double t, double height)
-    {
-        var up = new P(0, -height);
-        var hip = new P(101, 69) + up;
-        var far = OnToe(Lerp(new P(109, Floor), new P(124, 116) + up, t), Lerp(0, 12, t), t);
-        return Side(hip, 2, OnToe(new P(114, Floor) + up, 0), far, hip + new P(9, -9), hip + new P(5, -9));
-    }
-
     private static Body Raised(Body b, double height) => Moved(b, new P(0, -height));
 
     private static Body Moved(Body b, P up)
@@ -1087,28 +1090,10 @@ public static partial class Drawing
         return body with { KneeF = body.Hip + (way * Thigh), FootF = Short(body.Hip + (way * 63), new P(way.Y * 9, way.X * -9)) };
     }
 
-    private static Body SitToStand(double t)
-    {
-        var sit = 1 - t;
-        var hip = Lerp(new P(100, 69), new P(74, Seat - 8), sit);
-        var lean = 2 + (4 * sit) + (30 * Math.Sin(Math.PI * sit));
-        var hand = hip + Up(lean, Torso) + Lerp(new P(5, 38), new P(35, 12), sit);
-        return Side(hip, lean, OnToe(new P(114, Floor), 0), OnToe(new P(108, Floor), 0), hand, hand + new P(-3, 2));
-    }
-
     private static Body ChairSplitSquat(double t)
     {
         var hip = Lerp(new P(100, 73), new P(97, 98), t);
         return Side(hip, Lerp(4, 12, t), OnToe(new P(131, Floor), 0), Short(new P(66, Seat - 5), new P(-11, 2)), hip + new P(9, -6), hip + new P(4, -6));
-    }
-
-    /// <summary>The far heel goes down to the floor in front of the step, and back.</summary>
-    private static Body StepDown(double t)
-    {
-        var near = OnToe(new P(106, Floor - StepHeight), 0);
-        var far = OnToe(Lerp(new P(102, Floor - StepHeight), new P(133, Floor - 4), t) + new P(0, -5 * Math.Sin(Math.PI * t)), Lerp(0, -18, t), 1);
-        var hip = Lerp(new P(94, 50), new P(93, 74), t);
-        return Side(hip, Lerp(2, 14, t), near, far, hip + new P(9, -8), hip + new P(4, -8));
     }
 
     private const double RollerSize = 7.5;
@@ -1286,12 +1271,6 @@ public static partial class Drawing
 
     private static string BenchAt(double x) => Box(x, 110, 44, 5) + Box(x + 5, 115, 4, 27) + Box(x + 35, 115, 4, 27);
 
-    private static Body BenchStepUp(double t)
-    {
-        var far = OnToe(Lerp(new P(84, Floor), new P(137, 110), t) + new P(0, -14 * Math.Sin(Math.PI * t)), 0);
-        return Side(Lerp(new P(94, 74), new P(130, 41), t), Lerp(18, 2, t), OnToe(new P(143, 110), 0), far);
-    }
-
     /// <summary>So many turns of the rope at an even speed.</summary>
     private static Phase[] Turns(int turns) =>
         [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.24, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
@@ -1357,9 +1336,9 @@ public static partial class Drawing
         ExerciseId.HeelRaiseBoth => new(HeelRaiseBoth, RaiseAndLower, Legs.Near, FloorLine + Box(143, -24, 5, Floor + 26)),
         ExerciseId.HipHingeTwo => new(HipHingeTwo, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.SingleLegBridge => new(SingleLegBridge, RaiseAndLower, Legs.Near, Mat),
-        ExerciseId.StepUp => new(StepUp, RaiseAndLower, Legs.Near, FloorLine + Box(112, Floor - StepHeight + 3, 50, StepHeight)),
+        ExerciseId.StepUp => new(t => StepUpInSpace(t, StepHeight), RaiseAndLower, Legs.Near, FloorLine + StepAhead),
         ExerciseId.ReverseLunge => new(LungeInSpace, SideBySide(1.7, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Legs.Both, FloorLine),
-        ExerciseId.SeatedTwist => new(TwistInSpace, SideToSide(1.4, 0.4), Legs.Near, Mat),
+        ExerciseId.SeatedTwist => new(t => TwistInSpace(t), SideToSide(1.4, 0.4), Legs.Near, Mat),
         ExerciseId.GobletSquat => new(t => SquatInSpace(t, hasWeight: true), LowerAndRise, Legs.Both, FloorLine),
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Legs.Both, FloorLine),
@@ -1368,7 +1347,7 @@ public static partial class Drawing
         ExerciseId.BallCrunch => new(BallCrunch, Crunches, Legs.Near, FloorLine),
         ExerciseId.WeightedBridge => new(WeightedBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.WeightedHeelRaise => new(WeightedHeelRaise, RaiseAndLower, Legs.Near, FloorLine + Box(143, -24, 5, Floor + 26)),
-        ExerciseId.WeightedTwist => new(WeightedTwist, SideToSide(1.7, 0.4), Legs.Near, Mat),
+        ExerciseId.WeightedTwist => new(t => TwistInSpace(t, hasWeight: true), SideToSide(1.7, 0.4), Legs.Near, Mat),
         ExerciseId.WeightedCrunch => new(WeightedCrunch, Crunches, Legs.Near, Mat),
         ExerciseId.BandBridge => new(BandBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.BandSquat => new(t => SquatInSpace(t, hasBand: true), LowerAndRise, Legs.Both, FloorLine),
@@ -1388,17 +1367,17 @@ public static partial class Drawing
         ExerciseId.DumbbellPress => new(DumbbellPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.DumbbellCurl => new(DumbbellCurl, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.FloorPress => new(FloorPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, Mat),
-        ExerciseId.SingleLegStand => new(t => OneLegStand(t, 0), Hold, Legs.Near, FloorLine),
-        ExerciseId.DiscBalance => new(t => OneLegStand(t, DiscHeight), Hold, Legs.Near, FloorLine + Disc(105)),
-        ExerciseId.DiscSquat => new(t => Raised(Squat(0.75 * t), DiscHeight), LowerAndRise, Legs.Near, FloorLine + Disc(102)),
+        ExerciseId.SingleLegStand => new(t => OneLegInSpace(t, 0), Hold, Legs.Near, FloorLine),
+        ExerciseId.DiscBalance => new(t => OneLegInSpace(t, DiscHeight), Hold, Legs.Near, FloorLine + DiscInSpace(18)),
+        ExerciseId.DiscSquat => new(t => Raised(SquatInSpace(0.75 * t), DiscHeight) with { IsOnProp = true }, LowerAndRise, Legs.Both, FloorLine + DiscInSpace(25)),
         ExerciseId.DiscBridge => new(DiscBridge, RaiseAndLower, Legs.Near, Mat + Disc(129)),
         ExerciseId.DiscPlank => new(DiscPlank, Hold, Legs.Near, Mat + Disc(148)),
         ExerciseId.ChairBridge => new(ChairBridge, RaiseAndLower, Legs.Near, Mat + ChairAhead),
         ExerciseId.ChairCrunch => new(t => Curled(t, 0, OnChair, OnChair), Crunches, Legs.Near, Mat + ChairAhead),
         ExerciseId.ChairSingleBridge => new(ChairSingleBridge, RaiseAndLower, Legs.Near, Mat + ChairAhead),
-        ExerciseId.SitToStand => new(SitToStand, RaiseAndLower, Legs.Near, FloorLine + ChairBehind),
+        ExerciseId.SitToStand => new(SitToStandInSpace, RaiseAndLower, Legs.Both, FloorLine + ChairUnder),
         ExerciseId.ChairSplitSquat => new(ChairSplitSquat, LowerAndRise, Legs.Near, FloorLine + ChairBehind),
-        ExerciseId.StepDown => new(StepDown, LowerAndRise, Legs.Near, FloorLine + Box(62, Floor - StepHeight + 3, 48, StepHeight)),
+        ExerciseId.StepDown => new(StepDownInSpace, LowerAndRise, Legs.Near, FloorLine + StepUnder),
         ExerciseId.RollCalf => new(t => RollLegs(t, 51), [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Legs.Near, Mat),
         ExerciseId.RollThighBack => new(t => RollLegs(t, 21), [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Legs.Near, Mat),
         ExerciseId.RollThighFront => new(RollThighFront, [new(2.6, 0, 1, MoveWord.Forward), new(0.4, 1, 1, MoveWord.Forward), new(2.6, 1, 0, MoveWord.Backward), new(0.4, 0, 0, MoveWord.Backward)], Legs.Near, Mat),
@@ -1426,7 +1405,7 @@ public static partial class Drawing
         ExerciseId.Dip => new(Dip, LowerAndRise, Legs.Near, BarsBeside),
         ExerciseId.SupportKneeRaise => new(t => OnTheBars(0, Lerp(LegsDown, KneesUp, t), Lerp(25, 10, t)), Crunches, Legs.Near, BarsBeside),
         ExerciseId.BenchPushUp => new(BenchPushUp, LowerAndRise, Legs.Near, FloorLine + BenchAt(114)),
-        ExerciseId.BenchStepUp => new(BenchStepUp, RaiseAndLower, Legs.Near, FloorLine + BenchAt(118)),
+        ExerciseId.BenchStepUp => new(t => StepUpInSpace(t, GymBenchHeight), RaiseAndLower, Legs.Near, FloorLine + BenchAhead),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Legs.Near, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
@@ -1444,69 +1423,13 @@ public static partial class Drawing
     /// </summary>
     private static View? Second(ExerciseId exercise) => exercise switch
     {
-        ExerciseId.DiscSquat => new(t => Raised(SquatFront(0.75 * t), DiscHeight), Legs.Both, Line(new P(74 + BesideIt, Floor - 2), new P(126 + BesideIt, Floor - 2), "ex-disc")),
-        ExerciseId.SitToStand => new(t => SquatFront(0.9 * (1 - t)), Legs.Both, Box(74 + BesideIt, 60, 52, 5) + Box(74 + BesideIt, Seat, 52, 5) + Box(74 + BesideIt, 60, 4, Floor - 57) + Box(122 + BesideIt, 60, 4, Floor - 57)),
-        ExerciseId.StepUp => new(t => StepFront(t, StepHeight), Legs.Near, "", StepSeen(StepHeight)),
-        ExerciseId.StepDown => new(t => StepFront(1 - t, StepHeight), Legs.Near, StepSeen(StepHeight)),
-        ExerciseId.BenchStepUp => new(t => StepFront(t, Floor - 110), Legs.Near, "", BenchSeen),
-        ExerciseId.SingleLegStand => new(t => OneLegFront(t), Legs.Near, ""),
-        ExerciseId.DiscBalance => new(t => Raised(OneLegFront(t, DiscHeight), DiscHeight), Legs.Near, Disc(94 + BesideIt)),
         ExerciseId.ChinUp => new(t => PullUpBehind(t, 13, isPalmsAway: false), Legs.Near, BarSeen),
         ExerciseId.PullUp => new(t => PullUpBehind(t, 29, isPalmsAway: true), Legs.Near, BarSeen),
-        ExerciseId.WeightedTwist => new(t => SeatedTwistSide(t) is var body ? body with { Weight = [body.HandN + new P(0, -8), body.HandN + new P(0, 8)] } : body, Legs.Near, ""),
         ExerciseId.RopeBeside => new(RopeBesideFront, Legs.Near, ""),
         _ => null,
     };
 
-    private static string StepSeen(double height) => Box(66 + BesideIt, Floor - height + 3, 68, height);
-
-    private static readonly string BenchSeen = Box(62 + BesideIt, 110, 76, 5) + Box(67 + BesideIt, 115, 4, 27) + Box(129 + BesideIt, 115, 4, 27);
-
     private static readonly string BarSeen = Box(52 + BesideIt, -10, 96, 4) + Box(52 + BesideIt, -10, 4, 152) + Box(144 + BesideIt, -10, 4, 152);
-
-    private static Body SquatFront(double t)
-    {
-        var body = BandSquat(t) with { Band = null };
-        var (hand, handF) = (body.Shoulder + Lerp(new P(-11, 38), new P(1, 3), t), body.ShoulderF!.Value + Lerp(new P(11, 38), new P(-1, 3), t));
-        return body with { HandN = hand, HandF = handF, ElbowN = body.Shoulder + Lerp(new P(-10, 19), new P(-3, 8), t), ElbowF = body.ShoulderF!.Value + Lerp(new P(10, 19), new P(3, 8), t) };
-    }
-
-    /// <summary>One foot is on the step all the time, and the other one goes up to it.</summary>
-    private static Body StepFront(double t, double height)
-    {
-        var top = 131 - height;
-        var hip = new P(Lerp(93, 90, t), Lerp(74, 69 - height, t));
-        var (hipF, shoulder) = (hip + new P(17, 0), hip + new P(-5.5, -Torso));
-        var (footN, footF) = (new P(87, top), new P(115, Lerp(131, top, t) - (6 * Math.Sin(Math.PI * t))));
-        var bend = Math.Max(0, 62 - (top - hip.Y)) / 62;
-        return new Body(hip + new P(8.5, -60), shoulder, hip, Lerp(hip, footN, 0.5) + new P(-3 - (4 * bend), -9 * bend), Short(footN, new P(-3, 7)),
-            Lerp(hipF, footF, 0.5) + new P(3, 0), Short(footF, new P(3, 7)), shoulder + new P(-10, 19), shoulder + new P(-11, 38), shoulder + new P(38, 19), shoulder + new P(39, 38))
-            { HipF = hipF, ShoulderF = shoulder + new P(28, 0) };
-    }
-
-    /// <summary>The leg that goes back is almost hidden behind its own thigh; the other knee stays over its toes.</summary>
-    private static Body LungeFront(double t)
-    {
-        var down = 39 * Math.Abs(t);
-        var (near, far) = Sides(t);
-        var (hip, hipF) = (new P(91.5, 69 + down), new P(108.5, 69 + down));
-        static (P Knee, Foot Foot) Leg(P hip, double side, double down, double back) => (
-            back > 0 ? Lerp(new P(hip.X + (4 * side), 100), new P(hip.X + (3 * side), 131), back) : new P(hip.X + (4 * side), 100 + (0.15 * down)),
-            Short(new P(hip.X + (6 * side), Lerp(131, 128, back)), new P(4 * side, 7)));
-        var ((kneeN, footN), (kneeF, footF)) = (Leg(hip, -1, down, near), Leg(hipF, 1, down, far));
-        var shoulder = new P(86, 29 + down);
-        return new Body(new P(100, 9 + down), shoulder, hip, kneeN, footN, kneeF, footF, shoulder + new P(-14, 17), hip + new P(-5, -8), shoulder + new P(42, 17), hipF + new P(5, -8))
-            { HipF = hipF, ShoulderF = shoulder + new P(28, 0), HasArmsInFront = true };
-    }
-
-    private static Body OneLegFront(double t, double height = 0)
-    {
-        var x = Lerp(0, -4, t);
-        var (hip, hipF, shoulder) = (new P(91.5 + x, 69), new P(108.5 + x, 69), new P(86 + x, 29));
-        return new Body(new P(100 + x, 9), shoulder, hip, new P(90 + (0.6 * x), 100), Short(new P(91 + (0.4 * x), 131), new P(-3, 7)),
-            Lerp(new P(111, 100 + (height / 2)), new P(110, 76), t), Short(Lerp(new P(114, 131 + height), new P(108, 104), t), new P(3, 7)),
-            shoulder + new P(-14, 17), hip + new P(-5, -8), shoulder + new P(42, 17), hipF + new P(5, -8)) { HipF = hipF, ShoulderF = shoulder + new P(28, 0), HasArmsInFront = true };
-    }
 
     /// <summary>From behind, where the working back is seen. The hands are so far from the middle.</summary>
     private static Body PullUpBehind(double t, double grip, bool isPalmsAway)
@@ -1532,12 +1455,16 @@ public static partial class Drawing
             .Concat(b.Rope ?? []).Concat(b.Weight ?? []).Concat(b.WeightF ?? []).Concat(b.Band ?? []).SelectMany(p => Around(p, 10))
             .Concat(Around(b.Head, 12)).Concat(b.Ball is { } ball ? Around(ball, 21) : []).Concat(b.Roller is { } roller ? Around(roller, 10) : [])).ToList();
         var top = (int)Math.Floor(points.Min(p => p.Y)) - 3;
-        if (behind != Mat && behind != FloorLine)
+        if (behind != Mat && behind != FloorLine && !bodies[0].IsTurned)
         {
             return (0, points.Min(p => p.Y) >= 50 ? 46 : -30, 200);
         }
-        top = Math.Clamp(top, -30, 74);
+        top = Math.Clamp(top, -45, 74);
         var (least, most) = (points.Min(p => p.X) - 3, points.Max(p => p.X) + 3);
+        if (bodies[0].IsOnProp)
+        {
+            (least, most) = (Math.Min(least, 34), Math.Max(most, 146));
+        }
         var width = (int)Math.Clamp(Math.Ceiling(most - least), 150, 200);
         return ((int)Math.Clamp(Math.Round((least + most - width) / 2), 0, 200 - width), top, width);
     }

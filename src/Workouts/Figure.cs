@@ -325,7 +325,7 @@ public static partial class Drawing
         {
             Round("#b9c93a", 9, b => b.SmallBall!.Value);
         }
-        if (isTurned)
+        if (isTurned && !first.IsOnProp)
         {
             // Seen from a little above, the feet stand on the floor and not on its line: a shadow shows where. It is as wide as all the places
             // the feet come to, and a seat on the floor; a long one goes the way the person faces, which is a little down to the right.

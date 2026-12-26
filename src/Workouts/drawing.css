@@ -3,8 +3,9 @@
 .ex-art polyline, .ex-art line { stroke-linecap: round; stroke-linejoin: round; }
 .ex-floor { stroke: var(--line, #b9c2c8); stroke-width: 2; }
 .ex-prop { fill: var(--line, #b9c2c8); }
+.ex-front { filter: brightness(.88); }
+.ex-top { filter: brightness(1.16); }
 .ex-torso { stroke-width: 18; }
-.ex-front { stroke-width: 9; }
 .ex-pelvis, .ex-thigh { stroke-width: 13; }
 .ex-shin { stroke-width: 9; }
 .ex-arm, .ex-shoe { stroke-width: 7; }
