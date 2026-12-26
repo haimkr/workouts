@@ -11,7 +11,7 @@ import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
-import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, titleOf } from './spoken.js';
+import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
 
@@ -796,7 +796,12 @@ const sampleButton = name => {
 };
 
 let isMusicOpen = false; // the page is drawn again at each mark, and the list stays as it was
+const songsHeard = workout => songsFor(workout).filter(name => isHeard(workout, name));
+const STOCK = 5; // songs in the phone, enough for a workout of some twelve minutes
 function speaker(workout, parts) {
+    if (load('voiceUsed')) { // only for those who train with it
+        setTimeout(() => stockSongs(songsHeard(workout), STOCK), 1500);
+    }
     const status = el('p', { class: 'small', role: 'status' });
     const mark = (names, isWanted, place) => {
         names.forEach(name => hear(workout, name, isWanted));
@@ -818,6 +823,7 @@ function speaker(workout, parts) {
     const button = el('button', {
         type: 'button', onclick: async () => {
             button.disabled = choose.disabled = true;
+            save('voiceUsed', '1');
             const bar = el('progress', { max: 1, value: 0, 'aria-label': t('speakerWait') });
             const stage = el('span', {}, t('speakerWait'));
             const percent = el('span', { 'aria-hidden': 'true' });
@@ -830,7 +836,7 @@ function speaker(workout, parts) {
                 bar.value = done;
             };
             try {
-                const made = await makeTrack(workout, parts, songsFor(workout).filter(name => isHeard(workout, name)), progress);
+                const made = await makeTrack(workout, parts, songsHeard(workout), progress);
                 const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
                 button.replaceWith(ready);
                 status.replaceChildren(t('speakerReady', minutes(made.parts)), el('span', { class: 'took muted' }, t('speakerTook', made.took.megabytes, made.took.bringing, made.took.joining)));
@@ -859,6 +865,7 @@ function speaker(workout, parts) {
 function startTrack(workout, { sound, parts, songAt, nextSong }) {
     count('started');
     keepScreenOn(true); // the person may still lock it, and the sound goes on
+    setTimeout(() => stockSongs(songsHeard(workout), 1, true), 5000); // each workout adds a song for the next ones
     let url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const session = navigator.mediaSession;

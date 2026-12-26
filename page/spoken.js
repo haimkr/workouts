@@ -1,7 +1,7 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import list, { folder, songFolder } from './sounds.js';
-import { changeAt, fewNew, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { changeAt, keptFirst, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
 /** The music there is, in the order in which it is heard: its name, its beats a minute and its genre. Each file is cut to whole bars, and four beats of its end melt into what comes next. */
@@ -91,7 +91,42 @@ async function keptSongs(names) {
     }
 }
 
+const stocking = new Map(); // the song that comes in the background: its promise, and who else follows it
+
+/**
+ * Brings songs in the background, one at a time, until the phone keeps so many of these. Not on a connection that is paid by its size,
+ * as far as the browser tells, and not when nothing would keep them.
+ * @param {number} more how many to have, or with isMore, how many more than now.
+ */
+export async function stockSongs(chosen, more, isMore = false) {
+    const { saveData, type } = navigator.connection ?? {};
+    if (stocking.size > 0 || saveData || type === 'cellular' || !navigator.serviceWorker?.controller) {
+        return;
+    }
+    stocking.set('', null); // from here on only one does it
+    try {
+        const here = await keptSongs(chosen);
+        const fresh = mixed(chosen.filter(name => !here.has(name)), genreOf, name => ONE_SINGER.includes(name));
+        for (const name of fresh.slice(0, Math.max(0, isMore ? more : more - here.size))) {
+            const followers = new Set();
+            const promise = bringFile(name, false, part => followers.forEach(came => came(part)));
+            stocking.set(name, { promise, followers });
+            await promise;
+            stocking.delete(name);
+        }
+    } catch (error) {
+        console.warn(error); // the next workout tries again
+    } finally {
+        stocking.clear();
+    }
+}
+
 async function bring(name, isQuick, came) {
+    const already = stocking.get(name);
+    if (already) {
+        came && already.followers.add(came);
+        await already.promise.catch(() => { }); // and now it is in the phone
+    }
     const bytes = await bringFile(name, isQuick, came);
     const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
     return decoded.getChannelData(0);
@@ -159,7 +194,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const began = performance.now();
     const broughtBefore = brought;
     const here = await keptSongs(chosen);
-    const turns = fewNew(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name));
+    const turns = keptFirst(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name), name => stocking.has(name));
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', 'keep-1', 'keep-2', 'keep-3',
         ...[...new Set([...workout.steps.map(s => s.rest), 25, 30, 35, 40, 45, 50])].flatMap(rest => [`done-set-${rest}`, `done-exercise-${rest}`]), ...workout.steps.flatMap(s => [`again-${s.rest}`, `${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);

@@ -354,8 +354,8 @@ export function mixed(names, genreOf, isSeldom, random = Math.random) {
     return all;
 }
 
-/** The songs so that a workout brings only one new song, and the others are already in the phone: more of them each time, and never a long wait. */
-export function fewNew(names, isHere) {
-    const fresh = names.filter(name => !isHere(name));
-    return [...fresh.slice(0, 1), ...names.filter(isHere), ...fresh.slice(1)];
+/** The songs that the phone has come first, then the one that is on its way, so that nobody waits for a new one; new ones come in the background. */
+export function keptFirst(names, isHere, isComing) {
+    const rank = name => isHere(name) ? 0 : isComing(name) ? 1 : 2;
+    return [...names].sort((a, b) => rank(a) - rank(b));
 }
