@@ -1,6 +1,6 @@
 # The songs
 
-Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The voice is in `he` and `en`.
+Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk" are of real jackals: [a recording by Babadeda](https://freesound.org/people/Babadeda/sounds/737879/), free for any use (CC0). The voice is in `he` and `en`.
 
 | Song | File | Beats a minute | Genre |
 | --- | --- | --- | --- |
