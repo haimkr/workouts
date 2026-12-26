@@ -43,7 +43,7 @@ A library of exercises with moving drawings, and a page for the phone where a wo
 - **A step:** an exercise, by seconds or by repetitions, and the rest after it. One amount and one rest for the whole workout, and a step may have its own.
 - **What an amount means:** seconds are the whole step, both sides together; repetitions are of each side. This can't change later, because sent links depend on it.
 - **Rest** comes after every step but the very last of the workout, so the rest of the last step is the one between rounds.
-- **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. For halfway the clock says "change sides" in the middle. The turn itself gets no extra time for now.
+- **Sides:** each exercise says how its sides change: not at all, at every repetition, or halfway. Halfway is one set of two sides: the clock counts each side by itself, and between them there are five seconds to turn over, which are added to the time of the step. There is no rest there, because one side rests while the other works.
 - **Ready workouts** (`ReadyWorkouts`): 94, each with a name, a line about it, a goal, a level and its own times, from about 5 to about 20 minutes.
   - **Belly** (21): lying on a mat, small crunches or an easy movement first, then diagonals and legs, and a plank to finish. One is a challenge: four planks of a minute and then a side plank. It keeps its order, and the choice of the order isn't shown there.
   - **Strength for running** (33): standing first and then on the floor, so nobody gets up and lies down all the time. Two of them are for before a run: light movement, and running drills in place.

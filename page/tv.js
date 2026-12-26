@@ -29,7 +29,7 @@ export function tvScreen(workout, parts) {
         const isOver = state.status === 'over';
         const v = view(parts, state);
         const done = parts.slice(0, state.index).filter(p => p.part === 'work').length + (isOver ? 1 : 0);
-        box.dataset.part = isPaused ? 'paused' : isOver ? 'work' : v.side === 2 ? 'side2' : v.part;
+        box.dataset.part = isPaused ? 'paused' : isOver ? 'work' : v.side === 'turn' ? 'rest' : v.side === 2 ? 'side2' : v.part;
         where.textContent = t('exerciseCount', Math.min(done + 1, works.length), works.length);
         phase.textContent = isPaused ? t('paused') : isOver ? '' : v.side ? t('side' + v.side) : t(v.part);
         name.textContent = isOver ? t('finished', works.length, minutes(parts)) : v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise));

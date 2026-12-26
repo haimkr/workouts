@@ -1069,7 +1069,7 @@ function player(parts, workout, track = null) {
         const v = view(parts, state);
         const isPaused = state.status === 'paused';
         const word = v.side ? t('side' + v.side) : t(v.part);
-        box.dataset.part = isPaused ? 'paused' : v.side === 2 ? 'side2' : v.part;
+        box.dataset.part = isPaused ? 'paused' : v.side === 'turn' ? 'rest' : v.side === 2 ? 'side2' : v.part;
         put(awake, isPaused ? '\u00a0' : t(isScreenKept() ? 'screenStays' : 'screenMayTurnOff'));
         put(place, t('place', v.round, workout.rounds, v.at + 1, workout.steps.length));
         put(phase, isPaused ? t('paused') : word);

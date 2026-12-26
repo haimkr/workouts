@@ -1,13 +1,15 @@
 // The clock of a workout, without a page, a sound or a time of its own: the caller says what time it is, in milliseconds.
 // So all of it is tested in Node (tests/js/clock.test.mjs).
 export const READY_MS = 10_000;
+/** To turn over between one side and the other: more than the workout says, and not a rest, since the other side is fresh. */
+export const TURN_MS = 5_000;
 
 /** With no tick for so long, the page was asleep: the clock stops where it was last seen and doesn't run on alone. */
 export const GAP_MS = 2_000;
 
 /**
  * The whole workout: a moment to get ready, then work and rest, with no rest after the last one.
- * In a pause, `at` is already the exercise that comes next.
+ * In a pause, `at` is already the exercise that comes next. An exercise of two sides is one part: the first side until `sideAt`, then `turn`, then the second.
  * @param {(number: number) => boolean} changesHalfway
  */
 export function timeline(workout, changesHalfway) {
@@ -19,7 +21,7 @@ export function timeline(workout, changesHalfway) {
                 parts.push({ part: 'rest', round, at, exercise: step.exercise, ms: rest, sideAt: null });
             }
             const ms = step.amount * 1000;
-            parts.push({ part: 'work', round, at, exercise: step.exercise, ms, sideAt: changesHalfway(step.exercise) ? ms / 2 : null });
+            parts.push({ part: 'work', round, at, exercise: step.exercise, ...(changesHalfway(step.exercise) ? { ms: ms + TURN_MS, sideAt: ms / 2, turn: TURN_MS } : { ms, sideAt: null }) });
             rest = step.rest * 1000;
         });
     }
@@ -77,8 +79,12 @@ function run(parts, s, passed, cues) {
         if (part.sideAt !== null && crossed(part.sideAt)) {
             cues.push('side');
         }
-        if (part.part !== 'work' && [3000, 2000, 1000].some(before => crossed(part.ms - before))) {
+        const starts = part.part !== 'work' ? part.ms : part.sideAt !== null ? part.sideAt + part.turn : null; // three ticks before it
+        if (starts !== null && [3000, 2000, 1000].some(before => crossed(starts - before))) {
             cues.push('tick');
+        }
+        if (part.sideAt !== null && crossed(starts)) {
+            cues.push('work');
         }
         left -= to - s.elapsed;
         s = { ...s, elapsed: to };
@@ -99,13 +105,15 @@ function enter(parts, s, elapsed, cues) {
     return { ...s, index: s.index + 1, elapsed };
 }
 
-/** What to show. side is 1 or 2 in an exercise that changes sides halfway. */
+/** What to show. In an exercise that changes sides halfway, side is 1, 'turn' or 2, and what is left is of that side. */
 export function view(parts, state) {
     const part = parts[state.index];
+    const [side, until] = part.sideAt === null ? [null, part.ms]
+        : state.elapsed < part.sideAt ? [1, part.sideAt] : state.elapsed < part.sideAt + part.turn ? ['turn', part.sideAt + part.turn] : [2, part.ms];
     return {
         ...part,
-        left: Math.ceil((part.ms - state.elapsed) / 1000),
-        side: part.sideAt === null ? null : state.elapsed < part.sideAt ? 1 : 2,
+        left: Math.ceil((until - state.elapsed) / 1000),
+        side,
         next: part.part === 'work' ? parts.slice(state.index + 1).find(p => p.part === 'work')?.exercise ?? null : null,
     };
 }

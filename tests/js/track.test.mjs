@@ -10,23 +10,23 @@ const said = list => list.map(v => `${v.name}@${Math.round(v.at * 10) / 10}`);
 
 test('an exercise is explained the first time, then ten seconds, a start and half a minute more', () => {
     const minute = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 60, 30), step(15, 60, 30)] }, n => n === 15), lengths);
-    assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 23', 'work 60', 'rest 31', 'work 60', 'rest 30', 'work 60', 'rest 30', 'work 60']);
+    assert.deepEqual(minute.map(p => `${p.part} ${p.ms / 1000}`), ['ready 23', 'work 60', 'rest 31', 'work 65', 'rest 30', 'work 60', 'rest 30', 'work 65']);
     assert.deepEqual(said(plan(minute, lengths).voice), [
         '14@0.7', '14-how@3.3', 'go@23.3', '14-tip@32', 'half@53', 'ten@73',
-        '15@83.7', '15-how@86.3', 'starting@104', 'go@114.3', '15-tip@123', 'ten@134', 'side@144.3', 'ten@164',
-        '14@174.7', 'starting@194', 'go@204.3', '14-tip@207', 'half@234', 'ten@254',
-        '15@264.7', 'starting@284', 'go@294.3', '15-tip@297', 'ten@314', 'side@324.3', 'ten@344',
-        'end@354.9']);
+        '15@83.7', '15-how@86.3', 'starting@104', 'go@114.3', '15-tip@123', 'ten@134', 'side@144.3', 'go@149.3', 'ten@169',
+        '14@179.7', 'starting@199', 'go@209.3', '14-tip@212', 'half@239', 'ten@259',
+        '15@269.7', 'starting@289', 'go@299.3', '15-tip@302', 'ten@319', 'side@329.3', 'go@334.3', 'ten@354',
+        'end@364.9']);
 });
 
 test('how long an exercise is, ten seconds more in each one, and done when it is over', () => {
     const more = { ...lengths, done: 0.8, 'for-40': 1.5, 'each-22': 1.9 };
     const long = withTimeToExplain(timeline({ rounds: 1, steps: [step(14, 40, 15), step(15, 45, 0), step(14, 40, 0)] }, n => n === 15), more);
-    assert.deepEqual(long.map(p => `${p.part} ${p.ms / 1000}`), ['ready 25', 'work 40', 'rest 35', 'work 45', 'work 40']);
+    assert.deepEqual(long.map(p => `${p.part} ${p.ms / 1000}`), ['ready 25', 'work 40', 'rest 35', 'work 50', 'work 40']);
     assert.deepEqual(said(plan(long, more).voice), [
         '14@0.7', '14-how@3.3', 'for-40@19.9', 'go@25.3', 'ten@55',
-        'done@65.4', '15@66.8', '15-how@69.4', 'each-22@87', 'starting@90', 'go@100.3', 'ten@112.5', 'side@122.8', 'ten@135',
-        'done@145.4', '14@146.8', 'for-40@149.4', 'ten@175', 'end@185.9']);
+        'done@65.4', '15@66.8', '15-how@69.4', 'each-22@87', 'starting@90', 'go@100.3', 'ten@112.5', 'side@122.8', 'go@127.8', 'ten@140',
+        'done@150.4', '14@151.8', 'for-40@154.4', 'ten@180', 'end@190.9']);
 });
 
 test('it opens with the workout and how the first exercise is done, and starts right after the words', () => {
@@ -52,7 +52,7 @@ test('a long exercise has a reminder and a word, and a short one only when it co
     const more = { ...lengths, 'keep-1': 2, 'keep-2': 2, 'keep-3': 2 };
     const heard = (amount, side) => said(plan(withTimeToExplain(timeline({ rounds: 2, steps: [step(14, amount, 30)] }, () => side), more), more).voice).filter(v => /tip|keep/.test(v));
     assert.deepEqual(heard(60, false), ['14-tip@32', 'keep-1@43', '14-tip@116', 'keep-2@133']);
-    assert.deepEqual(heard(60, true), ['14-tip@32', 'keep-1@61', '14-tip@116', 'keep-2@151']);
+    assert.deepEqual(heard(60, true), ['14-tip@32', 'keep-1@65', '14-tip@121', 'keep-2@160']);
     assert.deepEqual(heard(40, false), ['14-tip@96']);
 });
 
@@ -74,7 +74,7 @@ test('after a set and after an exercise it says so, and that now is a rest, if t
 test('without recorded explanations nothing gets longer, and without a rest one is made for the explanation', () => {
     assert.deepEqual(withTimeToExplain(parts, { 14: 2 }), parts);
     const noRest = withTimeToExplain(timeline({ rounds: 2, steps: [step(14, 40, 0), step(15, 40, 0)] }, n => n === 15), lengths);
-    assert.deepEqual(noRest.map(p => `${p.part} ${p.exercise} ${p.ms / 1000}`), ['ready 14 23', 'work 14 40', 'rest 15 31', 'work 15 40', 'work 14 40', 'work 15 40']);
+    assert.deepEqual(noRest.map(p => `${p.part} ${p.exercise} ${p.ms / 1000}`), ['ready 14 23', 'work 14 40', 'rest 15 31', 'work 15 45', 'work 14 40', 'work 15 45']);
 });
 
 test('nobody speaks over somebody, also in short parts and without rests', () => {
@@ -87,7 +87,7 @@ test('nobody speaks over somebody, also in short parts and without rests', () =>
 });
 
 test('a sound that was not recorded is left out', () => {
-    assert.deepEqual(said(plan(parts, { side: 1 }).voice), ['side@90.3', 'side@270.3']);
+    assert.deepEqual(said(plan(parts, { side: 1 }).voice), ['side@90.3', 'side@275.3']);
 });
 
 test('the track is the same in any pieces, never too loud, and as long as the workout', () => {
@@ -95,7 +95,7 @@ test('the track is the same in any pieces, never too loud, and as long as the wo
     const tone = (seconds, volume) => Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => volume * Math.sin(i / 9));
     const p = plan(short, { side: 0.5, end: 0.5, 15: 0.5 });
     const { total, mix } = mixer(p, { side: tone(0.5, 1), end: tone(0.5, 1), 15: tone(0.5, 1) }, playlist([{ samples: tone(5, 1), melt: 2 * RATE }]));
-    assert.equal(total, 25 * RATE);
+    assert.equal(total, 30 * RATE);
     const whole = mix(0, total);
     const pieces = [];
     for (let from = 0; from < total; from += 77_777) {
@@ -151,9 +151,9 @@ test('a clock that follows the sound knows its place', () => {
     const now = { status: 'running', skipped: 0 };
     assert.deepEqual([0, 9_999, 10_000, 55_000].map(ms => { const s = place(parts, ms, now); return [s.index, s.elapsed]; }), [[0, 0], [0, 9_999], [1, 0], [2, 5_000]]);
     assert.equal(place(parts, beginning(parts, 3), now).index, 3);
-    assert.deepEqual([place(parts, 350_000, now).status, place(parts, 350_000, now).isWhole], ['over', true]);
+    assert.deepEqual([place(parts, 360_000, now).status, place(parts, 360_000, now).isWhole], ['over', true]);
     assert.equal(place(parts, 400_000, { status: 'running', skipped: 1 }).isWhole, false);
-    assert.equal(beginning(parts, parts.length), 350_000);
+    assert.equal(beginning(parts, parts.length), 360_000);
 });
 
 test('songs are mixed each time, no song is lost, and the start has no genre twice in a row and no singer twice in three', () => {

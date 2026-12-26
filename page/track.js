@@ -116,6 +116,9 @@ export function plan(parts, lengths) {
         const end = start + seconds;
         const { exercise } = part;
         if (part.part === 'work') {
+            const second = part.sideAt === null ? start : start + (part.sideAt + part.turn) / 1000; // where the second side begins
+            const stretch = part.sideAt === null ? seconds : part.sideAt / 1000; // without a stop
+            const isLong = (part.sideAt === null ? stretch : 2 * stretch) >= LONG_WORK;
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
                 const at = start + nameAt(parts, i, part, nameOf(i), lengths); // no rest came before it
@@ -130,23 +133,27 @@ export function plan(parts, lengths) {
             if (part.sideAt !== null) {
                 beeps.push({ name: 'side', at: start + part.sideAt / 1000 });
                 say('side', start + part.sideAt / 1000 + 0.3, 1);
-                if (part.sideAt >= 20_000) {
-                    say('ten', start + part.sideAt / 1000 - 10, 3);
+                for (const before of [3, 2, 1]) {
+                    beeps.push({ name: 'tick', at: second - before });
                 }
+                beeps.push({ name: 'work', at: second });
+                say('go', second + 0.3, 2);
             }
-            if (seconds >= 50) {
-                say('half', end - 30, 2);
-            }
-            if (seconds >= 20) {
-                say('ten', end - 10, 1.5);
+            for (const [until, importance] of part.sideAt === null ? [[end, 1.5]] : [[start + part.sideAt / 1000, 3], [end, 1.5]]) {
+                if (stretch >= LONG_WORK) {
+                    say('half', until - 30, 2);
+                }
+                if (stretch >= 20) {
+                    say('ten', until - 10, importance);
+                }
             }
             if (parts.slice(0, i).some(p => p.part === 'work' && p.exercise === exercise)) {
                 say(`${exercise}-tip`, start + 3, 2); // each time it comes back, instead of explaining again
-            } else if (seconds >= LONG_WORK) {
+            } else if (isLong) {
                 say(`${exercise}-tip`, start + 9, 3);
             }
-            if (seconds >= LONG_WORK) {
-                say(CHEERS[longOnes++ % CHEERS.length], part.sideAt === null ? start + 20 : start + part.sideAt / 1000 + 8, 4);
+            if (isLong) {
+                say(CHEERS[longOnes++ % CHEERS.length], part.sideAt === null ? start + 20 : second + 7, 4);
             }
         } else {
             const isRepeat = part.part === 'rest' && nameOf(i) === 'again';

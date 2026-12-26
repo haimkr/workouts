@@ -20,20 +20,20 @@ function run(state, from, to, every = 100, list = parts) {
 
 test('work and rest in turn, the last rest is between the rounds, and none at the end', () => {
     assert.deepEqual(parts.map(p => `${p.part} ${p.round}.${p.at + 1} ${p.ms / 1000}`), [
-        'ready 1.1 10', 'work 1.1 40', 'rest 1.2 20', 'work 1.2 45', 'rest 2.1 30', 'work 2.1 40', 'rest 2.2 20', 'work 2.2 45']);
+        'ready 1.1 10', 'work 1.1 40', 'rest 1.2 20', 'work 1.2 50', 'rest 2.1 30', 'work 2.1 40', 'rest 2.2 20', 'work 2.2 50']);
     assert.equal(minutes(parts), 4);
     assert.deepEqual(timeline({ rounds: 1, steps: [step(1, 30, 0), step(2, 30, 0)] }, () => false).map(p => p.part), ['ready', 'work', 'work']);
 });
 
 test('it ends exactly on time, whole, and every change is heard once', () => {
-    const { state, cues } = run(begin(0), 0, 260_000, 130);
+    const { state, cues } = run(begin(0), 0, 270_000, 130);
     assert.equal(state.status, 'over');
     assert.equal(state.isWhole, true);
     assert.equal(cues.filter(([c]) => c === 'side').length, 2);
-    assert.equal(cues.filter(([c]) => c === 'tick').length, 4 * 3);
-    assert.equal(cues.filter(([c]) => c === 'work').length, 4);
+    assert.equal(cues.filter(([c]) => c === 'tick').length, 6 * 3); // before the four exercises and twice before a second side
+    assert.equal(cues.filter(([c]) => c === 'work').length, 6);
     const end = cues.find(([c]) => c === 'end')[1];
-    assert.ok(end >= 250_000 && end < 250_130, `${end}`);
+    assert.ok(end >= 260_000 && end < 260_130, `${end}`);
 });
 
 test('the sides change in the middle, also at half a second and with late ticks', () => {
@@ -43,7 +43,8 @@ test('the sides change in the middle, also at half a second and with late ticks'
     assert.ok(at >= 32_500 && at < 34_400, `${at}`);
     const before = run(begin(0), 0, 32_400, 100, list).state;
     assert.equal(view(list, before).side, 1);
-    assert.equal(view(list, next(list, before, 'tick', 32_500).state).side, 2);
+    const shown = seconds => { const v = view(list, { ...begin(0), index: 1, elapsed: seconds * 1000 }); return [v.side, v.left]; };
+    assert.deepEqual([0, 22.4, 22.5, 27.4, 27.5, 49].map(shown), [[1, 23], [1, 1], ['turn', 5], ['turn', 1], [2, 23], [2, 1]]);
 });
 
 test('a pause keeps the exact time, however many there are', () => {
