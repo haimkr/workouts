@@ -3,12 +3,14 @@ import { changeExercises, readCode, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
 import { choice, count } from './count.js';
 import { placeInCycle } from './day.js';
-import { keepScreenOn, play, wakeSound } from './device.js';
+import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { inARow, SECONDS, TIMES, together } from './order.js';
+import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { versionIn } from './version.js';
+import videos, { folder as videoFolder } from './videos.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
@@ -87,7 +89,7 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, mine, family: familyPage, new: () => edit(null) };
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isEditor ? () => edit(code.slice(5)) : () => sent(code);
     document.body.classList.add('has-menu');
@@ -143,7 +145,7 @@ const footer = () => {
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code === 'exercises' ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : code === 'exercises' || code === 'family' ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -358,6 +360,7 @@ function daily() {
             el('h2', {}, t('more')),
             ...[all[(place + 1) % all.length], other[placeInCycle(new Date(), other.length)]].filter((r, i) => r && (i > 0 || all.length > 1)).map(readyCard),
             el('p', {}, el('a', { href: '#ready' }, t('allReady')))),
+        familyLink(),
         installRow());
 }
 
@@ -456,6 +459,7 @@ function readyWorkouts() {
     return el('main', {},
         twoLists('ready'),
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
+        familyLink(),
         segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
         el('div', { class: 'pills' },
             pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
@@ -464,6 +468,52 @@ function readyWorkouts() {
         gear.tags,
         el('div', { class: 'found' }, count, clear),
         found);
+}
+
+// ---- family workouts, on a television ----
+
+const videoOf = at => `${at}-${language}`;
+const familyLink = () => data.family.some((_, at) => videos.includes(videoOf(at))) ? el('a', { class: 'button wide', href: '#family' }, icon('tv'), t('family')) : null;
+
+function familyPage() {
+    return el('main', {},
+        el('section', { class: 'intro' }, el('h1', {}, t('family')), el('p', {}, t('familyHelp'))),
+        ...data.family.map((family, at) => videos.includes(videoOf(at)) ? familyCard(family, at) : null).filter(x => x),
+        el('section', { class: 'card' }, el('p', {}, t('tvAny')), el('p', {}, t('familyChildren')), el('p', {}, t('familySpace')), el('p', { class: 'small muted' }, t('tvHelp')), care()));
+}
+
+/** A video as it is: the browser itself sends it to a television, which plays the file alone. */
+function familyCard(family, at) {
+    const workout = { ...readCode(family.code, isKnown).workout, name: say(family.name) };
+    const status = el('p', { class: 'small', role: 'status' });
+    const video = el('video', { controls: true, playsinline: true, preload: 'metadata', src: new URL(`../${videoFolder}/${videoOf(at)}.mp4`, import.meta.url).href, 'aria-label': workout.name });
+    video.addEventListener('play', () => count('started'), { once: true });
+    video.remote?.addEventListener('connect', () => {
+        status.textContent = t('tvOn');
+        video.play().catch(() => { });
+    });
+    video.remote?.addEventListener('disconnect', () => { status.textContent = ''; });
+    const send = async () => {
+        status.textContent = '';
+        try {
+            if (video.remote?.prompt) {
+                await video.remote.prompt();
+            } else if (video.webkitShowPlaybackTargetPicker) {
+                video.webkitShowPlaybackTargetPicker();
+            } else {
+                status.textContent = t('tvNotHere');
+            }
+        } catch (error) {
+            // NotAllowedError: the person closed the list of televisions
+            status.textContent = error.name === 'NotAllowedError' ? '' : t(error.name === 'NotFoundError' ? 'tvNone' : 'tvNotHere');
+        }
+    };
+    const button = el('button', { type: 'button', class: 'share', 'aria-label': `${t('send')}: ${workout.name}`, title: t('send'), onclick: () => sendLink(button, { title: workout.name, text: shared(workout), url: `${location.origin}${location.pathname}#family` }) }, icon('share'));
+    return el('section', { class: 'card family' },
+        el('div', { class: 'titled' }, el('h2', {}, workout.name), button),
+        video,
+        el('button', { type: 'button', class: 'main wide', onclick: send }, icon('tv'), t('toTv')), status,
+        el('p', {}, say(family.about)), el('p', { class: 'facts' }, facts(workout)));
 }
 
 function sent(code) {
@@ -795,6 +845,7 @@ function speaker(workout, parts) {
 
 function startTrack(workout, { sound, parts, songAt, nextSong }) {
     count('started');
+    keepScreenOn(true); // the person may still lock it, and the sound goes on
     let url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const session = navigator.mediaSession;
@@ -881,11 +932,15 @@ function sendToTrack(event) {
         skipped += running.parts[index].part === 'work' ? 1 : 0;
         audio.currentTime = beginning(running.parts, index + 1) / 1000;
     }
+    const before = running.state.status;
     const state = place(running.parts, audio.currentTime * 1000, { status: audio.paused ? 'paused' : 'running', skipped });
     running.state = state;
     if (state.status === 'over') {
         end(state.isWhole ? 'finished' : 'ended');
         return;
+    }
+    if (state.status !== before) {
+        keepScreenOn(state.status === 'running');
     }
     running.show();
 }
@@ -894,6 +949,7 @@ function end(text) {
     const done = { steps: running.parts.filter(p => p.part === 'work').length, minutes: minutes(running.parts) };
     clearInterval(running.timer);
     running.track?.leave(running.state.status === 'over');
+    running.large?.close();
     running = null;
     keepScreenOn(false);
     message = !text ? null : text === 'finished' ? t('finished', done.steps, done.minutes) : t(text);
@@ -903,6 +959,26 @@ function end(text) {
 }
 
 /** Builds the page of the clock once, and returns what brings it up to date. */
+/** The large screen over the clock: all of the glass, and on its side. A tap stops and goes on, as with a film. */
+function largeScreen(parts, workout) {
+    const { box, show: showAt } = tvScreen(workout, parts);
+    const close = () => {
+        document.removeEventListener('fullscreenchange', left);
+        document.fullscreenElement && document.exitFullscreen().catch(() => { });
+        shell.remove();
+    };
+    const left = () => document.fullscreenElement || close();
+    const shell = el('div', { class: 'large' }, box);
+    box.append(el('button', { type: 'button', class: 'tv-tap', 'aria-label': `${t('pause')} / ${t('goOn')}`, onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') }));
+    box.querySelector('.tv-top').firstChild.after(el('button', { type: 'button', class: 'tv-close', 'aria-label': t('close'), onclick: close }, icon('close')));
+    document.body.append(shell);
+    shell.requestFullscreen?.({ navigationUI: 'hide' }).then(() => {
+        document.addEventListener('fullscreenchange', left);
+        screen.orientation?.lock?.('landscape').catch(() => { }); // else the page turns itself
+    }).catch(() => { }); // an iPhone has none for a page, and the large screen is there without it
+    return { close, isOpen: () => shell.isConnected, show: () => showAt(beginning(parts, running.state.index) + running.state.elapsed, running.state.status === 'paused') };
+}
+
 function player(parts, workout, track = null) {
     const [place, phase, name, clock, coming, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'div', 'details'].map(tag => el(tag));
     place.className = 'muted';
@@ -911,6 +987,9 @@ function player(parts, workout, track = null) {
     clock.dir = 'ltr';
     coming.className = 'coming';
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
+    let large = null;
+    const awake = el('p', { class: 'small muted' });
+    const enlarge = el('button', { type: 'button', class: 'wide', onclick: () => { large = running.large = largeScreen(parts, workout); large.show(); } }, icon('tv'), t('largeScreen'));
     const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
     const sharing = share(workout);
     const song = el('bdi');
@@ -930,6 +1009,7 @@ function player(parts, workout, track = null) {
     }, t('songNext'));
     const box = el('main', { class: 'player' }, progress, sharing, place, phase, clock, name, picture, coming,
         el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
+        enlarge, awake,
         track?.song() ? el('p', { class: 'playing' }, el('span', {}, '♪ ', song), track.hasMore ? nextSong : null) : null,
         details,
         el('details', {}, el('summary', {}, t('noBeep')), el('p', {}, t('sound'))),
@@ -948,10 +1028,12 @@ function player(parts, workout, track = null) {
 
     return () => {
         const { state } = running;
+        large?.isOpen() && large.show();
         const v = view(parts, state);
         const isPaused = state.status === 'paused';
         const word = v.side ? t('side' + v.side) : t(v.part);
         box.dataset.part = isPaused ? 'paused' : v.side === 2 ? 'side2' : v.part;
+        put(awake, isPaused ? '\u00a0' : t(isScreenKept() ? 'screenStays' : 'screenMayTurnOff'));
         put(place, t('place', v.round, workout.rounds, v.at + 1, workout.steps.length));
         put(phase, isPaused ? t('paused') : word);
         put(clock, String(v.left));
@@ -1000,7 +1082,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden && running?.track) {
+    if (running?.track) {
+        !document.hidden && running.state.status === 'running' && keepScreenOn(true); // the phone let it go when the page was hidden
         return; // the sound goes on, and the clock follows it
     }
     if (document.hidden) {

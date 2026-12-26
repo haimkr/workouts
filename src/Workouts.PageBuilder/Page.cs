@@ -27,6 +27,12 @@ public static class Page
             soundHash.AppendData(sounds[name]);
         }
         var soundFolder = "s-" + Convert.ToHexStringLower(soundHash.GetHashAndReset())[..10];
+        // The videos too: a television may still play one when a new version of the page is published.
+        var videos = Directory.Exists(Path.Combine(source, "video")) ? Directory.GetFiles(Path.Combine(source, "video"), "*.mp4").Order(StringComparer.Ordinal).ToList() : [];
+        using var videoHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        videos.ForEach(video => videoHash.AppendData(File.ReadAllBytes(video)));
+        var videoFolder = "f-" + Convert.ToHexStringLower(videoHash.GetHashAndReset())[..10];
+        files.Add("videos.js", $"export const folder = \"{videoFolder}\";\nexport default " + JsonSerializer.Serialize(videos.Select(Path.GetFileNameWithoutExtension)) + ";\n");
         files.Add("sounds.js", $"export const folder = \"{soundFolder}\";\nexport default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -53,6 +59,10 @@ public static class Page
             var file = Path.Combine(output, soundFolder, name + ".mp3");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllBytes(file, content);
+        }
+        foreach (var video in videos)
+        {
+            File.Copy(video, Path.Combine(Directory.CreateDirectory(Path.Combine(output, videoFolder)).FullName, Path.GetFileName(video)));
         }
         // The day is only here and not in what the version is made of, so the same page has the same version on any day.
         File.WriteAllText(Path.Combine(output, "index.html"), WithVersion("index.html").Replace("{built}", DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm'Z'", CultureInfo.InvariantCulture), StringComparison.Ordinal));
@@ -83,6 +93,7 @@ public static class Page
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
         Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
+        Family = FamilyWorkouts.All.Select(w => new { w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {

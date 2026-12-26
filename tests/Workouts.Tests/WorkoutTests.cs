@@ -117,6 +117,13 @@ public class WorkoutTests
 
     /// <summary>The work, the rests, and no rest after the last one: from about five minutes to about twenty.</summary>
     [Fact]
+    public void A_family_workout_is_easy_and_needs_nothing() => Assert.All(FamilyWorkouts.All.SelectMany(w => w.Workout.Steps).Select(s => Exercises.Get(s.Exercise)), e =>
+    {
+        Assert.Equal(1, e.Level);
+        Assert.Empty(e.Needs);
+    });
+
+    [Fact]
     public void Every_ready_workout_takes_from_four_to_twenty_one_minutes() => Assert.All(ReadyWorkouts.All, ready =>
     {
         var w = ready.Workout;

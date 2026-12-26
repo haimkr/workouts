@@ -245,3 +245,34 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .body-map .body path:nth-of-type(n+2) { fill: none; }
 .body-map .works { stroke: #ff7a00; }
 .body-map .helps { stroke: #f3c08c; }
+
+/* ---- family workouts, and the screen of a television (tv.js) ---- */
+.family video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; margin-bottom: .75rem; }
+.tv { --u: min(1vw, 1.78vh); position: fixed; inset: 0; display: grid; grid-template: auto 1fr auto / 5fr 7fr; gap: 0 calc(2 * var(--u)); padding: calc(2.6 * var(--u)) calc(3.2 * var(--u)); font-size: calc(2 * var(--u)); line-height: 1.2; }
+.tv p, .tv h1 { margin: 0; }
+.tv-top { grid-column: 1 / -1; display: flex; justify-content: space-between; font-weight: 600; }
+.tv-words { grid-area: 2 / 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.tv-picture { grid-area: 2 / 2; display: grid; align-items: center; min-height: 0; }
+.tv-picture .drawing, .tv-picture svg { max-width: none; width: 100%; height: 100%; max-height: calc(40 * var(--u)); margin: 0; }
+.tv-phase { font-size: calc(3 * var(--u)); font-weight: 700; }
+.tv h1 { font-size: calc(4.2 * var(--u)); line-height: 1.12; }
+.tv-clock { font-size: calc(15 * var(--u)); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+[dir=rtl] .tv-clock { text-align: right; }
+.tv-coming { font-size: calc(2.4 * var(--u)); min-height: 1.3em; }
+.tv .progress { grid-column: 1 / -1; }
+.tv .progress span { height: calc(.8 * var(--u)); }
+.tv[data-part="work"] { background: var(--work); }
+.tv[data-part="rest"], .tv[data-part="ready"] { background: var(--rest); }
+.tv[data-part="side2"] { background: var(--side2); }
+.tv[data-part="paused"] { background: var(--paused); }
+@media (orientation: portrait) { /* a phone that is held upright: the screen lies on its side in it */
+  .tv { --u: min(1vh, 1.78vw); inset: auto; top: 0; left: 100vw; width: 100vh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
+}
+.large { position: fixed; inset: 0; z-index: 9; }
+.tv-tap, .tv-close { border: 0; background: none; color: inherit; }
+.tv-tap { position: absolute; inset: 0; border-radius: 0; }
+.tv-tap:active { transform: none; }
+.tv-close { position: relative; z-index: 1; margin-top: -.6rem; opacity: .6; }
+.player > .wide { margin-top: .6rem; }
+.wide .icon { vertical-align: middle; margin-inline-end: .4rem; }
+.button.wide { margin: 1rem 0; }

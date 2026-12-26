@@ -42,6 +42,9 @@ function beep(kind, delay) {
     tone.stop(at + seconds + 0.02);
 }
 
+/** Whether the phone agreed to leave the screen on and bright: it is asked in every workout, so nobody has to change a setting. */
+export const isScreenKept = () => lock !== null && !lock.released;
+
 export async function keepScreenOn(isOn) {
     wantsLock = isOn;
     if (!isOn) {
