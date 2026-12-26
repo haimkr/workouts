@@ -501,7 +501,14 @@
     "125": "התרגיל הבא: דילוגים עם הרמת ברך",
     "125-how": "מתחילים בצעידה במקום. עם כל ברך שעולה, עושים קפיצה קטנה על הרגל השנייה. נוחתים בשקט ומחליפים רגל. היד הנגדית זזה קדימה. מספיקה קפיצה קטנה.",
     "125-tip": "הקצב חשוב, לא הגובה",
-    "open-warm-up-with-running-drills": "מתחילים אימון חיזוק לריצה: חימום עם תרגילי ריצה"
+    "open-warm-up-with-running-drills": "מתחילים אימון חיזוק לריצה: חימום עם תרגילי ריצה",
+    "open-plank-before-lunch": "מתחילים אימון בטן: פלאנק לפני האוכל",
+    "open-skating-basics": "מתחילים אימון חיזוק למחליקים: בסיס להחלקה",
+    "open-hips-and-balance": "מתחילים אימון חיזוק למחליקים: אגן ושיווי משקל",
+    "open-strong-push": "מתחילים אימון חיזוק למחליקים: דחיפה חזקה",
+    "open-steady-on-one-leg": "מתחילים אימון חיזוק למחליקים: יציבים על רגל אחת",
+    "open-low-and-long": "מתחילים אימון חיזוק למחליקים: נמוך ולאורך זמן",
+    "open-skaters-challenge": "מתחילים אימון חיזוק למחליקים: אתגר מחליקים"
   },
   "en": {
     "side": "Change sides.",
@@ -1005,6 +1012,13 @@
     "125": "Next exercise: Skips with a knee lift.",
     "125-how": "Start by marching in place. With each knee that goes up, make a small jump on the other foot. Land quietly and change legs. The opposite arm swings forward. A small jump is enough.",
     "125-tip": "The rhythm matters, not the height.",
-    "open-warm-up-with-running-drills": "Starting a workout. Strength for running: Warm-up with running drills."
+    "open-warm-up-with-running-drills": "Starting a workout. Strength for running: Warm-up with running drills.",
+    "open-plank-before-lunch": "Starting a workout. Belly: Plank before lunch.",
+    "open-skating-basics": "Starting a workout. Strength for skaters: Skating basics.",
+    "open-hips-and-balance": "Starting a workout. Strength for skaters: Hips and balance.",
+    "open-strong-push": "Starting a workout. Strength for skaters: Strong push.",
+    "open-steady-on-one-leg": "Starting a workout. Strength for skaters: Steady on one leg.",
+    "open-low-and-long": "Starting a workout. Strength for skaters: Low and long.",
+    "open-skaters-challenge": "Starting a workout. Strength for skaters: Skaters' challenge."
   }
 }

@@ -47,6 +47,7 @@ public static class PageTexts
     {
         WorkoutGoal.Belly => new("Belly", "בטן"),
         WorkoutGoal.Run => new("Strength for running", "חיזוק לריצה"),
+        WorkoutGoal.Skate => new("Strength for skaters", "חיזוק למחליקים"),
         WorkoutGoal.Upper => new("Upper body", "גוף עליון"),
         WorkoutGoal.Release => new("Flexibility and release", "גמישות ושחרור"),
         WorkoutGoal.Park => new("Outdoor gym", "גינת כושר"),

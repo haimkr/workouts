@@ -3,6 +3,9 @@ export const SECONDS = ['30', '45', '60'];
 export const TIMES = ['auto', '2', '3'];
 const LONGEST_SIDE = 60;
 
+/** A workout in which an exercise follows itself was made in that order on purpose, such as four planks in a row, and it stays as it is. */
+export const isSet = workout => workout.steps.some((step, i, all) => step.exercise === all[i + 1]?.exercise);
+
 /**
  * Once through the exercises, each a few times in a row. With 'auto' it is as many times as is usual for that exercise, and
  * the seconds of the workout; a workout of one round is short on purpose, and stays so. Else two or three times, for so many
@@ -11,6 +14,9 @@ const LONGEST_SIDE = 60;
  * @param {(number: number) => {sets: number, hasSides: boolean}} about
  */
 export function inARow(workout, times, seconds, about) {
+    if (isSet(workout)) {
+        return workout;
+    }
     const steps = workout.steps.filter((step, i, all) => all.findIndex(s => s.exercise === step.exercise) === i);
     return {
         ...workout, rounds: 1, steps: steps.flatMap(step => {

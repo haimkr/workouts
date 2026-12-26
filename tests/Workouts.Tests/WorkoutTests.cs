@@ -104,7 +104,7 @@ public class WorkoutTests
         {
             var steps = ready.Workout.Steps;
             Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)ready.Level, $"{s.Exercise}"));
-            Assert.True(steps.Zip(steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), "twice in a row");
+            Assert.True(ready.Name.En == "Plank before lunch" || steps.Zip(steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), "twice in a row"); // there it is the challenge
             Assert.True(ready.Goal != WorkoutGoal.Belly || planks.Contains(steps[^1].Exercise), "a belly workout ends with a plank");
             foreach (var name in new[] { ready.Name.He, ready.Name.En })
             {

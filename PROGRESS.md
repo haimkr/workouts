@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (124 exercises), 87 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (124 exercises), 94 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
@@ -52,3 +52,5 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Eight stretches and movements without equipment (chest, upper back, shoulders, side, inner thigh, buttock, front of the thigh, calf), three workouts with them, and the goal is now called "Flexibility and release". |
 | 2026-12-26 | Five running drills in place (marching, easy run, heels to the buttocks, high knees, skips) and a warm-up with them. No advice on a personal running style (DESIGN §4). |
 | 2026-12-26 | Projecting a phone to a television works. The large screen got small buttons at its edge (close, pause, skip, next song), and the songs an address of their own: "next song" failed in a workout that was open while a new version was published. A song that doesn't come is now left out by itself, and another one is heard. |
+| 2026-12-26 | A ready challenge, "Plank before lunch": four planks of a minute with a rest, and a side plank. |
+| 2026-12-26 | A new kind of ready workouts, strength for skaters: six, done at home, from the exercises that were already here. |

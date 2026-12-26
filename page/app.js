@@ -5,7 +5,7 @@ import { choice, count } from './count.js';
 import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
-import { inARow, SECONDS, TIMES, together } from './order.js';
+import { inARow, isSet, SECONDS, TIMES, together } from './order.js';
 import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
@@ -65,6 +65,9 @@ function readyOf(code) {
 
 /** Each exercise a few times in a row, or in rounds. The choice holds for all the ready workouts. */
 function orders(ready) {
+    if (isSet(readyWorkout(ready, 'rounds'))) {
+        return null; // it has one order
+    }
     const chosen = change => value => {
         change(value);
         if (tidy(location.hash) !== '') {

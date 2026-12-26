@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inARow, together } from '../../page/order.js';
+import { inARow, isSet, together } from '../../page/order.js';
 
 const step = (exercise, amount = 40) => ({ exercise, unit: 's', amount, rest: 15, revision: 0 });
 const workout = { kind: 'c', name: null, unit: 's', amount: 40, rest: 15, rounds: 3, steps: [step(4, 20), step(24), step(7, 60), step(24), step(14)] };
@@ -28,6 +28,12 @@ test('one side at a time that is short on purpose stays short', () => {
     const w = { ...workout, steps: [step(1, 20)] };
     assert.deepEqual(short(inARow(w, 'auto', 60, about).steps), ['3x1:20']);
     assert.deepEqual(short(inARow(w, '3', 60, about).steps), ['2x1:20']);
+});
+
+test('a workout that repeats an exercise on purpose keeps its order', () => {
+    const planks = { ...workout, rounds: 1, steps: [step(14, 60), step(14, 60), step(15, 60)] };
+    assert.ok(isSet(planks) && !isSet(workout));
+    assert.equal(inARow(planks, '3', 30, about), planks);
 });
 
 test('steps that differ are not put together', () => assert.equal(together(workout.steps).length, 5));
