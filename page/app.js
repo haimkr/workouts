@@ -320,7 +320,7 @@ const words = (label, workout, about) => el('section', { class: 'card hero' },
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
-    el('div', { class: 'buttons' }, share(workout, true), workout.program ? null : isOne(workout) ? toWorkout(workout.steps[0].exercise) : toProgram(workout)),
+    el('div', { class: 'buttons' }, share(workout, true), onPaper(workout), workout.program ? null : isOne(workout) ? toWorkout(workout.steps[0].exercise) : toProgram(workout)),
     care());
 
 /** A workout: its picture, right under it the buttons that start it, alone or with a voice, and then the words and what can be chosen. */
@@ -352,6 +352,54 @@ function sharing(what, name, text, url, hasWords) {
     return button;
 }
 const share = (workout, hasWords) => sharing(isOne(workout) ? 'sendExercise' : 'sendWorkout', workout.name ?? t('defaultName'), shared(workout), () => linkOf(writeCode(workout)), hasWords);
+
+/** The workout as a PDF, to keep, to send or to print. What draws it is loaded only when somebody asks. */
+const onPaper = workout => el('button', { type: 'button', class: 'send', onclick: event => openPaper(workout, event.currentTarget) }, icon('paper'), t('pdf'));
+
+async function openPaper(workout, button) {
+    const title = workout.name ?? t('defaultName');
+    const place = el('div', { class: 'exercise off-page', 'aria-hidden': 'true' });
+    button.disabled = true;
+    try {
+        const { pagesOf, fileOf } = await import('./paper.js');
+        const drawings = together(workout.steps).map(({ step }) => drawing(step.exercise, false));
+        place.append(...drawings);
+        document.body.append(place);
+        const pages = pagesOf({
+            title, language, facts: facts(workout), notes: [t('shareNote'), t('safetyShort')], url: linkOf(writeCode(workout)), scan: t('pdfScan'),
+            date: t('pdfDate', new Date().toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB')), pageOf: (page, count) => t('pdfPage', page, count),
+            steps: together(workout.steps).map(({ step, times }, i) => {
+                const { how, watch, notRecommended } = data.exercises[step.exercise];
+                return {
+                    title: `${i + 1}. ${nameOf(step.exercise)}`, amount: `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`,
+                    how: how.map(text => say(text)), watch: notRecommended ? [t('notRecommended'), say(notRecommended)] : [t('watch'), say(watch)], drawing: drawings[i].querySelector('svg'),
+                };
+            }),
+        });
+        const bytes = await fileOf(pages, title, language);
+        const file = new File([bytes], `${title.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'workout'}.pdf`, { type: 'application/pdf' });
+        const canSend = navigator.canShare?.({ files: [file] });
+        pages.forEach(({ canvas }, i) => { canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', t('pdfPage', i + 1, pages.length)); });
+        openBox(t('pdf'),
+            el('p', {}, t('pdfAbout', pages.length, Math.max(1, Math.round(file.size / 1024)))),
+            el('div', { class: 'buttons' },
+                canSend ? el('button', { type: 'button', class: 'main', onclick: () => navigator.share({ files: [file], title }).catch(() => { }) }, t('pdfSend')) : null,
+                el('button', { type: 'button', class: canSend ? null : 'main', onclick: () => keepFile(file) }, t('pdfSave'))),
+            el('div', { class: 'papers' }, ...pages.map(({ canvas }) => canvas)));
+    } catch (error) {
+        console.error(error);
+        openBox(t('pdf'), el('p', { role: 'alert' }, t('pdfFailed')));
+    } finally {
+        place.remove();
+        button.disabled = false;
+    }
+}
+
+function keepFile(file) {
+    const url = URL.createObjectURL(file);
+    el('a', { href: url, download: file.name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 
 function readyCard(ready) {
     const workout = readyWorkout(ready);

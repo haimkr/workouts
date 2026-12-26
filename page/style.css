@@ -330,3 +330,6 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .player > .wide { margin-top: .6rem; }
 .wide .icon { vertical-align: middle; margin-inline-end: .4rem; }
 .button.wide { margin: 1rem 0; }
+.off-page { position: absolute; inset: 0 auto auto -200vw; width: 300px; height: 0; overflow: hidden; }
+.papers { display: grid; gap: .75rem; margin-top: 1rem; }
+.papers canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
