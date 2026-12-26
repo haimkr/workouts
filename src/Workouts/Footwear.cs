@@ -16,7 +16,7 @@ public static class Footwear
     private static readonly HashSet<int> Jumps = [4, 5, 95, 96, 97, 98, 99];
 
     /// <summary>The feet push against the floor, so a sock would slip.</summary>
-    private static readonly HashSet<int> Pushing = [6, 7, 8, 9, 14, 15, 23, 29, 41, 42, 44, 57, 60, 62, 63, 65, 74, 75, 76, 77, 78, 82, 83, 91, 92];
+    private static readonly HashSet<int> Pushing = [6, 7, 8, 9, 14, 15, 23, 29, 41, 42, 44, 57, 60, 62, 63, 65, 74, 75, 76, 77, 78, 82, 83, 91, 92, 119, 120];
 
     public static bool IsBare(ExerciseId exercise) => !InShoes.Contains((int)exercise);
 

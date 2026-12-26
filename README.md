@@ -2,7 +2,7 @@
 
 **The page: https://haimkr.github.io/workouts/** (Hebrew and English)
 
-A library of strengthening exercises with moving drawings, and a page for the phone where a workout is one short link: belly, strength for running, upper body, an outdoor gym and release. A clock leads the workout, and a voice (in Hebrew or in English) and music can too, also when the phone is locked.
+A library of strengthening exercises with moving drawings, and a page for the phone where a workout is one short link: belly, strength for running, upper body, an outdoor gym, flexibility and release. A clock leads the workout, and a voice (in Hebrew or in English) and music can too, also when the phone is locked.
 
 ## Your training is your own business
 

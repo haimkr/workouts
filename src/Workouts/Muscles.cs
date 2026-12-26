@@ -19,6 +19,7 @@ public enum BodyPart
     LowerBack,
     Calves,
     Feet,
+    InnerThigh,
 }
 
 /// <summary>Where an exercise is felt: general anatomy, for a small picture of the body. It isn't a measurement of how hard each muscle works.</summary>
@@ -85,6 +86,14 @@ public static class Muscles
         ExerciseId.BallFoot => ([BodyPart.Feet], []),
         ExerciseId.HamstringStretch => ([BodyPart.ThighBack], [BodyPart.Calves]),
         ExerciseId.ChildPose => ([BodyPart.LowerBack], [BodyPart.UpperBack, BodyPart.Buttocks]),
+        ExerciseId.ChestStretch => ([BodyPart.Chest], [BodyPart.Shoulders]),
+        ExerciseId.BackRotation => ([BodyPart.UpperBack], [BodyPart.Shoulders]),
+        ExerciseId.WallSlide => ([BodyPart.Shoulders], [BodyPart.UpperBack]),
+        ExerciseId.SideStretch => ([BodyPart.Sides], [BodyPart.UpperBack]),
+        ExerciseId.InnerThighStretch => ([BodyPart.InnerThigh], []),
+        ExerciseId.GluteStretch => ([BodyPart.Buttocks], []),
+        ExerciseId.ThighFrontStretch => ([BodyPart.ThighFront], [BodyPart.HipFront]),
+        ExerciseId.CalfStretch => ([BodyPart.Calves], []),
         ExerciseId.DeadHang => ([BodyPart.Forearm], [BodyPart.UpperBack, BodyPart.Shoulders]),
         ExerciseId.ScapularPull => ([BodyPart.UpperBack], [BodyPart.Forearm]),
         ExerciseId.NegativePullUp or ExerciseId.ChinUp or ExerciseId.PullUp => ([BodyPart.UpperBack, BodyPart.FrontArm], [BodyPart.Forearm]),

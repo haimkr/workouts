@@ -248,6 +248,7 @@ public static partial class Drawing
                     + (isFront ? "" : Path(Dark(cloth, .87), "M0 5.4C9 6.4 18 5.4 25.5 3.6L25.5 7C17 8.6 8 9.4 0 8.6Z"))
                     + Crease(Dark(cloth, .78), isFront ? "M25-7.2L25 7.2" : "M25-6.6L25 6.8")
                     + (!isWorking ? "" : (works.Contains(BodyPart.ThighFront) ? isFront ? Muscled("M4-1C9-7 18-6.6 23.5-2.4C19 1.6 10 3 4-1Z", "M8-2.4Q14-4.8 20-2.8") : Muscled("M3-3.6C8-8.4 18-7.8 24-4.8C19-.6 9 .2 3-3.6Z", "M8-4.6Q14-6.4 20-4.8") : "")
+                        + (works.Contains(BodyPart.InnerThigh) ? Muscled("M3 0C8-4 18-3.6 23.5-.6C18 3.4 9 4 3 0Z", "M8-1Q14-2.8 20-1.2") : "")
                         + (works.Contains(BodyPart.ThighBack) ? Muscled("M3 4C8-.2 18-.2 24 3C19 6.8 9 8.2 3 4Z", "M8 3Q14 1 20 2.6") : "")));
             if (isFront) // the foot is nearer than the hip
             {

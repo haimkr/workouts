@@ -121,6 +121,14 @@ public enum ExerciseId
     SupportKneeRaise = 110,
     BenchPushUp = 111,
     BenchStepUp = 112,
+    ChestStretch = 113,
+    BackRotation = 114,
+    WallSlide = 115,
+    SideStretch = 116,
+    InnerThighStretch = 117,
+    GluteStretch = 118,
+    ThighFrontStretch = 119,
+    CalfStretch = 120,
 }
 
 public enum ExerciseGroup

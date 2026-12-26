@@ -1786,6 +1786,135 @@ public static class Exercises
             MakeEasier = new("On a lower step.", "על מדרגה נמוכה יותר."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
+        new(ExerciseId.ChestStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Chest stretch at a wall", "מתיחת חזה ליד הקיר"),
+            Why = new("Stretches the chest and the front of the shoulder.", "מותח את החזה ואת קדמת הכתף."),
+            Who = new("Those who sit a lot with the arms in front of them. Needs a wall or a door frame.", "למי שיושבים הרבה עם הידיים לפנים. צריך קיר או משקוף."),
+            How =
+            [
+                new("Stand beside a wall, with the forearm on it and the elbow at the height of the shoulder.", "לעמוד לצד קיר, עם האמה עליו והמרפק בגובה הכתף."),
+                new("Turn the chest slowly away from the wall, until a light stretch in the chest.", "לסובב לאט את החזה הרחק מהקיר, עד מתיחה קלה בחזה."),
+                new("Stay there and keep breathing. Change sides in the middle.", "להישאר שם ולהמשיך לנשום. באמצע מחליפים צד."),
+            ],
+            Watch = new("A light stretch in the chest, not pain in the shoulder. If the hand tingles, turn less.", "מתיחה קלה בחזה, לא כאב בכתף. אם מרגישים נימול ביד, מסתובבים פחות."),
+            MakeEasier = new("The elbow a little lower than the shoulder.", "המרפק קצת יותר נמוך מהכתף."),
+            MakeHarder = new("A small step forward with the leg that is near the wall.", "צעד קטן קדימה עם הרגל שקרובה לקיר."),
+        },
+        new(ExerciseId.BackRotation, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 8,
+            Name = new("Upper back turn on all fours", "סיבוב גב עליון על שש"),
+            Why = new("Turns the upper back through its range.", "מסובב את הגב העליון לכל הטווח שלו."),
+            Who = new("Those who sit a lot, or feel stiff when they turn. The knees need something soft.", "למי שיושבים הרבה, או מרגישים נוקשות בסיבוב. צריך משהו רך מתחת לברכיים."),
+            How =
+            [
+                new("On hands and knees, hands under the shoulders.", "על ידיים וברכיים, הידיים מתחת לכתפיים."),
+                new("Pass one hand a little under the body.", "להעביר יד אחת קצת מתחת לגוף."),
+                new("Open it to the side and up to the ceiling, and let the chest and the eyes follow it.", "לפתוח אותה הצידה ולמעלה אל התקרה, כשהחזה והמבט הולכים אחריה."),
+                new("Go back slowly. Change sides in the middle.", "לחזור לאט. באמצע מחליפים צד."),
+            ],
+            Watch = new("The pelvis stays in place, and the turn comes from the chest.", "האגן נשאר במקום, והסיבוב בא מהחזה."),
+            MakeEasier = new("The hand behind the head, and only the elbow opens.", "היד מאחורי הראש, ורק המרפק נפתח."),
+            MakeHarder = new("Stay at the top for two breaths.", "להישאר למעלה לשתי נשימות."),
+        },
+        new(ExerciseId.WallSlide, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 10,
+            Name = new("Arms up a wall", "החלקת ידיים על הקיר"),
+            Why = new("Moves the shoulders through their range, up and down.", "מניע את הכתפיים לכל הטווח, למעלה ולמטה."),
+            Who = new("Those who want to loosen the shoulders after sitting, or before an upper body workout. Needs a wall.", "למי שרוצים לשחרר את הכתפיים אחרי ישיבה, או לפני אימון גוף עליון. צריך קיר."),
+            How =
+            [
+                new("Stand facing a wall, with both forearms on it.", "לעמוד מול קיר, עם שתי האמות עליו."),
+                new("Slide the arms slowly up, as far as is comfortable.", "להחליק את הידיים לאט למעלה, עד כמה שנוח."),
+                new("Slide them slowly back down.", "להחליק לאט בחזרה למטה."),
+            ],
+            Watch = new("The lower back doesn't arch, and the movement stops before pain.", "הגב התחתון לא מתקשת, ועוצרים לפני כאב."),
+            MakeEasier = new("Go up only half the way.", "לעלות רק חצי מהדרך."),
+            MakeHarder = new("At the top, lift the hands off the wall for a moment.", "למעלה, להרחיק לרגע את כפות הידיים מהקיר."),
+        },
+        new(ExerciseId.SideStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Standing side stretch", "מתיחת צד הגוף בעמידה"),
+            Why = new("Stretches the side of the body, from the hip to the arm.", "מותח את צד הגוף, מהאגן ועד היד."),
+            Who = new("Those who want a short break from sitting. Nothing is needed.", "למי שרוצים הפסקה קצרה מישיבה. לא צריך שום דבר."),
+            How =
+            [
+                new("Stand with the feet as wide as the hips, and one hand on the hip.", "לעמוד ברוחב האגן, עם יד אחת על המותן."),
+                new("Lift the other arm over the head.", "להרים את היד השנייה מעל הראש."),
+                new("Bend slowly to the side of the hand on the hip, until a light stretch, and stay there.", "להטות לאט את הגוף לצד של היד שעל המותן, עד מתיחה קלה, ולהישאר שם."),
+            ],
+            Watch = new("Only to the side, not forward. The weight stays on both feet.", "רק הצידה, לא קדימה. המשקל נשאר על שתי הרגליים."),
+            MakeEasier = new("A smaller bend.", "הטיה קטנה יותר."),
+            MakeHarder = new("Reach further with the upper hand on each breath out.", "להושיט את היד העליונה עוד קצת בכל נשיפה."),
+        },
+        new(ExerciseId.InnerThighStretch, ExerciseGroup.Mobility, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 45, IsTime = true, IsHeld = true,
+            Name = new("Inner thigh stretch, sitting", "מתיחת מפשעה בישיבה"),
+            Why = new("Stretches the inner side of both thighs.", "מותח את הצד הפנימי של שתי הירכיים."),
+            Who = new("Those who feel tight when they open the legs to the sides.", "למי שמרגישים מתיחות כשפותחים את הרגליים לצדדים."),
+            How =
+            [
+                new("Sit on the floor with the soles of the feet together and the knees out.", "לשבת על הרצפה, כפות הרגליים צמודות זו לזו והברכיים לצדדים."),
+                new("Hold the feet and sit tall.", "לאחוז בכפות הרגליים ולשבת זקוף."),
+                new("Lean a little forward with a long back, until a light stretch, and stay there.", "להישען מעט קדימה בגב ארוך, עד מתיחה קלה, ולהישאר שם."),
+            ],
+            Watch = new("Don't push the knees down and don't bounce.", "לא לוחצים על הברכיים למטה ולא קופצים."),
+            MakeEasier = new("Sit on a folded blanket, with the feet further from the body.", "לשבת על שמיכה מקופלת, וכפות הרגליים רחוקות יותר מהגוף."),
+            MakeHarder = new("The feet closer to the body.", "כפות הרגליים קרובות יותר לגוף."),
+        },
+        new(ExerciseId.GluteStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Buttock stretch, lying", "מתיחת ישבן בשכיבה"),
+            Why = new("Stretches the buttock while the back rests.", "מותח את הישבן כשהגב נח."),
+            Who = new("Those who sit a lot, or feel the buttocks after a run.", "למי שיושבים הרבה, או מרגישים את הישבן אחרי ריצה."),
+            How =
+            [
+                new("Lie on your back with the knees bent, and put one ankle on the other thigh.", "לשכב על הגב בברכיים כפופות, ולהניח קרסול אחד על הירך השנייה."),
+                new("Hold behind the lower thigh with both hands.", "לאחוז בשתי הידיים מאחורי הירך התחתונה."),
+                new("Bring it slowly to the chest until a light stretch in the buttock, and stay there.", "לקרב אותה לאט לחזה, עד מתיחה קלה בישבן, ולהישאר שם."),
+            ],
+            Watch = new("The stretch is in the buttock. If you feel it in the knee, bring the leg less close.", "המתיחה היא בישבן. אם מרגישים אותה בברך, מקרבים פחות."),
+            MakeEasier = new("Leave the other foot on the floor.", "להשאיר את כף הרגל השנייה על הרצפה."),
+            MakeHarder = new("Bring the thigh a little closer on each breath out.", "לקרב את הירך עוד קצת בכל נשיפה."),
+        },
+        new(ExerciseId.ThighFrontStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Front of the thigh stretch, standing", "מתיחת ירך קדמית בעמידה"),
+            Why = new("Stretches the front of the thigh.", "מותח את הירך הקדמית."),
+            Who = new("Those who feel the front of the thighs after running, stairs or squats. Needs a wall to hold.", "למי שמרגישים את הירך הקדמית אחרי ריצה, מדרגות או סקוואטים. צריך קיר להישען עליו."),
+            How =
+            [
+                new("Stand on one leg, with a hand on a wall.", "לעמוד על רגל אחת, עם יד על הקיר."),
+                new("Bend the other knee and hold the foot behind you.", "לכופף את הברך השנייה, ולאחוז בכף הרגל מאחור."),
+                new("Bring the heel toward the buttock until a light stretch, and stay there.", "לקרב את העקב לישבן עד מתיחה קלה, ולהישאר שם."),
+            ],
+            Watch = new("The knees stay side by side, and the lower back doesn't arch.", "הברכיים נשארות זו ליד זו, והגב התחתון לא מתקשת."),
+            MakeEasier = new("Hold the trouser leg or a towel around the foot.", "לאחוז במכנס, או במגבת שמסביב לכף הרגל."),
+            MakeHarder = new("Squeeze the buttock of the leg that is stretched.", "לכווץ את הישבן של הרגל הנמתחת."),
+        },
+        new(ExerciseId.CalfStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Calf stretch at a wall", "מתיחת שוק מול הקיר"),
+            Why = new("Stretches the calf of the back leg.", "מותח את השוק של הרגל האחורית."),
+            Who = new("Those whose calves feel tight after running, walking or standing. Needs a wall.", "למי שמרגישים את השוקיים תפוסות אחרי ריצה, הליכה או עמידה. צריך קיר."),
+            How =
+            [
+                new("Stand facing a wall with both hands on it, and take a long step back with one leg.", "לעמוד מול קיר עם שתי הידיים עליו, ולקחת צעד גדול אחורה עם רגל אחת."),
+                new("The back leg is straight, with its heel on the floor.", "הרגל האחורית ישרה, והעקב שלה על הרצפה."),
+                new("Bend the front knee and move the body forward until a light stretch in the calf, and stay there.", "לכופף את הברך הקדמית ולהזיז את הגוף קדימה, עד מתיחה קלה בשוק, ולהישאר שם."),
+            ],
+            Watch = new("The back heel stays down, and its toes point to the wall.", "העקב האחורי נשאר למטה, והאצבעות פונות אל הקיר."),
+            MakeEasier = new("A shorter step.", "צעד קצר יותר."),
+            MakeHarder = new("Bend the back knee a little too, with the heel down.", "לכופף קצת גם את הברך האחורית, כשהעקב למטה."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

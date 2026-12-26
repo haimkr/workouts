@@ -1168,6 +1168,92 @@ public static partial class Drawing
         return body with { SmallBall = new P(BackWall + SmallBallSize, Lerp(75, 82, t) - above) };
     }
 
+    /// <summary>The farther forearm stays on the wall, and the chest turns away from it.</summary>
+    private static Body ChestStretchInSpace(double t)
+    {
+        var turn = 38 * t;
+        var middle = new Space(Lerp(-2, 2, t), 71, 0);
+        var chest = Above(middle, 2);
+        return InSpace(middle, chest, HeadOver(chest, 2), turn,
+            side => side > 0 ? (new Space(2, 2, 9), 5, 0, new Space(1, 0, 0.05)) : (new Space(18, 2, -9), 5, 0, new Space(1, 0, -0.05)),
+            side => side > 0 ? (chest + new Space(1, -37.5, 17), new Space(-1, 0, 0.4)) : (new Space(0, chest.High + 17, -31), new Space(0, -1, -1.2))) with { PalmF = OnWall };
+    }
+
+    /// <summary>On hands and knees: one arm goes from under the body, round in front, and up to the ceiling.</summary>
+    private static Body BackRotation(double t)
+    {
+        var body = BirdDog(0);
+        var way = Up(Lerp(205, -7, t), 1);
+        return body with { Head = Lerp(new P(142, 106), new P(142, 93), t), ElbowN = body.Shoulder + (way * Arm), HandN = body.Shoulder + (way * (Arm + Fore - 0.5)) };
+    }
+
+    /// <summary>Facing a wall, with the forearms on it.</summary>
+    private static Body WallSlide(double t)
+    {
+        var foot = OnToe(new P(131, Floor), 0);
+        var elbow = new P(WallX - 5, Lerp(36, 14, t));
+        var body = Side(new P(Lerp(117, 122, t), 69), Lerp(4, 7, t), foot, foot, elbow + new P(2, -Fore), elbow + new P(2, -Fore));
+        return body with { ElbowN = elbow, ElbowF = elbow, Palm = OnWall, PalmF = OnWall };
+    }
+
+    /// <summary>From the front: one hand on the hip, and the other arm over the head.</summary>
+    private static Body SideStretch(double t)
+    {
+        var lean = Lerp(0, -24, t);
+        var chest = new P(100, 69) + Up(lean, Torso);
+        var across = new P(Math.Cos(Rad(lean)), Math.Sin(Rad(lean))) * 14;
+        var (near, far) = (chest - across, chest + across);
+        var arm = Lerp(172, -40, t);
+        var elbow = far + Up(arm, Arm);
+        var hip = new P(86, 66);
+        var still = Front(near, hip);
+        return still with { Head = chest + Up(lean * 1.2, 20), Shoulder = near, ShoulderF = far, ElbowN = Joint(near, hip, Arm, Fore, -1), HandN = hip, ElbowF = elbow, HandF = elbow + Up(arm - (14 * t), Fore), HasArmsInFront = false };
+    }
+
+    /// <summary>Sitting with the soles together, from the front: the knees are out to the sides, and the body leans a little forward, so it is seen shorter.</summary>
+    private static Body InnerThighStretch(double t)
+    {
+        var shoulder = new P(86, Lerp(86, 92, t));
+        var (hip, knee, hand) = (new P(92, 123), new P(62, 122), new P(95, 134));
+        var foot = Short(new P(93, 137), new P(8, 1));
+        var elbow = new P(Lerp(79, 74, t), Lerp(108, 111, t));
+        return new Body(new P(100, shoulder.Y - Lerp(20, 17, t)), shoulder, hip, knee, foot, Mirror(knee), new(Mirror(foot.Heel), Mirror(foot.Ankle), Mirror(foot.Toe)), elbow, hand, Mirror(elbow), Mirror(hand))
+            { HipF = Mirror(hip), ShoulderF = Mirror(shoulder), HasArmsInFront = true };
+    }
+
+    /// <summary>On the back: one ankle on the other thigh, which the hands bring to the chest.</summary>
+    private static Body GluteStretch(double t)
+    {
+        var kneeF = LyingHip + Up(Lerp(22, -14, t), Thigh);
+        var footF = Short(kneeF + Up(Lerp(112, 78, t), Shin), new P(4, -8));
+        var ankle = Lerp(LyingHip, kneeF, 0.9) + new P(-2, -3);
+        var knee = Lerp(LyingHip, ankle, 0.5) + new P(14, 7);
+        var hand = Lerp(LyingHip, kneeF, 0.55) + new P(4, 0);
+        var elbow = Lerp(LyingShoulder, hand, 0.5) + new P(0, 4);
+        return Lying(Short(ankle, new P(-9, -2)), footF) with { KneeN = knee, KneeF = kneeF, HandN = hand, HandF = hand, ElbowN = elbow, ElbowF = elbow };
+    }
+
+    /// <summary>On one leg with a hand on the wall; the other hand holds the foot behind.</summary>
+    private static Body ThighFrontStretch(double t)
+    {
+        var hip = new P(112, 69);
+        var knee = hip + new P(-1, Thigh);
+        var way = Up(Lerp(-176, -28, t), 1);
+        var foot = Short(knee + (way * Shin), Lerp(new P(way.Y * 9, way.X * -9), way * 9, 0.75 * t));
+        var hold = knee + (way * (Shin + 10)) + new P(-1, 0);
+        var body = Side(hip, 2, foot, OnToe(new P(122, Floor), 0), Lerp(hip + new P(2, -3), hold, t), new P(WallX - 3, 33));
+        return body with { KneeN = knee, PalmF = OnWall, ElbowN = Joint(body.Shoulder, body.HandN, Arm, Fore, -1) };
+    }
+
+    /// <summary>The back leg is straight with the heel down, and the front knee bends.</summary>
+    private static Body CalfStretch(double t)
+    {
+        var near = OnToe(new P(64, Floor), 0);
+        var lean = Lerp(23, 35, t);
+        var hip = near.Ankle + Up(lean, 63.8);
+        return Side(hip, Lerp(10, 18, t), near, OnToe(new P(118, Floor), 0), new P(WallX - 3, 40), new P(WallX - 3, 43)) with { Palm = OnWall, PalmF = OnWall };
+    }
+
     private static Body HamstringStretch(double t)
     {
         // The hands hold the thigh, and only the knee opens.
@@ -1288,6 +1374,7 @@ public static partial class Drawing
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
     private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold)];
+    private static Phase[] HoldAfter(double seconds, MoveWord word) => [new(seconds, 0, 1, word), new(1, 1, 1, MoveWord.Hold)];
     private static readonly Phase[] LowerAndRise = [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.5, 1, 1), new(1.3, 1, 0, MoveWord.Up), new(0.5, 0, 0)];
 
     /// <summary>Slowly down, and quickly back up with the help of the feet.</summary>
@@ -1388,6 +1475,14 @@ public static partial class Drawing
         ExerciseId.BallUpperBack => new(t => BallAtWall(t, 31), [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.4, 1, 1), new(2.6, 1, 0, MoveWord.Up), new(0.4, 0, 0)], Legs.Near, FloorLine + Box(BackWall - 5, -24, 5, Floor + 26)),
         ExerciseId.HamstringStretch => new(HamstringStretch, Hold, Legs.Near, Mat),
         ExerciseId.ChildPose => new(ChildPose, [new(2, 0, 1, MoveWord.Back), new(1, 1, 1, MoveWord.Hold)], Legs.Near, Mat),
+        ExerciseId.ChestStretch => new(ChestStretchInSpace, HoldAfter(2, MoveWord.Open), Legs.Near, FloorLine + BoxInSpace(-24, 18, 0, 165, -36, -33)),
+        ExerciseId.BackRotation => new(BackRotation, [new(2.2, 0, 1, MoveWord.Open), new(0.8, 1, 1, MoveWord.Open), new(2.2, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Legs.Near, Mat),
+        ExerciseId.WallSlide => new(WallSlide, [new(2.2, 0, 1, MoveWord.Up), new(0.6, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine + Box(WallX, -30, 5, Floor + 32)),
+        ExerciseId.SideStretch => new(SideStretch, HoldAfter(2.4, MoveWord.Reach), Legs.Near, FloorLine),
+        ExerciseId.InnerThighStretch => new(InnerThighStretch, HoldAfter(2, MoveWord.Forward), Legs.Both, Mat),
+        ExerciseId.GluteStretch => new(GluteStretch, HoldAfter(2, MoveWord.Back), Legs.Near, Mat),
+        ExerciseId.ThighFrontStretch => new(ThighFrontStretch, HoldAfter(2, MoveWord.Up), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
+        ExerciseId.CalfStretch => new(CalfStretch, HoldAfter(2, MoveWord.Forward), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
         ExerciseId.RopeBeside => new(RopeBeside, Turns(1), Legs.Near, FloorLine),
         ExerciseId.RopeRun => new(t => RopeRun(t, new P(0, 42), 38), Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeFrontBack => new(RopeFrontBack, Turns(2), Legs.Near, FloorLine),

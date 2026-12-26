@@ -111,6 +111,7 @@ const SIDE_PARTS = {
     upperback: '<path d="M82.5 29l4.5 11" stroke-width="7"/>',
     lowerback: '<path d="M87.6 48v7" stroke-width="4.5"/>',
     calves: '<path d="M83.4 99v7" stroke-width="7"/>',
+    innerthigh: '<path d="M27.3 72l-.8 11" stroke-width="3.5"/>',
     feet: '<path d="M23.3 119l-2.5 3" stroke-width="6"/>',
 };
 const FIGURE = '<circle cx="30" cy="11" r="8"/><path d="M17.5 26.5h25L39 46l2 17H19l2-17z" stroke-width="6"/><path d="M15 28l-4 18-2.5 15M45 28l4 18 2.5 15" stroke-width="7"/><path d="M24.5 66l-1 26v26l-2 4M35.5 66l1 26v26l2 4" stroke-width="9.5"/>';

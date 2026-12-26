@@ -70,6 +70,8 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .segments span { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border-radius: 12px; font-weight: 600; text-align: center; }
 .segments input:checked + span { background: var(--accent); color: var(--on-accent); }
 .segments input:focus-visible + span { outline: 3px solid var(--fg); outline-offset: 2px; }
+/* five or six choices stand in two rows on a phone, so that a long word stays inside */
+@media (max-width: 36rem) { .segments:has(label:nth-of-type(5)) { flex-wrap: wrap; } .segments:has(label:nth-of-type(5)) label { flex-basis: 30%; } }
 .pills { display: flex; gap: .5rem; margin: .5rem 0 0; }
 .pills select { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
 .pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
