@@ -26,7 +26,7 @@ public enum MoveWord
 /// moved by the browser alone (SMIL): no video file and no script. The working muscle is marked in orange. A drawing has no
 /// words: whoever shows it fills each <c>text[data-word]</c> with the word in the person's language.
 /// </summary>
-public static class Drawing
+public static partial class Drawing
 {
     private const double Thigh = 32, Shin = 32, Torso = 40, Arm = 20, Fore = 20, Floor = 139;
 
@@ -1254,7 +1254,7 @@ public static class Drawing
         ExerciseId.HollowHold => new(HollowHold, Hold, Muscle.Core, Mat),
         ExerciseId.MountainClimber => new(MountainClimber, SideBySide(0.5, MoveWord.Forward, 0.1, 0.5, MoveWord.Back), Muscle.Core, Mat),
         ExerciseId.BackExtension => new(BackExtension, RaiseAndLower, Muscle.Core | Muscle.Glute, Mat),
-        ExerciseId.Crunch => new(t => Curled(t, 0, Standing, StandingFar), Crunches, Muscle.Core, Mat),
+        ExerciseId.Crunch => new(t => ElbowsOut(Curled(t, 0, Standing, StandingFar)), Crunches, Muscle.Core, Mat),
         ExerciseId.LegsUpCrunch => new(t => Curled(t, 0, InTheAir, InTheAir), Crunches, Muscle.Core, Mat),
         ExerciseId.ObliqueCrunch => new(t => Curled(Math.Abs(t), t, Standing, StandingFar), SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Muscle.Core, Mat),
         ExerciseId.HeelReach => new(HeelReach, SideBySide(0.8, MoveWord.Reach, 0.3, 0.8, MoveWord.Back), Muscle.Core, Mat),
@@ -1504,16 +1504,27 @@ public static class Drawing
             s.Append(Line(new P(62 + BesideIt, Ground[0].Y), new P(138 + BesideIt, Ground[1].Y), "ex-floor")).Append(second.Behind);
         }
         var clock = $"dur=\"{total.ToString("0.##", CultureInfo.InvariantCulture)}s\" {(move.Phases[^1].Word == MoveWord.Hold ? "repeatCount=\"1\" fill=\"freeze\"" : "repeatCount=\"indefinite\"")}";
+        void Figure(IReadOnlyList<Body> seen, string? timing)
+        {
+            if (HasFullerFigure(exercise))
+            {
+                DrawFuller(s, seen, move.Works, timing);
+            }
+            else
+            {
+                Draw(s, seen, move.Works, timing);
+            }
+        }
         s.Append("<g class=\"ex-move\">");
         var timing = $"keyTimes=\"{string.Join(';', times.Select(t => t.ToString("0.####", CultureInfo.InvariantCulture)))}\" {clock}";
-        Draw(s, bodies, move.Works, timing);
+        Figure(bodies, timing);
         if (second is not null)
         {
             Draw(s, [.. moments.Select(SecondAt)], second.Works, timing, second.Between);
         }
         Words(s, move.Phases, total, clock, second is null ? left + (width / 2) : 160);
         s.Append("</g><g class=\"ex-still\">");
-        Draw(s, [move.At(1)], move.Works, null);
+        Figure([move.At(1)], null);
         if (second is not null)
         {
             Draw(s, [SecondAt(1)], second.Works, null, second.Between);

@@ -105,9 +105,9 @@ public class ExerciseTests
     [Fact]
     public void A_drawing_has_no_script_link_style_or_words()
     {
-        string[] elements = ["svg", "g", "line", "rect", "polyline", "text", "animate"];
-        string[] attributes = ["class", "data-exercise", "data-word", "viewBox", "aria-hidden", "x", "y", "x1", "y1", "x2", "y2", "rx", "width", "height", "stroke", "fill", "points", "opacity",
-            "attributeName", "calcMode", "values", "keyTimes", "dur", "repeatCount"];
+        string[] elements = ["svg", "g", "line", "rect", "polyline", "path", "ellipse", "text", "animate", "animateTransform"];
+        string[] attributes = ["class", "data-exercise", "data-word", "viewBox", "aria-hidden", "x", "y", "x1", "y1", "x2", "y2", "rx", "ry", "cx", "cy", "width", "height", "stroke", "stroke-width", "stroke-linejoin", "fill", "points", "d", "transform", "opacity",
+            "attributeName", "type", "calcMode", "values", "keyTimes", "dur", "repeatCount"];
         foreach (var e in Exercises.All)
         {
             var svg = XDocument.Parse(Drawing.Svg(e.Id)).Root!;
