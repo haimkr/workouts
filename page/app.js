@@ -11,7 +11,7 @@ import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
-import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, SONGS, stockSongs, titleOf } from './spoken.js';
+import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, setLanguage, still, t } from './ui.js';
 
@@ -30,7 +30,9 @@ const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => S
 const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => name === CALM || SONGS.includes(name)));
 /** At least half of it is stretching and rolling: there a fast song isn't wanted, unless a person chooses it. */
 const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
-const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : SONGS;
+/** Only a ready workout says how hard it is. */
+const isHard = workout => data.ready.some(r => r.level === 3 && say(r.name) === workout.name);
+const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : isHard(workout) ? SONGS.filter(name => !NOT_FOR_HARD.includes(name)) : SONGS;
 const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : !silent.has(name);
 function hear(workout, name, isWanted) {
     if (isCalm(workout)) {

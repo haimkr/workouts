@@ -23,6 +23,8 @@ const ONE_SINGER = ['song', 'song-3', 'song-5', 'song-7', 'song-8', 'song-9', 's
 /** The genres, as they are shown. */
 export const GENRES = ['calm', 'trance', 'club', 'power', 'steady', 'party'];
 export const genreOf = name => MUSIC[name][2];
+/** They don't push enough for a hard workout, so there they aren't offered. */
+export const NOT_FOR_HARD = ['song-25'];
 /** The slow one, only for a workout of stretching and rolling. */
 export const CALM = 'calm';
 /** What a person can choose from. */
