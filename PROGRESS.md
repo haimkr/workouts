@@ -6,7 +6,7 @@ Read this first in every session, and update it at the end of one.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
-- **Revisions:** no links were sent to people yet, so exercises can still change without raising their revision. From the first link sent on, the rule in DESIGN §5 holds.
+- **Revisions:** links have been sent to people since 2026-12-26, so the rule in DESIGN §5 holds: an exercise that changes in a way that matters gets a higher revision.
 - **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
 | Date | What |
@@ -59,3 +59,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | A whole program in one short link: a few workouts a week for a few weeks, that grow with time (DESIGN §5). The page keeps the place, shows the next workout, also on the first page, and has an editor for programs and three ready ones. The code is packed, so three workouts take about as many characters as one did. Whoever gets a link is told that the sender chose the exercises. A trance song for coders, "Push More". |
 | 2026-12-26 | Version 2 of the code is now also for one workout (DESIGN §5): shorter links, and the same packing as a program. Links of version 1 keep working and become short when they are opened. |
 | 2026-12-26 | Clearer for someone who is here for the first time: buttons that say what is sent, "App" with a short explanation instead of "Install", and a speech bubble for ideas, wishes and mistakes, with the same words in both forms. What is sent says that these are common exercises and not a personal plan. |
+| 2026-12-26 | Planned, not built: "Add to a workout" and "Add to a program" (DESIGN §7). Why there are no videos for a television is in DESIGN §7 too. |
