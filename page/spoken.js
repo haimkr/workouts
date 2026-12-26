@@ -1,6 +1,6 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
-import list, { folder } from './sounds.js';
+import list, { folder, songFolder } from './sounds.js';
 import { changeAt, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 
@@ -27,27 +27,27 @@ export const SONGS = Object.keys(MUSIC).filter(name => name !== CALM);
 export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const PIECE = 10 * RATE;
-const file = name => new URL(`../${folder}/${name}.mp3`, import.meta.url);
+const file = name => new URL(`../${name.includes('/') ? folder : songFolder}/${name}.mp3`, import.meta.url);
 
 /** Whether the voice knows all the exercises of this workout, in the language of the page. */
 export function canSpeak(workout, parts) {
     return workout.steps.every(s => list.includes(`${language}/${s.exercise}`)) && parts.reduce((sum, p) => sum + p.ms, 0) <= MAX_SECONDS * 1000;
 }
 
-/** The file of a sound, as it is. */
-export async function bringFile(name) {
+/** The file of a sound, as it is. @param {boolean} isQuick when there is another one to use instead: it waits less and doesn't try again. */
+export async function bringFile(name, isQuick = false) {
     const load = async () => {
-        const response = await fetch(file(name), { signal: AbortSignal.timeout(45_000) }); // a connection that stopped would never answer
+        const response = await fetch(file(name), { signal: AbortSignal.timeout(isQuick ? 20_000 : 45_000) }); // a connection that stopped would never answer
         if (!response.ok) {
             throw new Error(`${name}: ${response.status}`);
         }
         return await response.arrayBuffer();
     };
-    return await load().catch(load); // a phone loses the connection for a moment
+    return isQuick ? await load() : await load().catch(load); // a phone loses the connection for a moment
 }
 
-async function bring(name) {
-    const bytes = await bringFile(name);
+async function bring(name, isQuick) {
+    const bytes = await bringFile(name, isQuick);
     const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
     return decoded.getChannelData(0);
 }
@@ -61,25 +61,45 @@ function openingOf({ name, kind }) {
 
 /**
  * These songs one after the other, as many as so long a workout needs, and which of them is heard at each sample.
+ * A song that doesn't come is left out, and after it those that are already here are preferred.
  * @param {Map} kept the songs that were already brought.
+ * @param {string?} current the song that is heard now, which must not be the first one.
  */
-async function musicOf(names, seconds, kept) {
+async function musicOf(names, seconds, kept, current = null) {
     if (names.length === 0) {
         return { play: playlist([{ samples: new Float32Array(RATE), melt: 0 }]), nameAt: () => null };
     }
     const songs = [];
-    for (const name of names) {
-        if (songs.length > 0 && seconds <= 0) {
+    const heard = [];
+    const waiting = new Set(names);
+    let failures = 0;
+    while (waiting.size > 0 && (songs.length === 0 || seconds > 0)) {
+        const possible = [...waiting].filter(name => songs.length > 0 || name !== current);
+        const name = (failures > 0 && possible.find(name => kept.has(name))) || possible[0];
+        if (!name) {
             break;
         }
-        kept.has(name) || kept.set(name, await bring(name));
+        waiting.delete(name);
+        try {
+            kept.has(name) || kept.set(name, await bring(name, current !== null || failures > 0));
+        } catch (error) {
+            console.warn(error);
+            if (++failures === 3) {
+                waiting.forEach(other => kept.has(other) || waiting.delete(other)); // the connection is gone
+            }
+            continue;
+        }
+        heard.push(name);
         const samples = kept.get(name);
         const melt = Math.round(4 * 60 / MUSIC[name][1] * RATE);
         songs.push({ samples, melt });
         seconds -= (samples.length - melt) / RATE;
     }
+    if (songs.length === 0) {
+        throw new Error('No song came.');
+    }
     const play = playlist(songs);
-    return { play, nameAt: sample => names[play.which(sample)] };
+    return { play, nameAt: sample => heard[play.which(sample)] };
 }
 
 const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
@@ -121,8 +141,9 @@ export async function makeTrack(workout, parts, chosen) {
         async nextSong(seconds) {
             const at = Math.round(seconds * RATE);
             const before = music;
-            const names = beginWith(turns, turns.indexOf(before.nameAt(at)) + 1);
-            const after = await musicOf(names, heard.seconds - seconds, kept);
+            const current = before.nameAt(at);
+            const names = beginWith(turns, turns.indexOf(current) + 1);
+            const after = await musicOf(names, heard.seconds - seconds, kept, current);
             const sound = await make(changeAt(at, before.play, after.play), Math.floor(at / PIECE));
             music = { play: changeAt(at, before.play, after.play), nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at) };
             return sound;

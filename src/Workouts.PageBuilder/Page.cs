@@ -19,21 +19,17 @@ public static class Page
             files.Add(Path.GetFileName(script), Read(Path.GetFileName(script)));
         }
         var sounds = Sounds(source).ToDictionary(name => name, name => File.ReadAllBytes(Path.Combine(source, "sound", name + ".mp3")));
-        // The sounds have a folder of their own, named by their content: a page of an older version, still open somewhere, finds them after a new one is published.
-        using var soundHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var name in sounds.Keys.Order(StringComparer.Ordinal))
-        {
-            soundHash.AppendData(Encoding.UTF8.GetBytes(name + "\0"));
-            soundHash.AppendData(sounds[name]);
-        }
-        var soundFolder = "s-" + Convert.ToHexStringLower(soundHash.GetHashAndReset())[..10];
+        // The sounds have folders of their own, named by their content: a page of an older version, still open somewhere, finds them after a new one is published.
+        // The songs are apart from the voice, because a workout that runs brings its next song only when it is needed, and the voice changes more often.
+        var soundFolder = FolderOf("s-", sounds.Where(s => !IsSong(s.Key)));
+        var songFolder = FolderOf("m-", sounds.Where(s => IsSong(s.Key)));
         // The videos too: a television may still play one when a new version of the page is published.
         var videos = Directory.Exists(Path.Combine(source, "video")) ? Directory.GetFiles(Path.Combine(source, "video"), "*.mp4").Order(StringComparer.Ordinal).ToList() : [];
         using var videoHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         videos.ForEach(video => videoHash.AppendData(File.ReadAllBytes(video)));
         var videoFolder = "f-" + Convert.ToHexStringLower(videoHash.GetHashAndReset())[..10];
         files.Add("videos.js", $"export const folder = \"{videoFolder}\";\nexport default " + JsonSerializer.Serialize(videos.Select(Path.GetFileNameWithoutExtension)) + ";\n");
-        files.Add("sounds.js", $"export const folder = \"{soundFolder}\";\nexport default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
+        files.Add("sounds.js", $"export const folder = \"{soundFolder}\";\nexport const songFolder = \"{songFolder}\";\nexport default " + JsonSerializer.Serialize(sounds.Keys) + ";\n");
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (var (name, text) in files)
@@ -56,7 +52,7 @@ public static class Page
         }
         foreach (var (name, content) in sounds)
         {
-            var file = Path.Combine(output, soundFolder, name + ".mp3");
+            var file = Path.Combine(output, IsSong(name) ? songFolder : soundFolder, name + ".mp3");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllBytes(file, content);
         }
@@ -71,12 +67,26 @@ public static class Page
         {
             File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
         }
-        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{sounds}", soundFolder, StringComparison.Ordinal).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{sounds}", soundFolder, StringComparison.Ordinal).Replace("{songs}", songFolder, StringComparison.Ordinal).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
         return version;
 
         string WithVersion(string name) => Read(name).Replace("{version}", "v-" + version, StringComparison.Ordinal);
 
         string Read(string name) => File.ReadAllText(Path.Combine(source, name)).ReplaceLineEndings("\n");
+    }
+
+    /// <summary>The voice is in a folder for each language, and the songs are beside them.</summary>
+    private static bool IsSong(string name) => !name.Contains('/', StringComparison.Ordinal);
+
+    private static string FolderOf(string prefix, IEnumerable<KeyValuePair<string, byte[]>> sounds)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var (name, content) in sounds.OrderBy(s => s.Key, StringComparer.Ordinal))
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(name + "\0"));
+            hash.AppendData(content);
+        }
+        return prefix + Convert.ToHexStringLower(hash.GetHashAndReset())[..10];
     }
 
     /// <summary>The recorded sounds by name, such as he/14: music, and the voice in a folder for each language.</summary>

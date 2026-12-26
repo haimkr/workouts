@@ -881,21 +881,29 @@ function startTrack(workout, { sound, parts, songAt, nextSong }) {
                 return;
             }
             const [at, isPaused, old] = [audio.currentTime, audio.paused, url];
-            track.isChanging = true;
-            try {
-                url = URL.createObjectURL(longer);
+            const use = async address => {
                 await new Promise((done, failed) => {
                     audio.addEventListener('loadedmetadata', done, { once: true });
-                    audio.addEventListener('error', failed, { once: true });
-                    audio.src = url;
+                    audio.addEventListener('error', () => failed(audio.error), { once: true });
+                    audio.src = address;
                 });
                 audio.currentTime = at;
+            };
+            track.isChanging = true;
+            url = URL.createObjectURL(longer);
+            try {
+                await use(url);
+                URL.revokeObjectURL(old);
+            } catch (error) { // the phone can't play it: back to the sound that was
+                URL.revokeObjectURL(url);
+                url = old;
+                await use(url);
+                throw error;
+            } finally {
+                track.isChanging = false;
                 if (!isPaused && running?.track === track) {
                     audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
                 }
-            } finally {
-                track.isChanging = false;
-                URL.revokeObjectURL(old);
             }
         },
         /** When it is finished the last words are still heard; when the person ended it, silence. */
@@ -958,9 +966,11 @@ function end(text) {
     scrollTo(0, 0);
 }
 
-/** Builds the page of the clock once, and returns what brings it up to date. */
-/** The large screen over the clock: all of the glass, and on its side. A tap stops and goes on, as with a film. */
-function largeScreen(parts, workout) {
+/**
+ * The large screen over the clock: all of the glass, and on its side. A tap stops and goes on, as with a film, and at the edge there are a few small buttons.
+ * @param {HTMLButtonElement?} nextSong the button of the page under it, when there is another song.
+ */
+function largeScreen(parts, workout, nextSong) {
     const { box, show: showAt } = tvScreen(workout, parts);
     const close = () => {
         document.removeEventListener('fullscreenchange', left);
@@ -969,16 +979,39 @@ function largeScreen(parts, workout) {
     };
     const left = () => document.fullscreenElement || close();
     const shell = el('div', { class: 'large' }, box);
-    box.append(el('button', { type: 'button', class: 'tv-tap', 'aria-label': `${t('pause')} / ${t('goOn')}`, onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') }));
-    box.querySelector('.tv-top').firstChild.after(el('button', { type: 'button', class: 'tv-close', 'aria-label': t('close'), onclick: close }, icon('close')));
+    const small = (picture, label, onclick) => el('button', { type: 'button', 'aria-label': label, title: label, onclick }, icon(picture));
+    const change = () => send(running.state.status === 'paused' ? 'resume' : 'pause');
+    const pause = small('pause', t('pause'), change);
+    const song = nextSong && small('song', t('songNext'), () => nextSong.click());
+    box.append(
+        el('button', { type: 'button', class: 'tv-tap', tabindex: '-1', 'aria-hidden': 'true', onclick: change }), // the button beside it does the same
+        el('div', { class: 'tv-buttons' }, small('close', t('close'), close), pause, small('skip', t('skip'), () => send('skip')), song));
+    let shownPaused = false;
+    const showButtons = isPaused => {
+        if (isPaused !== shownPaused) {
+            pause.replaceChildren(icon(isPaused ? 'play' : 'pause'));
+            pause.title = pause.ariaLabel = t(isPaused ? 'goOn' : 'pause');
+            shownPaused = isPaused;
+        }
+        if (song && song.title !== nextSong.textContent) { // it waits, it failed, or it is ready again
+            song.title = song.ariaLabel = nextSong.textContent;
+            song.classList.toggle('is-failed', nextSong.textContent === t('songFailed'));
+        }
+        song && (song.disabled = nextSong.disabled);
+    };
     document.body.append(shell);
     shell.requestFullscreen?.({ navigationUI: 'hide' }).then(() => {
         document.addEventListener('fullscreenchange', left);
         screen.orientation?.lock?.('landscape').catch(() => { }); // else the page turns itself
     }).catch(() => { }); // an iPhone has none for a page, and the large screen is there without it
-    return { close, isOpen: () => shell.isConnected, show: () => showAt(beginning(parts, running.state.index) + running.state.elapsed, running.state.status === 'paused') };
+    return { close, isOpen: () => shell.isConnected, show: () => {
+        const isPaused = running.state.status === 'paused';
+        showAt(beginning(parts, running.state.index) + running.state.elapsed, isPaused);
+        showButtons(isPaused);
+    } };
 }
 
+/** Builds the page of the clock once, and returns what brings it up to date. */
 function player(parts, workout, track = null) {
     const [place, phase, name, clock, coming, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'div', 'details'].map(tag => el(tag));
     place.className = 'muted';
@@ -989,7 +1022,7 @@ function player(parts, workout, track = null) {
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
     let large = null;
     const awake = el('p', { class: 'small muted' });
-    const enlarge = el('button', { type: 'button', class: 'wide', onclick: () => { large = running.large = largeScreen(parts, workout); large.show(); } }, icon('tv'), t('largeScreen'));
+    const enlarge = el('button', { type: 'button', class: 'wide', onclick: () => { large = running.large = largeScreen(parts, workout, track?.song() && track.hasMore ? nextSong : null); large.show(); } }, icon('tv'), t('largeScreen'));
     const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
     const sharing = share(workout);
     const song = el('bdi');

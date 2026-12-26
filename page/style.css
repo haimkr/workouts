@@ -271,10 +271,13 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
   .tv { --u: min(1vh, 1.78vw); inset: auto; top: 0; left: 100vw; width: 100vh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
 }
 .large { position: fixed; inset: 0; z-index: 9; }
-.tv-tap, .tv-close { border: 0; background: none; color: inherit; }
-.tv-tap { position: absolute; inset: 0; border-radius: 0; }
+.large .tv { grid-template-columns: 5fr 7fr auto; }
+.tv-tap { position: absolute; inset: 0; border: 0; border-radius: 0; background: none; }
 .tv-tap:active { transform: none; }
-.tv-close { position: relative; z-index: 1; margin-top: -.6rem; opacity: .6; }
+.tv-buttons { grid-area: 2 / 3; position: relative; display: flex; flex-direction: column; justify-content: center; gap: .5rem; }
+.tv-buttons button { display: grid; place-content: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / .45); opacity: .75; }
+.tv-buttons button:disabled { opacity: .3; }
+.tv-buttons .is-failed { background: var(--warm); }
 .player > .wide { margin-top: .6rem; }
 .wide .icon { vertical-align: middle; margin-inline-end: .4rem; }
 .button.wide { margin: 1rem 0; }
