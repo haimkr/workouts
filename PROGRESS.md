@@ -60,3 +60,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Version 2 of the code is now also for one workout (DESIGN §5): shorter links, and the same packing as a program. Links of version 1 keep working and become short when they are opened. |
 | 2026-12-26 | Clearer for someone who is here for the first time: buttons that say what is sent, "App" with a short explanation instead of "Install", and a speech bubble for ideas, wishes and mistakes, with the same words in both forms. What is sent says that these are common exercises and not a personal plan. |
 | 2026-12-26 | Planned, not built: "Add to a workout" and "Add to a program" (DESIGN §7). Why there are no videos for a television is in DESIGN §7 too. |
+| 2026-12-26 | "Add to a workout" in the details of an exercise and "Add to a program" in a workout, with undo; whoever has none yet can make one with it inside. Ideas that wait are now GitHub issues. |

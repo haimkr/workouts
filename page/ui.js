@@ -100,6 +100,25 @@ export function icon(name) {
     return box;
 }
 
+/** A small box over the page. It closes when the page under it changes. */
+export function openBox(title, ...content) {
+    const close = () => box.close();
+    const id = `box-${++tabs}`;
+    const box = el('dialog', {
+        class: 'sheet', 'aria-labelledby': id, onclick: e => e.target === box && close(), // beside it
+        onclose: () => {
+            removeEventListener('hashchange', close);
+            box.remove();
+        },
+    }, el('div', { class: 'sheet-inside' },
+        el('div', { class: 'sheet-top' }, el('h2', { id }, title), el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
+        ...content));
+    document.body.append(box);
+    addEventListener('hashchange', close);
+    box.showModal();
+    return box;
+}
+
 export function announce(text) {
     document.getElementById('say').textContent = text;
 }
@@ -199,14 +218,14 @@ export function equipment(title, kinds, marked, changed) {
 }
 
 /** An exercise that opens. Only an open one has a drawing: thirty moving ones at once would tire a phone. */
-export function exerciseCard(number, title, extra = '') {
+export function exerciseCard(number, title, extra = '', more = null) {
     const exercise = data.exercises[number];
-    const more = el('details', {
+    const card = el('details', {
         class: 'card exercise', ontoggle: () => {
-            more.querySelector('.drawing')?.remove();
-            if (more.open) {
+            card.querySelector('.drawing')?.remove();
+            if (card.open) {
                 document.querySelector('.pause[aria-pressed="false"]')?.click(); // one moves at a time
-                more.querySelector('summary').after(drawing(number, false));
+                card.querySelector('summary').after(drawing(number, false));
             }
         },
     },
@@ -214,6 +233,6 @@ export function exerciseCard(number, title, extra = '') {
             el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
             extra ? el('span', { class: 'facts' }, extra) : null, needTags(exercise.needs))),
         exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
-        about(exercise));
-    return more;
+        about(exercise), more);
+    return card;
 }

@@ -11,7 +11,7 @@ const MORE_ROUNDS = [1, 2];
  * @param {object?} program the one that is changed
  * @param {{own: object[], ready: {goal: string, level: number, workout: object}[]}} from the workouts to choose from
  */
-export function programEditor({ program, from, note, keep, share, minutesOf, needsOf, hasSides, onChange }) {
+export function programEditor({ program, isNew, from, note, keep, share, minutesOf, needsOf, hasSides, onChange }) {
     const draft = program
         ? { ...program, chosen: program.week.map(at => program.workouts[at - 1]) }
         : { weeks: 4, name: null, seconds: null, rounds: null, chosen: [] };
@@ -122,8 +122,8 @@ export function programEditor({ program, from, note, keep, share, minutesOf, nee
     const page = el('main', {},
         note,
         el('section', { class: 'card' },
-            el('h2', {}, t(program ? 'programEdit' : 'programMake')),
-            el('p', { class: 'small muted' }, t(program ? 'programKeeps' : 'programHelp')),
+            el('h2', {}, t(isNew ? 'programMake' : 'programEdit')),
+            el('p', { class: 'small muted' }, t(isNew ? 'programHelp' : 'programKeeps')),
             field(t('name'), name),
             el('div', { class: 'choices' }, field(t('programWeeks'), select('weeks', Array.from({ length: MAX.weeks }, (_, i) => [i + 1, i + 1]), draft.weeks, value => {
                 draft.weeks = Number(value);

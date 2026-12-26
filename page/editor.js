@@ -10,7 +10,7 @@ const ROUNDS = [1, 2, 3, 4, 5, 6, 8, 10];
 
 const empty = () => ({ kind: 'c', name: null, unit: 's', amount: 30, rest: 20, rounds: 1, steps: [] });
 
-export function editor({ workout, note, care, start, keep, share, minutesOf, onChange }) {
+export function editor({ workout, isNew, note, care, start, keep, share, minutesOf, onChange }) {
     // In the draft a step without its own amount or rest has null, and follows the workout when that changes.
     const w = workout ?? empty();
     const draft = {
@@ -145,8 +145,8 @@ export function editor({ workout, note, care, start, keep, share, minutesOf, onC
     const page = el('main', {},
         note,
         el('section', { class: 'card' },
-            el('h2', {}, t(workout ? 'edit' : 'make')),
-            workout ? el('p', { class: 'small muted' }, t('editKeeps')) : null,
+            el('h2', {}, t(isNew ? 'make' : 'edit')),
+            isNew ? null : el('p', { class: 'small muted' }, t('editKeeps')),
             field(t('name'), name),
             el('div', { class: 'choices' },
                 field(t('kind'), select({ id: 'kind' }, [...Object.entries(data.kinds).map(([letter, text]) => [letter, say(text)]), ...(data.kinds[draft.kind] ? [] : [[draft.kind, draft.kind]])],

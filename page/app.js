@@ -1,4 +1,5 @@
 import data from './data.js';
+import { extendProgram, extendWorkout, swap, swapProgram } from './add-to.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
@@ -17,7 +18,7 @@ import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, save, say, searchBox, setLanguage, still, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, save, say, searchBox, setLanguage, still, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -233,7 +234,7 @@ function openSheet(numbers, at, closed) {
     const content = el('div', { class: 'exercise' });
     const put = () => {
         title.textContent = placeOf(numbers, at);
-        content.replaceChildren(...[drawing(numbers[at], false), about(data.exercises[numbers[at]]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null].filter(x => x));
+        content.replaceChildren(...[drawing(numbers[at], false), about(data.exercises[numbers[at]]), el('div', { class: 'buttons' }, ...[toWorkout(numbers[at]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null].filter(x => x))].filter(x => x));
         sheet.scrollTop = 0;
     };
     const go = by => {
@@ -318,7 +319,7 @@ const words = (label, workout, about) => el('section', { class: 'card hero' },
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
-    share(workout, true),
+    el('div', { class: 'buttons' }, share(workout, true), workout.program ? null : isOne(workout) ? toWorkout(workout.steps[0].exercise) : toProgram(workout)),
     care());
 
 /** A workout: its picture, right under it the buttons that start it, alone or with a voice, and then the words and what can be chosen. */
@@ -459,7 +460,7 @@ function exercisesPage() {
         const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || e.group === shownExercises.group)
             && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text));
         found.replaceChildren(...Object.entries(data.groups).flatMap(([group, name]) => {
-            const some = chosen.filter(([, e]) => e.group === group).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n)), alone(n, t('doOne'))));
+            const some = chosen.filter(([, e]) => e.group === group).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n)), alone(n, t('doOne'))));
             return some.length === 0 ? [] : [...(shownExercises.group ? [] : [el('h2', {}, say(name))]), ...some];
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
@@ -586,7 +587,7 @@ const amountOf = step => step.unit === 's' && changesHalfway(step.exercise) && s
 const list = workout => el('section', {},
     el('h2', {}, t('exercises')),
     ...together(workout.steps).map(({ step, times }, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
-        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`)),
+        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`, toWorkout(step.exercise))),
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */
@@ -646,6 +647,72 @@ async function sendLink(button, { title, text, url }) {
     setTimeout(() => button.replaceChildren(...before), 2000);
 }
 
+// ---- adding to a workout or a program that is kept ----
+
+const plus = (key, name, onclick) => el('button', { type: 'button', class: 'send', 'aria-label': `${t(key)}: ${name}`, onclick }, icon('make'), t(key));
+const toWorkout = number => data.exercises[number].notRecommended ? null : plus('addToWorkout', nameOf(number), () => {
+    const { sets, revision } = data.exercises[number];
+    chooseWhere({
+        title: 'addToWorkout', none: 'addNoWorkouts', full: 'tooMuch', open: 'addOpenWorkout', name: nameOf(number),
+        kept: parse(load('mine')).map(code => {
+            const { result, workout } = readCode(code, isKnown);
+            return result !== 'ok' ? null : { code, name: workout.name ?? t('defaultName'), about: facts(workout), more: extendWorkout(workout, { exercise: number, revision, sets }) };
+        }),
+        put: (from, to) => change(codes => ({ codes: swap(codes, from, to) })), codeOf: more => more,
+        make: () => {
+            const code = writeCode({ ...workoutOf(number), name: null });
+            building ??= code; // a workout that is being built already isn't lost
+            go('edit.' + code);
+            scrollTo(0, 0);
+        },
+    });
+});
+const toProgram = workout => plus('addToProgram', workout.name ?? t('defaultName'), () => {
+    const named = { ...workout, name: workout.name ?? t('defaultName') };
+    chooseWhere({
+        title: 'addToProgram', none: 'addNoPrograms', full: 'programTooMuch', open: 'addOpenProgram', name: named.name,
+        kept: parsePrograms(load('programs')).map(({ code, at }) => {
+            const { result, program } = readProgram(code, isKnown);
+            return result !== 'ok' ? null : { code: { code, at }, name: programName(program), about: programFacts(program), more: extendProgram(program, at, named) };
+        }),
+        put: (from, to) => {
+            const all = swapProgram(parsePrograms(load('programs')), from.code, to);
+            return all && save('programs', JSON.stringify(all));
+        }, codeOf: more => more.code,
+        make: () => {
+            const code = writeProgram(fromWeek([named], { weeks: 4, name: t('programDefault'), seconds: null, rounds: null }));
+            startedProgram = code;
+            go('edit.' + code);
+            scrollTo(0, 0);
+        },
+    });
+});
+
+/** Asks where to add, among what the person keeps, or in a new one. What was added can be taken back at once. */
+function chooseWhere({ title, none, full, open, name, kept, put, codeOf, make }) {
+    const some = kept.filter(x => x);
+    const add = ({ code, name: where, more }) => {
+        const isKept = put(code, more);
+        const said = el('p', { role: 'status', tabindex: -1 }, t(isKept ? 'addedTo' : 'notSaved', name, where));
+        const undo = el('button', {
+            type: 'button', onclick: () => {
+                said.textContent = t(put(more, code) ? 'addUndone' : 'notSaved');
+                buttons.remove();
+                said.focus();
+            },
+        }, t('undo'));
+        const buttons = el('div', { class: 'buttons' }, el('button', { type: 'button', class: 'main', onclick: () => { box.close(); go(codeOf(more)); scrollTo(0, 0); } }, t(open)), undo);
+        list.replaceChildren(said, ...(isKept ? [buttons] : []));
+        said.focus();
+    };
+    const list = el('div', {},
+        some.length === 0 ? el('p', {}, t(none)) : null,
+        ...some.map(one => el('button', { type: 'button', class: 'wide where', disabled: one.more === null, onclick: () => add(one) },
+            el('strong', {}, el('bdi', {}, one.name)), el('span', { class: 'small' }, one.more === null ? t(full) : one.about))),
+        el('button', { type: 'button', class: some.length === 0 ? 'main wide' : 'wide', onclick: () => { box.close(); make(); } }, t(title === 'addToWorkout' ? 'addNewWorkout' : 'addNewProgram')));
+    const box = openBox(t(title), list);
+}
+
 // ---- my workouts ----
 
 const linkOf = code => `${location.origin}${location.pathname}#${code}`;
@@ -653,7 +720,7 @@ const linkOf = code => `${location.origin}${location.pathname}#${code}`;
 /** Changes what is kept. It is read again first: another tab may have added something. */
 function change(how) {
     const result = how(parse(load('mine')));
-    return save('mine', JSON.stringify(result.codes)) ? result : null;
+    return result.codes && save('mine', JSON.stringify(result.codes)) ? result : null;
 }
 
 /** Writes that a workout was done, on this device only. A workout that can't be a link isn't written. */
@@ -821,10 +888,11 @@ function myPrograms() {
         })));
 }
 
+let startedProgram = null; // a new program that began from a workout
 function editProgram(code) {
     const own = parse(load('mine')).map(c => readCode(c, isKnown)).filter(r => r.result === 'ok').map(r => r.workout);
     return programEditor({
-        program: code ? readProgram(code, isKnown).program : null,
+        program: code ? readProgram(code, isKnown).program : null, isNew: code === null || code === startedProgram,
         from: { own, ready: data.ready.map(r => ({ goal: r.goal, level: r.level, workout: readyWorkout(r, 'rounds') })) },
         note: note(), keep: keepProgram, share: shareProgram, minutesOf, needsOf, hasSides: changesHalfway,
         onChange: draft => history.replaceState(null, '', '#' + (draft ? 'edit.' + draft : 'newprogram')),
@@ -906,7 +974,7 @@ function edit(code) {
     }
     const isNew = code === null || code === building;
     return editor({
-        workout: code ? readCode(code, isKnown).workout : null,
+        workout: code ? readCode(code, isKnown).workout : null, isNew,
         note: note(), care: care(), start,
         keep: workout => {
             building = isNew ? null : building;
