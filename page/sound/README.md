@@ -1,6 +1,6 @@
 # The songs
 
-Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk" are of real jackals: [a recording by Babadeda](https://freesound.org/people/Babadeda/sounds/737879/), free for any use (CC0). The voice is in `he` and `en`.
+Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk" and "Wild Neighbors" are of real jackals: [a recording by Babadeda](https://freesound.org/people/Babadeda/sounds/737879/), free for any use (CC0). The voice is in `he` and `en`.
 
 | Song | File | Beats a minute | Genre |
 | --- | --- | --- | --- |
@@ -31,3 +31,4 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | Not Even a Fire Ant | [song-23.mp3](song-23.mp3) | 140 | trance |
 | Jackals at Dusk | [song-24.mp3](song-24.mp3) | 133 | party |
 | I Don’t Feed Jackals | [song-25.mp3](song-25.mp3) | 150 | power |
+| Wild Neighbors | [song-26.mp3](song-26.mp3) | 140 | trance |
