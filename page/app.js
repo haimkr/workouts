@@ -127,7 +127,7 @@ const header = () => el('header', {},
 
 /** A form of Google in the language of the page, in its own tab. The place in it is only what the page itself wrote, never a name that a person gave. */
 const FORMS = { he: '1FAIpQLScj7MmuQCHNuXJ1_48BJflb69e8_XZHOgsSbrpd4eYndN2kAA', en: '1FAIpQLSd_0VY-GuvyeG-D2vVyvD7eBmFkoGZggMs32YHLVDOWtghl2A' };
-function reportLink() {
+function reportLink(hasWords) {
     const form = `https://docs.google.com/forms/d/e/${FORMS[language]}/viewform`;
     const fill = () => {
         const code = tidy(location.hash);
@@ -136,7 +136,7 @@ function reportLink() {
         const exercise = document.querySelector('.on-stage')?.firstChild.textContent;
         link.href = `${form}?usp=pp_url&entry.1918908386=${encodeURIComponent([page, ready, exercise, VERSION].filter(x => x).join(' · '))}`;
     };
-    const link = el('a', { class: 'report', href: form, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('report'), title: t('report'), onclick: fill }, icon('bug'));
+    const link = el('a', { class: hasWords ? 'button write' : 'report', href: form, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('report'), title: t('report'), onclick: fill }, icon('write'), hasWords ? t('report') : null);
     return link;
 }
 
@@ -151,9 +151,9 @@ function versionText() {
 /** An installed page shows no address, so the way to pass the page on is here. */
 const footer = () => {
     const button = el('button', {
-        type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: t('shareSiteText'), url: `${location.origin}${location.pathname}` }),
+        type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+    return el('footer', {}, reportLink(true), button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
 };
 
@@ -172,14 +172,14 @@ function helpPage() {
         note(),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
-        about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'doneWhere')),
+        about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),
         about(t('helpTv'), ...says('tvAny')),
         about(t('helpInstall'), ...says('installHelp', 'installMenu', 'installIphone')),
         about(t('helpSafety'), ...says('safety', 'responsibility')),
         about(t('helpPrivacy'), ...says('counting', 'helpPrivacyKept'),
             el('label', { class: 'choice' }, leave, el('span', {}, t('helpUncounted'))),
             el('p', { class: 'small muted' }, t('helpUncountedSign'), ' ', icon('uncounted'))),
-        el('section', { class: 'card' }, el('p', {}, t('helpWrong'))));
+        el('section', { class: 'card' }, el('p', {}, t('helpWrong')), reportLink(true)));
 }
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
@@ -314,10 +314,11 @@ const note = () => message ? el('p', { class: 'message', role: 'status' }, messa
 /** What is said of a workout, under its picture and the buttons that start it. */
 const words = (label, workout, about) => el('section', { class: 'card hero' },
     typeof label === 'string' ? el('p', { class: 'label' }, label) : label,
-    el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName'))), share(workout)),
+    el('div', { class: 'titled' }, el('h2', {}, el('bdi', {}, workout.name ?? t('defaultName')))),
     about ? el('p', {}, about) : null,
     el('p', { class: 'facts' }, facts(workout)),
     isTimed(workout) ? null : el('p', {}, t('repetitions')),
+    share(workout, true),
     care());
 
 /** A workout: its picture, right under it the buttons that start it, alone or with a voice, and then the words and what can be chosen. */
@@ -336,14 +337,19 @@ function hero(label, workout, about, ...more) {
 }
 
 /** What a friend sees above the link: the name of the workout and what it takes. */
-const shared = workout => `${workout.name ?? t('defaultName')}\n${facts(workout)}`;
+const shared = workout => `${t(isOne(workout) ? 'kindExercise' : 'kindWorkout', workout.name ?? t('defaultName'))}\n${facts(workout)}\n${t('shareNote')}`;
 
-/** A small icon, the same wherever a workout is seen. It opens the phone's own menu, and the person chooses where to. */
-const share = workout => {
-    const label = `${t('send')}: ${workout.name ?? t('defaultName')}`;
-    const button = el('button', { type: 'button', class: 'share', 'aria-label': label, title: t('send'), onclick: () => sendLink(button, { title: workout.name ?? t('defaultName'), text: shared(workout), url: linkOf(writeCode(workout)) }) }, icon('share'));
+/** A practice of one exercise and not a whole workout. */
+const isOne = workout => new Set(workout.steps.map(s => s.exercise)).size === 1;
+
+/** A small icon in a list, and with words where one thing is open. It opens the phone's own menu, and the person chooses where to. */
+function sharing(what, name, text, url, hasWords) {
+    const button = el('button', {
+        type: 'button', class: hasWords ? 'send' : 'share', 'aria-label': `${t(what)}: ${name}`, title: t(what), onclick: () => sendLink(button, { title: name, text, url: url() }),
+    }, icon('share'), hasWords ? t(what) : null);
     return button;
-};
+}
+const share = (workout, hasWords) => sharing(isOne(workout) ? 'sendExercise' : 'sendWorkout', workout.name ?? t('defaultName'), shared(workout), () => linkOf(writeCode(workout)), hasWords);
 
 function readyCard(ready) {
     const workout = readyWorkout(ready);
@@ -549,12 +555,12 @@ function familyCard(family, at) {
             status.textContent = error.name === 'NotAllowedError' ? '' : t(error.name === 'NotFoundError' ? 'tvNone' : 'tvNotHere');
         }
     };
-    const button = el('button', { type: 'button', class: 'share', 'aria-label': `${t('send')}: ${workout.name}`, title: t('send'), onclick: () => sendLink(button, { title: workout.name, text: shared(workout), url: `${location.origin}${location.pathname}#family` }) }, icon('share'));
     return el('section', { class: 'card family' },
-        el('div', { class: 'titled' }, el('h2', {}, workout.name), button),
+        el('h2', {}, workout.name),
         video,
         el('button', { type: 'button', class: 'main wide', onclick: send }, icon('tv'), t('toTv')), status,
-        el('p', {}, say(family.about)), el('p', { class: 'facts' }, facts(workout)));
+        el('p', {}, say(family.about)), el('p', { class: 'facts' }, facts(workout)),
+        sharing('sendWorkout', workout.name, shared(workout), () => `${location.origin}${location.pathname}#family`, true));
 }
 
 function sent(code) {
@@ -699,13 +705,8 @@ const programRules = program => [
     program.rounds ? t(program.rounds.amount === 1 ? 'programRound' : 'programRounds', program.rounds.from, program.rounds.amount) : null,
 ].filter(x => x).join(' ');
 
-const shareProgram = program => {
-    const button = el('button', {
-        type: 'button', class: 'share', 'aria-label': `${t('send')}: ${programName(program)}`, title: t('send'),
-        onclick: () => sendLink(button, { title: programName(program), text: `${programName(program)}\n${programFacts(program)}`, url: linkOf(writeProgram(program)) }),
-    }, icon('share'));
-    return button;
-};
+const shareProgram = (program, hasWords) => sharing('sendProgram', programName(program), `${t('kindProgram', programName(program))}\n${programFacts(program)}\n${t('shareNote')}`,
+    () => linkOf(writeProgram(program)), hasWords);
 
 function keepProgram(program) {
     const code = writeProgram(program);
@@ -738,8 +739,9 @@ function followed(code) {
     return el('main', {},
         note(),
         el('section', { class: 'card' },
-            el('div', { class: 'titled' }, el('h1', {}, el('bdi', {}, programName(program))), shareProgram(program)),
+            el('h1', {}, el('bdi', {}, programName(program))),
             el('p', { class: 'facts' }, programFacts(program)),
+            shareProgram(program, true),
             el('p', {}, el('strong', {}, programPlace(program, at))),
             el('progress', { max: total, value: at, 'aria-label': t('programProgress', at, total) }),
             isOver ? el('button', { type: 'button', class: 'main wide', onclick: () => move(0) }, t('programAgain')) : null,
