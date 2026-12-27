@@ -1,6 +1,6 @@
 # The songs
 
-Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk", "I Don’t Feed Jackals" and "Wild Neighbors" are of real jackals: recordings by [Babadeda](https://freesound.org/people/Babadeda/sounds/737879/) and [denkmal](https://freesound.org/people/denkmal/sounds/539810/), free for any use (CC0). The voice is in `he` and `en`.
+Made with AI, as the [README](../../README.md) says. A tap on a file opens it on GitHub, with a player or a button to download. The howls in "Jackals at Dusk", "I Don’t Feed Jackals" and "Wild Neighbors" are of real jackals: recordings by [Babadeda](https://freesound.org/people/Babadeda/sounds/737879/) and [denkmal](https://freesound.org/people/denkmal/sounds/539810/), free for any use (CC0). "Dog Race" is made by arithmetic, and the barks in it, which also play its tune, are of two real dogs, recorded for this project. The voice is in `he` and `en`.
 
 | Song | File | Beats a minute | Genre |
 | --- | --- | --- | --- |
@@ -33,5 +33,6 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | I Don’t Feed Jackals | [song-25.mp3](song-25.mp3) | 150 | power |
 | Wild Neighbors | [song-26.mp3](song-26.mp3) | 140 | trance |
 | Push More | [song-27.mp3](song-27.mp3) | 150 | trance |
+| Dog Race | [song-28.mp3](song-28.mp3) | 142 | trance |
 
 The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song.
