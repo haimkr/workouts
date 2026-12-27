@@ -1435,7 +1435,7 @@ public static class Exercises
         new(ExerciseId.BallGlute, ExerciseGroup.Mobility, 1, SideRule.Halfway)
         {
             Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
-            Name = new("Buttock on a ball, at the wall", "ישבן על כדור, ליד הקיר"),
+            Name = new("Buttock on a ball, at the wall", "גלגול הישבן על כדור, ליד הקיר"),
             Why = new("Slow pressure on one small place in the buttock.", "לחץ איטי על מקום קטן אחד בישבן."),
             Who = new("Those who sit a lot and find a roller too big or too hard. Needs a tennis ball.", "למי שיושבים הרבה, והגליל גדול או קשה להם מדי. צריך כדור טניס."),
             How =
@@ -1594,7 +1594,7 @@ public static class Exercises
         new(ExerciseId.ScapularPull, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 6, Needs = [Equipment.PullUpBar], Easier = ExerciseId.DeadHang, Harder = ExerciseId.NegativePullUp,
-            Name = new("Shoulder pulls on a bar", "הורדת שכמות בתלייה"),
+            Name = new("Shoulder pulls on a bar", "הורדת השכמות, בתלייה על מוט"),
             Why = new("Teaches the first part of a pull-up: the shoulder blades go down and back.", "מלמד את החלק הראשון של המתח: השכמות יורדות ונאספות."),
             Who = new("Those who hang for 15 seconds with ease. Needs a firm bar.", "למי שנתלים 15 שניות בקלות. צריך מוט מתח יציב."),
             How =
