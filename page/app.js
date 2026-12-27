@@ -138,7 +138,7 @@ function show() {
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
-    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer()]));
+    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help')]));
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
@@ -181,11 +181,12 @@ function versionText() {
 }
 
 /** An installed page shows no address, so the way to pass the page on is here. */
-const footer = () => {
+/** The help page has the button of the form in its own text. */
+const footer = hasReport => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, reportLink(true), button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+    return el('footer', {}, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
 };
 
