@@ -2113,6 +2113,29 @@ public static partial class Drawing
         }
     }
 
+    private static readonly ExerciseId[] OnTheBackdrop =
+    [
+        ExerciseId.Squat, ExerciseId.Boat, ExerciseId.PushUp, ExerciseId.ReverseLunge, ExerciseId.SidePlank,
+        ExerciseId.JumpRope, ExerciseId.Bicycle, ExerciseId.SplitSquat, ExerciseId.MountainClimber, ExerciseId.Bridge,
+    ];
+
+    /// <summary>One picture of the figure in ten moves, in two columns, that repeats behind the page. The style of the page makes it faint.</summary>
+    public static string Backdrop()
+    {
+        const int High = 180;
+        var s = new StringBuilder();
+        s.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 {OnTheBackdrop.Length / 2 * High}\"><style>{Css.ReplaceLineEndings("\n")}</style>");
+        foreach (var (at, exercise) in OnTheBackdrop.Index())
+        {
+            var svg = Svg(exercise);
+            var box = svg.Split("viewBox=\"")[1].Split('"')[0];
+            const string Still = "<g class=\"ex-still\">";
+            var still = svg[(svg.IndexOf(Still, StringComparison.Ordinal) + Still.Length)..svg.LastIndexOf("</g></svg>", StringComparison.Ordinal)];
+            s.Append(CultureInfo.InvariantCulture, $"<svg x=\"{(at % 2 * 200) + 15}\" y=\"{(at / 2 * High) + (at % 2 * 80)}\" width=\"170\" height=\"100\" viewBox=\"{box}\"><g>{still}</g></svg>");
+        }
+        return s.Append("</svg>").ToString();
+    }
+
     /// <summary>
     /// The whole drawing. It holds a still figure too, for a system that wants no movement and for a hold while the clock runs
     /// (the class <c>is-still</c> on an element around it).

@@ -13,7 +13,7 @@ public static class Page
 
     public static string Build(string source, string output)
     {
-        var files = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["data.js"] = Data(), ["style.css"] = Drawing.Css.ReplaceLineEndings("\n") + Read("style.css") };
+        var files = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["data.js"] = Data(), ["backdrop.svg"] = Drawing.Backdrop(), ["style.css"] = Drawing.Css.ReplaceLineEndings("\n") + Read("style.css") };
         foreach (var script in Directory.GetFiles(source, "*.js"))
         {
             files.Add(Path.GetFileName(script), Read(Path.GetFileName(script)));

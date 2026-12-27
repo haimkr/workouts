@@ -46,6 +46,15 @@ export function warmUpOf({ kind, rounds, rest, steps }, suits) {
     return kind === 'w' || rounds > 1 || found < 0 ? 0 : found;
 }
 
+/** Where a step is as a person counts: which exercise of how many, and which time of how many when it repeats. */
+export function countedAt(steps, at) {
+    const groups = together(steps);
+    let before = 0;
+    const group = groups.findIndex(g => (before += g.times) > at);
+    const { times } = groups[group];
+    return { exercise: group + 1, exercises: groups.length, time: at - (before - times) + 1, times };
+}
+
 /** The steps, with those that repeat one after the other together. */
 export function together(steps) {
     const groups = [];

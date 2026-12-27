@@ -22,7 +22,7 @@ import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, save, say, searchBox, setLanguage, still, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -137,7 +137,7 @@ function show() {
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
-    app.replaceChildren(header(), menu(code), page(), ...(isEditor ? [] : [footer()]));
+    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer()]));
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
@@ -228,6 +228,16 @@ const segments = (name, label, options, value, change) => el('div', { class: 'se
                 document.querySelector(`input[name="${name}"]:checked`)?.focus();
             },
         }), el('span', {}, text))));
+
+/** The same choices in one row that moves to the side, with the chosen one in sight. */
+function strip(box) {
+    box.classList.add('strip');
+    requestAnimationFrame(() => {
+        const [chosen, all] = [box.querySelector('label:has(:checked)').getBoundingClientRect(), box.getBoundingClientRect()];
+        box.scrollLeft += chosen.left + (chosen.width / 2) - all.left - (all.width / 2);
+    });
+    return box;
+}
 
 const needsOf = workout => [...new Set(workout.steps.flatMap(s => data.exercises[s.exercise].needs))];
 const needsText = needs => needs.length === 0 ? t('needsNone') : needs.map(n => t('needs-' + n)).join(', ');
@@ -620,6 +630,9 @@ function exercisesPage() {
         found);
 }
 
+const FIRST = 4; // so many of each goal are in sight, and the others are a tap away
+const openGoals = new Set();
+
 function readyWorkouts() {
     const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
     const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
@@ -637,9 +650,17 @@ function readyWorkouts() {
     };
     /** Under the name of its goal, when both goals are in sight. */
     const byGoal = chosen => goals().flatMap(([g, text]) => {
-        const some = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || numberOf(a.ready) - numberOf(b.ready) || a.time - b.time).map(x => readyCard(x.ready));
+        const every = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || numberOf(a.ready) - numberOf(b.ready) || a.time - b.time).map(x => readyCard(x.ready));
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
-        return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some, about].filter(x => x);
+        const hidden = filters.goal || openGoals.has(g) || every.length <= FIRST + 1 ? [] : every.splice(FIRST);
+        const more = hidden.length === 0 ? null : el('button', {
+            type: 'button', class: 'wide', 'aria-label': `${t('showMore', hidden.length)}, ${text}`, onclick: () => {
+                openGoals.add(g);
+                more.replaceWith(...hidden);
+                hidden[0].querySelector('a').focus({ preventScroll: true });
+            },
+        }, t('showMore', hidden.length));
+        return every.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...every, more, about].filter(x => x);
     });
     const gear = gearFilter([...new Set(all.flatMap(x => x.needs))], refresh);
     refresh();
@@ -648,7 +669,7 @@ function readyWorkouts() {
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
         buildLink(),
         familyLink(),
-        segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; }),
+        strip(segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; })),
         el('div', { class: 'pills' },
             pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
             pill(filters, 'level', t('level'), levels(), refresh),
@@ -707,7 +728,7 @@ function familyCard(family, at) {
 function sent(code) {
     const { result, workout, at } = readCode(code, isKnown);
     if (result !== 'ok') {
-        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('sent')), el('p', { role: 'alert' }, t(result, at)), el('a', { href: '#', class: 'button' }, t('toToday'))));
     }
     const isMine = parse(load('mine')).includes(code);
     const ready = readyOf(code);
@@ -932,7 +953,7 @@ function keepProgram(program) {
 function followed(code) {
     const { result, program, at: unknownAt } = readProgram(code, isKnown);
     if (result !== 'ok') {
-        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('program')), el('p', { role: 'alert' }, t(result === 'unknown' ? 'programUnknown' : result, unknownAt)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
+        return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('program')), el('p', { role: 'alert' }, t(result === 'unknown' ? 'programUnknown' : result, unknownAt)), el('a', { href: '#', class: 'button' }, t('toToday'))));
     }
     const total = countOf(program);
     const { at: kept, done } = placeOfProgram(code);
@@ -1581,7 +1602,7 @@ function player(parts, workout, track = null) {
         const word = v.side ? t('side' + v.side) : t(v.part);
         box.dataset.part = isPaused ? 'paused' : v.side === 'turn' ? 'rest' : v.side === 2 ? 'side2' : v.part;
         put(awake, isPaused ? '\u00a0' : t(isScreenKept() ? 'screenStays' : 'screenMayTurnOff'));
-        put(place, t('place', v.round, workout.rounds, v.at + 1, workout.steps.length));
+        put(place, placeText(workout, v.round, v.at));
         put(phase, isPaused ? t('paused') : word);
         put(clock, String(v.left));
         put(name, v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise)));

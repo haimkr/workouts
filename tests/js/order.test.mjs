@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inARow, isSet, together, warmUpOf } from '../../page/order.js';
+import { countedAt, inARow, isSet, together, warmUpOf } from '../../page/order.js';
 
 const step = (exercise, amount = 40) => ({ exercise, unit: 's', amount, rest: 15, revision: 0 });
 const workout = { kind: 'c', name: null, unit: 's', amount: 40, rest: 15, rounds: 3, steps: [step(4, 20), step(24), step(7, 60), step(24), step(14)] };
@@ -46,4 +46,12 @@ test('the warm-up is what suits it at the start, each once and with a shorter re
     assert.equal(of([[1, 10], [30, 20], [1, 20]]), 0); // it comes again, so it is the work
     assert.equal(of([[1, 10], [30, 20]], { rounds: 2 }), 0);
     assert.equal(of([[1, 10], [2, 10]]), 0);
+});
+
+test('a step is counted as a person counts: by exercise, and by the time it repeats', () => {
+    const step = exercise => ({ exercise, unit: 's', amount: 30, rest: 20 });
+    const steps = [step(1), step(1), step(2), step(1)];
+    assert.deepEqual(steps.map((_, at) => countedAt(steps, at)), [
+        { exercise: 1, exercises: 3, time: 1, times: 2 }, { exercise: 1, exercises: 3, time: 2, times: 2 },
+        { exercise: 2, exercises: 3, time: 1, times: 1 }, { exercise: 3, exercises: 3, time: 1, times: 1 }]);
 });

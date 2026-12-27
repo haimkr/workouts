@@ -1,5 +1,6 @@
 // What the pages share: texts, elements, an exercise, and what is kept in this browser.
 import data from './data.js';
+import { countedAt } from './order.js';
 
 // ---- what is kept in this browser (other pages may share the same storage, so the keys have a prefix) ----
 
@@ -238,4 +239,10 @@ export function exerciseCard(number, title, extra = '', more = null, mark = null
         exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
         about(exercise), more);
     return card;
+}
+
+/** Where a workout is now, in the same count of exercises as before it starts. The round only when there is more than one. */
+export function placeText(workout, round, at) {
+    const { exercise, exercises, time, times } = countedAt(workout.steps, at);
+    return [workout.rounds > 1 ? t('place', round, workout.rounds, exercise, exercises) : t('exerciseCount', exercise, exercises), times > 1 ? t('setOf', time, times) : null].filter(x => x).join(' · ');
 }

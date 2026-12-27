@@ -2,7 +2,7 @@
 // and what it shows depends only on the time in the workout, so tools/video/make.mjs can make a video of it, picture by picture.
 import data from './data.js';
 import { minutes, place, view } from './clock.js';
-import { drawing, el, nameOf, t } from './ui.js';
+import { drawing, el, nameOf, placeText, t } from './ui.js';
 
 /**
  * @param {object[]} parts of the workout, from timeline() or as makeTrack() made them longer.
@@ -30,7 +30,7 @@ export function tvScreen(workout, parts) {
         const v = view(parts, state);
         const done = parts.slice(0, state.index).filter(p => p.part === 'work').length + (isOver ? 1 : 0);
         box.dataset.part = isPaused ? 'paused' : isOver ? 'work' : v.side === 'turn' ? 'rest' : v.side === 2 ? 'side2' : v.part;
-        where.textContent = t('exerciseCount', Math.min(done + 1, works.length), works.length);
+        where.textContent = placeText(workout, v.round, v.at);
         phase.textContent = isPaused ? t('paused') : isOver ? '' : v.side ? t('side' + v.side) : t(v.part);
         name.textContent = isOver ? t('finished', works.length, minutes(parts)) : v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise));
         clock.textContent = isOver ? '' : String(v.left);
