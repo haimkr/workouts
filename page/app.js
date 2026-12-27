@@ -9,6 +9,7 @@ import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
+import { look, LOOKS, wear } from './look.js';
 import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
 import { bringPrograms, countOf, fromWeek, isProgram, mark, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
 import { programEditor } from './program-editor.js';
@@ -201,6 +202,7 @@ function helpPage() {
     return el('main', {},
         el('section', { class: 'intro' }, el('h1', {}, t('help')), el('p', {}, t('helpAbout'))),
         note(),
+        el('section', { class: 'card' }, el('h2', {}, t('look')), segments('look', t('look'), LOOKS.map(l => [l, t('look-' + l)]), look(), wear)),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
         about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),

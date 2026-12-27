@@ -2,7 +2,7 @@
 :root {
   color-scheme: light dark;
   --bg: #f7f4ee; --card: #fff; --fg: #18262b; --muted: #52636a; --line: #ddd8cd; --edge: #7d8a90; --accent: #0b6a83; --on-accent: #fff;
-  --figures: .11; --soft: #e0eff2; --stage: #ddedf0; --warm: #f28c28; --shadow: 0 1px 2px #18262b14, 0 6px 20px #18262b0f;
+  --figures: .17; --soft: #e0eff2; --stage: #ddedf0; --warm: #f28c28; --shadow: 0 1px 2px #18262b14, 0 6px 20px #18262b0f;
   --work: #d3f0dc; --rest: #d5e7fa; --side2: #ffe1b0; --paused: #e3e3e6;
   /* what is tapped stands a little above the page: a light upper edge, a shadow under it, and fine lines as of cloth */
   --raised: inset 0 1px 0 #fff, 0 1px 1px #18262b1f, 0 3px 7px #18262b1a; --raised-main: inset 0 1px 0 #ffffff4d, 0 1px 2px #18262b4d, 0 4px 9px #0b6a8340;
@@ -12,7 +12,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11191c; --card: #1b272b; --fg: #edf3f4; --muted: #a9b9bf; --line: #35474e; --edge: #71868f; --accent: #6cc7de; --on-accent: #08242c;
-    --figures: .16; --soft: #20424c; --stage: #c9dee3; --warm: #ffa347; --shadow: 0 0 0 1px #35474e;
+    --figures: .23; --soft: #20424c; --stage: #c9dee3; --warm: #ffa347; --shadow: 0 0 0 1px #35474e;
     --work: #12402a; --rest: #17375a; --side2: #6b4300; --paused: #34373c;
     --raised: inset 0 1px 0 #ffffff1f, 0 1px 2px #0008, 0 3px 7px #0005; --raised-main: inset 0 1px 0 #ffffff80, 0 1px 2px #0008, 0 4px 9px #0005;
     --pressed: inset 0 2px 4px #0008; --track: inset 0 1px 4px #0007; --face: linear-gradient(#26363b, #1d2a2f); --seam: #40545c;
