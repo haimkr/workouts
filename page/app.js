@@ -505,7 +505,8 @@ const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
 const filters = { goal: '', length: '', level: '' };
 const gearShown = new Set(); // the equipment that was marked, or only 'None'
 
-const hasGear = needs => gearShown.size === 0 || (needs.length === 0 ? gearShown.has('None') : needs.every(n => gearShown.has(n)));
+/** Whether the marked equipment is enough. What needs nothing always fits, so with everything marked everything is shown, and with 'None' only what needs nothing. */
+const hasGear = needs => gearShown.size === 0 || needs.every(n => gearShown.has(n));
 
 /** The button of the equipment in a row of filters, and its tags that open under the row. */
 function gearFilter(kinds, refresh) {

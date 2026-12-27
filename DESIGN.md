@@ -143,7 +143,7 @@ A few workouts for a few weeks, that can be shared and kept like one workout, al
 - **Building a workout has its own place in the menu.** A new one that isn't saved yet is kept while the page is open, and the menu goes back to it.
 - **One exercise alone.** Beside the ready workouts there is a list of all the exercises. "Practise" opens one as a small workout of its own, two or three sets as it says, with everything a workout has: the clock, the voice that explains, the music and a link to send. The panel that opens from a picture has the same button.
 - **The order of a list is from easy to hard,** of exercises and of ready workouts (and there the shorter first). In the list of exercises one can also choose hard to easy, or by name.
-- **Equipment is tags.** Each exercise and each ready workout shows a tag for every thing it needs. In the list one marks all that one has, as many as one wants, and sees the workouts for which that is enough; "no equipment" is a tag too. The same tags, with "mark all" and "clear", are in the editor.
+- **Equipment is tags.** Each exercise and each ready workout shows a tag for every thing it needs. In the list one marks all that one has, as many as one wants, and sees the workouts for which that is enough, also those that need nothing: only what needs equipment that wasn't marked is hidden, so with everything marked everything is shown; "no equipment" is a tag too. The same tags, with "mark all" and "clear", are in the editor.
 - **A song can be heard before it is marked:** the button beside it plays from its 30th second.
 - **Only one drawing moves by itself.** The lists have still ones. A tap stops it, and opening an exercise stops it too.
 - **The ready workouts** are chosen by goal, length, level and equipment.
