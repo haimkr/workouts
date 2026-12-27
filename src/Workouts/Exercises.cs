@@ -2245,6 +2245,7 @@ public static class Exercises
             How =
             [
                 new("Lie on the back with the feet flat on the wall, and the knees and the hips bent like on a chair.", "לשכב על הגב עם כפות הרגליים על הקיר. הברכיים והירכיים כפופות כמו בישיבה על כיסא."),
+                new("Rest the arms on the floor beside the body.", "להניח את הידיים על הרצפה לצד הגוף."),
                 new("Take one foot off the wall and bring the knee towards the chest.", "להוריד כף רגל אחת מהקיר ולקרב את הברך לחזה."),
                 new("Put it back quietly, and change legs.", "להחזיר אותה בשקט, ולהחליף רגל."),
             ],

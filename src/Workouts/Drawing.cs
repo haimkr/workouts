@@ -56,11 +56,8 @@ public static partial class Drawing
         public P? ShoulderF { get; init; }
         /// <summary>How far the middle of the back is above the straight line; below it when negative.</summary>
         public double? Arch { get; init; }
-        /// <summary>
-        /// Shoulders that are up while the lower back stays on the floor, seen from above: how far each of them is up in the picture, the nearer and the farther.
-        /// The sides of the body then curl, and don't go straight from the shoulder to the hip.
-        /// </summary>
-        public (double Near, double Far)? Curl { get; init; }
+        /// <summary>The trunk as a solid, when the figure is seen from above: its outline is worked out from it.</summary>
+        public Solid? Solid { get; init; }
         /// <summary>A back that bends: from the shoulder to the hip.</summary>
         public P[]? Spine { get; init; }
         /// <summary>From the hands to its furthest point.</summary>
@@ -878,11 +875,17 @@ public static partial class Drawing
     /// </summary>
     private readonly record struct WallView(double Turn, double Down, P Corner, double Mat)
     {
+        /// <summary>How far the wall goes on the side of the one who looks: less where it would stand before the person.</summary>
+        public double Nearer { get; init; } = 80;
+
         public P At(Space p)
         {
             var near = (p.Right * Math.Sin(Rad(Turn))) + (p.Ahead * Math.Cos(Rad(Turn)));
             return Corner + new P((p.Right * Math.Cos(Rad(Turn))) - (p.Ahead * Math.Sin(Rad(Turn))), (near * Math.Sin(Rad(Down))) - (p.High * Math.Cos(Rad(Down))));
         }
+
+        /// <summary>The way to the one who looks.</summary>
+        public Space Way => new(Math.Cos(Rad(Turn)) * Math.Cos(Rad(Down)), Math.Sin(Rad(Down)), Math.Sin(Rad(Turn)) * Math.Cos(Rad(Down)));
 
         /// <summary>Only a mat, for one who has no wall.</summary>
         public string MatOnly() => Face("ex-prop ex-top", new(-4, 0, -32), new(-4, 0, 32), new(Mat, 0, 32), new(Mat, 0, -32));
@@ -895,14 +898,14 @@ public static partial class Drawing
 
         public string Behind()
         {
-            return Face("ex-wall", new(0, 0, -80), new(0, 0, 80), new(0, 92, 80), new(0, 92, -80)) + Face("ex-prop ex-top", new(3, 0, -36), new(3, 0, 36), new(Mat, 0, 36), new(Mat, 0, -36))
-                + Line(At(new(0, 0, -80)), At(new(0, 0, 80)), "ex-floor");
+            return Face("ex-wall", new(0, 0, -80), new(0, 0, Nearer), new(0, 92, Nearer), new(0, 92, -80)) + Face("ex-prop ex-top", new(3, 0, -36), new(3, 0, 36), new(Mat, 0, 36), new(Mat, 0, -36))
+                + Line(At(new(0, 0, -80)), At(new(0, 0, Nearer)), "ex-floor");
         }
     }
 
-    private static readonly WallView FromTheHead = new(38, 33, new P(116, 98), 88), FromTheSide = new(58, 36, new P(128, 102), 97), KneesFromTheSide = new(56, 34, new P(138, 98), 118);
+    private static readonly WallView FromTheHead = new(38, 33, new P(116, 98), 88), FromTheSide = new(58, 36, new P(128, 102), 97), KneesFromTheSide = new(110, 30, new P(146, 122), 118) { Nearer = 34 };
     /// <summary>The same without a wall: on the back with the head on the left, and on the hands with the head on the right.</summary>
-    private static readonly WallView OnTheBack = new(56, 34, new P(146, 98), 118), OnTheHands = new(-56, 28, new P(48, 104), 109);
+    private static readonly WallView OnTheBack = new(56, 34, new P(146, 98), 118), FromTheFeet = new(122, 32, new P(140, 130), 118), OnTheHands = new(-56, 28, new P(48, 104), 109);
 
     /// <summary>The upper body of one who lies there: the middle of the hips, the chest, the head, the way to the right shoulder and the way to the head.</summary>
     private readonly record struct Trunk(Space Middle, Space Chest, Space Head, Space Across, Space Along)
@@ -921,25 +924,72 @@ public static partial class Drawing
         return new(middle, chest, chest + (along * (25 - (lifted * 0.25))) + new Space(0, 2 + (lifted * 0.5), 0), across, along);
     }
 
+    /// <summary>
+    /// The trunk of a person as a solid: sections of the size of the pelvis, the waist, the ribs and the base of the neck, along a back that curls and turns little by little.
+    /// The lower back stays on the floor when the shoulders come up. What is drawn is its outline as it is seen, and places on its skin.
+    /// </summary>
+    private sealed class Solid(WallView view, Trunk trunk, int nearer)
+    {
+        /// <summary>From the joints of the hips (0) up to those of the shoulders (1): half the width and half the depth.</summary>
+        private static readonly (double Up, double Wide, double Deep)[] Sections =
+            [(-.14, 9, 6.5), (0, 13.2, 8.5), (.2, 12.4, 8), (.42, 11.2, 7.6), (.66, 12.6, 9.2), (.85, 13, 9), (1, 10.5, 7), (1.1, 6.5, 5)];
+
+        private static double Dot(Space a, Space b) => (a.Ahead * b.Ahead) + (a.High * b.High) + (a.Right * b.Right);
+
+        private (Space Middle, Space Side, Space Front, double Seen) At(double up)
+        {
+            var next = Array.FindIndex(Sections, 1, s => s.Up >= up) is var i && i < 0 ? Sections.Length - 1 : i;
+            var (a, b) = (Sections[next - 1], Sections[next]);
+            var k = (up - a.Up) / (b.Up - a.Up);
+            var (wide, deep) = (a.Wide + ((b.Wide - a.Wide) * k), a.Deep + ((b.Deep - a.Deep) * k));
+            var way = trunk.Chest - trunk.Middle;
+            var curl = Math.Max(0, up);
+            var along = Unit(way with { High = way.High * 2 * curl });
+            var turned = Math.Min(1, curl) is var c ? c * c * (3 - (2 * c)) : 0; // the ribs turn, and the pelvis stays
+            var across = Unit((new Space(0, 0, 1) * (1 - turned)) + (trunk.Across * turned));
+            var front = Unit((trunk with { Along = along, Across = across }).Front);
+            var middle = trunk.Middle + (way with { High = 0 }) * up + new Space(0, way.High * curl * curl, 0);
+            var (side, belly) = (across * (nearer * wide), front * deep);
+            // The middle of the half that is seen, in degrees from the front of the body to its nearer side.
+            return (middle, side, belly, Math.Atan2(Dot(across, view.Way) * nearer / wide, Dot(front, view.Way) / deep) * 180 / Math.PI);
+        }
+
+        private static Space Unit(Space p) => p * (1 / p.Length);
+
+        /// <summary>A place on the skin: 0 is the middle of the front, and 90 the nearer side. One that is behind the edge is drawn on the edge.</summary>
+        public P Skin(double up, double degrees)
+        {
+            var (middle, side, front, seen) = At(up);
+            var angle = Rad(Math.Clamp(degrees, seen - 90, seen + 90));
+            return view.At(middle + (side * Math.Sin(angle)) + (front * Math.Cos(angle)));
+        }
+
+        /// <summary>The part between two heights, as it is seen from outside.</summary>
+        public List<P> Outline(double from, double to)
+        {
+            var heights = Enumerable.Range(0, 7).Select(i => from + ((to - from) * i / 6)).ToList();
+            return [.. heights.Select(up => Skin(up, 360)), .. heights.AsEnumerable().Reverse().Select(up => Skin(up, -360))];
+        }
+    }
+
     /// <summary>Each side gives its leg (the ankle, the way from the hip to the wall that the knee goes, the heel and the toes) and its arm (the hand, and where the elbow points).</summary>
-    private static Body AtWall(WallView view, Trunk trunk, Func<int, Space, (Space Ankle, Space Knee, Space Heel, Space Toe)> leg, Func<int, (Space Hand, Space Elbow)> arm)
+    private static Body AtWall(WallView view, Trunk trunk, Func<int, Space, (Space Ankle, Space Knee, Space Heel, Space Toe)> leg, Func<int, (Space Hand, Space Elbow)> arm, double shoulders = 12.5)
     {
         (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
         {
             var hip = trunk.Middle + new Space(0, 0, 7 * side);
             var (ankle, knee, heel, toe) = leg(side, hip);
-            var shoulder = trunk.Chest + (trunk.Across * (14 * side));
+            var shoulder = trunk.Chest + (trunk.Across * (shoulders * side));
             var (hand, elbow) = arm(side);
             return (view.At(hip), view.At(Joint(hip, ankle, Thigh, Shin, knee)), new Foot(view.At(heel), view.At(ankle), view.At(toe)),
                 view.At(shoulder), view.At(Joint(shoulder, hand, Arm, Fore, elbow)), view.At(hand));
         }
         static Space OnFloor(Space p) => p with { High = 0 };
-        double Lifted(int side) => Math.Max(0, trunk.Chest.High + (trunk.Across.High * 14 * side) - trunk.Middle.High) * Math.Cos(Rad(view.Down));
         var nearer = Math.Sign(view.Turn);
         var (near, far) = (Half(nearer), Half(-nearer));
         return new Body(view.At(trunk.Head), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
         {
-            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true, IsOnProp = true, Curl = (Lifted(nearer), Lifted(-nearer)),
+            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true, IsOnProp = true, Solid = new Solid(view, trunk, nearer),
             Shade = [view.At(OnFloor(trunk.Middle + (trunk.Along * 24))), view.At(OnFloor(trunk.Head))],
         };
     }
@@ -973,7 +1023,7 @@ public static partial class Drawing
     private static Body WallTwist(double t)
     {
         var up = Math.Abs(t);
-        var trunk = TrunkAtWall(37, -12 * t, Lerp(39, 34, up), Lerp(-2, 17, up), 32 * t);
+        var trunk = TrunkAtWall(37, -9 * t, Lerp(39, 37, up), Lerp(-2, 10, up), 22 * t);
         return AtWall(KneesFromTheSide, trunk, (_, hip) => FlatOnTheWall(hip), side =>
             AtTheEar(trunk, side));
     }
@@ -993,8 +1043,8 @@ public static partial class Drawing
     private static Body ObliqueCrunch(double t)
     {
         var up = Math.Abs(t);
-        var trunk = TrunkAtWall(58, -12 * t, Lerp(39, 34, up), Lerp(-2, 17, up), 32 * t);
-        return AtWall(OnTheBack, trunk, (_, hip) => FlatOnTheFloor(hip, 44), side => AtTheEar(trunk, side));
+        var trunk = TrunkAtWall(58, -9 * t, Lerp(39, 37, up), Lerp(-2, 10, up), 22 * t);
+        return AtWall(FromTheFeet, trunk, (_, hip) => FlatOnTheFloor(hip, 44), side => AtTheEar(trunk, side));
     }
 
     /// <summary>The shoulders stay a little up, and the body bends to the side of the hand that goes to its heel.</summary>
@@ -1005,7 +1055,7 @@ public static partial class Drawing
     /// <summary>1 is with the right leg stretched and the right shoulder up, towards the knee of the other side.</summary>
     private static Body Bicycle(double t)
     {
-        var trunk = TrunkAtWall(66, -10 * t, 34, 14, 30 * t);
+        var trunk = TrunkAtWall(66, -8 * t, 37, 9, 20 * t);
         static (Space, Space, Space, Space) Leg(Space hip, double out_)
         {
             var ankle = hip + new Space(Lerp(-22, -60, out_), Lerp(33, 18, out_), 0);
@@ -1013,7 +1063,7 @@ public static partial class Drawing
             var heel = ankle + new Space(-5, 0, 0) + (toes * -5);
             return (ankle, new Space(1, 1, 0), heel, heel + (toes * 19));
         }
-        return AtWall(OnTheBack, trunk, (side, hip) => Leg(hip, (1 + (t * side)) / 2), side => AtTheEar(trunk, side));
+        return AtWall(FromTheFeet, trunk, (side, hip) => Leg(hip, (1 + (t * side)) / 2), side => AtTheEar(trunk, side));
     }
 
     /// <summary>On hands and knees: the nearer arm goes from under the body, round to the side, and up to the ceiling, and the chest turns with it.</summary>
@@ -1030,7 +1080,7 @@ public static partial class Drawing
             return (ankle, new Space(1, -1, 0), ankle + new Space(-5, 5, 0), ankle + new Space(-22, -3, 0));
         }, side => side > 0
             ? (new Space(84, 3, 15), new Space(-0.4, 0, 1))
-            : (chest + (across * -14) + (new Space(0, Math.Sin(way), -Math.Cos(way)) * (Arm + Fore - 1)), new Space(-1, 0, 0))) with { Shade = null, Curl = null };
+            : (chest + (across * -14) + (new Space(0, Math.Sin(way), -Math.Cos(way)) * (Arm + Fore - 1)), new Space(-1, 0, 0)), shoulders: 14) with { Shade = null, Solid = null };
     }
 
     /// <summary>The body in one line on the hands and the toes, the feet apart; one hand and then the other goes to the shoulder of the other side.</summary>
@@ -1046,7 +1096,7 @@ public static partial class Drawing
             var up = Math.Max(0, t * side);
             var hand = Lerp(up, new Space(105, 3, 15 * side), new Space(112, 37, -9 * side)) + (new Space(8, 0, 0) * Math.Sin(Math.PI * up));
             return (hand, new Space(-0.5, -up, side));
-        }) with { Shade = null, Curl = null };
+        }, shoulders: 14) with { Shade = null, Solid = null };
         static Space Lerp(double k, Space a, Space b) => a + ((b - a) * k);
     }
 
@@ -1764,9 +1814,9 @@ public static partial class Drawing
         ExerciseId.BackExtension => new(BackExtension, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.Crunch => new(t => Curled(t, 0, Standing, StandingFar), Crunches, Legs.Near, Mat),
         ExerciseId.LegsUpCrunch => new(t => Curled(t, 0, InTheAir, InTheAir), Crunches, Legs.Near, Mat),
-        ExerciseId.ObliqueCrunch => new(ObliqueCrunch, SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, OnTheBack.MatOnly()),
+        ExerciseId.ObliqueCrunch => new(ObliqueCrunch, SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, FromTheFeet.MatOnly()),
         ExerciseId.HeelReach => new(HeelReach, SideBySide(0.8, MoveWord.Reach, 0.3, 0.8, MoveWord.Back), Legs.Near, OnTheBack.MatOnly()),
-        ExerciseId.Bicycle => new(Bicycle, SideToSide(1.3, 0.4), Legs.Near, OnTheBack.MatOnly()),
+        ExerciseId.Bicycle => new(Bicycle, SideToSide(1.3, 0.4), Legs.Near, FromTheFeet.MatOnly()),
         ExerciseId.KneeTuck => new(KneeTuck, [new(1.2, 0, 1, MoveWord.Up), new(0.4, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.Back), new(0.2, 0, 0, MoveWord.Back)], Legs.Near, Mat),
         ExerciseId.ReverseCrunch => new(ReverseCrunch, SlowCrunches, Legs.Near, Mat),
         ExerciseId.SingleLegLower => new(SingleLegLower, SideBySide(1.8, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Legs.Near, Mat),
@@ -1924,6 +1974,43 @@ public static partial class Drawing
         return Moved(body, up) with { Head = new P(100, shoulder.Y - Lerp(13, 21, t)), HandN = body.HandN, HandF = body.HandF, ElbowN = elbow, ElbowF = Mirror(elbow) };
     }
 
+    /// <summary>
+    /// The same movement from the front, in the same place and at the same moments: it takes turns with the view from the side, every few seconds.
+    /// Only for a movement that comes back quickly, so that each view shows it a few times.
+    /// </summary>
+    private static Func<double, Body>? FromTheFront(ExerciseId exercise) => exercise switch
+    {
+        ExerciseId.HighKnees => HighKneesFront,
+        _ => null,
+    };
+
+    private const double SecondsOfAView = 6;
+
+    /// <summary>The knee comes up towards the one who looks, so the thigh is seen short.</summary>
+    private static Body HighKneesFront(double t)
+    {
+        var up = InTheTurn(t);
+        var air = new P(0, -4 * InTheTurn(2 * t));
+        var body = Moved(Front(new P(0, 0), new P(0, 0)), air);
+        (P Knee, Foot Foot) Leg(double lift)
+        {
+            var hip = body.Hip;
+            var knee = hip + Lerp(new P(-3.5, 31), new P(-3, 7), lift);
+            var ankle = Lerp(new P(85, 130), hip + new P(-1.5, 38), lift);
+            return (knee, Short(ankle, Lerp(new P(-3, 7), new P(-1.5, 8), lift)));
+        }
+        // The arm that is ahead has its hand high before the chest; the other elbow is behind, and its hand beside the ribs.
+        (P Elbow, P Hand) ArmAt(double ahead) => (body.Shoulder + Lerp(new P(-8, 15), new P(-5, 17), ahead), body.Shoulder + Lerp(new P(-5, 27), new P(5, 3), ahead));
+        var (near, far) = (Leg(up), Leg(1 - up));
+        var (n, f) = (ArmAt(1 - up), ArmAt(up));
+        static Foot Other(Foot foot) => new(Mirror(foot.Heel), Mirror(foot.Ankle), Mirror(foot.Toe));
+        return body with
+        {
+            KneeN = near.Knee, FootN = near.Foot, KneeF = Mirror(far.Knee), FootF = Other(far.Foot),
+            ElbowN = n.Elbow, HandN = n.Hand, ElbowF = Mirror(f.Elbow), HandF = Mirror(f.Hand),
+        };
+    }
+
     private const int StepsPerPhase = 8;
 
     /// <summary>
@@ -1992,7 +2079,9 @@ public static partial class Drawing
         times[^1] = 1;
         var bodies = moments.Select(move.At).ToList();
 
-        var (left, top, width) = Frame(bodies, move.Behind);
+        var front = FromTheFront(exercise);
+        List<Body> frontBodies = front is null ? [] : [.. moments.Select(front)];
+        var (left, top, width) = Frame([.. bodies, .. frontBodies], move.Behind);
         var high = second is null ? top : (int)Math.Min(-30, Math.Floor(moments.Min(t => Math.Min(move.At(t).Head.Y, second.At(t).Head.Y)) - 14)); // with a step or a bench the head is higher
         var s = new StringBuilder();
         s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(second is not null ? move.Behind == Mat ? "20 44 280 118" : $"20 {high} 280 {162 - high}" : $"{left} {top} {width} {162 - top}")}\" aria-hidden=\"true\">");
@@ -2004,7 +2093,21 @@ public static partial class Drawing
         var clock = $"dur=\"{total.ToString("0.##", CultureInfo.InvariantCulture)}s\" {(move.Phases[^1].Word == MoveWord.Hold ? "repeatCount=\"1\" fill=\"freeze\"" : "repeatCount=\"indefinite\"")}";
         s.Append("<g class=\"ex-move\">");
         var timing = $"keyTimes=\"{string.Join(';', times.Select(t => t.ToString("0.####", CultureInfo.InvariantCulture)))}\" {clock}";
-        Draw(s, bodies, works, move.Legs, isBare, timing);
+        if (front is null)
+        {
+            Draw(s, bodies, works, move.Legs, isBare, timing);
+        }
+        else
+        {
+            var turns = Math.Max(1, (int)Math.Round(SecondsOfAView / total)); // whole movements, so that the change comes between two of them
+            string View(string css, string values) => $"<g class=\"{css}\" opacity=\"{values[0]}\"><animate attributeName=\"opacity\" calcMode=\"discrete\" values=\"{values}\" keyTimes=\"0;0.5\" "
+                + $"dur=\"{(2 * turns * total).ToString("0.##", CultureInfo.InvariantCulture)}s\" repeatCount=\"indefinite\"/>";
+            s.Append(View("ex-view-side", "1;0"));
+            Draw(s, bodies, works, move.Legs, isBare, timing);
+            s.Append("</g>").Append(View("ex-view-front", "0;1"));
+            Draw(s, frontBodies, works, Legs.Both, isBare, timing);
+            s.Append("</g>");
+        }
         if (second is not null)
         {
             Draw(s, [.. moments.Select(SecondAt)], works, second.Legs, isBare, timing, second.Between);

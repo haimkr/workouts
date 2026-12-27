@@ -44,15 +44,16 @@ public static partial class Drawing
         return $"#{Part(16):x2}{Part(8):x2}{Part(0):x2}";
     }
 
-    /// <summary>A smooth closed line through the points.</summary>
-    private static string Smooth(IReadOnlyList<P> p)
+    /// <summary>A smooth closed line through the points. A tight one doesn't swing out at a corner, where a short side meets a long one.</summary>
+    private static string Smooth(IReadOnlyList<P> p, bool isTight = false)
     {
         var n = p.Count;
         var s = new StringBuilder($"M{N(p[0].X)} {N(p[0].Y)}");
         for (var i = 0; i < n; i++)
         {
             var (a, b, c, d) = (p[(i + n - 1) % n], p[i], p[(i + 1) % n], p[(i + 2) % n]);
-            var (u, v) = (b + ((c - a) * (1 / 6.0)), c - ((d - b) * (1 / 6.0)));
+            double Pull(P way) => isTight ? Math.Min(1 / 6.0, (c - b).Length / (3 * Math.Max(.01, way.Length))) : 1 / 6.0;
+            var (u, v) = (b + ((c - a) * Pull(c - a)), c - ((d - b) * Pull(d - b)));
             s.Append(CultureInfo.InvariantCulture, $"C{N(u.X)} {N(u.Y)} {N(v.X)} {N(v.Y)} {N(c.X)} {N(c.Y)}");
         }
         return s.Append('Z').ToString();
@@ -169,9 +170,9 @@ public static partial class Drawing
             s.Append(shapes).Append(isSized ? "</g></g></g>" : "</g></g>");
         }
 
-        void Shape(string fill, Func<Body, List<P>> points, double edge = 0)
+        void Shape(string fill, Func<Body, List<P>> points, double edge = 0, bool isTight = false)
         {
-            var values = bodies.Select(b => Smooth(points(b))).ToList();
+            var values = bodies.Select(b => Smooth(points(b), isTight)).ToList();
             s.Append($"<path fill=\"{fill}\"{(edge > 0 ? $" stroke=\"{fill}\" stroke-width=\"{N(edge)}\" stroke-linejoin=\"round\"" : "")} d=\"{values[0]}\">");
             Animated("animate", values, "attributeName=\"d\"");
             s.Append("</path>");
@@ -271,14 +272,15 @@ public static partial class Drawing
 
         void ArmOf(Func<Body, P> shoulder, Func<Body, P> elbow, Func<Body, P> hand, Func<Body, P?> palm, double k, bool isWorking, bool isUpper = true, bool isLower = true)
         {
-            var (skin, cloth) = (Dark(Skin, k), Dark(Shirt, k));
+            var skin = Dark(Skin, k);
             var edge = Dark(skin, .8);
             bool Has(BodyPart part) => isWorking && works.Contains(part);
             if (isUpper)
             {
-                Bone(shoulder, elbow, Arm, Path(skin, "M4-4.2C10-4.6 15-3.9 20-3.5A3.5 3.5 0 0 1 20 3.5C15 4.4 10 4.6 4 4.2Z", edge)
-                    + Path(cloth, "M0-5.4C5-5.8 9-5.4 12-4.9L12 5C9 5.6 5 5.8 0 5.4A5.4 5.4 0 0 1 0-5.4Z", Dark(cloth, .85))
-                    + Path(Dark(cloth, .87), "M0 2.8C5 3.6 9 3.2 12 2.6L12 5C9 5.6 5 5.8 0 5.4Z")
+                // The shirt has no sleeves: the shoulder has the colour of the skin, so it isn't taken for the chest or the belly.
+                Bone(shoulder, elbow, Arm, Path(skin, "M0-5.2C5-5.6 9-4.8 13-4.1C16-3.8 18-3.6 20-3.5A3.5 3.5 0 0 1 20 3.5C16 4.2 12 4.7 8 4.9C5 5.3 3 5.2 0 5.2A5.2 5.2 0 0 1 0-5.2Z")
+                    + Path(Dark(skin, .88), "M1 3C7 3.4 14 2.6 20 1.6L20 3.5C16 4.2 12 4.7 8 4.9C5 5.3 3 5.2 1 5.1Z")
+                    + Crease(edge, "M1-5.3C5-5.6 9-4.8 13-4.1C16-3.8 18-3.6 20-3.5M20 3.5C16 4.2 12 4.7 8 4.9C5 5.3 3 5.2 1 5.2", 1)
                     + (Has(BodyPart.Shoulders) ? Oval(Works, 1.4, 0, 5, 3.7) + Crease("#ffc27a", "M-1.6-1.4Q1.4-2.6 4.4-1.4", 1) : "")
                     + (Has(BodyPart.FrontArm) ? Muscled("M4-1.8C7-4.8 13-4.4 17.5-2.4C13 .6 7 1.2 4-1.8Z", "M7.5-2.3Q11-3.2 14.5-2.3") : "")
                     + (Has(BodyPart.BackArm) ? Muscled("M5 1.8C8-1 13-.8 17.5 1.8C13 4.6 8 4.8 5 1.8Z", "M8 1.2Q11.5.2 14.5 1.3") : ""));
@@ -359,31 +361,38 @@ public static partial class Drawing
             ArmOf(b => b.Shoulder, b => b.ElbowN, b => b.HandN, b => b.Palm, 1, true, isUpper: false);
         }
 
-        // How far a back that curls is under the straight line, so far down from the shoulder: the lower part of it lies on the floor.
-        static P Under(double lifted, double down) => new(0, lifted * (1 - down - Math.Pow(Math.Max(0, .6 - down) / .6, 2)));
-        static P Side(Body b, bool isNear, double down) => isNear
-            ? Lerp(b.Shoulder, b.Hip, down) + Under(b.Curl?.Near ?? 0, down)
-            : Lerp(b.ShoulderF!.Value, b.HipF!.Value, down) + Under(b.Curl?.Far ?? 0, down);
+        static P Side(Body b, bool isNear, double down) => isNear ? Lerp(b.Shoulder, b.Hip, down) : Lerp(b.ShoulderF!.Value, b.HipF!.Value, down);
 
         Stripe(Dark(Skin, .88), 8, b => [Lerp(Neck(b), b.Head, 0.05), Lerp(Neck(b), b.Head, 0.8)]);
-        if (first.HipF is not null)
+        if (first.Solid is not null)
+        {
+            // Skin at the shoulders, a shirt that is open under the arms and has two straps, and the trousers: the farther half has the colour of the farther leg.
+            Shape(Dark(Skin, .94), b => b.Solid!.Outline(.6, 1.1), 3, true);
+            double[] sides = [-.05, .15, .35, .52, .68];
+            (double Up, double Side)[] strap = [(.8, 66), (.9, 52), (1.04, 47), (1.07, 38), (1.04, 27), (.93, 20)];
+            Shape(Shirt, b => [.. sides.Select(up => b.Solid!.Skin(up, 360)), .. strap.Select(p => b.Solid!.Skin(p.Up, p.Side)), b.Solid!.Skin(.88, 0),
+                .. strap.Reverse().Select(p => b.Solid!.Skin(p.Up, -p.Side)), .. sides.Reverse().Select(up => b.Solid!.Skin(up, -360))], 3, true);
+            Shape(Dark(Trousers, Farther), b => b.Solid!.Outline(-.14, .17), 3, true);
+            Shape(Trousers, b => [b.Solid!.Skin(.17, 0), b.Solid!.Skin(.17, 45), b.Solid!.Skin(.17, 360), b.Solid!.Skin(0, 360), b.Solid!.Skin(-.14, 360), b.Solid!.Skin(-.14, 0), b.Solid!.Skin(0, 0)], 3, true);
+        }
+        else if (first.HipF is not null)
         {
             static List<P> Outline(Body b, double from)
             {
                 P Near(double k, double pull) => Lerp(Side(b, true, k), Side(b, false, k), pull);
                 P Far(double k, double pull) => Lerp(Side(b, false, k), Side(b, true, k), pull);
-                if (b.Curl is not null)
-                {
-                    // Seen from above, one who lies on the back: the chest and the belly are higher than the line of the back, up to the fold of the hip.
-                    P Top(double k, double high) => Far(k, .04) + new P(0, -high);
-                    return from > 0 ? [Near(from, .02), Near(1, -.1), Far(1, -.1), Top(1, 5), Top(.9, 6.5), Top(from, 7)]
-                        : [Near(0, 0), Near(.2, .01), Near(.45, .03), Near(.7, .03), Near(1, 0), Far(1, 0), Top(.9, 6.5), Top(.7, 7), Top(.45, 6), Top(.2, 3), Far(0, 0)];
-                }
                 return from > 0 ? [Near(from, .06), Near(1, -.1), Far(1, -.1), Far(from, .06)]
                     : [Near(0, 0), Near(.3, .02), Near(.65, .1), Near(1, 0), Far(1, 0), Far(.65, .1), Far(.3, .02), Far(0, 0)];
             }
-            Shape(Shirt, b => Outline(b, 0), 9);
-            Shape(Trousers, b => Outline(b, first.Curl is null ? .84 : .76), first.Curl is null ? 11 : 9.5);
+            // The skin of the shoulders, and on it a shirt without sleeves: open under the arms, with a strap to each shoulder.
+            static P In(Body b, bool isNear, double down, double pull) => Lerp(Side(b, isNear, down), Side(b, !isNear, down), pull);
+            Shape(Dark(Skin, .94), b => [Side(b, true, 0), Side(b, true, .3), Side(b, false, .3), Side(b, false, 0)], 9);
+            Shape(Shirt, b => [In(b, true, .12, .3), In(b, true, .33, .04), .. Outline(b, 0)[1..^1], In(b, false, .33, .04), In(b, false, .12, .3)], 9);
+            foreach (var isNear in new[] { true, false })
+            {
+                Stripe(Shirt, 5.6, b => [In(b, isNear, .24, .22), In(b, isNear, .1, .23), In(b, isNear, -.06, .27)]);
+            }
+            Shape(Trousers, b => Outline(b, .84), 11);
             if (isFront && !first.IsFromBehind)
             {
                 Stripe(Dark(Skin, .94), 5, b => [Lerp(b.Shoulder, b.ShoulderF!.Value, .43) - ((Pelvis(b) - Neck(b)) * .08), Lerp(b.Shoulder, b.ShoulderF!.Value, .57) - ((Pelvis(b) - Neck(b)) * .08)]);
@@ -409,16 +418,16 @@ public static partial class Drawing
         }
         // The marked parts of the body are the ones the page names: at the front, at the back, or at the side of it.
         void Along(double width, int from, int to, double ahead) => Stripe(Works, width, b => [.. Seven(b)[from..to].Select(p => p + (Front(b) * ahead))]);
-        P Across(Body b, double side, double down) => Lerp(Side(b, true, down), Side(b, false, down), side);
+        P Across(Body b, double side, double down) => b.Solid is { } solid ? solid.Skin(1 - down, Math.Asin(1 - (2 * side)) * 180 / Math.PI) : Lerp(Side(b, true, down), Side(b, false, down), side);
         foreach (var part in works)
         {
             switch (part)
             {
                 case BodyPart.Belly when first.HipF is null: Along(6, 2, 6, 3.6); break;
-                case BodyPart.Belly: Stripe(Works, 6, b => [.. new[] { .38, .6, .85 }.Select(down => Across(b, isTurned ? .32 : .5, down))]); break;
+                case BodyPart.Belly: Stripe(Works, 6, b => [.. new[] { .38, .6, .85 }.Select(down => Across(b, first.Solid is not null ? .46 : isTurned ? .32 : .5, down))]); break;
                 case BodyPart.Sides when first.HipF is null: Along(4, 2, 6, -3); break;
                 case BodyPart.Sides when isTurned:
-                    Stripe(Works, 5, b => [Across(b, .1, .42), Across(b, .11, .6), Across(b, .12, .85)]);
+                    Stripe(Works, 5, b => first.Solid is not null ? [Across(b, .05, .42), Across(b, .05, .6), Across(b, .05, .8)] : [Across(b, .1, .42), Across(b, .11, .6), Across(b, .12, .85)]);
                     break;
                 case BodyPart.Sides:
                     Stripe(Works, 5, b => [Across(b, .96, .4), Across(b, .9, .85)]);

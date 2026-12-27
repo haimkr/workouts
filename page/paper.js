@@ -29,8 +29,8 @@ function valueAt(element, name, time) {
 
 /** The moments at which a movement begins or ends, each position once: two for most exercises, and more when the sides take turns. */
 export function positions(svg) {
-    const words = svg.querySelector('animate[attributeName=opacity]');
-    const moving = [...svg.querySelectorAll('.ex-move animate, .ex-move animateTransform')].filter(a => a.getAttribute('attributeName') !== 'opacity').map(a => a.parentNode);
+    const words = svg.querySelector('text animate[attributeName=opacity]');
+    const moving = [...svg.querySelectorAll('.ex-move animate, .ex-move animateTransform')].filter(a => a.getAttribute('attributeName') !== 'opacity' && !a.closest('.ex-view-front')).map(a => a.parentNode);
     const seen = new Set();
     const found = [...(words ? numbers(words.getAttribute('keyTimes')) : [0]), 1].filter(time => {
         const look = moving.map(e => [...e.children].filter(c => c.localName.startsWith('animate')).map(c => valueAt(e, c.getAttribute('attributeName'), time)).join()).join('|');
@@ -61,7 +61,7 @@ function turn(context, transform) {
 
 /** Our drawings use a few shapes only, so they are drawn here and not as a picture of an SVG, which some browsers don't let out of a canvas. */
 function paint(context, element, time, light = 1) {
-    if (element.localName.startsWith('animate') || element.localName === 'text' || element.classList.contains('ex-still')) {
+    if (element.localName.startsWith('animate') || element.localName === 'text' || element.classList.contains('ex-still') || element.classList.contains('ex-view-front')) { // on paper only from the side
         return;
     }
     const style = getComputedStyle(element);
