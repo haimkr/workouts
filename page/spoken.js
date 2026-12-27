@@ -223,7 +223,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const hasCount = isBeat(workout);
     const longer = hasCount ? withTimeToOpen(parts, lengths) : withTimeToExplain(parts, lengths);
     if (hasCount) {
-        Object.assign(sounds, cutWords(await bring('en/beat', false)));
+        Object.assign(sounds, cutWords(await bring('beat', false)));
     }
     const length = longer.reduce((sum, p) => sum + p.ms, 0) / 1000 + 5;
     const { warm, workout: own } = apart(workout);

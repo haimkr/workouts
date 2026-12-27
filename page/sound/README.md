@@ -33,3 +33,5 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | I Don’t Feed Jackals | [song-25.mp3](song-25.mp3) | 150 | power |
 | Wild Neighbors | [song-26.mp3](song-26.mp3) | 140 | trance |
 | Push More | [song-27.mp3](song-27.mp3) | 150 | trance |
+
+The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song.

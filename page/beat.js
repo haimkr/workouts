@@ -1,5 +1,5 @@
 // The count of a routine: a coach who counts out loud, on the beat of the song that is playing. Only times come out of here, so it is tested in Node.
-// All the words are in one recording (page/sound/en/beat.mp3), in English in both languages: here is where each begins in it and how long it is, in seconds.
+// All the words are in one recording (page/sound/beat.mp3), in English in both languages: here is where each begins in it and how long it is, in seconds.
 import { RATE } from './track.js';
 
 const WORDS = {
@@ -9,8 +9,15 @@ const WORDS = {
     first: [12.12, 1.431], second: [13.701, 1.037], 'last-round': [14.889, 1.426], 'last-eight': [16.465, 1.233], rest: [17.848, 0.497], over: [18.495, 1.721],
 };
 export const isBeat = workout => workout.kind === 'b';
-/** The songs with a beat that is clear and stays in its place all along: beats a minute, and where in a beat the drum falls. They were measured. */
-export const BEATS = { 'song-24': [133, 0.43], 'song-18': [132, 0.74], 'song-3': [128, 0.1], 'song-6': [128, 0.06] };
+/**
+ * The songs in which the drum is clearly on the beat: beats a minute, and where in a beat it falls. All were measured, and all keep one tempo to the end.
+ * In the other songs the drum couldn't be told from what comes between the beats, so they aren't offered here.
+ */
+export const BEATS = {
+    'song-5': [150, 0.4], 'song-24': [133, 0.4], 'song-26': [140, 0.24], 'song-15': [145, 0.2], 'song-16': [150, 0.18], 'song-17': [138, 0.04], 'song-27': [150, 0.36],
+    'song-18': [132, 0.72], 'song-21': [140, 0.06], song: [150, 0.12], 'song-7': [140, 0.2], 'song-4': [160, 0.16], 'song-25': [150, 0], 'song-13': [134, 0.1],
+    'song-3': [128, 0.06], 'song-6': [128, 0.03], 'song-14': [126, 0.08], 'song-9': [124, 0.22], drive: [140, 0],
+};
 const NO_SONG = [130, 0];
 const EVERY = 2;      // beats for one number, a little less than a second
 const LAST = 5;       // the last numbers go down: five, four, three, two, one

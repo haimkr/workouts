@@ -42,7 +42,7 @@ const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => nam
 const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
 /** Only a ready workout says how hard it is. */
 const isHard = workout => data.ready.some(r => r.level === 3 && say(r.name) === workout.name);
-const songsFor = workout => isBeat(workout) ? Object.keys(BEATS) : isCalm(workout) ? [CALM, ...SONGS] : isHard(workout) ? SONGS.filter(name => !NOT_FOR_HARD.includes(name)) : SONGS;
+const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : SONGS.filter(name => !(isHard(workout) && NOT_FOR_HARD.includes(name)) && (!isBeat(workout) || BEATS[name]));
 const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : !silent.has(name);
 function hear(workout, name, isWanted) {
     if (isCalm(workout)) {
