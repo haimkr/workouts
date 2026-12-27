@@ -426,6 +426,7 @@ public static partial class Drawing
                     Stripe(Works, 6, b => [Across(b, .08, .12), Across(b, .3, .5)]);
                     Stripe(Works, 6, b => [Across(b, .92, .12), Across(b, .7, .5)]);
                     break;
+                case BodyPart.UpperBack when isTurned: Stripe(Works, 6, b => [Across(b, .45, .12), Across(b, .5, .5)]); break; // on hands and knees
                 case BodyPart.Chest when first.HipF is null: Along(6, 0, 3, 4.6); break;
                 case BodyPart.Chest: Stripe(Works, 6, b => [Across(b, .1, .16), Across(b, .9, .16)]); break;
             }

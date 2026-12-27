@@ -496,7 +496,7 @@ public static class Exercises
             Who = new("Those who do the small crunch with ease.", "למי שעושים את כפיפת הבטן הקטנה בקלות."),
             How =
             [
-                new("Lie on your back, knees above the hips, shins level with the floor.", "לשכב על הגב, הברכיים מעל האגן והשוקיים מקבילות לרצפה."),
+                new("Lie on your back, knees above the hips, shins level with the floor, fingertips beside the ears.", "לשכב על הגב, הברכיים מעל האגן, השוקיים מקבילות לרצפה, וקצות האצבעות ליד האוזניים."),
                 new("Breathe out and lift the head and shoulders. The legs don't move.", "לנשוף ולהרים את הראש והכתפיים. הרגליים לא זזות."),
                 new("Go down slowly.", "לרדת לאט."),
             ],
@@ -545,7 +545,7 @@ public static class Exercises
             How =
             [
                 new("Lie on your back, head and shoulders up, knees above the hips.", "לשכב על הגב, הראש והכתפיים מורמים, הברכיים מעל האגן."),
-                new("Stretch one leg forward, and turn a shoulder towards the knee that stays.", "ליישר רגל אחת קדימה, ולסובב את הכתף הנגדית לכיוון הברך שנשארה."),
+                new("Stretch one leg forward, and turn the opposite shoulder towards the knee that stays.", "ליישר רגל אחת קדימה, ולסובב את הכתף הנגדית לכיוון הברך שנשארה."),
                 new("Change sides slowly, as if riding a bicycle.", "להחליף צד לאט, כמו ברכיבה על אופניים."),
             ],
             Watch = new("Slow is better than fast. The lower back stays on the floor.", "עדיף לאט על פני מהר. הגב התחתון נשאר על הרצפה."),
@@ -800,7 +800,7 @@ public static class Exercises
             Who = new("Those who find the crunch on the floor easy. Needs an exercise ball and clear space around it.", "למי שכפיפת בטן על הרצפה כבר קלה להם. צריך כדור פיזיו ומקום פנוי מסביב."),
             How =
             [
-                new("Lie with the lower back on the ball, feet wide on the floor, fingertips beside the ears.", "להישען עם הגב התחתון על הכדור, כפות הרגליים רחבות על הרצפה, וקצות האצבעות ליד האוזניים."),
+                new("Lie with the lower back on the ball, feet wide on the floor, fingertips beside the ears.", "להישען עם הגב התחתון על הכדור, כפות הרגליים בפיסוק על הרצפה, וקצות האצבעות ליד האוזניים."),
                 new("Breathe out and lift the shoulders a little.", "לנשוף ולהרים מעט את הכתפיים."),
                 new("Stop for a moment, and go down slowly.", "לעצור רגע, ולרדת לאט."),
             ],
@@ -992,12 +992,12 @@ public static class Exercises
             Who = new("Those who hold a plank with ease.", "למי שמחזיקים פלאנק בקלות."),
             How =
             [
-                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים רחבות."),
+                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים בפיסוק."),
                 new("Lift one hand and touch the other shoulder.", "להרים יד אחת ולגעת בכתף השנייה."),
                 new("Put it back quietly, and change hands.", "להחזיר בשקט, ולהחליף יד."),
             ],
             Watch = new("The pelvis hardly moves from side to side.", "האגן כמעט לא זז מצד לצד."),
-            MakeEasier = new("On the knees, or feet wider apart.", "על הברכיים, או רגליים רחבות יותר."),
+            MakeEasier = new("On the knees, or feet wider apart.", "על הברכיים, או רגליים בפיסוק רחב יותר."),
             MakeHarder = new("Feet closer together.", "רגליים קרובות יותר."),
         },
         new(ExerciseId.PronePull, ExerciseGroup.Upper, 1, SideRule.None)
@@ -1076,9 +1076,9 @@ public static class Exercises
                 new("Push the hands up over the head.", "לדחוף את הידיים למעלה, מעל הראש."),
                 new("Go down slowly to the shoulders.", "לרדת לאט עד הכתפיים."),
             ],
-            Watch = new("The lower back doesn't arch.", "הגב התחתון לא מתקמר."),
+            Watch = new("The lower back doesn't arch.", "הגב התחתון נשאר ישר."),
             MakeEasier = new("One foot on the band.", "רגל אחת על הגומייה."),
-            MakeHarder = new("Feet wider apart on the band.", "רגליים רחבות יותר על הגומייה."),
+            MakeHarder = new("Feet wider apart on the band.", "רגליים בפיסוק רחב יותר על הגומייה."),
         },
         new(ExerciseId.BandCurl, ExerciseGroup.Upper, 1, SideRule.None)
         {
@@ -1124,7 +1124,7 @@ public static class Exercises
                 new("Push them up over the head.", "לדחוף אותן למעלה, מעל הראש."),
                 new("Go down slowly to the shoulders.", "לרדת לאט עד הכתפיים."),
             ],
-            Watch = new("The lower back doesn't arch.", "הגב התחתון לא מתקמר."),
+            Watch = new("The lower back doesn't arch.", "הגב התחתון נשאר ישר."),
             MakeEasier = new("A lighter weight, or sitting on a chair.", "משקל קל יותר, או בישיבה על כיסא."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
@@ -1435,7 +1435,7 @@ public static class Exercises
         new(ExerciseId.BallGlute, ExerciseGroup.Mobility, 1, SideRule.Halfway)
         {
             Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
-            Name = new("Buttock on a ball, at the wall", "ישבן על כדור, מול הקיר"),
+            Name = new("Buttock on a ball, at the wall", "ישבן על כדור, ליד הקיר"),
             Why = new("Slow pressure on one small place in the buttock.", "לחץ איטי על מקום קטן אחד בישבן."),
             Who = new("Those who sit a lot and find a roller too big or too hard. Needs a tennis ball.", "למי שיושבים הרבה, והגליל גדול או קשה להם מדי. צריך כדור טניס."),
             How =
@@ -1451,7 +1451,7 @@ public static class Exercises
         new(ExerciseId.BallUpperBack, ExerciseGroup.Mobility, 1, SideRule.Halfway)
         {
             Sets = 1, Amount = 60, IsTime = true, Needs = [Equipment.SmallBall],
-            Name = new("Upper back on a ball, at the wall", "גב עליון על כדור, מול הקיר"),
+            Name = new("Upper back on a ball, at the wall", "גב עליון על כדור, ליד הקיר"),
             Why = new("Slow pressure between the spine and the shoulder blade.", "לחץ איטי בין עמוד השדרה לשכמה."),
             Who = new("Those who feel the upper back after a day at a desk. Needs a tennis ball.", "למי שמרגישים את הגב העליון אחרי יום ליד שולחן. צריך כדור טניס."),
             How =
@@ -1594,7 +1594,7 @@ public static class Exercises
         new(ExerciseId.ScapularPull, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 6, Needs = [Equipment.PullUpBar], Easier = ExerciseId.DeadHang, Harder = ExerciseId.NegativePullUp,
-            Name = new("Shoulder pulls on a bar", "הרמת שכמות בתלייה"),
+            Name = new("Shoulder pulls on a bar", "הורדת שכמות בתלייה"),
             Why = new("Teaches the first part of a pull-up: the shoulder blades go down and back.", "מלמד את החלק הראשון של המתח: השכמות יורדות ונאספות."),
             Who = new("Those who hang for 15 seconds with ease. Needs a firm bar.", "למי שנתלים 15 שניות בקלות. צריך מוט מתח יציב."),
             How =
@@ -2035,7 +2035,7 @@ public static class Exercises
             Who = new("Those who hold a plank with ease.", "למי שמחזיקים פלאנק בקלות."),
             How =
             [
-                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים רחבות."),
+                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים בפיסוק."),
                 new("Go down to the forearms, one arm after the other.", "לרדת לאמות, יד אחרי יד."),
                 new("Come back up to the hands, one after the other. Change the arm that begins.", "לעלות בחזרה לכפות הידיים, יד אחרי יד. מחליפים את היד שמתחילה."),
             ],
@@ -2103,7 +2103,7 @@ public static class Exercises
                 new("Push it up over the head.", "לדחוף אותו למעלה, מעל הראש."),
                 new("Go down slowly to the chest.", "לרדת לאט עד החזה."),
             ],
-            Watch = new("The lower back doesn't arch, and the backpack is closed.", "הגב התחתון לא מתקמר, והתיק סגור."),
+            Watch = new("The lower back doesn't arch, and the backpack is closed.", "הגב התחתון נשאר ישר, והתיק סגור."),
             MakeEasier = new("Take something out.", "להוציא משהו מהתיק."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
