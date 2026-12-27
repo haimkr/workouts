@@ -64,4 +64,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Exercises by muscle: a drawn body, front and back, on which a part is chosen, or by its name. |
 | 2026-12-27 | A workout as a PDF, with every position of each exercise and a QR code. Not tried on a real phone. |
 | 2026-12-27 | "Build me a workout": four questions and a workout by fixed rules, which can become a four-week program. 11 more ready programs, with what each needs. Not tried on a real phone. |
-| 2026-12-27 | 13 more exercises, most for the upper body: without equipment, with a backpack (new equipment), with dumbbells, and on the bars; with drawings and the voice. Eight ready workouts and a program with them. "Only without equipment" is now a choice of its own beside the equipment. Not published yet; not tried on a real phone. |
+| 2026-12-27 | 13 more exercises, most for the upper body: without equipment, with a backpack (new equipment), with dumbbells, and on the bars; with drawings and the voice. Eight ready workouts and a program with them. "Only without equipment" is now a choice of its own beside the equipment. Published; not tried on a real phone. |
