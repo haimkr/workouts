@@ -56,6 +56,11 @@ public static partial class Drawing
         public P? ShoulderF { get; init; }
         /// <summary>How far the middle of the back is above the straight line; below it when negative.</summary>
         public double? Arch { get; init; }
+        /// <summary>
+        /// Shoulders that are up while the lower back stays on the floor, seen from above: how far each of them is up in the picture, the nearer and the farther.
+        /// The sides of the body then curl, and don't go straight from the shoulder to the hip.
+        /// </summary>
+        public (double Near, double Far)? Curl { get; init; }
         /// <summary>A back that bends: from the shoulder to the hip.</summary>
         public P[]? Spine { get; init; }
         /// <summary>From the hands to its furthest point.</summary>
@@ -913,7 +918,7 @@ public static partial class Drawing
         var along = new Space(Math.Cos(Rad(back)), 0, Math.Sin(Rad(back)));
         var across = (new Space(-along.Right, 0, along.Ahead) * Math.Cos(Rad(roll))) + new Space(0, Math.Sin(Rad(roll)), 0);
         var chest = middle + (along * torso) + new Space(0, lifted, 0);
-        return new(middle, chest, chest + (along * (25 - (lifted * 0.2))) + new Space(0, 2 + (lifted * 0.35), 0), across, along);
+        return new(middle, chest, chest + (along * (25 - (lifted * 0.25))) + new Space(0, 2 + (lifted * 0.5), 0), across, along);
     }
 
     /// <summary>Each side gives its leg (the ankle, the way from the hip to the wall that the knee goes, the heel and the toes) and its arm (the hand, and where the elbow points).</summary>
@@ -929,11 +934,12 @@ public static partial class Drawing
                 view.At(shoulder), view.At(Joint(shoulder, hand, Arm, Fore, elbow)), view.At(hand));
         }
         static Space OnFloor(Space p) => p with { High = 0 };
+        double Lifted(int side) => Math.Max(0, trunk.Chest.High + (trunk.Across.High * 14 * side) - trunk.Middle.High) * Math.Cos(Rad(view.Down));
         var (near, far) = (Half(1), Half(-1));
         return new Body(view.At(trunk.Head), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
         {
-            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true, IsOnProp = true,
-            Shade = [view.At(OnFloor(trunk.Middle + (trunk.Along * 14))), view.At(OnFloor(trunk.Head))],
+            HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true, IsOnProp = true, Curl = (Lifted(1), Lifted(-1)),
+            Shade = [view.At(OnFloor(trunk.Middle + (trunk.Along * 24))), view.At(OnFloor(trunk.Head))],
         };
     }
 
@@ -1635,11 +1641,11 @@ public static partial class Drawing
 
     private static string BenchAt(double x) => Box(x, 110, 44, 5) + Box(x + 5, 115, 4, 27) + Box(x + 35, 115, 4, 27);
 
-    /// <summary>So many turns of the rope at an even speed.</summary>
+    /// <summary>So many turns of the rope at an even speed, about a hundred a minute.</summary>
     private static Phase[] Turns(int turns) =>
-        [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.24, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
+        [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.15, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
 
-    /// <summary>One step of each leg, over and over at an even pace.</summary>
+    /// <summary>One step of each leg, over and over at an even pace: in a run about 150 steps a minute, and 100 in a march.</summary>
     private static Phase[] Steps(double seconds, MoveWord word) =>
         [.. Enumerable.Range(0, 4).Select(i => new Phase(seconds / 4, i / 4.0, (i + 1) / 4.0, word, IsEven: true))];
 
@@ -1652,7 +1658,10 @@ public static partial class Drawing
     private static Phase[] SideToSide(double seconds, double hold) =>
         [new(hold / 2, 1, 1, MoveWord.Switch), new(seconds, 1, -1, MoveWord.Switch), new(hold, -1, -1, MoveWord.Switch), new(seconds, -1, 1, MoveWord.Switch), new(hold / 2, 1, 1, MoveWord.Switch)];
 
-    private static readonly Phase[] Crunches = [new(1.2, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)];
+    /// <summary>About twenty a minute, as in the diagonal ones: the way down is still the longer one.</summary>
+    private static readonly Phase[] Crunches = [new(1, 0, 1, MoveWord.Up), new(0.3, 1, 1, MoveWord.Up), new(1.5, 1, 0, MoveWord.DownSlowly), new(0.2, 0, 0)];
+    /// <summary>The same with a weight, on a ball, hanging, or where the movement is small.</summary>
+    private static readonly Phase[] SlowCrunches = [new(1.2, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)];
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
     private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold)];
@@ -1699,7 +1708,7 @@ public static partial class Drawing
         ExerciseId.HeelReach => new(HeelReach, SideBySide(0.8, MoveWord.Reach, 0.3, 0.8, MoveWord.Back), Legs.Near, Mat),
         ExerciseId.Bicycle => new(Bicycle, SideToSide(1.3, 0.4), Legs.Near, Mat),
         ExerciseId.KneeTuck => new(KneeTuck, [new(1.2, 0, 1, MoveWord.Up), new(0.4, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.Back), new(0.2, 0, 0, MoveWord.Back)], Legs.Near, Mat),
-        ExerciseId.ReverseCrunch => new(ReverseCrunch, Crunches, Legs.Near, Mat),
+        ExerciseId.ReverseCrunch => new(ReverseCrunch, SlowCrunches, Legs.Near, Mat),
         ExerciseId.SingleLegLower => new(SingleLegLower, SideBySide(1.8, MoveWord.DownSlowly, 0.3, 1.3, MoveWord.Up), Legs.Near, Mat),
         ExerciseId.Scissors => new(Scissors, SideToSide(1.1, 0.2), Legs.Near, Mat),
         ExerciseId.HeelRaiseBoth => new(HeelRaiseBoth, RaiseAndLower, Legs.Near, FloorLine + Box(143, -24, 5, Floor + 26)),
@@ -1713,17 +1722,17 @@ public static partial class Drawing
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Legs.Both, FloorLine),
         ExerciseId.WallCrunch => new(t => Curled(t, 0, WallNear, WallFar), Crunches, Legs.Near, WallAt(FeetWall)),
         ExerciseId.WallTwist => new(WallTwist, SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, KneesFromTheSide.Behind()),
-        ExerciseId.WallMarch => new(WallMarch, SideBySide(1.2, MoveWord.Up, 0.2, 1.4, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
+        ExerciseId.WallMarch => new(WallMarch, SideBySide(0.9, MoveWord.Up, 0.1, 1.1, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
         ExerciseId.WallToeReach => new(ToeReach, Crunches, Legs.Near, WallAt(107)),
         ExerciseId.WallSway => new(WallSway, SideBySide(1.5, MoveWord.Side, 0.3, 1.5, MoveWord.Back), Legs.Both, FromTheHead.Behind()),
         ExerciseId.WallSideReach => new(WallSideReach, SideBySide(1.1, MoveWord.Side, 0.4, 1.2, MoveWord.Back), Legs.Both, FromTheSide.Behind()),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Legs.Near, Mat),
         ExerciseId.BallLegCurl => new(BallLegCurl, [new(1.5, 0, 1, MoveWord.Forward), new(0.5, 1, 1, MoveWord.Forward), new(2.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Legs.Near, Mat),
-        ExerciseId.BallCrunch => new(BallCrunch, Crunches, Legs.Near, FloorLine),
+        ExerciseId.BallCrunch => new(BallCrunch, SlowCrunches, Legs.Near, FloorLine),
         ExerciseId.WeightedBridge => new(WeightedBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.WeightedHeelRaise => new(WeightedHeelRaise, RaiseAndLower, Legs.Near, FloorLine + Box(143, -24, 5, Floor + 26)),
         ExerciseId.WeightedTwist => new(t => TwistInSpace(t, hasWeight: true), SideToSide(1.7, 0.4), Legs.Near, Mat),
-        ExerciseId.WeightedCrunch => new(WeightedCrunch, Crunches, Legs.Near, Mat),
+        ExerciseId.WeightedCrunch => new(WeightedCrunch, SlowCrunches, Legs.Near, Mat),
         ExerciseId.BandBridge => new(BandBridge, RaiseAndLower, Legs.Near, Mat),
         ExerciseId.BandSquat => new(t => SquatInSpace(t, hasBand: true), LowerAndRise, Legs.Both, FloorLine),
         ExerciseId.BallBridge => new(BallBridge, RaiseAndLower, Legs.Near, Mat),
@@ -1771,34 +1780,34 @@ public static partial class Drawing
         ExerciseId.GluteStretch => new(GluteStretch, HoldAfter(2, MoveWord.Back), Legs.Near, Mat),
         ExerciseId.ThighFrontStretch => new(ThighFrontStretch, HoldAfter(2, MoveWord.Up), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
         ExerciseId.CalfStretch => new(CalfStretch, HoldAfter(2, MoveWord.Forward), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
-        ExerciseId.MarchInPlace => new(t => StepsInPlace(t, 0), Steps(2.2, MoveWord.Switch), Legs.Near, FloorLine),
-        ExerciseId.JogInPlace => new(t => RunInPlace(t, new P(-6, 46), 40), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
-        ExerciseId.ButtKicks => new(t => RunInPlace(t, new P(-18, 11), 118), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
-        ExerciseId.HighKnees => new(t => RunInPlace(t, KneeUp, 15), Steps(1.4, MoveWord.Jump), Legs.Near, FloorLine),
-        ExerciseId.SkipInPlace => new(t => StepsInPlace(t, 9), Steps(1.8, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.MarchInPlace => new(t => StepsInPlace(t, 0), Steps(1.2, MoveWord.Switch), Legs.Near, FloorLine),
+        ExerciseId.JogInPlace => new(t => RunInPlace(t, new P(-6, 46), 40), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.ButtKicks => new(t => RunInPlace(t, new P(-10, 7), 138), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.HighKnees => new(t => RunInPlace(t, KneeUp, 15), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.SkipInPlace => new(t => StepsInPlace(t, 9), Steps(1.2, MoveWord.Jump), Legs.Near, FloorLine),
         ExerciseId.RopeBeside => new(RopeBeside, Turns(1), Legs.Near, FloorLine),
         ExerciseId.RopeRun => new(t => RopeRun(t, new P(0, 42), 38), Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeFrontBack => new(RopeFrontBack, Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeHighKnees => new(t => RopeRun(t, new P(26, 24), 15), Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeOneLeg => new(t => WithRope(Hop(InTheTurn(t), onOne: true), t), Turns(1), Legs.Near, FloorLine),
         ExerciseId.DeadHang => new(DeadHang, Hold, Legs.Near, BarPost),
-        ExerciseId.ScapularPull => new(ScapularPull, Crunches, Legs.Near, BarPost),
+        ExerciseId.ScapularPull => new(ScapularPull, SlowCrunches, Legs.Near, BarPost),
         ExerciseId.LowBarRow => new(t => Mirrored(LowBarRow(t)), RaiseAndLower, Legs.Near, FloorLine + Box(71, 76, 4, 66)),
         ExerciseId.NegativePullUp => new(NegativePullUp, OnlyDown(1, 0, -1, -2), Legs.Near, BarPost + BenchAt(100)),
         ExerciseId.ChinUp => new(t => PullUp(t, isPalmsAway: false), RaiseAndLower, Legs.Near, BarPost),
         ExerciseId.PullUp => new(t => PullUp(t, isPalmsAway: true), RaiseAndLower, Legs.Near, BarPost),
-        ExerciseId.HangingKneeRaise => new(t => OffTheGround(new P(103, 31.5), Lerp(0, -4, t), Bar, Lerp(new P(-14, 52), KneesUp, t), Lerp(50, 10, t)), Crunches, Legs.Near, BarPost),
+        ExerciseId.HangingKneeRaise => new(t => OffTheGround(new P(103, 31.5), Lerp(0, -4, t), Bar, Lerp(new P(-14, 52), KneesUp, t), Lerp(50, 10, t)), SlowCrunches, Legs.Near, BarPost),
         ExerciseId.BarSupport => new(t => OnTheBars(Lerp(0.5, 0, t), Lerp(new P(-8, 48), BentBack, t), 45), Hold, Legs.Near, BarsBeside),
         ExerciseId.NegativeDip => new(NegativeDip, OnlyDown(0, 1, 2, 3), Legs.Near, BarsBeside),
         ExerciseId.Dip => new(Dip, LowerAndRise, Legs.Near, BarsBeside),
-        ExerciseId.SupportKneeRaise => new(t => OnTheBars(0, Lerp(LegsDown, KneesUp, t), Lerp(25, 10, t)), Crunches, Legs.Near, BarsBeside),
+        ExerciseId.SupportKneeRaise => new(t => OnTheBars(0, Lerp(LegsDown, KneesUp, t), Lerp(25, 10, t)), SlowCrunches, Legs.Near, BarsBeside),
         ExerciseId.BenchPushUp => new(BenchPushUp, LowerAndRise, Legs.Near, FloorLine + BenchAt(114)),
         ExerciseId.BenchStepUp => new(t => StepUpInSpace(t, GymBenchHeight), RaiseAndLower, Legs.Near, FloorLine + BenchAhead),
         ExerciseId.NarrowPushUp => new(NarrowPushUp, LowerAndRise, Legs.Near, Mat),
         ExerciseId.FeetUpPushUp => new(FeetUpPushUp, LowerAndRise, Legs.Near, FloorLine + ChairBehind),
         ExerciseId.PlankUpDown => new(PlankUpDown, [new(0.9, 0, 1, MoveWord.DownSlowly), new(0.9, 1, 2, MoveWord.DownSlowly), new(0.5, 2, 2), new(0.9, 2, 3, MoveWord.Up), new(0.9, 3, 4, MoveWord.Up), new(0.5, 4, 4)], Legs.Near, Mat),
         ExerciseId.ReversePlank => new(ReversePlank, Hold, Legs.Near, Mat),
-        ExerciseId.ProneRaise => new(ProneRaise, Crunches, Legs.Near, Mat),
+        ExerciseId.ProneRaise => new(ProneRaise, SlowCrunches, Legs.Near, Mat),
         ExerciseId.BackpackRow => new(BackpackRow, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.BackpackPress => new(BackpackPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.BackpackCurl => new(BackpackCurl, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),

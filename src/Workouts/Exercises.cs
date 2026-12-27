@@ -1950,16 +1950,16 @@ public static class Exercises
         new(ExerciseId.ButtKicks, ExerciseGroup.Calf, 2, SideRule.None)
         {
             Sets = 1, Amount = 30, IsTime = true, Easier = ExerciseId.JogInPlace,
-            Name = new("Run with heels to the buttocks", "ריצה עם עקב לישבן"),
+            Name = new("Run with heels to the buttocks", "ריצה עם עקבים לכיוון הישבן"),
             Why = new("Bends the knees quickly, and moves the front of the thigh.", "מכופף את הברכיים מהר, ומניע את הירך הקדמית."),
             Who = new("Those who run in place with ease and without knee pain.", "למי שרצים במקום בקלות ובלי כאב בברך."),
             How =
             [
                 new("Start with an easy run in place.", "להתחיל בריצה קלה במקום."),
-                new("Bring each heel up behind, toward the buttock.", "להביא כל עקב למעלה מאחור, לכיוון הישבן."),
+                new("Bring each heel up behind, toward the buttock.", "להרים את העקבים מאחור, רגל אחרי רגל, לכיוון הישבן."),
                 new("Land quietly on the front of the foot.", "לנחות בשקט על החלק הקדמי של כף הרגל."),
             ],
-            Watch = new("The heel doesn't have to touch. The knees point down, and the back doesn't arch.", "העקב לא חייב לגעת. הברכיים פונות למטה, ולא להקשית את הגב."),
+            Watch = new("The heel doesn't have to touch. The knees point down, and the back doesn't arch.", "העקבים לא חייבים לגעת. הברכיים פונות למטה, ולא להקשית את הגב."),
             MakeEasier = new("One heel at a time, walking.", "עקב אחד בכל פעם, בהליכה."),
             MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
         },

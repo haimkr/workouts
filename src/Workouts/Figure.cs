@@ -359,14 +359,19 @@ public static partial class Drawing
             ArmOf(b => b.Shoulder, b => b.ElbowN, b => b.HandN, b => b.Palm, 1, true, isUpper: false);
         }
 
+        // How far a back that curls is under the straight line, so far down from the shoulder: the lower part of it lies on the floor.
+        static P Under(double lifted, double down) => new(0, lifted * (1 - down - Math.Pow(Math.Max(0, .6 - down) / .6, 2)));
+        static P Side(Body b, bool isNear, double down) => isNear
+            ? Lerp(b.Shoulder, b.Hip, down) + Under(b.Curl?.Near ?? 0, down)
+            : Lerp(b.ShoulderF!.Value, b.HipF!.Value, down) + Under(b.Curl?.Far ?? 0, down);
+
         Stripe(Dark(Skin, .88), 8, b => [Lerp(Neck(b), b.Head, 0.05), Lerp(Neck(b), b.Head, 0.8)]);
         if (first.HipF is not null)
         {
             static List<P> Outline(Body b, double from)
             {
-                var (sn, sf, hn, hf) = (b.Shoulder, b.ShoulderF!.Value, b.Hip, b.HipF!.Value);
-                P Near(double k, double pull) => Lerp(Lerp(sn, hn, k), Lerp(sf, hf, k), pull);
-                P Far(double k, double pull) => Lerp(Lerp(sf, hf, k), Lerp(sn, hn, k), pull);
+                P Near(double k, double pull) => Lerp(Side(b, true, k), Side(b, false, k), pull);
+                P Far(double k, double pull) => Lerp(Side(b, false, k), Side(b, true, k), pull);
                 return from > 0 ? [Near(from, .06), Near(1, -.1), Far(1, -.1), Far(from, .06)]
                     : [Near(0, 0), Near(.3, .02), Near(.65, .1), Near(1, 0), Far(1, 0), Far(.65, .1), Far(.3, .02), Far(0, 0)];
             }
@@ -379,7 +384,7 @@ public static partial class Drawing
         }
         else
         {
-            void Side(Func<Body, List<P>> outline, string colour)
+            void Part(Func<Body, List<P>> outline, string colour)
             {
                 if (bodies.All(b => b.Spine is null && b.Arch is null))
                 {
@@ -391,22 +396,22 @@ public static partial class Drawing
                     Shape(colour, outline);
                 }
             }
-            Side(b => SideOutline(b, 0), Shirt);
-            Side(BackShade, Dark(Shirt, .87));
-            Side(b => SideOutline(b, 5), Trousers);
+            Part(b => SideOutline(b, 0), Shirt);
+            Part(BackShade, Dark(Shirt, .87));
+            Part(b => SideOutline(b, 5), Trousers);
         }
         // The marked parts of the body are the ones the page names: at the front, at the back, or at the side of it.
         void Along(double width, int from, int to, double ahead) => Stripe(Works, width, b => [.. Seven(b)[from..to].Select(p => p + (Front(b) * ahead))]);
-        P Across(Body b, double side, double down) => Lerp(Lerp(b.Shoulder, b.ShoulderF!.Value, side), Lerp(b.Hip, b.HipF!.Value, side), down);
+        P Across(Body b, double side, double down) => Lerp(Side(b, true, down), Side(b, false, down), side);
         foreach (var part in works)
         {
             switch (part)
             {
                 case BodyPart.Belly when first.HipF is null: Along(6, 2, 6, 3.6); break;
-                case BodyPart.Belly: Stripe(Works, 6, b => [Across(b, .5, .35), Across(b, .5, .85)]); break;
+                case BodyPart.Belly: Stripe(Works, 6, b => [.. new[] { .38, .6, .85 }.Select(down => Across(b, isTurned ? .32 : .5, down))]); break;
                 case BodyPart.Sides when first.HipF is null: Along(4, 2, 6, -3); break;
                 case BodyPart.Sides when isTurned:
-                    Stripe(Works, 5, b => [Across(b, .1, .4), Across(b, .12, .85)]);
+                    Stripe(Works, 5, b => [Across(b, .1, .42), Across(b, .11, .6), Across(b, .12, .85)]);
                     break;
                 case BodyPart.Sides:
                     Stripe(Works, 5, b => [Across(b, .96, .4), Across(b, .9, .85)]);
