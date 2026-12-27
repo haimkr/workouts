@@ -2239,7 +2239,7 @@ public static class Exercises
         new(ExerciseId.WallMarch, ExerciseGroup.Core, 1, SideRule.None)
         {
             Sets = 3, Amount = 12,
-            Name = new("Knee to the chest from the wall", "ברך לחזה מהקיר"),
+            Name = new("Knee to the chest from the wall", "ברכיים לחזה מהקיר"),
             Why = new("Works the belly, which keeps the pelvis still, and the front of the hips.", "מפעיל את הבטן, ששומרת על האגן יציב, ואת קדמת הירך."),
             Who = new("Those for whom two legs in the air are too much.", "למי ששתי רגליים באוויר זה עדיין יותר מדי."),
             How =
@@ -2267,6 +2267,40 @@ public static class Exercises
             Watch = new("The belly lifts, without a swing of the arms.", "הבטן מרימה, בלי תנופה של הידיים."),
             MakeEasier = new("A little farther from the wall, with bent knees.", "קצת יותר רחוק מהקיר, בברכיים כפופות."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.WallSway, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.WallMarch,
+            Name = new("Legs from side to side on the wall", "רגליים מצד לצד על הקיר"),
+            Why = new("Works the sides of the belly and its front, which move the legs and stop them.", "מפעיל את צדי הבטן ואת הקדמה שלה, שמזיזים את הרגליים ועוצרים אותן."),
+            Who = new("Those who are comfortable with straight legs up the wall.", "למי שנוח להם עם רגליים ישרות על הקיר."),
+            How =
+            [
+                new("Lie on the back close to the wall, with the legs straight up, together, and the heels on it.", "לשכב על הגב קרוב לקיר. הרגליים ישרות למעלה, צמודות, והעקבים על הקיר."),
+                new("The arms rest on the floor, out to the sides.", "הידיים מונחות על הרצפה, פתוחות לצדדים."),
+                new("From the middle, slide both legs together to one side.", "מהמרכז, להחליק את שתי הרגליים יחד לצד אחד."),
+                new("Come back slowly to the middle, and go to the other side.", "לחזור לאט למרכז, ולהמשיך לצד השני."),
+            ],
+            Watch = new("Only as far as both shoulders stay on the floor.", "רק עד איפה ששתי הכתפיים נשארות על הרצפה."),
+            MakeEasier = new("A smaller movement, with the knees a little bent.", "תנועה קטנה יותר, בברכיים מעט כפופות."),
+            MakeHarder = new("The heels a little off the wall.", "העקבים קצת רחוק מהקיר."),
+        },
+        new(ExerciseId.WallSideReach, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.HeelReach,
+            Name = new("Crunch to the sides, legs up the wall", "כפיפת בטן לצדדים, רגליים על הקיר"),
+            Why = new("Works the sides of the belly and its front. The wall holds the legs.", "מפעיל את צדי הבטן ואת הקדמה שלה. הקיר מחזיק את הרגליים."),
+            Who = new("Those who do the side heel reaches with ease.", "למי שהנגיעות בעקבים מהצד כבר קלות להם."),
+            How =
+            [
+                new("Lie on the back close to the wall, with the legs straight up, together, and the heels on it.", "לשכב על הגב קרוב לקיר. הרגליים ישרות למעלה, צמודות, והעקבים על הקיר."),
+                new("Lift the head and the shoulders a little, and keep them up.", "להרים מעט את הראש והכתפיים, ולהישאר למעלה."),
+                new("From the middle, bend to one side, and the hand slides along the thigh towards the wall.", "מהמרכז, להתכופף לצד אחד, והיד מחליקה לאורך הירך לכיוון הקיר."),
+                new("Come back to the middle, and go to the other side.", "לחזור למרכז, ולהמשיך לצד השני."),
+            ],
+            Watch = new("The side of the body bends, and the neck stays long.", "צד הגוף מתכופף, והצוואר נשאר ארוך."),
+            MakeEasier = new("Put the head down each time in the middle.", "להניח את הראש בכל פעם שחוזרים למרכז."),
+            MakeHarder = new("Stop for 2 seconds on each side.", "לעצור 2 שניות בכל צד."),
         },
     ];
 

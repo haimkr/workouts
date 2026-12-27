@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AREAS, build, buildProgram, LENGTHS, missing } from '../../page/builder.js';
+import { AREAS, BEAT_AREAS, BEAT_LENGTHS, build, buildProgram, LENGTHS, missing } from '../../page/builder.js';
 import { minutes, timeline } from '../../page/clock.js';
 import { writeCode } from '../../page/code.js';
 import { warmUpOf } from '../../page/order.js';
@@ -71,4 +71,35 @@ test('it opens with a warm-up that suits the level and changes from one workout 
         assert.equal(new Set(all.map(String)).size, 3);
         assert.ok(new Set(all.map(o => o[0])).size > 1);
     }
+});
+
+test('a rhythm routine: simple exercises without equipment in quick rounds, near the time that was asked', () => {
+    const some = (n, group, main, level = 1) => exercise(n, group, main, level);
+    const many = Object.fromEntries([
+        some(6, 'Legs', ['thighfront', 'buttocks']), some(9, 'Pelvis', ['buttocks']), some(40, 'Calf', ['calves']), some(41, 'Legs', ['thighback', 'buttocks']), some(44, 'Legs', ['thighfront', 'buttocks'], 2),
+        some(24, 'Core', ['belly']), some(30, 'Core', ['lowerback']), some(31, 'Core', ['belly']), some(33, 'Core', ['sides', 'belly']), some(34, 'Core', ['sides', 'belly']), some(39, 'Core', ['belly'], 3), exercise(16, 'Core', ['belly']),
+        some(60, 'Upper', ['chest', 'backarm']), some(61, 'Upper', ['chest', 'backarm']), some(64, 'Upper', ['upperback']), some(130, 'Upper', ['upperback']),
+        some(139, 'Core', ['belly']), some(140, 'Core', ['sides', 'belly']), some(141, 'Core', ['belly']), some(143, 'Core', ['sides', 'belly'], 2),
+    ]);
+    let onWall = 0;
+    for (const area of BEAT_AREAS) for (const length of BEAT_LENGTHS) for (const level of ['1', '2', '3']) for (let turn = 0; turn < 8; turn++) {
+        const asked = { style: 'beat', length, level, area, gear: ['bar'], part: '' };
+        const { workout, isFew } = build(asked, many, turn);
+        const all = workout.steps.map(s => s.exercise);
+        const time = minutes(timeline(workout, () => false));
+        assert.equal(workout.kind, 'b');
+        assert.equal(isFew, false);
+        assert.ok(all.length >= 3 && all.length <= 5 && new Set(all).size === all.length && workout.rounds >= 2 && workout.rounds <= 6);
+        assert.ok(all.every(n => many[n].level <= Number(level) && n !== 16));
+        assert.ok(Math.abs(time - Number(length)) <= Number(length) / 4, `${area} ${length} ${level}: ${time}`);
+        const wall = all.filter(n => n >= 139);
+        assert.ok(wall.length === 0 || (area === 'belly' && wall.length === all.length));
+        onWall += wall.length > 0;
+        const standing = all.map(n => [6, 40, 41, 44].includes(n));
+        assert.deepEqual(standing, [...standing].sort((a, b) => b - a));
+        assert.notEqual(writeCode(workout), null);
+        assert.deepEqual(build(asked, many, turn), build(asked, many, turn));
+    }
+    assert.ok(onWall > 0);
+    assert.notEqual(writeProgram(buildProgram({ style: 'beat', length: '10', level: '1', area: 'belly', gear: [], part: '' }, many, 0, i => 'x' + i)), null);
 });

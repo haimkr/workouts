@@ -38,16 +38,21 @@ let warm = oneOf(load('warm'), WARM, 'none'); // before the ready workouts and t
 let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
 const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => SONGS.includes(name))); // so a song that is new is heard
 const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => name === CALM || SONGS.includes(name)));
+/** In a routine what pushes is marked at first: trance, and club and techno. */
+const beatOn = new Set((load('beatSongs') ?? SONGS.filter(name => BEATS[name] && ['trance', 'club'].includes(genreOf(name))).join(',')).split(',').filter(name => SONGS.includes(name)));
 /** At least half of it is stretching and rolling: there a fast song isn't wanted, unless a person chooses it. */
 const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
 /** Only a ready workout says how hard it is. */
 const isHard = workout => data.ready.some(r => r.level === 3 && say(r.name) === workout.name);
 const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : SONGS.filter(name => !(isHard(workout) && NOT_FOR_HARD.includes(name)) && (!isBeat(workout) || BEATS[name]));
-const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : !silent.has(name);
+const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : isBeat(workout) ? beatOn.has(name) : !silent.has(name);
 function hear(workout, name, isWanted) {
     if (isCalm(workout)) {
         isWanted ? calmOn.add(name) : calmOn.delete(name);
         save('calmSongs', [...calmOn].join(','));
+    } else if (isBeat(workout)) {
+        isWanted ? beatOn.add(name) : beatOn.delete(name);
+        save('beatSongs', [...beatOn].join(','));
     } else {
         isWanted ? silent.delete(name) : silent.add(name);
         save('songsOff', [...silent].join(','));
@@ -979,7 +984,7 @@ function followed(code) {
 }
 
 /** The ready programs, and the way to make one. */
-/** Four questions, and a workout for the answers. */
+/** A few questions, and a workout for the answers. */
 const buildPage = builder({
     note, go, show, keepProgram, hero: (...all) => hero(...all), list: workout => list(workout), openEditor, keep: workout => keep(workout), minutesOf, levels,
 });

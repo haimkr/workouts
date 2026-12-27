@@ -1,14 +1,20 @@
-// "Build me a workout": four questions, one at a time, and the workout that fits (builder.js chooses it). Each question has an address
+// "Build me a workout": a few questions, one at a time, and the workout that fits (builder.js chooses it). Each question has an address
 // of its own, so the phone's back button goes to the question before. The answers stay in this browser.
 import data from './data.js';
 import { body, PARTS } from './body.js';
-import { AREAS, build, buildProgram, LENGTHS, missing } from './builder.js';
+import { AREAS, BEAT_AREAS, BEAT_LENGTHS, build, buildProgram, LENGTHS, missing, STYLES } from './builder.js';
 import { tidyName } from './code.js';
 import { announce, el, equipment, load, save, t } from './ui.js';
 
 const KINDS = [...new Set(Object.values(data.exercises).flatMap(e => e.needs))];
-const USUAL = { length: '10', gear: [], area: 'whole', part: '', level: '1' };
-const QUESTIONS = ['length', 'gear', 'area', 'level'];
+const USUAL = { style: 'usual', length: '10', gear: [], area: 'whole', part: '', level: '1' };
+/** A rhythm routine has no equipment, so it isn't asked about. */
+const QUESTIONS = { usual: ['style', 'length', 'gear', 'area', 'level'], beat: ['style', 'length', 'area', 'level'] };
+
+/** The same answers, and for a rhythm routine the usual one in the place of what it can't have. */
+const fitting = answers => answers.style !== 'beat' ? answers : {
+    ...answers, part: '', length: BEAT_LENGTHS.includes(answers.length) ? answers.length : USUAL.length, area: BEAT_AREAS.includes(answers.area) ? answers.area : USUAL.area,
+};
 
 /** What was kept, and the usual answer in the place of anything else. */
 function read() {
@@ -20,11 +26,13 @@ function read() {
     }
     const oneOf = (name, allowed) => allowed.includes(kept[name]) ? kept[name] : USUAL[name];
     const part = oneOf('part', PARTS);
-    return { length: oneOf('length', LENGTHS), gear: Array.isArray(kept.gear) ? KINDS.filter(k => kept.gear.includes(k)) : [], area: part ? '' : oneOf('area', AREAS), part, level: oneOf('level', ['1', '2', '3']) };
+    return fitting({ style: oneOf('style', STYLES), length: oneOf('length', [...LENGTHS, ...BEAT_LENGTHS]), gear: Array.isArray(kept.gear) ? KINDS.filter(k => kept.gear.includes(k)) : [], area: part ? '' : oneOf('area', AREAS), part, level: oneOf('level', ['1', '2', '3']) });
 }
 
 export function builder({ note, go, show, keepProgram, hero, list, openEditor, keep, minutesOf, levels }) {
     const answers = read();
+    const isBeat = () => answers.style === 'beat';
+    const asked = () => QUESTIONS[answers.style];
     let turn = 0; // another workout for the same answers
     let isChanging = false; // one answer of a workout that is already there
     let isBodyOpen = answers.part !== '';
@@ -32,12 +40,15 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
     /** With a large letter: it begins the name of the workout. */
     const areaName = () => (answers.part ? t('part-' + answers.part) : t('area-' + answers.area)).replace(/^./, first => first.toUpperCase());
     const keepAnswers = more => {
-        Object.assign(answers, more);
+        Object.assign(answers, fitting({ ...answers, ...more }));
+        if (!isBeat() && !LENGTHS.includes(answers.length)) {
+            answers.length = USUAL.length; // it was of a routine
+        }
         turn = 0;
         save('build', JSON.stringify(answers));
     };
     const onward = at => {
-        go(isChanging || at === QUESTIONS.length ? 'build.done' : 'build.' + (at + 1));
+        go(isChanging || at === asked().length ? 'build.done' : 'build.' + (at + 1));
         scrollTo(0, 0);
     };
     const choices = (at, options, isChosen, more) => el('div', { class: 'choices' }, ...options.map(([value, text]) => el('button', {
@@ -48,7 +59,8 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
     }, text)));
 
     const questions = {
-        length: at => [choices(at, LENGTHS.map(l => [l, t('buildMinutes', l)]), l => l === answers.length, length => ({ length }))],
+        style: at => [choices(at, STYLES.map(s => [s, t('style-' + s)]), s => s === answers.style, style => ({ style })), el('p', { class: 'small muted' }, t('buildStyleHelp'))],
+        length: at => [choices(at, (isBeat() ? BEAT_LENGTHS : LENGTHS).map(l => [l, t('buildMinutes', l)]), l => l === answers.length, length => ({ length }))],
         gear: at => {
             const marked = new Set(answers.gear);
             const text = () => t(marked.size > 0 ? 'buildNext' : 'needs-None');
@@ -62,6 +74,9 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
             ];
         },
         area: at => {
+            if (isBeat()) {
+                return [choices(at, BEAT_AREAS.map(a => [a, t('area-' + a)]), a => a === answers.area, area => ({ area, part: '' }))];
+            }
             const parts = el('section', { class: 'card body-card', hidden: !isBodyOpen });
             const choosePart = part => {
                 keepAnswers(part ? { part, area: '' } : { part: '', area: USUAL.area });
@@ -85,15 +100,15 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
     };
 
     function question(at) {
-        const name = QUESTIONS[at - 1];
+        const name = asked()[at - 1];
         const title = t('build' + name[0].toUpperCase() + name.slice(1));
         return el('main', {},
             el('section', { class: 'intro' },
-                el('p', { class: 'label' }, isChanging ? t('build') : `${t('build')} · ${t('buildPlace', at)}`),
+                el('p', { class: 'label' }, isChanging ? t('build') : `${t('build')} · ${t('buildPlace', at, asked().length)}`),
                 el('h1', {}, title),
                 at === 1 && !isChanging ? el('p', {}, t('buildHelp')) : null),
             ...questions[name](at),
-            name === 'gear' ? null : el('button', {
+            name === 'gear' || name === 'style' ? null : el('button', {
                 type: 'button', class: 'plain wide', onclick: () => {
                     keepAnswers(name === 'area' ? { area: USUAL.area, part: '' } : { [name]: USUAL[name] });
                     onward(at);
@@ -105,9 +120,9 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
     const answered = (more = null) => el('section', { class: 'card' },
         el('p', { class: 'label' }, t('buildAnswers')),
         el('div', { class: 'choices is-small' }, ...[
-            t('buildMinutes', answers.length), answers.gear.length === 0 ? t('needs-None') : answers.gear.map(k => t('needs-' + k)).join(', '), areaName(), t('level' + answers.level),
+            t('style-' + answers.style), t('buildMinutes', answers.length), ...(isBeat() ? [] : [answers.gear.length === 0 ? t('needs-None') : answers.gear.map(k => t('needs-' + k)).join(', ')]), areaName(), t('level' + answers.level),
         ].map((text, i) => el('button', {
-            type: 'button', 'aria-label': `${t('build' + QUESTIONS[i][0].toUpperCase() + QUESTIONS[i].slice(1))} ${text}`, onclick: () => {
+            type: 'button', 'aria-label': `${t('build' + asked()[i][0].toUpperCase() + asked()[i].slice(1))} ${text}`, onclick: () => {
                 isChanging = true;
                 go('build.' + (i + 1));
                 scrollTo(0, 0);
@@ -123,7 +138,7 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
                 el('section', { class: 'card' }, el('h1', {}, t('buildDone')), el('p', { role: 'alert' }, t('buildNone')), needs.length ? el('p', {}, t('buildNoneNeeds', needs.map(k => t('needs-' + k)).join(', '))) : null),
                 answered());
         }
-        const workout = { ...built.workout, name: tidyName(t('buildName', areaName(), minutesOf(built.workout))) };
+        const workout = { ...built.workout, name: tidyName(t(isBeat() ? 'buildBeatName' : 'buildName', areaName(), minutesOf(built.workout))) };
         const isTight = built.isFew || built.isShort;
         return el('main', {},
             note(),
@@ -138,6 +153,7 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
             isTight ? el('p', { class: 'message', role: 'status' }, [built.isFew ? t('buildFew') : null, built.isShort ? t('buildShort', minutesOf(workout)) : null].filter(x => x).join(' ')) : null,
             ...hero(t('buildDone'), workout, null,
                 el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save'))),
+            isBeat() ? el('p', { class: 'small' }, t('beatHelp')) : null,
             list(workout),
             el('button', { type: 'button', class: 'wide', onclick: () => openEditor(workout) }, t('edit')),
             el('section', { class: 'card' },
@@ -153,7 +169,7 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
         if (code === 'build.done') {
             return done();
         }
-        const at = Number(/^build\.([1-4])$/.exec(code)?.[1] ?? 1);
+        const at = Math.min(asked().length, Number(/^build\.([1-5])$/.exec(code)?.[1] ?? 1));
         if (code === 'build') {
             isChanging = false; // from the start
         }

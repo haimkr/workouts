@@ -6,6 +6,10 @@ import { fromWeek } from './program.js';
 
 export const LENGTHS = ['5', '10', '20', '30'];
 export const AREAS = ['whole', 'legs', 'belly', 'upper', 'stretch'];
+export const STYLES = ['usual', 'beat'];
+/** What a rhythm routine can be: with rounds a longer one says the same again and again, and stretching has no beat. */
+export const BEAT_LENGTHS = ['5', '10', '15'];
+export const BEAT_AREAS = ['whole', 'legs', 'belly', 'upper'];
 const MOST_STEPS = 30, MOST_SETS = 4, FEWEST = 3, MOST = 9;
 const SECONDS = { 1: 30, 2: 40, 3: 45 };
 const REST = 20;
@@ -39,6 +43,13 @@ const WARM_UP = { whole: ['moving', 'legs', 'upper'], legs: ['moving', 'legs', '
 /** Marching and easy running warm up. They are not what a workout is made of, and not a stretch. */
 const ONLY_WARM_UP = [121, 122, 123, 124];
 
+/** Simple movements that go up and down at an even pace, so they can be counted on the beat: those that are done standing, then the others. */
+const STANDING = [6, 40, 41, 44, 125];
+const ON_THE_BEAT = [...STANDING, 9, 24, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 49, 60, 61, 62, 63, 64, 65, 126, 128, 130];
+/** Nobody goes to a wall and back in a rest of ten seconds, so these come only with each other. */
+const ON_THE_WALL = [139, 140, 141, 142, 143, 144];
+const MOST_ROUNDS = 6;
+
 /** Easy movements before the work, from those that suit it. Each turn begins from the next one in the list, so the workouts of a week don't all open alike. */
 function warmUp(kinds, exercises, isFit, turn) {
     const chosen = [];
@@ -60,13 +71,60 @@ function chance(seed) {
     };
 }
 
+/** A rhythm routine: three to five exercises in rounds. Each works something else than the one before it, and those that are done standing come first. */
+function buildBeat({ length, area, level }, exercises, turn) {
+    const random = chance(turn);
+    const target = Number(length);
+    const all = numbers => numbers.filter(n => exercises[n] && !exercises[n].notRecommended && exercises[n].level <= Number(level)).map(n => ({ ...exercises[n], number: n }));
+    const wall = all(ON_THE_WALL);
+    const isOnWall = area === 'belly' && wall.length * MOST_ROUNDS * 0.5 >= target * 0.8 && random() < 0.4; // half a minute each time
+    const wanted = (isOnWall ? wall : all(ON_THE_BEAT)).map(e => ({ e, wish: random() * 1.5 + (e.level === Number(level) ? 1 : 0) }));
+    const places = isOnWall ? ['front', 'side'] : PLACES[area];
+    const chosen = [];
+    for (let i = 0, without = 0; chosen.length < 5 && without < places.length; i++) {
+        const last = chosen.at(-1)?.main ?? [];
+        const [best] = wanted.filter(({ e }) => !chosen.includes(e) && KINDS[places[i % places.length]](e))
+            .map(({ e, wish }) => ({ e, wish: wish - (e.main[0] === last[0] ? 3 : 0) })).sort((a, b) => b.wish - a.wish);
+        best && chosen.push(best.e);
+        without = best ? 0 : without + 1;
+    }
+    if (chosen.length === 0) {
+        return null;
+    }
+    const seconds = level === '3' ? 30 : 20;
+    const whole = (count, rounds) => {
+        const some = chosen.slice(0, count);
+        const inOrder = [...some.filter(e => STANDING.includes(e.number)), ...some.filter(e => !STANDING.includes(e.number))];
+        return {
+            kind: 'b', name: null, unit: 's', amount: seconds, rest: 10, rounds,
+            steps: inOrder.map((e, i) => ({ exercise: e.number, revision: e.revision, unit: 's', amount: seconds, rest: i === inOrder.length - 1 ? 20 : 10 })),
+        };
+    };
+    const usual = target < 10 ? 3 : target < 15 ? 4 : 5;
+    let best = null;
+    for (let count = Math.min(FEWEST, chosen.length); count <= chosen.length; count++) {
+        for (let rounds = 2; rounds <= MOST_ROUNDS; rounds++) {
+            const workout = whole(count, rounds);
+            const time = timeline(workout, () => false).reduce((sum, p) => sum + p.ms, 0) / 60000;
+            const cost = Math.abs(time - target) / target * 10 + Math.abs(count - usual) + Math.abs(rounds - 4) * 0.5;
+            if (best === null || cost < best.cost) {
+                best = { cost, workout };
+            }
+        }
+    }
+    return { workout: best.workout, isFew: chosen.length < FEWEST, isShort: minutes(timeline(best.workout, () => false)) < target * 0.75 };
+}
+
 /**
- * @param {{length: string, gear: string[], area: string, part: string, level: string}} answers area is one of AREAS, or empty when a part of the body was chosen
+ * @param {{style: 'usual'|'beat', length: string, gear: string[], area: string, part: string, level: string}} answers area is one of AREAS, or empty when a part of the body was chosen
  * @param {object} exercises by number, as the page has them
  * @param {number} turn another workout for the same answers
  * @returns {{workout: object, isFew: boolean, isShort: boolean} | null} isFew: fewer exercises fit than there is time for; null when none does
  */
-export function build({ length, gear, area, part, level }, exercises, turn = 0) {
+export function build({ style = 'usual', length, gear, area, part, level }, exercises, turn = 0) {
+    if (style === 'beat') {
+        return buildBeat({ length, area, level }, exercises, turn);
+    }
     const random = chance(turn);
     const target = Number(length);
     const isStretch = area === 'stretch';

@@ -13,13 +13,27 @@ const heard = (steps, rounds, songs = [{ name: 'song-24', at: 0 }], more = {}) =
 };
 const words = voice => voice.map(v => v.name.replace('beat-', '')).join(' ');
 const EIGHT = '1 2 3 4 5 6 7 8';
-const AGAIN = '1b 2b 3b 4b 5b 6b 7b 8b';
 const DOWN = 'd5 d4 d3 d2 d1';
+const LAST_EIGHT = `eight-more 8b 7b 6b ${DOWN}`;
 
-test('it counts to eight and again, and the end goes down to one', () => {
-    const { voice } = heard([step(31), step(32)], 3);
-    assert.equal(words(voice), ['opening 31 first', `${EIGHT} ${AGAIN} ${DOWN} rest 32`, `${EIGHT} ${AGAIN} ${DOWN} rest 31 second`, `${EIGHT} ${AGAIN} ${DOWN} rest 32`,
-        `${EIGHT} ${AGAIN} ${DOWN} rest 31 last-round`, `${EIGHT} ${AGAIN} ${DOWN} rest 32`, `${EIGHT} ${AGAIN} ${DOWN} over`].join(' '));
+test('it counts to eight and on, and after "eight more" come exactly eight numbers, down to one', () => {
+    const { voice } = heard([step(31), step(32)], 3); // a fourth number fits before some of them, by where the beat falls
+    const work = `${EIGHT} 1b 2b 3b ${LAST_EIGHT}`;
+    assert.equal(words(voice).replaceAll(' 4b', ''), ['opening 31 first', `${work} rest 32`, `${work} rest 31 second`, `${work} rest 32`, `${work} rest 31 last-round`, `${work} rest 32`, `${work} over`].join(' '));
+});
+
+test('"eight more" is said only when eight more come, with every song and every length', () => {
+    let times = 0;
+    for (const song of Object.keys(BEATS)) {
+        for (const amount of [5, 10, 15, 20, 25, 30, 45, 60]) {
+            const said = words(heard([step(31, amount), step(16, amount)], 2, [{ name: song, at: 0 }]).voice);
+            const all = said.split('eight-more').length - 1;
+            assert.equal(said.split(LAST_EIGHT).length - 1, all, `${song} ${amount}: ${said}`);
+            assert.ok(amount < 30 || all >= 2, `${song} ${amount}: ${said}`);
+            times += all;
+        }
+    }
+    assert.ok(times > 0);
 });
 
 test('every number is on a beat, inside the work, and nothing is said over something else', () => {

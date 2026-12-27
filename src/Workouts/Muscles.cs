@@ -67,7 +67,7 @@ public static class Muscles
         ExerciseId.ToeReach or ExerciseId.WallToeReach => ([BodyPart.Belly], []),
         ExerciseId.MountainClimber => ([BodyPart.Belly], [BodyPart.HipFront, BodyPart.Shoulders]),
         ExerciseId.BackExtension => ([BodyPart.LowerBack], [BodyPart.UpperBack, BodyPart.Buttocks]),
-        ExerciseId.ObliqueCrunch or ExerciseId.HeelReach or ExerciseId.WallTwist => ([BodyPart.Sides, BodyPart.Belly], []),
+        ExerciseId.ObliqueCrunch or ExerciseId.HeelReach or ExerciseId.WallTwist or ExerciseId.WallSway or ExerciseId.WallSideReach => ([BodyPart.Sides, BodyPart.Belly], []),
         ExerciseId.Bicycle => ([BodyPart.Belly, BodyPart.Sides], [BodyPart.HipFront]),
         ExerciseId.SeatedTwist or ExerciseId.WeightedTwist => ([BodyPart.Sides], [BodyPart.Belly, BodyPart.HipFront]),
         ExerciseId.WallPushUp or ExerciseId.FloorPress or ExerciseId.NegativeDip or ExerciseId.Dip => ([BodyPart.Chest, BodyPart.BackArm], [BodyPart.Shoulders]),

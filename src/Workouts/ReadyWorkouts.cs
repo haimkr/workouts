@@ -99,6 +99,8 @@ public static class ReadyWorkouts
             ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, new(ExerciseId.Plank, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Lower belly in rounds", "בטן תחתונה בסיבובים"), new("Three exercises in which the legs move and the belly holds.", "שלושה תרגילים שבהם הרגליים זזות והבטן מחזיקה."), 30, 10, 3,
             ExerciseId.ReverseCrunch, ExerciseId.SingleLegLower, new(ExerciseId.KneeTuck, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Side to side on the wall", "מצד לצד על הקיר"), new("For the sides of the belly: from the middle to one side and to the other, with the legs on a wall.", "לצדי הבטן: מהמרכז לצד אחד ולצד השני, עם הרגליים על קיר."), 20, 10, 3,
+            ExerciseId.WallTwist, ExerciseId.WallSway, new(ExerciseId.WallSideReach, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Four on the wall", "ארבעה על הקיר"), new("Four exercises, all of them with the legs on a wall.", "ארבעה תרגילים, כולם עם הרגליים על קיר."), 20, 10, 4,
             ExerciseId.WallCrunch, ExerciseId.WallTwist, ExerciseId.WallMarch, new(ExerciseId.WallToeReach, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Hard, new("Hard on the beat", "חזק על הקצב"), new("Half a minute each time and short rests. For those with practice.", "חצי דקה בכל פעם ומנוחות קצרות. למי שכבר מתאמנים."), 30, 10, 3,

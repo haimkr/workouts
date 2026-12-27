@@ -151,6 +151,8 @@ public enum ExerciseId
     WallTwist = 140,
     WallMarch = 141,
     WallToeReach = 142,
+    WallSway = 143,
+    WallSideReach = 144,
 }
 
 public enum ExerciseGroup

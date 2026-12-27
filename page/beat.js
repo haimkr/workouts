@@ -21,6 +21,8 @@ export const BEATS = {
 const NO_SONG = [130, 0];
 const EVERY = 2;      // beats for one number, a little less than a second
 const LAST = 5;       // the last numbers go down: five, four, three, two, one
+const EIGHT = 8;
+const DOWN = ['d1', 'd2', 'd3', 'd4', 'd5', '6b', '7b', '8b'];
 const EDGE = 0.12;    // seconds
 const GAP = 0.25;
 const MUSIC = 0.68;
@@ -51,35 +53,29 @@ export function withTimeToOpen(parts, lengths) {
     return parts.map((part, i) => i === 0 && part.part === 'ready' ? { ...part, ms: Math.max(part.ms, 1000 * Math.ceil(words)) } : part);
 }
 
-/** The numbers of one stretch of work. A hold has only the last ones. */
+/**
+ * The numbers of one stretch of work: up, in eights, and at the end down to one. After "eight more" exactly eight numbers come, from eight to one;
+ * where there is no time for that, only the last five go down. A hold has only the last five.
+ */
 function count(from, until, beats, isHeld) {
     const first = beats.findIndex(b => b >= from + EDGE);
     if (first < 0) {
         return [];
     }
     const places = beats.slice(first).filter((b, i) => i % EVERY === 0 && b + WORDS.d1[1] + EDGE <= until);
-    const down = Math.min(LAST, places.length);
-    const up = places.length - down;
-    const eights = Math.floor(up / 8);
-    const spare = up % 8;
-    const said = places.slice(up).map((at, i) => [`d${down - i}`, at]);
+    const last = places.length - EIGHT; // where the last eight begin
+    const words = places.findLastIndex((at, i) => i < last && places[last] - at > WORDS['eight-more'][1] + 0.1); // where "eight more" is said
+    const hasEight = !isHeld && words >= EIGHT;
+    const down = hasEight ? EIGHT : Math.min(LAST, places.length);
+    const said = places.slice(places.length - down).map((at, i) => [DOWN[down - i - 1], at]);
     if (isHeld) {
         return said;
     }
-    for (let n = 0; n < eights; n++) {
-        const isLast = n === eights - 1;
-        const start = 8 * n + (isLast ? spare : 0); // what is left over comes before the last eight
-        if (isLast && spare > 0 && eights > 1 && places[start] - places[start - spare] > WORDS['eight-more'][1] + 0.1) {
-            said.push(['eight-more', places[start - spare]]);
-        }
-        for (let i = 0; i < 8; i++) {
-            said.push([`${i + 1}${n % 2 === 0 ? '' : 'b'}`, places[start + i]]);
-        }
+    if (hasEight) {
+        said.unshift(['eight-more', places[words]]);
     }
-    if (eights === 0) {
-        places.slice(0, up).forEach((at, i) => said.push([String(i + 1), at]));
-    }
-    return said;
+    const up = places.slice(0, hasEight ? words : places.length - down);
+    return [...up.map((at, i) => [`${i % EIGHT + 1}${Math.floor(i / EIGHT) % 2 === 0 ? '' : 'b'}`, at]), ...said];
 }
 
 /**
