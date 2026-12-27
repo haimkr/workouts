@@ -67,6 +67,10 @@ public static partial class Drawing
         public P[]? Weight { get; init; }
         public P[]? WeightF { get; init; }
         public P[]? Band { get; init; }
+        /// <summary>A backpack, from its handle to its bottom.</summary>
+        public P[]? Bag { get; init; }
+        /// <summary>Held between two open hands, and not by its handle.</summary>
+        public bool IsBagInPalms { get; init; }
         /// <summary>Seen from the front, both arms are before the body.</summary>
         public bool HasArmsInFront { get; init; }
 
@@ -1071,6 +1075,102 @@ public static partial class Drawing
         return Lying(Standing, StandingFar) with { ElbowN = elbow, ElbowF = elbow, HandN = hand, HandF = hand, Weight = [hand + new P(-7, -2), hand + new P(7, -2)] };
     }
 
+    private static Body NarrowPushUp(double t)
+    {
+        var foot = OnToe(new P(35.3, Floor), 80);
+        return PushUp(foot.Ankle, 103.5, Lerp(99, 122, t), new P(133, 137), foot, null);
+    }
+
+    private static Body FeetUpPushUp(double t)
+    {
+        var foot = OnToe(new P(60, Seat), 80);
+        return PushUp(foot.Ankle, 103.5, Lerp(100, 122, t), new P(158, 137), foot, null);
+    }
+
+    /// <summary>From 0 to 1 the near arm goes down to its forearm, to 2 the far one, and to 4 they come back up in the same order.</summary>
+    private static Body PlankUpDown(double t)
+    {
+        var (near, far) = (t <= 2 ? Math.Clamp(t, 0, 1) : 1 - Math.Clamp(t - 2, 0, 1), t <= 2 ? Math.Clamp(t - 1, 0, 1) : 1 - Math.Clamp(t - 3, 0, 1));
+        var foot = OnToe(new P(35.3, Floor), 80);
+        var body = PushUp(foot.Ankle, 103.5, Lerp(99, 113.500, (near + far) / 2), new P(139, 137), foot, null);
+        (P Elbow, P Hand) ArmAt(double down, double behind)
+        {
+            var lift = new P(0, -5 * Math.Sin(Math.PI * down));
+            var hand = Lerp(new P(139 - behind, 137), new P(161 - behind, 137), down) + lift;
+            return (Lerp(Joint(body.Shoulder, hand, Arm, Fore, -1), new P(141 - behind, 134), down), hand);
+        }
+        var (n, f) = (ArmAt(near, 0), ArmAt(far, 3));
+        return body with { ElbowN = n.Elbow, HandN = n.Hand, ElbowF = f.Elbow, HandF = f.Hand, Palm = new P(1, 0), PalmF = new P(1, 0) };
+    }
+
+    /// <summary>Face up on the hands and heels, from sitting to a straight line.</summary>
+    private static Body ReversePlank(double t)
+    {
+        var foot = Short(new P(150, 130), new P(5, -8));
+        var up = new P(51.5, 97.5);
+        var hip = Lerp(new P(89, 127), Lerp(up, foot.Ankle, Torso / 103.5), t);
+        var shoulder = hip + Up(Lerp(-42, -73, t), Torso);
+        var hand = new P(51, 137);
+        var knee = Joint(hip, foot.Ankle, Thigh, Shin, 1);
+        var elbow = Joint(shoulder, hand, Arm, Fore, -1);
+        return new Body(shoulder + Up(Lerp(-20, -66, t), 17), shoulder, hip, knee, foot, knee, foot, elbow, hand, elbow + new P(-2, 0), hand + new P(-3, 0)) { Palm = new P(1, 0), PalmF = new P(1, 0) };
+    }
+
+    /// <summary>On the belly; only the long arms go up.</summary>
+    private static Body ProneRaise(double t)
+    {
+        var body = BackExtension(0.15);
+        var hand = body.Shoulder + Up(Lerp(97, 72, t), 39);
+        var elbow = Lerp(body.Shoulder, hand, 0.51) + new P(0, -1);
+        return body with { HandN = hand, HandF = hand, ElbowN = elbow, ElbowF = elbow };
+    }
+
+    /// <summary>Leaning forward with a straight back, both elbows to the ribs.</summary>
+    private static Body RowBoth(double t)
+    {
+        var body = Side(new P(84, 80), 60, OnToe(new P(112, Floor), 0), OnToe(new P(107, Floor), 0));
+        var elbow = body.Shoulder + Up(Lerp(180, 256, t), Arm);
+        var hand = elbow + new P(Lerp(0, 3, t), Fore);
+        return body with { ElbowN = elbow, HandN = hand, ElbowF = elbow, HandF = hand };
+    }
+
+    private static Body DumbbellRowBoth(double t)
+    {
+        var body = RowBoth(t);
+        return body with { Weight = [body.HandN + new P(-7, 2), body.HandN + new P(7, 2)] };
+    }
+
+    private static Body BackpackRow(double t)
+    {
+        var body = RowBoth(t);
+        return body with { Bag = [body.HandN, body.HandN + new P(0, 26)] };
+    }
+
+    private static Body BackpackCurl(double t)
+    {
+        var body = Curl(Lerp(0.05, 0.92, t));
+        return body with { Bag = [body.HandN, body.HandN + new P(0, 26)] };
+    }
+
+    /// <summary>From the side: the backpack between the hands, from the chest to over the head.</summary>
+    private static Body BackpackPress(double t)
+    {
+        var body = Side(new P(98, 69), 0, OnToe(new P(112, Floor), 0), OnToe(new P(107, Floor), 0));
+        var hand = body.Shoulder + new P(Lerp(19, 6, t), Lerp(4, -39, t) - (6 * Math.Sin(Math.PI * t)));
+        hand = body.Shoulder + new P(hand.X - body.Shoulder.X + (9 * Math.Sin(Math.PI * t)), hand.Y - body.Shoulder.Y);
+        var elbow = Joint(body.Shoulder, hand, Arm, Fore, -1);
+        return body with { HandN = hand, HandF = hand, ElbowN = elbow, ElbowF = elbow, Bag = [hand + new P(2, -17), hand + new P(2, 9)], IsBagInPalms = true };
+    }
+
+    private static Body SideRaise(double t)
+    {
+        var elbow = new P(86, 29) + Up(Lerp(-168, -96, t), Arm);
+        var hand = elbow + Up(Lerp(-176, -88, t), Fore);
+        var body = Front(elbow, hand);
+        var across = Up(Lerp(-86, 2, t), 6);
+        return body with { Weight = [hand - across, hand + across], WeightF = [Mirror(hand - across), Mirror(hand + across)] };
+    }
+
     private const double DiscHeight = 9;
 
     private static Body Raised(Body b, double height) => Moved(b, new P(0, -height));
@@ -1371,6 +1471,27 @@ public static partial class Drawing
 
     private static Body Dip(double t) => OnTheBars(t, Lerp(BentBack, new P(-24, 38), t), 55);
 
+    /// <summary>One knee in a band that hangs from the bar.</summary>
+    private static Body BandPullUp(double t)
+    {
+        var body = PullUp(t, isPalmsAway: true);
+        return body with { Band = [Bar + new P(3, 0), body.KneeN + new P(0, 5)] };
+    }
+
+    private static Body LSit(double t) => OnTheBars(0, Lerp(KneesUp, new P(63.9, 0), t), Lerp(10, -35, t));
+
+    private static readonly string PostAhead = FloorLine + Box(136, -24, 5, Floor + 26);
+
+    /// <summary>On one leg beside a post, along which the hands slide down.</summary>
+    private static Body SupportedPistol(double t)
+    {
+        var hip = Lerp(new P(100, 70), new P(84, 112), t);
+        var hand = new P(137, Lerp(48, 84, t));
+        var near = OnToe(new P(113, Floor), 0);
+        var far = Short(hip + new P(Lerp(26, 62.8, t), Lerp(56, 9, t)), new P(6, -7));
+        return Side(hip, Lerp(4, 34, t), near, far, hand, hand + new P(0, 4));
+    }
+
     private static readonly P KneesUp = new(25, 29), LegsDown = new(-2, 61);
 
     private static Body LowBarRow(double t)
@@ -1548,6 +1669,19 @@ public static partial class Drawing
         ExerciseId.SupportKneeRaise => new(t => OnTheBars(0, Lerp(LegsDown, KneesUp, t), Lerp(25, 10, t)), Crunches, Legs.Near, BarsBeside),
         ExerciseId.BenchPushUp => new(BenchPushUp, LowerAndRise, Legs.Near, FloorLine + BenchAt(114)),
         ExerciseId.BenchStepUp => new(t => StepUpInSpace(t, GymBenchHeight), RaiseAndLower, Legs.Near, FloorLine + BenchAhead),
+        ExerciseId.NarrowPushUp => new(NarrowPushUp, LowerAndRise, Legs.Near, Mat),
+        ExerciseId.FeetUpPushUp => new(FeetUpPushUp, LowerAndRise, Legs.Near, FloorLine + ChairBehind),
+        ExerciseId.PlankUpDown => new(PlankUpDown, [new(0.9, 0, 1, MoveWord.DownSlowly), new(0.9, 1, 2, MoveWord.DownSlowly), new(0.5, 2, 2), new(0.9, 2, 3, MoveWord.Up), new(0.9, 3, 4, MoveWord.Up), new(0.5, 4, 4)], Legs.Near, Mat),
+        ExerciseId.ReversePlank => new(ReversePlank, Hold, Legs.Near, Mat),
+        ExerciseId.ProneRaise => new(ProneRaise, Crunches, Legs.Near, Mat),
+        ExerciseId.BackpackRow => new(BackpackRow, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.BackpackPress => new(BackpackPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.BackpackCurl => new(BackpackCurl, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.BandPullUp => new(BandPullUp, RaiseAndLower, Legs.Near, BarPost),
+        ExerciseId.LSit => new(LSit, Hold, Legs.Near, BarsBeside),
+        ExerciseId.SupportedPistol => new(SupportedPistol, LowerAndRise, Legs.Near, PostAhead),
+        ExerciseId.DumbbellRowBoth => new(DumbbellRowBoth, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.SideRaise => new(SideRaise, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Legs.Near, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
@@ -1594,7 +1728,7 @@ public static partial class Drawing
     private static (int Left, int Top, int Width) Frame(List<Body> bodies, string behind)
     {
         var points = bodies.SelectMany(b => new[] { b.Shoulder, b.Hip, b.KneeN, b.KneeF, b.FootN.Toe, b.FootF.Toe, b.FootN.Heel, b.FootF.Heel, b.HandN, b.HandF, b.ElbowN, b.ElbowF }
-            .Concat(b.Rope ?? []).Concat(b.Weight ?? []).Concat(b.WeightF ?? []).Concat(b.Band ?? []).SelectMany(p => Around(p, 10))
+            .Concat(b.Rope ?? []).Concat(b.Weight ?? []).Concat(b.WeightF ?? []).Concat(b.Band ?? []).Concat(b.Bag ?? []).SelectMany(p => Around(p, 10))
             .Concat(Around(b.Head, 12)).Concat(b.Ball is { } ball ? Around(ball, 21) : []).Concat(b.Roller is { } roller ? Around(roller, 10) : [])).ToList();
         var top = (int)Math.Floor(points.Min(p => p.Y)) - 3;
         if (behind != Mat && behind != FloorLine && !bodies[0].IsTurned)
@@ -1681,7 +1815,7 @@ public static partial class Drawing
         return s.ToString();
     }
 
-    private const string Shirt = "#2f7d95", Trousers = "#5b7690", Skin = "#d9a47e", Shoes = "#c8452f", Works = "#ff8a1f", Rope = "#8d7ab8", BallColour = "#a99bd0", Iron = "#46545c";
+    private const string Shirt = "#2f7d95", Trousers = "#5b7690", Skin = "#d9a47e", Shoes = "#c8452f", Works = "#ff8a1f", Rope = "#8d7ab8", BallColour = "#a99bd0", Bag = "#7a8c4a", Iron = "#46545c";
 
     private static void Words(StringBuilder s, Phase[] phases, double total, string clock, int middle)
     {

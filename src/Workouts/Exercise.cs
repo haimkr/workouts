@@ -134,6 +134,19 @@ public enum ExerciseId
     ButtKicks = 123,
     HighKnees = 124,
     SkipInPlace = 125,
+    NarrowPushUp = 126,
+    FeetUpPushUp = 127,
+    PlankUpDown = 128,
+    ReversePlank = 129,
+    ProneRaise = 130,
+    BackpackRow = 131,
+    BackpackPress = 132,
+    BackpackCurl = 133,
+    BandPullUp = 134,
+    LSit = 135,
+    SupportedPistol = 136,
+    DumbbellRowBoth = 137,
+    SideRaise = 138,
 }
 
 public enum ExerciseGroup
@@ -173,6 +186,8 @@ public enum Equipment
     ParallelBars,
     /// <summary>A firm one outside, about as high as the knee.</summary>
     Bench,
+    /// <summary>A closed one, with a few books or bottles in it.</summary>
+    Backpack,
 }
 
 public enum SideRule

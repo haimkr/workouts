@@ -1995,6 +1995,215 @@ public static class Exercises
             MakeEasier = new("Marching, and only rising on the toes in place of the jump.", "צעידה, ובמקום הקפיצה רק לעלות על האצבעות."),
             MakeHarder = new("Move slowly forward while skipping.", "להתקדם לאט תוך כדי דילוג."),
         },
+        new(ExerciseId.NarrowPushUp, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 6, Easier = ExerciseId.PushUp,
+            Name = new("Narrow push-up", "שכיבות סמיכה צרות"),
+            Why = new("Works the back of the arms more than an ordinary push-up, and the chest and shoulders too.", "מחזק את היד האחורית יותר משכיבת סמיכה רגילה, וגם את החזה והכתפיים."),
+            Who = new("Those who do ordinary push-ups with ease.", "למי ששכיבות סמיכה רגילות כבר קלות להם."),
+            How =
+            [
+                new("Hands on the floor right under the shoulders, legs straight, on the toes.", "כפות הידיים על הרצפה, בדיוק מתחת לכתפיים, ורגליים ישרות על האצבעות."),
+                new("Go down in one straight line, with the elbows close to the ribs.", "לרדת בקו ישר אחד, עם מרפקים קרובים לצלעות."),
+                new("Push the floor and come up.", "לדחוף את הרצפה ולעלות."),
+            ],
+            Watch = new("The elbows go back and not out to the sides.", "המרפקים הולכים אחורה, ולא לצדדים."),
+            MakeEasier = new("On the knees.", "על הברכיים."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.FeetUpPushUp, ExerciseGroup.Upper, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 6, Needs = [Equipment.Chair], Easier = ExerciseId.PushUp,
+            Name = new("Push-up with the feet on a chair", "שכיבות סמיכה עם רגליים על כיסא"),
+            Why = new("Works the chest, the shoulders and the back of the arms, with more weight on the hands than on the floor.", "מחזק את החזה, הכתפיים והיד האחורית, עם יותר משקל על הידיים מאשר על הרצפה."),
+            Who = new("Those who do full push-ups with ease. Needs a chair that doesn't move, against a wall.", "למי ששכיבות סמיכה מלאות קלות להם. צריך כיסא יציב, צמוד לקיר."),
+            How =
+            [
+                new("Hands on the floor a little wider than the shoulders, and the feet on the seat, one after the other.", "כפות הידיים על הרצפה, קצת יותר רחב מהכתפיים, ומעלים את הרגליים על המושב, אחת אחרי השנייה."),
+                new("Go down in one straight line, until the face is close to the floor.", "לרדת בקו ישר אחד, עד שהפנים קרובות לרצפה."),
+                new("Push the floor and come up.", "לדחוף את הרצפה ולעלות."),
+            ],
+            Watch = new("The lower back doesn't sink.", "הגב התחתון לא שוקע."),
+            MakeEasier = new("Feet on a low step, or on the floor.", "רגליים על מדרגה נמוכה, או על הרצפה."),
+            MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
+        },
+        new(ExerciseId.PlankUpDown, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 6, Easier = ExerciseId.ShoulderTap,
+            Name = new("Plank, down and up", "פלאנק יורד ועולה"),
+            Why = new("Works the back of the arms, the shoulders and the belly, which keeps the body steady.", "מפעיל את היד האחורית, את הכתפיים ואת הבטן, ששומרת על גוף יציב."),
+            Who = new("Those who hold a plank with ease.", "למי שמחזיקים פלאנק בקלות."),
+            How =
+            [
+                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים רחבות."),
+                new("Go down to the forearms, one arm after the other.", "לרדת לאמות, יד אחרי יד."),
+                new("Come back up to the hands, one after the other. Change the arm that begins.", "לעלות בחזרה לכפות הידיים, יד אחרי יד. מחליפים את היד שמתחילה."),
+            ],
+            Watch = new("The pelvis hardly moves from side to side.", "האגן כמעט לא זז מצד לצד."),
+            MakeEasier = new("On the knees.", "על הברכיים."),
+            MakeHarder = new("Feet closer together.", "רגליים קרובות יותר."),
+        },
+        new(ExerciseId.ReversePlank, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.Bridge,
+            Name = new("Reverse plank", "פלאנק הפוך"),
+            Why = new("Works the back of the shoulders, the back of the arms and the buttocks: the side of the body that push-ups leave out.", "מפעיל את הכתף האחורית, את היד האחורית ואת הישבן: הצד של הגוף ששכיבות סמיכה לא עובדות עליו."),
+            Who = new("Those who do a bridge with ease, and whose wrists and shoulders are comfortable with the hands behind them.", "למי שגשר כבר קל להם, ונוח להם בפרקי הידיים ובכתפיים כשהידיים מאחור."),
+            How =
+            [
+                new("Sit with straight legs, hands on the floor behind you and the fingers towards the feet.", "לשבת ברגליים ישרות, כפות הידיים על הרצפה מאחור, והאצבעות לכיוון הרגליים."),
+                new("Push the floor and lift the pelvis, until there is a straight line from the shoulders to the heels.", "לדחוף את הרצפה ולהרים את האגן, עד שיש קו ישר מהכתפיים לעקבים."),
+                new("Hold, and keep breathing.", "להחזיק, ולהמשיך לנשום."),
+            ],
+            Watch = new("The chest stays open, and the head goes on in the line of the back.", "החזה פתוח, והראש ממשיך את קו הגב."),
+            MakeEasier = new("With bent knees and the feet on the floor.", "בברכיים כפופות וכפות רגליים על הרצפה."),
+            MakeHarder = new("Lift one leg for a moment, and then the other.", "להרים רגל אחת לרגע, ואז את השנייה."),
+        },
+        new(ExerciseId.ProneRaise, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Harder = ExerciseId.BandPullApart,
+            Name = new("Arm raises lying on the belly", "הרמות ידיים בשכיבה על הבטן"),
+            Why = new("Works the upper back and the back of the shoulders, without equipment.", "מפעיל את הגב העליון ואת הכתף האחורית, בלי ציוד."),
+            Who = new("Those who sit a lot, and those who do push-ups and want work for the other side.", "למי שיושבים הרבה, ולמי שעושים שכיבות סמיכה ורוצים לעבוד גם על הצד השני."),
+            How =
+            [
+                new("Lie on your belly, arms long ahead in a wide V and the thumbs up.", "לשכב על הבטן, ידיים ארוכות קדימה בצורת V רחב, ואגודלים למעלה."),
+                new("Lift the arms a little from the floor, as far as is comfortable.", "להרים מעט את הידיים מהרצפה, כמה שנוח."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The shoulders stay away from the ears, and the forehead is close to the floor.", "הכתפיים רחוקות מהאוזניים, והמצח קרוב לרצפה."),
+            MakeEasier = new("Arms wider to the sides.", "ידיים רחבות יותר לצדדים."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.BackpackRow, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Needs = [Equipment.Backpack], Easier = ExerciseId.PronePull, Harder = ExerciseId.DumbbellRowBoth,
+            Name = new("Backpack row", "חתירה עם תיק גב"),
+            Why = new("Works the back and the front of the arms.", "מחזק את הגב ואת היד הקדמית."),
+            Who = new("Those who want pulling work, beside push-ups. Needs a closed backpack with a few books or bottles.", "למי שרוצים תרגיל משיכה, לצד שכיבות סמיכה. צריך תיק גב סגור עם כמה ספרים או בקבוקים."),
+            How =
+            [
+                new("Hold the backpack in both hands, bend the knees a little and lean forward with a straight back.", "להחזיק את התיק בשתי הידיים, לכופף מעט ברכיים ולהישען קדימה בגב ישר."),
+                new("Pull the elbows up and back, until the backpack comes close to the belly.", "למשוך את המרפקים למעלה ואחורה, עד שהתיק מתקרב לבטן."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The back stays straight and doesn't swing.", "הגב נשאר ישר ולא מתנדנד."),
+            MakeEasier = new("Take something out, or lean less.", "להוציא משהו מהתיק, או להישען פחות."),
+            MakeHarder = new("Put one more book in, or stop for 2 seconds at the top.", "להוסיף ספר, או לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.BackpackPress, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 8, Needs = [Equipment.Backpack], Easier = ExerciseId.WallPushUp,
+            Name = new("Overhead press with a backpack", "לחיצת כתפיים עם תיק גב"),
+            Why = new("Works the shoulders and the back of the arms.", "מחזק את הכתפיים ואת היד האחורית."),
+            Who = new("Those who lift their arms over the head with ease. Needs a closed backpack with a few books or bottles.", "למי שמרימים ידיים מעל הראש בנוחות. צריך תיק גב סגור עם כמה ספרים או בקבוקים."),
+            How =
+            [
+                new("Stand and hold the backpack from both sides, in front of the chest.", "לעמוד ולהחזיק את התיק משני הצדדים, מול החזה."),
+                new("Push it up over the head.", "לדחוף אותו למעלה, מעל הראש."),
+                new("Go down slowly to the chest.", "לרדת לאט עד החזה."),
+            ],
+            Watch = new("The lower back doesn't arch, and the backpack is closed.", "הגב התחתון לא מתקמר, והתיק סגור."),
+            MakeEasier = new("Take something out.", "להוציא משהו מהתיק."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.BackpackCurl, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 10, Needs = [Equipment.Backpack], Harder = ExerciseId.DumbbellCurl,
+            Name = new("Arm curl with a backpack", "כפיפת מרפקים עם תיק גב"),
+            Why = new("Works the front of the arms.", "מחזק את היד הקדמית."),
+            Who = new("Those who want stronger arms for carrying and pulling. Needs a closed backpack with a few books or bottles.", "למי שרוצים ידיים חזקות יותר לסחיבה ולמשיכה. צריך תיק גב סגור עם כמה ספרים או בקבוקים."),
+            How =
+            [
+                new("Stand and hold the top handle or the straps of the backpack in both hands.", "לעמוד ולהחזיק בשתי הידיים את הידית העליונה או את הרצועות של התיק."),
+                new("Bend the elbows and bring the hands up to the chest.", "לכופף מרפקים ולהעלות את הידיים לחזה."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The elbows stay beside the body, and the body doesn't swing.", "המרפקים צמודים לגוף, והגוף לא מתנדנד."),
+            MakeEasier = new("Take something out.", "להוציא משהו מהתיק."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.BandPullUp, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 5, Needs = [Equipment.PullUpBar, Equipment.Band], Easier = ExerciseId.LowBarRow, Harder = ExerciseId.PullUp,
+            Name = new("Pull-up with the help of a band", "מתח בעזרת גומייה"),
+            Why = new("Works the upper back and the arms in a whole pull-up, while the band takes a part of the weight.", "מחזק את הגב העליון ואת הידיים בעליית מתח שלמה, והגומייה לוקחת חלק מהמשקל."),
+            Who = new("Those who are on the way to a first pull-up. Needs a long closed band, strong and without tears.", "למי שבדרך למתח הראשון. צריך גומייה ארוכה וסגורה, חזקה ובלי קרעים."),
+            How =
+            [
+                new("Hang the band on the bar, pass its end through it and pull until it is tight.", "תולים את הגומייה על המוט, מעבירים קצה אחד דרך השני ומהדקים."),
+                new("Hold the bar a little wider than the shoulders, and put one knee in the band.", "לאחוז במוט, קצת יותר רחב מהכתפיים, ולהכניס ברך אחת לגומייה."),
+                new("Pull the elbows down until the chin is over the bar.", "למשוך את המרפקים למטה, עד שהסנטר מעל המוט."),
+                new("Go down slowly until the arms are straight. At the end stand on something before taking the knee out.", "לרדת לאט, עד שהידיים ישרות. בסוף עומדים על משהו לפני שמוציאים את הברך."),
+            ],
+            Watch = new("No swinging, and the band is held back when the knee comes out, or it jumps up.", "בלי תנופה, ומחזיקים את הגומייה כשמוציאים את הברך, אחרת היא קופצת."),
+            MakeEasier = new("A thicker band.", "גומייה עבה יותר."),
+            MakeHarder = new("A thinner band.", "גומייה דקה יותר."),
+        },
+        new(ExerciseId.LSit, ExerciseGroup.Core, 3, SideRule.None)
+        {
+            Sets = 3, Amount = 10, IsTime = true, IsHeld = true, Needs = [Equipment.ParallelBars], Easier = ExerciseId.SupportKneeRaise,
+            Name = new("Legs forward on parallel bars", "החזקת רגליים ישרות במקבילים"),
+            Why = new("Works the belly and the front of the hips, while the arms carry the body.", "מחזק את הבטן ואת קדמת האגן, בזמן שהידיים נושאות את הגוף."),
+            Who = new("Those who lift their knees on parallel bars with ease. In English it is called an L-sit.", "למי שהרמות ברכיים במקבילים כבר קלות להם. באנגלית קוראים לזה L-sit."),
+            How =
+            [
+                new("Hold yourself on the bars with straight arms, and push the shoulders down.", "להחזיק את הגוף על המוטות בידיים ישרות, ולדחוף את הכתפיים למטה."),
+                new("Lift the knees, and straighten the legs forward as far as you can.", "להרים ברכיים, וליישר את הרגליים קדימה כמה שאפשר."),
+                new("Hold, and keep breathing.", "להחזיק, ולהמשיך לנשום."),
+            ],
+            Watch = new("The shoulders stay away from the ears. When they rise, it is time to go down.", "הכתפיים רחוקות מהאוזניים. כשהן עולות, זה הזמן לרדת."),
+            MakeEasier = new("With bent knees, or only one leg straight.", "בברכיים כפופות, או רק רגל אחת ישרה."),
+            MakeHarder = new("A few seconds more.", "עוד כמה שניות."),
+        },
+        new(ExerciseId.SupportedPistol, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 6, Easier = ExerciseId.SplitSquat,
+            Name = new("One-leg squat with support", "סקוואט על רגל אחת עם תמיכה"),
+            Why = new("Works the front of the thigh and the buttock of one leg, and the balance.", "מחזק את קדמת הירך ואת הישבן ברגל אחת, וגם את שיווי המשקל."),
+            Who = new("Those who do split squats with ease, and whose knees are comfortable in a deep squat. Hold a door frame or a post that doesn't move.", "למי שסקוואט מפוצל קל להם, ונוח להם בברכיים בסקוואט עמוק. מחזיקים במשקוף או בעמוד יציב."),
+            How =
+            [
+                new("Stand on one leg, hold the frame or the post, and send the other leg forward.", "לעמוד על רגל אחת, להחזיק במשקוף או בעמוד, ולשלוח את הרגל השנייה קדימה."),
+                new("Sit back and go down slowly, as low as you control. The hands slide down with you.", "לשבת אחורה ולרדת לאט, כמה שאפשר בשליטה. הידיים מחליקות למטה יחד איתכם."),
+                new("Push the floor and come up, with as little help from the hands as you can.", "לדחוף את הרצפה ולעלות, עם כמה שפחות עזרה מהידיים."),
+            ],
+            Watch = new("The heel stays on the floor, and the knee points where the toes do.", "העקב נשאר על הרצפה, והברך פונה לכיוון האצבעות."),
+            MakeEasier = new("Go down only half way, or to a chair.", "לרדת רק חצי דרך, או עד כיסא."),
+            MakeHarder = new("Hold with one hand.", "להחזיק ביד אחת."),
+        },
+        new(ExerciseId.DumbbellRowBoth, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.DumbbellRow,
+            Name = new("Dumbbell row with both arms", "חתירה בשתי ידיים עם משקולות"),
+            Why = new("Works the back and the front of the arms, and the back of the body holds the position.", "מחזק את הגב ואת היד הקדמית, והגב התחתון מחזיק את התנוחה."),
+            Who = new("Those who can lean forward with a straight back. Needs two dumbbells, and no chair.", "למי שיכולים להישען קדימה בגב ישר. צריך שתי משקולות, בלי כיסא."),
+            How =
+            [
+                new("A dumbbell in each hand, the knees a little bent, and lean forward with a straight back.", "משקולת בכל יד, ברכיים מעט כפופות, ולהישען קדימה בגב ישר."),
+                new("Pull both elbows up and back, close to the body.", "למשוך את שני המרפקים למעלה ואחורה, קרוב לגוף."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The back stays straight and doesn't swing.", "הגב נשאר ישר ולא מתנדנד."),
+            MakeEasier = new("A lighter weight, or one hand on a chair.", "משקל קל יותר, או יד אחת על כיסא."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.SideRaise, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells], Harder = ExerciseId.DumbbellPress,
+            Name = new("Side raises with dumbbells", "הרמות ידיים לצדדים עם משקולות"),
+            Why = new("Works the shoulders.", "מחזק את הכתפיים."),
+            Who = new("Those who want stronger shoulders without lifting over the head. Needs two light dumbbells.", "למי שרוצים כתפיים חזקות יותר בלי להרים מעל הראש. צריך שתי משקולות קלות."),
+            How =
+            [
+                new("Stand with a light dumbbell in each hand, arms beside the body.", "לעמוד עם משקולת קלה בכל יד, ידיים לצד הגוף."),
+                new("Lift the arms to the sides, elbows a little bent, up to the height of the shoulders.", "להרים את הידיים לצדדים, במרפקים מעט כפופים, עד גובה הכתפיים."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The shoulders stay away from the ears, and the body doesn't swing.", "הכתפיים רחוקות מהאוזניים, והגוף לא מתנדנד."),
+            MakeEasier = new("A lighter weight, or without one.", "משקל קל יותר, או בלי משקל."),
+            MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

@@ -36,6 +36,8 @@ public static class ReadyPrograms
             "On the way to the first pull-up", "Bars and legs", "On the way to dips"),
         Of(WorkoutGoal.Park, WorkoutLevel.Hard, new("Calisthenics 3: pull-ups and dips", "קליסטניקס 3: מתח ומקבילים"), new("For who already does a few pull-ups and dips: the outdoor gym three times a week.", "למי שכבר עושים כמה עליות מתח ומקבילים: גינת כושר שלוש פעמים בשבוע."),
             "Pull-ups and dips", "Short and strong on the bars", "The whole outdoor gym"),
+        Of(WorkoutGoal.Whole, WorkoutLevel.Medium, new("Four weeks with a backpack", "ארבעה שבועות עם תיק גב"), new("The whole body twice a week and the upper body once, with a few books in a backpack.", "כל הגוף פעמיים בשבוע ופלג גוף עליון פעם אחת, עם כמה ספרים בתיק גב."),
+            "Whole body with a backpack", "Only a backpack", "Whole body with a backpack"),
     ];
 
     private static ReadyProgram Of(WorkoutGoal goal, WorkoutLevel level, Text name, Text about, params string[] week)

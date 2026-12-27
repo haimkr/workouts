@@ -266,7 +266,7 @@ public static partial class Drawing
         }
 
         // A hand that holds something is a fist, one that leans lies flat, and the others go on from the forearm.
-        bool IsFist(P hand) => first.IsFromBehind || (first.Rope is { } rope && (rope[0] - hand).Length < 5) || (first.Band is { } band && band.Any(p => (p - hand).Length < 1))
+        bool IsFist(P hand) => first.IsFromBehind || (first.Bag is { } bag && !first.IsBagInPalms && (bag[0] - hand).Length < 5) || (first.Rope is { } rope && (rope[0] - hand).Length < 5) || (first.Band is { } band && band.Any(p => (p - hand).Length < 1))
             || new[] { first.Weight, first.WeightF }.Any(w => w is not null && (Lerp(w[0], w[1], 0.5) - hand).Length < 12);
 
         void ArmOf(Func<Body, P> shoulder, Func<Body, P> elbow, Func<Body, P> hand, Func<Body, P?> palm, double k, bool isWorking, bool isUpper = true, bool isLower = true)
@@ -469,6 +469,12 @@ public static partial class Drawing
                 + "</g>", 1);
 
         const string Dumbbell = "M-3-4.8L1.5-4.8 1.5-1.4 14.5-1.4 14.5-4.8 19-4.8 19 4.8 14.5 4.8 14.5 1.4 1.5 1.4 1.5 4.8-3 4.8Z";
+        if (first.Bag is not null)
+        {
+            // A closed backpack, from its handle down: a round top, a pocket and a strap.
+            Bone(b => b.Bag![0], b => b.Bag![1], 26, Crease(Dark(Bag, .7), "M5-3.5C-1.5-3.5-1.5 3.5 5 3.5", 2.2) + Path(Bag, "M3-4C3.5-9 7-10 11-10L23-10.5C26-10.5 27-9 27-6L27 6C27 9 26 10.5 23 10.500L11 10C7 10 3.5 9 3 4Z", Dark(Bag, .75))
+                + Path(Dark(Bag, .85), "M15-6.5L23-7C24-7 24.5-6.5 24.5-5.500L24.5 5.500C24.5 6.5 24 7 23 7L15 6.5Z") + Crease(Dark(Bag, .65), "M9-9.5L9 9.5", 1));
+        }
         if (first.Weight is { } held && (held[1] - held[0]).Length > 1)
         {
             Bone(b => b.Weight![0], b => b.Weight![1], 16, Path(Iron, Dumbbell, Dark(Iron, .8)));

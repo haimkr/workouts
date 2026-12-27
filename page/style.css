@@ -95,9 +95,9 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .search input { border: 1px solid var(--edge); background: var(--card); color: inherit; width: 100%; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; font-size: 1.05rem; }
 .pills { display: flex; gap: .5rem; margin: .5rem 0 0; }
 .pills select { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
-.pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
+.pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; padding-inline: .5rem; white-space: nowrap; }
 .pills button::after { content: " ▾"; }
-.pills .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.pills .is-on, #gear-tags .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .pills option { background: var(--card); color: var(--fg); }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .75rem 0; }
 .choices button { min-height: 4rem; font-size: 1.1rem; font-weight: 600; }
@@ -107,6 +107,7 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .choices [aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .found { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; }
 
+#gear-tags .gear { margin-top: 1rem; }
 .gear .mark { display: flex; gap: .5rem; flex-basis: 100%; }
 .gear .mark button { min-height: 2.75rem; border-color: var(--edge); }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }

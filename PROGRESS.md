@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (124 exercises), 103 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (137 exercises), 111 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
@@ -64,3 +64,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-26 | Exercises by muscle: a drawn body, front and back, on which a part is chosen, or by its name. |
 | 2026-12-27 | A workout as a PDF, with every position of each exercise and a QR code. Not tried on a real phone. |
 | 2026-12-27 | "Build me a workout": four questions and a workout by fixed rules, which can become a four-week program. 11 more ready programs, with what each needs. Not tried on a real phone. |
+| 2026-12-27 | 13 more exercises, most for the upper body: without equipment, with a backpack (new equipment), with dumbbells, and on the bars; with drawings and the voice. Eight ready workouts and a program with them. "Only without equipment" is now a choice of its own beside the equipment. Not published yet; not tried on a real phone. |

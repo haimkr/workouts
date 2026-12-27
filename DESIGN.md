@@ -112,7 +112,7 @@ A few workouts for a few weeks, that can be shared and kept like one workout, al
 - **The place in a program is only on the phone,** and not in the link: whoever gets it begins at the start. A workout of the program that was finished moves it on, and one can also move on or back by hand, so a workout that was skipped isn't written as done.
 - **Changing a program makes a new one,** as with a workout. Whoever has the old link keeps the old program. So a coach who changes something sends a new link.
 - **Whoever sends it is responsible for the choice.** A program or a workout that isn't one of ours says that the sender chose the exercises and that the page didn't check that they suit the person, beside the usual safety text.
-- **Ready programs:** 14 of four weeks, made of ready workouts: without equipment, with a chair, dumbbells or a band, and three for an outdoor gym, one after the other. Each shows what it needs, and the list can be narrowed by goal and equipment. The choice, the order and the growth are our judgement, and the page says so and promises no result.
+- **Ready programs:** 15 of four weeks, made of ready workouts: without equipment, with a chair, a backpack, dumbbells or a band, and three for an outdoor gym, one after the other. Each shows what it needs, and the list can be narrowed by goal and equipment. The choice, the order and the growth are our judgement, and the page says so and promises no result.
 - `Packed.cs` and `ProgramCode.cs` in C# and `packed.js` and `program.js` on the page do the same, and `tests/programs.json` holds both to the same answers. A list of common times or letters never changes, because old links are read with it.
 
 ## 6. Making, editing and keeping

@@ -465,14 +465,31 @@ function daily() {
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
 const filters = { goal: '', length: '', level: '' };
-const gearShown = new Set(); // the equipment that was marked, and 'None'
+const gearShown = new Set(); // the equipment that was marked, or only 'None'
 
 const hasGear = needs => gearShown.size === 0 || (needs.length === 0 ? gearShown.has('None') : needs.every(n => gearShown.has(n)));
 
 /** The button of the equipment in a row of filters, and its tags that open under the row. */
 function gearFilter(kinds, refresh) {
+    // Without equipment isn't one of the things a person has, so it is a choice of its own, and each of the two takes away the other.
+    const marks = el('div');
+    const putMarks = () => marks.replaceChildren(equipment(t('needsWhich'), kinds, gearShown, () => { gearShown.delete('None'); putBare(); put(); refresh(); }), el('p', { class: 'small muted' }, t('needsHelp')));
+    const bare = el('button', {
+        type: 'button', class: 'wide', onclick: () => {
+            const isOn = gearShown.has('None');
+            gearShown.clear();
+            isOn || gearShown.add('None');
+            putBare(); putMarks(); put(); refresh();
+        },
+    }, t('needsNoneOnly'));
+    const putBare = () => {
+        bare.setAttribute('aria-pressed', String(gearShown.has('None')));
+        bare.classList.toggle('is-on', gearShown.has('None'));
+    };
+    putBare();
+    putMarks();
     const tags = el('div', { class: 'card', id: 'gear-tags', hidden: gearShown.size === 0 },
-        equipment(t('needsWhich'), ['None', ...kinds], gearShown, () => { put(); refresh(); }), el('p', { class: 'small muted' }, t('needsHelp')));
+        bare, marks);
     const button = el('button', {
         type: 'button', 'aria-controls': 'gear-tags', 'aria-expanded': String(!tags.hidden), onclick: () => {
             tags.hidden = !tags.hidden;
@@ -480,7 +497,7 @@ function gearFilter(kinds, refresh) {
         },
     });
     const put = () => {
-        button.textContent = gearShown.size === 0 ? t('needs') : `${t('needs')} (${gearShown.size})`;
+        button.textContent = gearShown.has('None') ? t('needs-None') : gearShown.size === 0 ? t('needs') : `${t('needs')} (${gearShown.size})`;
         button.classList.toggle('is-on', gearShown.size > 0);
     };
     put();

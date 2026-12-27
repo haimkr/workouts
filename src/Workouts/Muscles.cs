@@ -104,6 +104,18 @@ public static class Muscles
         ExerciseId.HangingKneeRaise => ([BodyPart.Belly, BodyPart.HipFront], [BodyPart.Forearm]),
         ExerciseId.BarSupport => ([BodyPart.BackArm], [BodyPart.Chest, BodyPart.Shoulders, BodyPart.UpperBack]),
         ExerciseId.SupportKneeRaise => ([BodyPart.Belly, BodyPart.HipFront], [BodyPart.BackArm, BodyPart.Shoulders]),
+        ExerciseId.NarrowPushUp => ([BodyPart.BackArm, BodyPart.Chest], [BodyPart.Shoulders, BodyPart.Belly]),
+        ExerciseId.FeetUpPushUp => ([BodyPart.Chest, BodyPart.Shoulders, BodyPart.BackArm], [BodyPart.Belly]),
+        ExerciseId.PlankUpDown => ([BodyPart.BackArm, BodyPart.Belly], [BodyPart.Shoulders, BodyPart.Chest]),
+        ExerciseId.ReversePlank => ([BodyPart.Shoulders, BodyPart.Buttocks], [BodyPart.BackArm, BodyPart.LowerBack, BodyPart.ThighBack]),
+        ExerciseId.ProneRaise => ([BodyPart.UpperBack], [BodyPart.Shoulders, BodyPart.LowerBack]),
+        ExerciseId.BackpackRow or ExerciseId.DumbbellRowBoth => ([BodyPart.UpperBack], [BodyPart.FrontArm, BodyPart.LowerBack]),
+        ExerciseId.BackpackPress => ([BodyPart.Shoulders, BodyPart.BackArm], []),
+        ExerciseId.BackpackCurl => ([BodyPart.FrontArm], [BodyPart.Forearm]),
+        ExerciseId.BandPullUp => ([BodyPart.UpperBack, BodyPart.FrontArm], [BodyPart.Forearm]),
+        ExerciseId.LSit => ([BodyPart.Belly, BodyPart.HipFront], [BodyPart.BackArm, BodyPart.ThighFront]),
+        ExerciseId.SupportedPistol => ([BodyPart.ThighFront, BodyPart.Buttocks], [BodyPart.Calves]),
+        ExerciseId.SideRaise => ([BodyPart.Shoulders], []),
         _ => ([], []), // the pelvic floor can't be seen from outside
     };
 }

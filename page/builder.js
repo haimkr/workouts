@@ -95,7 +95,7 @@ export function build({ length, gear, area, part, level }, exercises, turn = 0) 
     }
 
     const step = (e, seconds, rest) => ({ exercise: e.number, revision: e.revision, unit: 's', amount: seconds, rest });
-    const stepOf = e => e.level > 1 && e.seconds <= 20 && e.side !== 'halfway' ? step(e, 20, 45) // a few hard ones, and a longer rest
+    const stepOf = e => e.level > 1 && e.seconds <= 20 && e.side !== 'halfway' ? step(e, Math.max(10, e.seconds), 45) // a few hard ones, and a longer rest
         : e.side === 'halfway' ? step(e, isStretch || level !== '1' ? 60 : 40, isStretch ? 10 : REST) : step(e, isStretch ? 45 : Math.min(SECONDS[level], Math.max(e.seconds, 20)), isStretch ? 10 : REST);
     const before = target < 10 || isStretch ? [] : (WARM_UP[area] ?? WARM_UP.whole).filter(n => exercises[n] && !chosen.some(e => e.number === n)).slice(0, target === 10 ? 2 : 3)
         .map(n => step({ ...exercises[n], number: n }, 30, 10));
