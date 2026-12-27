@@ -905,7 +905,11 @@ public static partial class Drawing
     private static readonly WallView OnTheBack = new(56, 34, new P(146, 98), 118), OnTheHands = new(-56, 28, new P(48, 104), 109);
 
     /// <summary>The upper body of one who lies there: the middle of the hips, the chest, the head, the way to the right shoulder and the way to the head.</summary>
-    private readonly record struct Trunk(Space Middle, Space Chest, Space Head, Space Across, Space Along);
+    private readonly record struct Trunk(Space Middle, Space Chest, Space Head, Space Across, Space Along)
+    {
+        /// <summary>The way the chest faces.</summary>
+        public Space Front => new(-((Along.High * Across.Right) - (Along.Right * Across.High)), (Along.Ahead * Across.Right) - (Along.Right * Across.Ahead), -((Along.Ahead * Across.High) - (Along.High * Across.Ahead)));
+    }
 
     /// <summary>The back is so long as it is seen from above, and is turned by so many degrees. The shoulders are so high, and the right one is over the left one by the roll.</summary>
     private static Trunk TrunkAtWall(double away, double back, double torso, double lifted, double roll = 0)
@@ -965,18 +969,18 @@ public static partial class Drawing
     private static Body WallSideReach(double t) =>
         AtWall(FromTheSide, TrunkAtWall(11, 27 * t, 36, 15), (side, hip) => UpTheWall(0, side, hip), side => (new Space(15 - (6 * t * side), 19 + (14 * t * side), 16 * side), new Space(0, -0.3, side)));
 
-    /// <summary>From the floor one shoulder comes up, towards the knee of the other side, and the elbow with it.</summary>
+    /// <summary>From the floor one shoulder comes up, towards the knee of the other side.</summary>
     private static Body WallTwist(double t)
     {
         var up = Math.Abs(t);
         var trunk = TrunkAtWall(37, -12 * t, Lerp(39, 34, up), Lerp(-2, 17, up), 32 * t);
         return AtWall(KneesFromTheSide, trunk, (_, hip) => FlatOnTheWall(hip), side =>
-            AtTheEar(trunk, side, t * side));
+            AtTheEar(trunk, side));
     }
 
-    /// <summary>The hands beside the head, and the elbow of the shoulder that is up a little forward.</summary>
-    private static (Space, Space) AtTheEar(Trunk trunk, int side, double up) =>
-        (trunk.Head + (trunk.Across * (9 * side)) + (trunk.Along * -3), (trunk.Across * side) + (new Space(-1, 0.6, 0) * Math.Max(0, up)));
+    /// <summary>The hands beside the head and the elbows open. They stay so, and turn only together with the chest.</summary>
+    private static (Space, Space) AtTheEar(Trunk trunk, int side) =>
+        (trunk.Head + (trunk.Across * (9 * side)) + (trunk.Along * -3), (trunk.Across * side) + (trunk.Front * 0.45));
 
     /// <summary>The foot flat on the floor, for one who lies on the back.</summary>
     private static (Space, Space, Space, Space) FlatOnTheFloor(Space hip, double away)
@@ -990,7 +994,7 @@ public static partial class Drawing
     {
         var up = Math.Abs(t);
         var trunk = TrunkAtWall(58, -12 * t, Lerp(39, 34, up), Lerp(-2, 17, up), 32 * t);
-        return AtWall(OnTheBack, trunk, (_, hip) => FlatOnTheFloor(hip, 44), side => AtTheEar(trunk, side, t * side));
+        return AtWall(OnTheBack, trunk, (_, hip) => FlatOnTheFloor(hip, 44), side => AtTheEar(trunk, side));
     }
 
     /// <summary>The shoulders stay a little up, and the body bends to the side of the hand that goes to its heel.</summary>
@@ -1009,7 +1013,7 @@ public static partial class Drawing
             var heel = ankle + new Space(-5, 0, 0) + (toes * -5);
             return (ankle, new Space(1, 1, 0), heel, heel + (toes * 19));
         }
-        return AtWall(OnTheBack, trunk, (side, hip) => Leg(hip, (1 + (t * side)) / 2), side => AtTheEar(trunk, side, t * side));
+        return AtWall(OnTheBack, trunk, (side, hip) => Leg(hip, (1 + (t * side)) / 2), side => AtTheEar(trunk, side));
     }
 
     /// <summary>On hands and knees: the nearer arm goes from under the body, round to the side, and up to the ceiling, and the chest turns with it.</summary>

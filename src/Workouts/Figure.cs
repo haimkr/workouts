@@ -372,11 +372,18 @@ public static partial class Drawing
             {
                 P Near(double k, double pull) => Lerp(Side(b, true, k), Side(b, false, k), pull);
                 P Far(double k, double pull) => Lerp(Side(b, false, k), Side(b, true, k), pull);
+                if (b.Curl is not null)
+                {
+                    // Seen from above, one who lies on the back: the chest and the belly are higher than the line of the back, up to the fold of the hip.
+                    P Top(double k, double high) => Far(k, .04) + new P(0, -high);
+                    return from > 0 ? [Near(from, .02), Near(1, -.1), Far(1, -.1), Top(1, 5), Top(.9, 6.5), Top(from, 7)]
+                        : [Near(0, 0), Near(.2, .01), Near(.45, .03), Near(.7, .03), Near(1, 0), Far(1, 0), Top(.9, 6.5), Top(.7, 7), Top(.45, 6), Top(.2, 3), Far(0, 0)];
+                }
                 return from > 0 ? [Near(from, .06), Near(1, -.1), Far(1, -.1), Far(from, .06)]
                     : [Near(0, 0), Near(.3, .02), Near(.65, .1), Near(1, 0), Far(1, 0), Far(.65, .1), Far(.3, .02), Far(0, 0)];
             }
             Shape(Shirt, b => Outline(b, 0), 9);
-            Shape(Trousers, b => Outline(b, .84), 11);
+            Shape(Trousers, b => Outline(b, first.Curl is null ? .84 : .76), first.Curl is null ? 11 : 9.5);
             if (isFront && !first.IsFromBehind)
             {
                 Stripe(Dark(Skin, .94), 5, b => [Lerp(b.Shoulder, b.ShoulderF!.Value, .43) - ((Pelvis(b) - Neck(b)) * .08), Lerp(b.Shoulder, b.ShoulderF!.Value, .57) - ((Pelvis(b) - Neck(b)) * .08)]);
