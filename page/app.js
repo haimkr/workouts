@@ -10,7 +10,7 @@ import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
 import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
-import { bringPrograms, countOf, fromWeek, isProgram, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
+import { bringPrograms, countOf, fromWeek, isProgram, mark, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
 import { programEditor } from './program-editor.js';
 import { fits as isNamed } from './search.js';
 import { tvScreen } from './tv.js';
@@ -815,9 +815,9 @@ const toProgram = workout => plus('addToProgram', workout.name ?? t('defaultName
     const named = { ...workout, name: workout.name ?? t('defaultName') };
     chooseWhere({
         title: 'addToProgram', none: 'addNoPrograms', full: 'programTooMuch', open: 'addOpenProgram', name: named.name,
-        kept: parsePrograms(load('programs')).map(({ code, at }) => {
+        kept: parsePrograms(load('programs')).map(({ code, at, done }) => {
             const { result, program } = readProgram(code, isKnown);
-            return result !== 'ok' ? null : { code: { code, at }, name: programName(program), about: programFacts(program), more: extendProgram(program, at, named) };
+            return result !== 'ok' ? null : { code: { code, at, done }, name: programName(program), about: programFacts(program), more: extendProgram(program, { at, done }, named) };
         }),
         put: (from, to) => {
             const all = swapProgram(parsePrograms(load('programs')), from.code, to);
@@ -900,12 +900,12 @@ function doneCard(refresh) {
 const programName = program => program.name ?? t('programDefault');
 /** The person's place in a program that is kept, or in one that was only opened, as long as the page is open. */
 const visited = new Map();
-const placeOfProgram = code => parsePrograms(load('programs')).find(p => p.code === code)?.at ?? visited.get(code) ?? 0;
+const placeOfProgram = code => parsePrograms(load('programs')).find(p => p.code === code) ?? visited.get(code) ?? { at: 0, done: [] };
 
 /** Moving in a program keeps it: who did a workout of it goes on from there the next time. */
-function moveIn(code, at) {
-    visited.set(code, at);
-    return save('programs', JSON.stringify(placeIn(parsePrograms(load('programs')), code, at)));
+function moveIn(code, to) {
+    visited.set(code, to);
+    return save('programs', JSON.stringify(placeIn(parsePrograms(load('programs')), code, to)));
 }
 
 const programFacts = program => [t(program.weeks === 1 ? 'programOneWeek' : 'programManyWeeks', program.weeks), t(program.week.length === 1 ? 'programOnce' : 'programTimes', program.week.length)].join(' · ');
@@ -934,7 +934,8 @@ function followed(code) {
         return el('main', {}, el('section', { class: 'card' }, el('h2', {}, t('program')), el('p', { role: 'alert' }, t(result === 'unknown' ? 'programUnknown' : result, unknownAt)), el('a', { href: '#', class: 'button' }, t('menuToday'))));
     }
     const total = countOf(program);
-    const at = Math.min(placeOfProgram(code), total);
+    const { at: kept, done } = placeOfProgram(code);
+    const at = Math.min(kept, total);
     const isOver = at === total;
     const comes = place => withWarm(workoutAt(program, place, changesHalfway), warm, data.exercises);
     const isMine = parsePrograms(load('programs')).some(p => p.code === code);
@@ -945,7 +946,7 @@ function followed(code) {
     const move = to => {
         message = moveIn(code, to) ? null : t('notSaved');
         show();
-        announce(programPlace(program, to));
+        announce(`${programPlace(program, to.at)} · ${t('programProgress', to.done.length, total)}`);
     };
     const update = how => writeProgram(fromWeek(program.week.map(p => program.workouts[p - 1]).map(w => ({ ...w, steps: w.steps.map(s => ({ ...s, ...how(s) })) })), program));
     return el('main', {},
@@ -956,28 +957,32 @@ function followed(code) {
             el('p', {}, el('strong', {}, t('needs') + ': '), needsText(needsOfProgram(program))),
             shareProgram(program, true),
             el('p', {}, el('strong', {}, programPlace(program, at))),
-            el('progress', { max: total, value: at, 'aria-label': t('programProgress', at, total) }),
-            isOver ? el('button', { type: 'button', class: 'main wide', onclick: () => move(0) }, t('programAgain')) : null,
+            el('progress', { max: total, value: done.length, 'aria-label': t('programProgress', done.length, total) }),
+            el('p', { class: 'small muted' }, t('programProgress', done.length, total)),
+            isOver ? el('button', { type: 'button', class: 'main wide', onclick: () => move({ at: 0, done: [] }) }, t('programAgain')) : null,
             isMine || isReady ? null : el('p', {}, t('sentBy')),
             isMine ? null : el('button', { type: 'button', class: 'wide', onclick: () => keepProgram(program) }, t('programKeep'))),
         updates(program.workouts.flatMap(w => w.steps), how => {
             const now = update(how);
-            isMine && now && moveIn(now, at);
+            isMine && now && moveIn(now, { at, done });
             return now ?? code;
         }),
         ...(workout ? hero(t('programNext'), workout, null, warmChoice(workout)) : []),
         el('div', { class: 'buttons' },
-            at === 0 ? null : el('button', { type: 'button', onclick: () => move(at - 1) }, t('programBack')),
-            isOver ? null : el('button', { type: 'button', onclick: () => move(at + 1) }, t('programSkip'))),
+            at === 0 ? null : el('button', { type: 'button', onclick: () => move({ at: at - 1, done }) }, t('programBack')),
+            isOver ? null : el('button', { type: 'button', onclick: () => move({ at: at + 1, done }) }, t('programSkip'))),
         el('section', {},
             el('h2', {}, t('programInWeek', first / size + 1)),
             el('ol', { class: 'card mine' }, ...program.week.map((_, i) => {
                 const one = comes(first + i);
-                const isBehind = first + i < at;
-                return el('li', {}, el('a', { href: '#' + writeCode(one), 'aria-current': first + i === at ? 'step' : null }, el('strong', {}, `${isBehind ? '✓' : i + 1 + '.'} `, el('bdi', {}, one.name ?? t('defaultName'))),
-                    isBehind ? el('span', { class: 'only-heard' }, t('programBehind')) : null,
-                    el('span', { class: 'small muted amount' }, facts(one))));
+                const isDone = done.includes(first + i);
+                const name = one.name ?? t('defaultName');
+                return el('li', {}, el('a', { href: '#' + writeCode(one), 'aria-current': first + i === at ? 'step' : null }, el('strong', {}, `${i + 1}. `, el('bdi', {}, name)),
+                    el('span', { class: 'small muted amount' }, facts(one)),
+                    !isDone && first + i < at ? el('span', { class: 'small muted amount' }, t('programMissed')) : null),
+                el('button', { type: 'button', 'aria-pressed': String(isDone), 'aria-label': `${t('programMarked')}: ${i + 1}. ${name}`, onclick: () => move(mark({ at, done }, first + i, !isDone)) }, isDone ? '✓ ' + t('programMarked') : t('programMark')));
             })),
+            el('p', { class: 'small muted' }, t('programMarkHelp')),
             programRules(program) ? el('p', {}, programRules(program)) : null,
             el('p', { class: 'small muted' }, t('programWhere'))),
         el('a', { class: 'button wide', href: '#edit.' + code }, t('programEdit')));
@@ -1446,7 +1451,7 @@ function sendToTrack(event) {
 function end(text) {
     const { program, at } = running.workout; // when it is one of a program
     if (text === 'finished' && program) {
-        moveIn(program, at + 1);
+        moveIn(program, mark(placeOfProgram(program), at, true));
     }
     const isRecorded = text === 'finished' && record(running.workout, minutes(running.parts));
     const done = { steps: running.parts.filter(p => p.part === 'work').length, minutes: minutes(running.parts) };

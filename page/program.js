@@ -95,15 +95,17 @@ export function workoutAt({ week, workouts, seconds, rounds }, at, hasSides) {
 
 export const countOf = ({ weeks, week }) => weeks * week.length;
 
-// ---- the programs that a person follows: {code, at}, where at is how many workouts are behind them ----
+// ---- the programs that a person follows: {code, at, done}: at is the workout that comes now, and done has the places of those that were done ----
 
 /** What was kept, without anything that isn't a program. */
 export function parsePrograms(saved) {
     try {
         const all = JSON.parse(saved ?? '[]');
-        return Array.isArray(all) ? all.filter(p => typeof p === 'object' && p !== null && typeof p.code === 'string' && Number.isInteger(p.at) && p.at >= 0).flatMap(({ code, at }) => {
+        return Array.isArray(all) ? all.filter(p => typeof p === 'object' && p !== null && typeof p.code === 'string' && Number.isInteger(p.at) && p.at >= 0).flatMap(({ code, at, done }) => {
             const { result, program } = readProgram(code, () => true);
-            return result === 'ok' ? [{ code, at: Math.min(at, countOf(program)) }] : [];
+            const total = result === 'ok' ? countOf(program) : 0;
+            const isPlace = i => Number.isInteger(i) && i >= 0 && i < total;
+            return result === 'ok' ? [{ code, at: Math.min(at, total), done: Array.isArray(done) ? [...new Set(done.filter(isPlace))].sort((a, b) => a - b) : [] }] : [];
         }) : [];
     } catch {
         return [];
@@ -111,11 +113,24 @@ export function parsePrograms(saved) {
 }
 
 /** Keeps the place in a program, and the program too when it isn't there yet. The last that was used is the first. */
-export const place = (all, code, at) => [{ code, at }, ...all.filter(p => p.code !== code)];
+export const place = (all, code, { at, done }) => [{ code, at, done }, ...all.filter(p => p.code !== code)];
+
+/** One workout was done, or it wasn't after all. When it is the one that comes now, the next that wasn't done comes; taking that back brings it again. */
+export function mark({ at, done }, one, isDone) {
+    const now = isDone ? [...new Set([...done, one])].sort((a, b) => a - b) : done.filter(i => i !== one);
+    if (isDone && one === at) {
+        do {
+            at++;
+        } while (now.includes(at));
+    } else if (!isDone && one < at && Array.from({ length: at - one - 1 }, (_, i) => one + 1 + i).every(i => now.includes(i))) {
+        at = one;
+    }
+    return { at, done: now };
+}
 
 /** Finds the programs in pasted text, links or codes, and adds those that aren't there, from their start. */
 export function bringPrograms(all, text) {
     const found = [...new Set(text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readProgram(code, () => true).result === 'ok'))];
-    const added = found.filter(code => !all.some(p => p.code === code)).map(code => ({ code, at: 0 }));
+    const added = found.filter(code => !all.some(p => p.code === code)).map(code => ({ code, at: 0, done: [] }));
     return { all: [...added, ...all], found: found.length, added: added.length };
 }

@@ -87,6 +87,9 @@ public static partial class Drawing
         /// <summary>The hands are under the lower back.</summary>
         public bool IsHandUnder { get; init; }
 
+        /// <summary>The shadow on the floor under a back that is off it.</summary>
+        public P[]? Shade { get; init; }
+
         /// <summary>Seen from the back: no face.</summary>
         public bool IsFromBehind { get; init; }
 
@@ -878,58 +881,95 @@ public static partial class Drawing
     }
 
     /// <summary>
-    /// A person who lies with the legs up a wall, as it is seen from above and from the side of the head: to the right along the wall, away from it, and high.
-    /// From here both the wall and the way to the sides are seen.
+    /// How a person who lies with the feet on a wall is seen: from above, from the side of the head, and turned to their right side by so much. In these places ahead is away from the wall.
+    /// The legs that go to the sides are seen best from near the head, and shoulders that are off the floor from the side.
     /// </summary>
-    private static P SeenAtWall(double right, double away, double high)
+    private readonly record struct WallView(double Turn, double Down, P Corner, double Mat)
     {
-        const double Turn = 38, Down = 33;
-        var near = (right * Math.Sin(Rad(Turn))) + (away * Math.Cos(Rad(Turn)));
-        return new P(116 + (right * Math.Cos(Rad(Turn))) - (away * Math.Sin(Rad(Turn))), 98 - (high * Math.Cos(Rad(Down))) + (near * Math.Sin(Rad(Down))));
+        public P At(Space p)
+        {
+            var near = (p.Right * Math.Sin(Rad(Turn))) + (p.Ahead * Math.Cos(Rad(Turn)));
+            return Corner + new P((p.Right * Math.Cos(Rad(Turn))) - (p.Ahead * Math.Sin(Rad(Turn))), (near * Math.Sin(Rad(Down))) - (p.High * Math.Cos(Rad(Down))));
+        }
+
+        public string Behind()
+        {
+            var view = this;
+            string Face(string css, params Space[] corners) => $"<path class=\"{css}\" d=\"M{string.Join('L', corners.Select(view.At).Select(p => $"{N(p.X)} {N(p.Y)}"))}Z\"/>";
+            return Face("ex-wall", new(0, 0, -80), new(0, 0, 80), new(0, 92, 80), new(0, 92, -80)) + Face("ex-prop ex-top", new(3, 0, -36), new(3, 0, 36), new(Mat, 0, 36), new(Mat, 0, -36))
+                + Line(At(new(0, 0, -80)), At(new(0, 0, 80)), "ex-floor");
+        }
     }
 
-    private static P SeenAtWall(Space p) => SeenAtWall(p.Right, p.Ahead, p.High);
+    private static readonly WallView FromTheHead = new(38, 33, new P(116, 98), 88), FromTheSide = new(58, 36, new P(128, 102), 97), KneesFromTheSide = new(56, 34, new P(138, 98), 118);
 
-    private static string AtWall(string css, params (double Right, double Away, double High)[] corners) =>
-        $"<path class=\"{css}\" d=\"M{string.Join('L', corners.Select(c => SeenAtWall(c.Right, c.Away, c.High)).Select(p => $"{N(p.X)} {N(p.Y)}"))}Z\"/>";
+    /// <summary>The upper body of one who lies there: the middle of the hips, the chest, the head, the way to the right shoulder and the way to the head.</summary>
+    private readonly record struct Trunk(Space Middle, Space Chest, Space Head, Space Across, Space Along);
 
-    private static readonly string FloorAndWall = AtWall("ex-wall", (-80, 0, 0), (80, 0, 0), (80, 0, 92), (-80, 0, 92)) + AtWall("ex-prop ex-top", (-25, 3, 0), (25, 3, 0), (25, 88, 0), (-25, 88, 0))
-        + Line(SeenAtWall(-80, 0, 0), SeenAtWall(80, 0, 0), "ex-floor");
-
-    /// <summary>
-    /// The legs straight up the wall, turned to the side by so many degrees. The back is so long as it is seen from above, turned too, and the shoulders are so high.
-    /// Each side gives its hand and where its elbow points. In these places ahead is away from the wall.
-    /// </summary>
-    private static Body UpTheWall(double legs, double back, double torso, double lifted, Func<int, (Space Hand, Space Elbow)> arm)
+    /// <summary>The back is so long as it is seen from above, and is turned by so many degrees. The shoulders are so high, and the right one is over the left one by the roll.</summary>
+    private static Trunk TrunkAtWall(double away, double back, double torso, double lifted, double roll = 0)
     {
-        var middle = new Space(11, 8, 0);
+        var middle = new Space(away, 8, 0);
         var along = new Space(Math.Cos(Rad(back)), 0, Math.Sin(Rad(back)));
-        var across = new Space(-along.Right, 0, along.Ahead);
+        var across = (new Space(-along.Right, 0, along.Ahead) * Math.Cos(Rad(roll))) + new Space(0, Math.Sin(Rad(roll)), 0);
         var chest = middle + (along * torso) + new Space(0, lifted, 0);
-        var up = new Space(-0.11, Math.Cos(Rad(legs)), Math.Sin(Rad(legs)));
-        var toes = new Space(0.93, 0.36 * up.High, 0.36 * up.Right); // the feet are relaxed, half way between the ceiling and the head
+        return new(middle, chest, chest + (along * (25 - (lifted * 0.2))) + new Space(0, 2 + (lifted * 0.35), 0), across, along);
+    }
+
+    /// <summary>Each side gives its leg (the ankle, the way from the hip to the wall that the knee goes, the heel and the toes) and its arm (the hand, and where the elbow points).</summary>
+    private static Body AtWall(WallView view, Trunk trunk, Func<int, Space, (Space Ankle, Space Knee, Space Heel, Space Toe)> leg, Func<int, (Space Hand, Space Elbow)> arm)
+    {
         (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
         {
-            var hip = middle + new Space(0, 0, 7 * side);
-            var ankle = hip + (up * (Thigh + Shin - 2)) + new Space(0, 0, -1.5 * side);
-            var heel = ankle + (up * 6) + (toes * -5);
-            var shoulder = chest + (across * (14 * side));
+            var hip = trunk.Middle + new Space(0, 0, 7 * side);
+            var (ankle, knee, heel, toe) = leg(side, hip);
+            var shoulder = trunk.Chest + (trunk.Across * (14 * side));
             var (hand, elbow) = arm(side);
-            return (SeenAtWall(hip), SeenAtWall(Joint(hip, ankle, Thigh, Shin, new Space(1, 0, 0))), new Foot(SeenAtWall(heel), SeenAtWall(ankle), SeenAtWall(heel + (toes * 19))),
-                SeenAtWall(shoulder), SeenAtWall(Joint(shoulder, hand, Arm, Fore, elbow)), SeenAtWall(hand));
+            return (view.At(hip), view.At(Joint(hip, ankle, Thigh, Shin, knee)), new Foot(view.At(heel), view.At(ankle), view.At(toe)),
+                view.At(shoulder), view.At(Joint(shoulder, hand, Arm, Fore, elbow)), view.At(hand));
         }
+        static Space OnFloor(Space p) => p with { High = 0 };
         var (near, far) = (Half(1), Half(-1));
-        return new Body(SeenAtWall(chest + (along * 25) + new Space(0, 2, 0)), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
+        return new Body(view.At(trunk.Head), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
         {
             HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true, IsOnProp = true,
+            Shade = [view.At(OnFloor(trunk.Middle + (trunk.Along * 14))), view.At(OnFloor(trunk.Head))],
         };
     }
 
+    /// <summary>The leg straight up the wall, turned to the side by so many degrees. The feet are relaxed, half way between the ceiling and the head.</summary>
+    private static (Space, Space, Space, Space) UpTheWall(double legs, int side, Space hip)
+    {
+        var up = new Space(-0.11, Math.Cos(Rad(legs)), Math.Sin(Rad(legs)));
+        var toes = new Space(0.93, 0.36 * up.High, 0.36 * up.Right);
+        var ankle = hip + (up * (Thigh + Shin - 2)) + new Space(0, 0, -1.5 * side);
+        var heel = ankle + (up * 6) + (toes * -5);
+        return (ankle, new Space(1, 0, 0), heel, heel + (toes * 19));
+    }
+
+    /// <summary>The foot flat on the wall, and the knee and the hip bent like on a chair.</summary>
+    private static (Space, Space, Space, Space) FlatOnTheWall(Space hip)
+    {
+        var ankle = new Space(7, hip.High + Thigh, hip.Right);
+        return (ankle, new Space(1, 1, 0), new Space(1, ankle.High - 5, hip.Right), new Space(1, ankle.High + 14, hip.Right));
+    }
+
     /// <summary>1 is with the legs on the nearer side, -1 on the other.</summary>
-    private static Body WallSway(double t) => UpTheWall(32 * t, 0, 39, -2, side => (new Space(53, 3, 52 * side), new Space(1, 0, 0)));
+    private static Body WallSway(double t) =>
+        AtWall(FromTheHead, TrunkAtWall(11, 0, 39, -2), (side, hip) => UpTheWall(32 * t, side, hip), side => (new Space(53, 3, 52 * side), new Space(1, 0, 0))) with { Shade = null }; // the back stays on the floor
 
     /// <summary>The shoulders stay up. The hand of the side that bends goes along the thigh, and the other one comes back.</summary>
-    private static Body WallSideReach(double t) => UpTheWall(0, 17 * t, 38, 5, side => (new Space(15 - (6 * t * side), 17 + (12 * t * side), 16 * side), new Space(0, -0.3, side)));
+    private static Body WallSideReach(double t) =>
+        AtWall(FromTheSide, TrunkAtWall(11, 27 * t, 36, 15), (side, hip) => UpTheWall(0, side, hip), side => (new Space(15 - (6 * t * side), 19 + (14 * t * side), 16 * side), new Space(0, -0.3, side)));
+
+    /// <summary>From the floor one shoulder comes up, towards the knee of the other side, and the elbow with it.</summary>
+    private static Body WallTwist(double t)
+    {
+        var up = Math.Abs(t);
+        var trunk = TrunkAtWall(37, -12 * t, Lerp(39, 34, up), Lerp(-2, 17, up), 32 * t);
+        return AtWall(KneesFromTheSide, trunk, (_, hip) => FlatOnTheWall(hip), side =>
+            (trunk.Head + (trunk.Across * (9 * side)) + (trunk.Along * -3), (trunk.Across * side) + (new Space(-1, 0.6, 0) * Math.Max(0, t * side))));
+    }
 
     private const double Ball = 19;
 
@@ -1672,11 +1712,11 @@ public static partial class Drawing
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Legs.Both, FloorLine),
         ExerciseId.WallCrunch => new(t => Curled(t, 0, WallNear, WallFar), Crunches, Legs.Near, WallAt(FeetWall)),
-        ExerciseId.WallTwist => new(t => Curled(Math.Abs(t), t, WallNear, WallFar), SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
+        ExerciseId.WallTwist => new(WallTwist, SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, KneesFromTheSide.Behind()),
         ExerciseId.WallMarch => new(WallMarch, SideBySide(1.2, MoveWord.Up, 0.2, 1.4, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
         ExerciseId.WallToeReach => new(ToeReach, Crunches, Legs.Near, WallAt(107)),
-        ExerciseId.WallSway => new(WallSway, SideBySide(1.5, MoveWord.Side, 0.3, 1.5, MoveWord.Back), Legs.Both, FloorAndWall),
-        ExerciseId.WallSideReach => new(WallSideReach, SideBySide(1.1, MoveWord.Side, 0.4, 1.2, MoveWord.Back), Legs.Both, FloorAndWall),
+        ExerciseId.WallSway => new(WallSway, SideBySide(1.5, MoveWord.Side, 0.3, 1.5, MoveWord.Back), Legs.Both, FromTheHead.Behind()),
+        ExerciseId.WallSideReach => new(WallSideReach, SideBySide(1.1, MoveWord.Side, 0.4, 1.2, MoveWord.Back), Legs.Both, FromTheSide.Behind()),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Legs.Near, Mat),
         ExerciseId.BallLegCurl => new(BallLegCurl, [new(1.5, 0, 1, MoveWord.Forward), new(0.5, 1, 1, MoveWord.Forward), new(2.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Legs.Near, Mat),
         ExerciseId.BallCrunch => new(BallCrunch, Crunches, Legs.Near, FloorLine),

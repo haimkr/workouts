@@ -22,8 +22,8 @@ export const swapProgram = (all, from, to) => all.some(p => p.code === from) ? a
 
 /** The new code, or null when it would be too much. */
 export const extendWorkout = (workout, added) => writeCode(withExercise(workout, added));
-export function extendProgram(program, at, workout) {
+export function extendProgram(program, { at, done }, workout) {
     const more = withWorkout(program, at, workout);
     const code = writeProgram(more.program);
-    return code === null ? null : { code, at: more.at };
+    return code === null ? null : { code, at: more.at, done: done.map(i => withWorkout(program, i, workout).at) };
 }

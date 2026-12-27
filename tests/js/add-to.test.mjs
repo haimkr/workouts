@@ -19,16 +19,16 @@ test('a full workout and a full program take no more', () => {
     assert.equal(extendWorkout({ ...A, rounds: 1, steps: Array(30).fill(A.steps[0]) }, added), null);
     const full = fromWeek(Array(7).fill(A), { weeks: 4, name: null, seconds: null, rounds: null });
     assert.notEqual(writeProgram(full), null);
-    assert.equal(extendProgram(full, 0, A), null);
+    assert.equal(extendProgram(full, { at: 0, done: [] }, A), null);
 });
 
 test('in a program that began the person stays in the same week, at the same workout', () => {
     const B = { ...A, rounds: 2 };
     const program = fromWeek([A, B, A], { weeks: 4, name: 'x', seconds: { from: 3, amount: 5 }, rounds: null });
     for (const [at, now] of [[0, 0], [2, 2], [3, 4], [7, 9], [countOf(program), 16]]) {
-        const more = extendProgram(program, at, B);
+        const more = extendProgram(program, { at, done: [0, 2, 3, 7] }, B);
         const longer = readProgram(more.code, all).program;
-        assert.equal(more.at, now);
+        assert.deepEqual([more.at, more.done], [now, [0, 2, 4, 9]]);
         assert.deepEqual([longer.week, longer.weeks, longer.name, longer.seconds], [[1, 2, 1, 2], 4, 'x', program.seconds]);
     }
 });

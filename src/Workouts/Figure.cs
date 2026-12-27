@@ -338,6 +338,11 @@ public static partial class Drawing
             s.Append($"<ellipse class=\"ex-shadow\" cx=\"{N(middle.X)}\" cy=\"{N(middle.Y)}\" rx=\"{N(((most - least) / 2) + 5)}\" ry=\"{(isLong ? 7 : 6)}\"{(isLong ? $" transform=\"rotate(8 {N(middle.X)} {N(middle.Y)})\"" : "")}/>");
         }
 
+        if (first.Shade is not null)
+        {
+            Stripe("#cfc8b4", 20, b => b.Shade!); // the mat, darker
+        }
+
         // From the front, with both arms before the body, no side is behind the other.
         var isEven = isFront && first.HasArmsInFront;
         var far = isEven ? 1 : Farther;

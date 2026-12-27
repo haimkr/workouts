@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { readCode, renew, writeCode } from '../../page/code.js';
-import { bringPrograms, countOf, fromWeek, parsePrograms, place, readProgram, workoutAt, writeProgram } from '../../page/program.js';
+import { bringPrograms, countOf, fromWeek, mark, parsePrograms, place, readProgram, workoutAt, writeProgram } from '../../page/program.js';
 
 const examples = JSON.parse(readFileSync(new URL('../programs.json', import.meta.url), 'utf8'));
 const isKnown = number => number >= 1 && number <= 30 && number !== 13;
@@ -58,15 +58,26 @@ test('the same workout twice in a week is written once', () => {
 });
 
 test('programs come back from pasted text, once each', () => {
-    const { all: brought, found, added } = bringPrograms([{ code, at: 5 }], `x https://example.org/#${code}. ${examples[0].code}\n${codes[0]}`);
-    assert.deepEqual([brought, found, added], [[{ code: examples[0].code, at: 0 }, { code, at: 5 }], 2, 1]);
+    const { all: brought, found, added } = bringPrograms([{ code, at: 5, done: [1] }], `x https://example.org/#${code}. ${examples[0].code}\n${codes[0]}`);
+    assert.deepEqual([brought, found, added], [[{ code: examples[0].code, at: 0, done: [] }, { code, at: 5, done: [1] }], 2, 1]);
 });
 
 test('what is followed is kept once, and broken storage is an empty list', () => {
-    const one = place(place([], code, 0), code, 3);
-    assert.deepEqual(one, [{ code, at: 3 }]);
-    assert.deepEqual(parsePrograms(JSON.stringify([{ code, at: 999 }])), [{ code, at: 32 }]);
+    const one = place(place([], code, { at: 0, done: [] }), code, { at: 3, done: [0, 2] });
+    assert.deepEqual(one, [{ code, at: 3, done: [0, 2] }]);
+    assert.deepEqual(parsePrograms(JSON.stringify([{ code, at: 999 }])), [{ code, at: 32, done: [] }]); // from before the marks: what was done isn't known
+    assert.deepEqual(parsePrograms(JSON.stringify([{ code, at: 2, done: [4, 1, 1, -1, 32, 'x', null, 0.5] }])), [{ code, at: 2, done: [1, 4] }]);
     for (const saved of [null, '', '{', '{}', '[1,null]', '[{"code":"2.x","at":1}]', JSON.stringify([{ code, at: -1 }])]) {
         assert.deepEqual(parsePrograms(saved), []);
     }
+});
+
+test('a workout is marked as done or not, and only the one that comes now moves the place', () => {
+    assert.deepEqual(mark({ at: 0, done: [] }, 0, true), { at: 1, done: [0] });
+    assert.deepEqual(mark({ at: 2, done: [] }, 0, true), { at: 2, done: [0] });
+    assert.deepEqual(mark({ at: 1, done: [2, 3] }, 1, true), { at: 4, done: [1, 2, 3] });
+    assert.deepEqual(mark({ at: 4, done: [1, 2, 3] }, 1, false), { at: 1, done: [2, 3] });
+    assert.deepEqual(mark({ at: 3, done: [0] }, 0, false), { at: 3, done: [] });
+    assert.deepEqual(mark({ at: 1, done: [0] }, 0, true), { at: 1, done: [0] });
+    assert.deepEqual(mark({ at: 0, done: [2] }, 2, false), { at: 0, done: [] });
 });
