@@ -104,7 +104,11 @@ public static partial class Drawing
 
     private readonly record struct Phase(double Seconds, double From, double To, MoveWord? Word = null, bool IsEven = false);
 
-    private sealed record Move(Func<double, Body> At, Phase[] Phases, Legs Legs, string Behind);
+    private sealed record Move(Func<double, Body> At, Phase[] Phases, Legs Legs, string Behind)
+    {
+        /// <summary>A thing that stands nearer than the figure, only while it moves: the still picture is of the moment 1.</summary>
+        public string Before { get; init; } = "";
+    }
 
     private static double Rad(double degrees) => degrees * Math.PI / 180;
 
@@ -906,6 +910,8 @@ public static partial class Drawing
     private static readonly WallView FromTheHead = new(38, 33, new P(116, 98), 88), FromTheSide = new(58, 36, new P(128, 102), 97), KneesFromTheSide = new(110, 30, new P(146, 122), 118) { Nearer = 34 };
     /// <summary>The same without a wall: on the back with the head on the left, and on the hands with the head on the right.</summary>
     private static readonly WallView OnTheBack = new(56, 34, new P(146, 98), 118), FromTheFeet = new(122, 32, new P(140, 130), 118), OnTheHands = new(-56, 28, new P(48, 104), 109);
+    /// <summary>One who sits and leans back, seen half from the side of the feet.</summary>
+    private static readonly WallView Sitting = new(128, 24, new P(140, 130), 106);
 
     /// <summary>The upper body of one who lies there: the middle of the hips, the chest, the head, the way to the right shoulder and the way to the head.</summary>
     private readonly record struct Trunk(Space Middle, Space Chest, Space Head, Space Across, Space Along)
@@ -928,7 +934,7 @@ public static partial class Drawing
     /// The trunk of a person as a solid: sections of the size of the pelvis, the waist, the ribs and the base of the neck, along a back that curls and turns little by little.
     /// The lower back stays on the floor when the shoulders come up. What is drawn is its outline as it is seen, and places on its skin.
     /// </summary>
-    private sealed class Solid(WallView view, Trunk trunk, int nearer)
+    private sealed class Solid(WallView view, Trunk trunk, int nearer, bool isUpright = false)
     {
         /// <summary>From the joints of the hips (0) up to those of the shoulders (1): half the width and half the depth.</summary>
         private static readonly (double Up, double Wide, double Deep)[] Sections =
@@ -944,11 +950,11 @@ public static partial class Drawing
             var (wide, deep) = (a.Wide + ((b.Wide - a.Wide) * k), a.Deep + ((b.Deep - a.Deep) * k));
             var way = trunk.Chest - trunk.Middle;
             var curl = Math.Max(0, up);
-            var along = Unit(way with { High = way.High * 2 * curl });
+            var along = Unit(isUpright ? way : way with { High = way.High * 2 * curl });
             var turned = Math.Min(1, curl) is var c ? c * c * (3 - (2 * c)) : 0; // the ribs turn, and the pelvis stays
             var across = Unit((new Space(0, 0, 1) * (1 - turned)) + (trunk.Across * turned));
             var front = Unit((trunk with { Along = along, Across = across }).Front);
-            var middle = trunk.Middle + (way with { High = 0 }) * up + new Space(0, way.High * curl * curl, 0);
+            var middle = isUpright ? trunk.Middle + (way * up) : trunk.Middle + (way with { High = 0 }) * up + new Space(0, way.High * curl * curl, 0);
             var (side, belly) = (across * (nearer * wide), front * deep);
             // The middle of the half that is seen, in degrees from the front of the body to its nearer side.
             return (middle, side, belly, Math.Atan2(Dot(across, view.Way) * nearer / wide, Dot(front, view.Way) / deep) * 180 / Math.PI);
@@ -1065,6 +1071,59 @@ public static partial class Drawing
         }
         return AtWall(FromTheFeet, trunk, (side, hip) => Leg(hip, (1 + (t * side)) / 2), side => AtTheEar(trunk, side));
     }
+
+    /// <summary>Sits and leans back by so many degrees, with a straight back. Without arms of its own the hands are on the floor behind.</summary>
+    private static Body Sits(double lean, Func<int, Space, (Space, Space, Space, Space)> leg, Func<int, (Space, Space)>? arm = null)
+    {
+        var middle = new Space(64, 8, 0);
+        var along = new Space(Math.Sin(Rad(lean)), Math.Cos(Rad(lean)), 0);
+        var chest = middle + (along * 39);
+        var trunk = new Trunk(middle, chest, chest + new Space(5, 21, 0), new Space(0, 0, 1), along);
+        return AtWall(Sitting, trunk, leg, arm ?? (side => (new Space(99, 3, 19 * side), new Space(1, 0, 0.3 * side)))) with { Shade = null, Solid = new Solid(Sitting, trunk, 1, isUpright: true) };
+    }
+
+    /// <summary>A straight leg, so many degrees over the floor and so many to the right.</summary>
+    private static (Space, Space, Space, Space) StraightOut(Space hip, double high, double right, double long_ = Thigh + Shin - 2)
+    {
+        var way = new Space(-Math.Cos(Rad(high)) * Math.Cos(Rad(right)), Math.Sin(Rad(high)), Math.Cos(Rad(high)) * Math.Sin(Rad(right)));
+        return WithFoot(hip + (way * long_), way);
+    }
+
+    /// <summary>The foot at the end of a shin that goes this way, with the toes up and a little away.</summary>
+    private static (Space, Space, Space, Space) WithFoot(Space ankle, Space way)
+    {
+        var toes = new Space(-0.5, 0.86, 0.3 * way.Right);
+        var heel = ankle + (way * 4) + (toes * -5);
+        return (ankle, new Space(0, 1, 0), heel, heel + (toes * 19));
+    }
+
+    /// <summary>Where the bottle stands, before the one who sits.</summary>
+    private static readonly string Bottle = BottleAt(Sitting.At(new Space(24, 0, 0)));
+
+    /// <summary>The same bottle, before the legs while they are on its farther side: from the middle of one way to the middle of the way back, by the times of the move.</summary>
+    private static readonly string BottleBefore = $"<g>{Bottle}<animate attributeName=\"opacity\" calcMode=\"discrete\" dur=\"3.6s\" repeatCount=\"indefinite\" keyTimes=\"0;0.25;0.75\" values=\"0;1;0\"/></g>";
+
+    private static string BottleAt(P foot) => $"<path class=\"ex-bottle\" d=\"M{N(foot.X - 4.5)} {N(foot.Y - 1)}v-9q0-3 2.7-4.5v-2.5h3.6v2.5q2.7 1.5 2.7 4.5v9q-4.5 2.5-9 0z\"/><rect class=\"ex-bottle-top\" x=\"{N(foot.X - 2.3)}\" y=\"{N(foot.Y - 20)}\" width=\"4.6\" height=\"3.4\" rx=\"1\"/>";
+
+    /// <summary>Both legs together from one side of the bottle to the other: 1 is on the nearer side.</summary>
+    private static Body SitLegsOver(double t) => Sits(37, (side, hip) => StraightOut(hip, 2 + (27 * (1 - (t * t))), (30 * t) - (3 * side)));
+
+    /// <summary>Together over the bottle, and then open.</summary>
+    private static Body SitOpenClose(double t) => Sits(37, (side, hip) => StraightOut(hip, Lerp(29, 6, t), Lerp(-3, 30, t) * side));
+
+    /// <summary>From straight legs over the floor to the knees near the chest.</summary>
+    private static Body SitKneesIn(double t) => Sits(37, (side, hip) =>
+    {
+        var ankle = hip + (new Space(-60, 11, -3 * side) * (1 - t)) + (new Space(-25, 11, -2 * side) * t);
+        return WithFoot(ankle, new Space(-0.98, 0.18, 0));
+    });
+
+    /// <summary>One turn of both legs in the air.</summary>
+    private static Body SitCircles(double t) => Sits(37, (side, hip) => StraightOut(hip, 23 + (14 * Math.Cos(2 * Math.PI * t)), (22 * Math.Sin(2 * Math.PI * t)) - (3 * side)));
+
+    /// <summary>From the feet on the floor to a balance on the buttocks, with the shins level and the arms ahead.</summary>
+    private static Body Boat(double t) => Sits(Lerp(22, 33, t), (side, hip) => WithFoot(hip + (new Space(-37, -3, 0) * (1 - t)) + (new Space(-51, 26, 0) * t), new Space(-0.95, Lerp(-0.3, 0, t), 0)),
+        side => (new Space(Lerp(44, 49, t), Lerp(31, 35, t), 17 * side), new Space(0, -1, 0.5 * side)));
 
     /// <summary>On hands and knees: the nearer arm goes from under the body, round to the side, and up to the ceiling, and the chest turns with it.</summary>
     private static Body BackRotation(double t)
@@ -1331,7 +1390,7 @@ public static partial class Drawing
     {
         var (near, far) = (t <= 2 ? Math.Clamp(t, 0, 1) : 1 - Math.Clamp(t - 2, 0, 1), t <= 2 ? Math.Clamp(t - 1, 0, 1) : 1 - Math.Clamp(t - 3, 0, 1));
         var foot = OnToe(new P(35.3, Floor), 80);
-        var body = PushUp(foot.Ankle, 103.5, Lerp(99, 113.500, (near + far) / 2), new P(139, 137), foot, null);
+        var body = PushUp(foot.Ankle, 103.5, Lerp(99, 113.5, (near + far) / 2), new P(139, 137), foot, null);
         (P Elbow, P Hand) ArmAt(double down, double behind)
         {
             var lift = new P(0, -5 * Math.Sin(Math.PI * down));
@@ -1835,6 +1894,11 @@ public static partial class Drawing
         ExerciseId.WallMarch => new(WallMarch, SideBySide(0.9, MoveWord.Up, 0.1, 1.1, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
         ExerciseId.WallToeReach => new(ToeReach, Crunches, Legs.Near, WallAt(107)),
         ExerciseId.WallSway => new(WallSway, SideBySide(1.5, MoveWord.Side, 0.3, 1.5, MoveWord.Back), Legs.Both, FromTheHead.Behind()),
+        ExerciseId.SitLegsOver => new(SitLegsOver, SideToSide(1.5, 0.3), Legs.Both, Sitting.MatOnly() + Bottle) { Before = BottleBefore },
+        ExerciseId.SitOpenClose => new(SitOpenClose, [new(1.3, 0, 1, MoveWord.Open), new(0.3, 1, 1, MoveWord.Open), new(1.4, 1, 0, MoveWord.Back), new(0.3, 0, 0)], Legs.Both, Sitting.MatOnly() + Bottle),
+        ExerciseId.SitKneesIn => new(SitKneesIn, [new(1.2, 0, 1, MoveWord.Up), new(0.4, 1, 1, MoveWord.Up), new(1.5, 1, 0, MoveWord.Forward), new(0.3, 0, 0)], Legs.Both, Sitting.MatOnly()),
+        ExerciseId.SitCircles => new(SitCircles, [new(1.6, 0, 0.5, MoveWord.DownSlowly, true), new(1.6, 0.5, 1, MoveWord.Up, true)], Legs.Both, Sitting.MatOnly()),
+        ExerciseId.Boat => new(Boat, Hold, Legs.Both, Sitting.MatOnly()),
         ExerciseId.WallSideReach => new(WallSideReach, SideBySide(1.1, MoveWord.Side, 0.4, 1.2, MoveWord.Back), Legs.Both, FromTheSide.Behind()),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Legs.Near, Mat),
         ExerciseId.BallLegCurl => new(BallLegCurl, [new(1.5, 0, 1, MoveWord.Forward), new(0.5, 1, 1, MoveWord.Forward), new(2.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Legs.Near, Mat),
@@ -2112,9 +2176,11 @@ public static partial class Drawing
         {
             Draw(s, [.. moments.Select(SecondAt)], works, second.Legs, isBare, timing, second.Between);
         }
+        s.Append(move.Before);
         Words(s, move.Phases, total, clock, second is null ? left + (width / 2) : 160);
         s.Append("</g><g class=\"ex-still\">");
         Draw(s, [move.At(1)], works, move.Legs, isBare, null);
+        s.Append(move.Before);
         if (second is not null)
         {
             Draw(s, [SecondAt(1)], works, second.Legs, isBare, null, second.Between);

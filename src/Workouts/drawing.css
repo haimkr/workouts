@@ -29,3 +29,5 @@
   .ex-move { display: none; }
   .ex-still { display: inline; }
 }
+.ex-bottle { fill: #57a9c4; }
+.ex-bottle-top { fill: #1f5d78; }

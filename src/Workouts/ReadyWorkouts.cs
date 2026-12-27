@@ -59,6 +59,8 @@ public static class ReadyWorkouts
             ExerciseId.ObliqueCrunch, ExerciseId.DeadBug, ExerciseId.SeatedTwist, ExerciseId.HeelReach, ExerciseId.Bicycle, ExerciseId.SidePlank),
         Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Belly with a ball", "בטן עם כדור"), new("Starts on the ball and continues on the floor.", "מתחילים על הכדור וממשיכים על הרצפה."), 40, 15, 2,
             ExerciseId.BallCrunch, ExerciseId.BallLegCurl, ExerciseId.DeadBug, ExerciseId.ReverseCrunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.SingleLegLower, ExerciseId.Plank),
+        Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Belly over a bottle", "בטן מעל בקבוק"), new("Sitting, with the legs over a bottle of water, and a plank to finish.", "בישיבה, עם הרגליים מעל בקבוק מים, ופלאנק לסיום."), 30, 20, 2,
+            ExerciseId.SitKneesIn, ExerciseId.SitLegsOver, ExerciseId.SitOpenClose, ExerciseId.SitCircles, new(ExerciseId.Boat, 20), ExerciseId.Plank),
         Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Long belly", "בטן ארוכה"), new("Ten exercises, at a steady pace.", "עשרה תרגילים, בקצב רגוע."), 40, 20, 2,
             ExerciseId.Crunch, ExerciseId.HeelTap, ExerciseId.ObliqueCrunch, ExerciseId.Bridge, ExerciseId.ReverseCrunch, ExerciseId.HeelReach, ExerciseId.SingleLegLower, ExerciseId.Bicycle, ExerciseId.BackExtension, ExerciseId.Plank),
         Of(WorkoutGoal.Belly, WorkoutLevel.Hard, new("Short and strong", "קצר וחזק"), new("Short and hard, for those with practice.", "קצר וקשה, למי שכבר מתאמנים."), 45, 15, 1,

@@ -2303,6 +2303,89 @@ public static class Exercises
             MakeEasier = new("Put the head down each time in the middle.", "להניח את הראש בכל פעם שחוזרים למרכז."),
             MakeHarder = new("Stop for 2 seconds on each side.", "לעצור 2 שניות בכל צד."),
         },
+        new(ExerciseId.SitLegsOver, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.SitKneesIn, Harder = ExerciseId.SitCircles,
+            Name = new("Legs over a bottle", "רגליים מעל בקבוק"),
+            Why = new("Works the belly and the front of the hips, and the sides of the belly help to move the legs across.", "מפעיל את הבטן ואת קדמת הירך, וצדי הבטן עוזרים להעביר את הרגליים מצד לצד."),
+            Who = new("Those who want belly work while sitting, and whose wrists are comfortable with the hands behind.", "למי שרוצים לעבוד על הבטן בישיבה, ונוח להם בפרקי הידיים כשהידיים מאחור."),
+            How =
+            [
+                new("Sit with straight legs and lean back a little on the hands, which are on the floor behind.", "לשבת ברגליים ישרות ולהישען מעט אחורה על הידיים, שמונחות על הרצפה מאחור."),
+                new("Stand a bottle of water, or another small thing, beside the shins.", "להעמיד בקבוק מים, או חפץ קטן אחר, ליד השוקיים."),
+                new("Lift both legs together, and take them over the bottle to the other side.", "להרים את שתי הרגליים יחד, ולהעביר אותן מעל הבקבוק לצד השני."),
+                new("Touch the floor lightly, and go back over it.", "לגעת קלות ברצפה, ולחזור מעליו."),
+            ],
+            Watch = new("Slowly and without a swing, with a long back.", "לאט ובלי תנופה, בגב ארוך."),
+            MakeEasier = new("Bend the knees.", "לכופף את הברכיים."),
+            MakeHarder = new("Without touching the floor at the sides.", "בלי לגעת ברצפה בצדדים."),
+        },
+        new(ExerciseId.SitOpenClose, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.SitKneesIn,
+            Name = new("Open and close over a bottle", "פתיחה וסגירה מעל בקבוק"),
+            Why = new("Works the belly and the front of the hips together. The belly holds the pelvis while both legs are in the air.", "מפעיל את הבטן ואת קדמת הירך יחד. הבטן מחזיקה את האגן כששתי הרגליים באוויר."),
+            Who = new("Those who can keep both legs in the air for a few seconds while sitting.", "למי שמצליחים להחזיק את שתי הרגליים באוויר כמה שניות בישיבה."),
+            How =
+            [
+                new("Sit with straight legs and lean back a little on the hands, which are on the floor behind.", "לשבת ברגליים ישרות ולהישען מעט אחורה על הידיים, שמונחות על הרצפה מאחור."),
+                new("Stand a bottle of water, or another small thing, between the shins.", "להעמיד בקבוק מים, או חפץ קטן אחר, בין השוקיים."),
+                new("Lift both legs and bring them together over the bottle.", "להרים את שתי הרגליים ולהצמיד אותן מעל הבקבוק."),
+                new("Open them wide and a little lower, without touching the floor, and come back.", "לפתוח אותן לרווחה וקצת נמוך יותר, בלי לגעת ברצפה, ולחזור."),
+            ],
+            Watch = new("The back stays long, and does not round.", "הגב נשאר ארוך ולא מתעגל."),
+            MakeEasier = new("Put the heels down for a moment each time the legs are open.", "להניח את העקבים לרגע בכל פעם שהרגליים פתוחות."),
+            MakeHarder = new("Stop for 2 seconds when the legs are together.", "לעצור 2 שניות כשהרגליים צמודות."),
+        },
+        new(ExerciseId.SitKneesIn, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Harder = ExerciseId.SitOpenClose,
+            Name = new("Knees in and out, sitting", "ברכיים פנימה והחוצה בישיבה"),
+            Why = new("Works the belly and the front of the hips together. The belly holds the pelvis while both legs are in the air.", "מפעיל את הבטן ואת קדמת הירך יחד. הבטן מחזיקה את האגן כששתי הרגליים באוויר."),
+            Who = new("Those who are starting with belly work while sitting.", "למי שמתחילים לעבוד על הבטן בישיבה."),
+            How =
+            [
+                new("Sit and lean back a little on the hands, which are on the floor behind.", "לשבת ולהישען מעט אחורה על הידיים, שמונחות על הרצפה מאחור."),
+                new("Lift the feet off the floor and bring the knees towards the chest.", "להרים את כפות הרגליים מהרצפה ולקרב את הברכיים לחזה."),
+                new("Stretch the legs forward slowly, a little over the floor, and come back.", "ליישר לאט את הרגליים קדימה, קצת מעל הרצפה, ולחזור."),
+            ],
+            Watch = new("Stretch only as far as the back stays long.", "ליישר רק עד איפה שהגב נשאר ארוך."),
+            MakeEasier = new("Touch the floor with the heels each time the legs are stretched.", "לגעת ברצפה עם העקבים בכל פעם שהרגליים ישרות."),
+            MakeHarder = new("Lift the hands off the floor.", "להרים את הידיים מהרצפה."),
+        },
+        new(ExerciseId.SitCircles, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Easier = ExerciseId.SitLegsOver,
+            Name = new("Leg circles, sitting", "עיגולים עם הרגליים בישיבה"),
+            Why = new("Works the belly and the front of the hips together. The belly holds the pelvis while both legs are in the air.", "מפעיל את הבטן ואת קדמת הירך יחד. הבטן מחזיקה את האגן כששתי הרגליים באוויר."),
+            Who = new("Those who take the legs over a bottle with ease.", "למי שכבר קל להם להעביר את הרגליים מעל בקבוק."),
+            How =
+            [
+                new("Sit with straight legs and lean back a little on the hands, which are on the floor behind.", "לשבת ברגליים ישרות ולהישען מעט אחורה על הידיים, שמונחות על הרצפה מאחור."),
+                new("Lift both legs together, a little over the floor.", "להרים את שתי הרגליים יחד, קצת מעל הרצפה."),
+                new("Draw a circle in the air with the feet: to the side, up, to the other side and down.", "לצייר עיגול באוויר עם כפות הרגליים: הצידה, למעלה, לצד השני ולמטה."),
+                new("In the middle of the time, change the direction.", "באמצע הזמן, להחליף כיוון."),
+            ],
+            Watch = new("Only the legs move, and the body stays still.", "רק הרגליים זזות, והגוף נשאר יציב."),
+            MakeEasier = new("Smaller circles, with bent knees.", "עיגולים קטנים יותר, בברכיים כפופות."),
+            MakeHarder = new("Larger circles.", "עיגולים גדולים יותר."),
+        },
+        new(ExerciseId.Boat, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 20, IsTime = true, IsHeld = true,
+            Name = new("Boat", "סירה"),
+            Why = new("The belly and the front of the hips hold the body in balance, without help from the hands.", "הבטן וקדמת הירך מחזיקות את הגוף בשיווי משקל, בלי עזרה מהידיים."),
+            Who = new("Those who can already lift both legs while sitting.", "למי שכבר מצליחים להרים את שתי הרגליים בישיבה."),
+            How =
+            [
+                new("Sit with bent knees and lean back a little, with a long back.", "לשבת בברכיים כפופות ולהישען מעט אחורה, בגב ארוך."),
+                new("Lift the feet until the shins are level with the floor, and stretch the arms forward.", "להרים את כפות הרגליים עד שהשוקיים מקבילות לרצפה, ולשלוח את הידיים קדימה."),
+                new("Hold, and keep breathing.", "להחזיק, ולהמשיך לנשום."),
+            ],
+            Watch = new("The chest is open and the back does not round.", "החזה פתוח והגב לא מתעגל."),
+            MakeEasier = new("Hold the thighs from behind, or leave the toes on the floor.", "להחזיק את הירכיים מאחור, או להשאיר את הבהונות על הרצפה."),
+            MakeHarder = new("Straighten the legs.", "ליישר את הרגליים."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

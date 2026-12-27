@@ -153,6 +153,11 @@ public enum ExerciseId
     WallToeReach = 142,
     WallSway = 143,
     WallSideReach = 144,
+    SitLegsOver = 145,
+    SitOpenClose = 146,
+    SitKneesIn = 147,
+    SitCircles = 148,
+    Boat = 149,
 }
 
 public enum ExerciseGroup
