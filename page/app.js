@@ -9,7 +9,7 @@ import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
-import { inARow, isSet, SECONDS, TIMES, together } from './order.js';
+import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
 import { bringPrograms, countOf, fromWeek, isProgram, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
 import { programEditor } from './program-editor.js';
 import { fits as isNamed } from './search.js';
@@ -527,15 +527,15 @@ function exercisesPage() {
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '', part: '' }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
-        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || e.group === shownExercises.group)
+        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || (shownExercises.group === 'warm' ? e.warm.length > 0 : e.group === shownExercises.group))
             && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
         // By the group, or when a part of the body was chosen first those where it works the most.
         const { part } = shownExercises;
         const parts = part ? [['main', 'partMain'], ['also', 'partAlso']].map(([key, title]) => [([, e]) => e[key].includes(part), t(title, t('part-' + part))])
             : Object.entries(data.groups).map(([group, name]) => [([, e]) => e.group === group, say(name)]);
         found.replaceChildren(...parts.flatMap(([isIn, name]) => {
-            const some = chosen.filter(isIn).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n)), alone(n, t('doOne'))));
-            return some.length === 0 ? [] : [...(shownExercises.group && !part ? [] : [el('h2', {}, name)]), ...some];
+            const some = chosen.filter(isIn).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n), data.exercises[n].warm.length > 0 ? t('warmSuits') : null), alone(n, t('doOne'))));
+            return some.length === 0 ? [] : [...(shownExercises.group && shownExercises.group !== 'warm' && !part ? [] : [el('h2', {}, name)]), ...some];
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
         putBody(chosen.length);
@@ -573,7 +573,7 @@ function exercisesPage() {
         searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
         bodyButton, bodyCard,
         el('div', { class: 'pills' },
-            pill(shownExercises, 'group', t('group'), Object.entries(data.groups).map(([g, name]) => [g, say(name)]), refresh),
+            pill(shownExercises, 'group', t('group'), [['warm', t('warm')], ...Object.entries(data.groups).map(([g, name]) => [g, say(name)])], refresh),
             pill(shownExercises, 'level', t('level'), levels(), refresh),
             gear.button),
         gear.tags,
@@ -685,10 +685,10 @@ function sent(code) {
 /** Seconds of each side, when they are whole ones. */
 const amountOf = step => step.unit === 's' && changesHalfway(step.exercise) && step.amount % 2 === 0 ? t('eachSide', step.amount / 2) : t(step.unit === 's' ? 'stepTime' : 'stepRepetitions', step.amount);
 
-const list = workout => el('section', {},
+const list = (workout, warm = warmUpOf(workout, n => data.exercises[n].warm.length > 0)) => el('section', {},
     el('h2', {}, t('exercises')),
     ...together(workout.steps).map(({ step, times }, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
-        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`, toWorkout(step.exercise))),
+        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`, toWorkout(step.exercise), i < warm ? t('warm') : null)),
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */

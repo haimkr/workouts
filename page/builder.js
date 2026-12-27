@@ -33,11 +33,21 @@ const PLACES = {
     upper: ['push', 'pull', 'push', 'pull', 'front'],
     stretch: ['stretch'],
 };
-/** Easy movements before the work, by number: marching, leg swings, a run in place, arms up a wall, the upper back, cat-cow. */
-const WARM_UP = { whole: [121, 19, 115], legs: [121, 19, 122], belly: [20, 114, 121], upper: [121, 115, 114] };
+/** What the warm-up prepares, in this order: first the whole body moves, and then what the workout is for. */
+const WARM_UP = { whole: ['moving', 'legs', 'upper'], legs: ['moving', 'legs', 'legs'], belly: ['moving', 'core', 'core'], upper: ['moving', 'upper', 'upper'] };
 
 /** Marching and easy running warm up. They are not what a workout is made of, and not a stretch. */
-const ONLY_WARM_UP = [121, 122, 123];
+const ONLY_WARM_UP = [121, 122, 123, 124];
+
+/** Easy movements before the work, from those that suit it. Each turn begins from the next one in the list, so the workouts of a week don't all open alike. */
+function warmUp(kinds, exercises, isFit, turn) {
+    const chosen = [];
+    kinds.forEach(kind => {
+        const all = Object.keys(exercises).map(Number).filter(n => exercises[n].warm.includes(kind) && isFit(exercises[n], n) && !chosen.includes(n));
+        all.length > 0 && chosen.push(all[turn % all.length]);
+    });
+    return chosen;
+}
 
 /** Chance that can be repeated. */
 function chance(seed) {
@@ -97,7 +107,9 @@ export function build({ length, gear, area, part, level }, exercises, turn = 0) 
     const step = (e, seconds, rest) => ({ exercise: e.number, revision: e.revision, unit: 's', amount: seconds, rest });
     const stepOf = e => e.level > 1 && e.seconds <= 20 && e.side !== 'halfway' ? step(e, Math.max(10, e.seconds), 45) // a few hard ones, and a longer rest
         : e.side === 'halfway' ? step(e, isStretch || level !== '1' ? 60 : 40, isStretch ? 10 : REST) : step(e, isStretch ? 45 : Math.min(SECONDS[level], Math.max(e.seconds, 20)), isStretch ? 10 : REST);
-    const before = target < 10 || isStretch ? [] : (WARM_UP[area] ?? WARM_UP.whole).filter(n => exercises[n] && !chosen.some(e => e.number === n)).slice(0, target === 10 ? 2 : 3)
+    const before = target < 10 || isStretch ? [] : warmUp((WARM_UP[area] ?? WARM_UP.whole).slice(0, target === 10 ? 2 : 3), exercises,
+        (e, n) => !e.notRecommended && e.level <= Number(level) && e.needs.length === 0 && !chosen.some(c => c.number === n),
+        turn + AREAS.indexOf(area) + 1 + LENGTHS.indexOf(length) + Number(level))
         .map(n => step({ ...exercises[n], number: n }, 30, 10));
     const hasSides = n => exercises[n].side === 'halfway';
     const whole = (count, sets) => ({

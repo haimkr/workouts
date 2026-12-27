@@ -443,6 +443,8 @@ public static class PageTexts
             "הדף הזה מדגים מה ספריית התרגילים יודעת לעשות. התוכן נאסף ממחקרים וממידע אחר שזמין ברשת, בעזרת כלי בינה מלאכותית, ולא נבדק על ידי רופאים, פיזיותרפיסטים או מאמני כושר. הוא לא ייעוץ רפואי או מקצועי, והשימוש בו הוא באחריותכם בלבד."),
         ["stepTime"] = new("{0} sec", "{0} שנ׳"),
         ["stepRepetitions"] = new("{0} repetitions", "{0} חזרות"),
+        ["warm"] = new("Warm-up", "חימום"),
+        ["warmSuits"] = new("Suits a warm-up", "מתאים לחימום"),
         ["stepRest"] = new("rest {0} sec", "מנוחה {0} שנ׳"),
         ["repetitions"] = new("This workout counts repetitions, and the clock here works only by time for now. You can still do it from the list.", "באימון הזה סופרים חזרות, והשעון כאן עובד בינתיים רק לפי זמן. אפשר לעשות אותו לפי הרשימה."),
         ["bad"] = new("This link is broken or was cut off. Ask for it again, and copy all of it.", "הקישור שבור או נחתך. כדאי לבקש אותו שוב ולהעתיק את כולו."),

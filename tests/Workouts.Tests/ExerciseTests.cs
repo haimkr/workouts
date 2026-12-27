@@ -119,4 +119,13 @@ public class ExerciseTests
             Assert.All(svg.Descendants("text"), t => Assert.True(Enum.TryParse<MoveWord>(t.Attribute("data-word")!.Value, out _)));
         }
     }
+
+    [Fact]
+    public void A_warm_up_is_easy_movement_that_needs_nothing()
+    {
+        var suits = Exercises.All.Where(e => WarmUps.Of(e.Id).Count > 0).ToList();
+        Assert.All(suits, e => Assert.True(e.Needs.Count == 0 && !e.IsHeld && e.Level < Exercise.MaxLevel && e.NotRecommended is null));
+        // Of every kind some of the first level, more than a warm-up takes, so it can change.
+        Assert.All(Enum.GetValues<WarmUpFor>(), kind => Assert.True(suits.Count(e => e.Level == 1 && WarmUps.Of(e.Id).Contains(kind)) >= (kind == WarmUpFor.Moving ? 2 : 3)));
+    }
 }

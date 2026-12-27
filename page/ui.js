@@ -221,7 +221,7 @@ export function equipment(title, kinds, marked, changed) {
 }
 
 /** An exercise that opens. Only an open one has a drawing: thirty moving ones at once would tire a phone. */
-export function exerciseCard(number, title, extra = '', more = null) {
+export function exerciseCard(number, title, extra = '', more = null, mark = null) {
     const exercise = data.exercises[number];
     const card = el('details', {
         class: 'card exercise', ontoggle: () => {
@@ -234,7 +234,7 @@ export function exerciseCard(number, title, extra = '', more = null) {
     },
         el('summary', {}, still(number), el('span', {}, el('strong', {}, title), ' ',
             el('span', { class: 'stars', role: 'img', 'aria-label': t('difficulty', exercise.level) }, '★'.repeat(exercise.level)),
-            extra ? el('span', { class: 'facts' }, extra) : null, needTags(exercise.needs))),
+            extra ? el('span', { class: 'facts' }, extra) : null, mark ? el('span', { class: 'tags' }, el('span', { class: 'tag is-warm' }, mark)) : null, needTags(exercise.needs))),
         exercise.notRecommended ? el('p', {}, el('strong', {}, t('notRecommended')), ' ', say(exercise.notRecommended)) : null,
         about(exercise), more);
     return card;

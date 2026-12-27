@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inARow, isSet, together } from '../../page/order.js';
+import { inARow, isSet, together, warmUpOf } from '../../page/order.js';
 
 const step = (exercise, amount = 40) => ({ exercise, unit: 's', amount, rest: 15, revision: 0 });
 const workout = { kind: 'c', name: null, unit: 's', amount: 40, rest: 15, rounds: 3, steps: [step(4, 20), step(24), step(7, 60), step(24), step(14)] };
@@ -37,3 +37,13 @@ test('a workout that repeats an exercise on purpose keeps its order', () => {
 });
 
 test('steps that differ are not put together', () => assert.equal(together(workout.steps).length, 5));
+
+test('the warm-up is what suits it at the start, each once and with a shorter rest', () => {
+    const suits = n => n < 10;
+    const of = (steps, more = {}) => warmUpOf({ kind: 's', rounds: 1, rest: 20, steps: steps.map(([exercise, rest]) => ({ ...step(exercise), rest })), ...more }, suits);
+    assert.equal(of([[1, 10], [2, 10], [30, 20], [30, 20]]), 2);
+    assert.equal(of([[1, 20], [30, 20]]), 0); // an ordinary step
+    assert.equal(of([[1, 10], [30, 20], [1, 20]]), 0); // it comes again, so it is the work
+    assert.equal(of([[1, 10], [30, 20]], { rounds: 2 }), 0);
+    assert.equal(of([[1, 10], [2, 10]]), 0);
+});

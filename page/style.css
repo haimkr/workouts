@@ -111,6 +111,7 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .gear .mark { display: flex; gap: .5rem; flex-basis: 100%; }
 .gear .mark button { min-height: 2.75rem; border-color: var(--edge); }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.tag.is-warm { background: none; box-shadow: inset 0 0 0 1px currentColor; }
 .tag { padding: .1rem .6rem; border-radius: 999px; background: var(--soft); color: var(--accent); font-size: .85rem; font-weight: 600; }
 fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; }
 .gear legend { padding: 0 0 .4rem; }

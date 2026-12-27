@@ -36,6 +36,16 @@ export function inARow(workout, times, seconds, about) {
     };
 }
 
+/**
+ * How many steps at the start are a warm-up, so the page can say so. No code says it: they are different exercises that suit a warm-up,
+ * each once, with a rest shorter than that of the workout. A workout that is all a warm-up has no such part.
+ * @param {(number: number) => boolean} suits
+ */
+export function warmUpOf({ kind, rounds, rest, steps }, suits) {
+    const found = steps.findIndex((s, i) => !suits(s.exercise) || s.rest >= rest || steps.some((other, j) => j !== i && other.exercise === s.exercise));
+    return kind === 'w' || rounds > 1 || found < 0 ? 0 : found;
+}
+
 /** The steps, with those that repeat one after the other together. */
 export function together(steps) {
     const groups = [];
