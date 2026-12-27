@@ -430,13 +430,18 @@ function keepFile(file) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+/** The routines are numbered from the easy ones to the hard ones, and by their time. */
+const routines = data.ready.filter(r => r.goal === 'beat').map(ready => ({ ready, time: minutesOf(readCode(ready.code, isKnown).workout) }))
+    .sort((a, b) => a.ready.level - b.ready.level || a.time - b.time).map(x => x.ready);
+const numberOf = ready => routines.indexOf(ready) + 1;
+
 function readyCard(ready) {
     const workout = readyWorkout(ready);
     const own = apart(workout).workout;
     return el('div', { class: 'card shareable' }, el('a', { href: '#' + writeCode(workout), class: 'ready' },
         still(own.steps[0].exercise),
         el('span', {},
-            el('strong', {}, say(ready.name)),
+            el('strong', {}, (numberOf(ready) ? numberOf(ready) + '. ' : '') + say(ready.name)),
             el('span', { class: 'line' }, say(ready.about)),
             el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), own === workout ? null : t('withWarm'), t('exercisesMany', together(own.steps).length)].filter(x => x).join(' · ')), needTags(needsOf(workout)))),
         share(workout));
@@ -626,7 +631,7 @@ function readyWorkouts() {
     };
     /** Under the name of its goal, when both goals are in sight. */
     const byGoal = chosen => goals().flatMap(([g, text]) => {
-        const some = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || a.time - b.time).map(x => readyCard(x.ready));
+        const some = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || numberOf(a.ready) - numberOf(b.ready) || a.time - b.time).map(x => readyCard(x.ready));
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
         return some.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...some, about].filter(x => x);
     });
@@ -703,7 +708,7 @@ function sent(code) {
     return el('main', {},
         note(),
         updates(workout.steps, how => changeExercises(code, how)),
-        ...hero(t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, isMine || ready || new Set(workout.steps.map(s => s.exercise)).size === 1 ? null : t('sentBy'),
+        ...hero(!isMine && ready && numberOf(ready) ? t('beatNumber', numberOf(ready)) : t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, isMine || ready || new Set(workout.steps.map(s => s.exercise)).size === 1 ? null : t('sentBy'),
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
             ready && !isMine ? orders(ready, attachedOf(workout)) : null, warmChoice(workout)),
         list(workout),

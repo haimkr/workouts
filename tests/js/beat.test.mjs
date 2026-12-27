@@ -49,6 +49,6 @@ test('the beats go on with the next song, from where it begins', () => {
 });
 
 test('all the words are inside the recording', () => {
-    const cut = cutWords(new Float32Array(Math.round(20.4 * RATE)));
+    const cut = cutWords(new Float32Array(Math.round(21.9 * RATE)));
     assert.ok(Object.values(cut).every(w => w.length > 0.25 * RATE));
 });

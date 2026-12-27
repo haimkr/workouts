@@ -2,10 +2,14 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (137 exercises), 111 ready workouts, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (141 exercises, the next free number is 143), 121 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
-- **Next:** try the spoken workout (built for all the ready workouts, in Hebrew and in English) on a locked iPhone and on Android. Also installing on a real phone.
+- **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does "Eight more" sound good (it took the place of "Last eight", which didn't). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
+- **Also to try on a real phone:** the warm-up before a workout, the PDF, "Build me a workout", and on an iPhone the spoken workout with a locked screen (issue 4).
+- **Ideas that wait for a decision:** a program of rhythm routines, a fourth level, a PDF of a whole program, songs in Hebrew and music from free playlists (issues 5, 6, 7, 9 and 10). None is begun.
+- **Waiting in GitHub:** two pull requests of Dependabot.
+- **Work goes on in the branch `flexibility`,** and a push of it to `main` publishes. Each publish needs a yes of its own.
 - **Revisions:** links have been sent to people since 2026-12-26, so the rule in DESIGN §5 holds: an exercise that changes in a way that matters gets a higher revision.
 - **How to run:** `tools/docker.sh test`, `page` and `serve`. It downloads no images; see the top of the file for using others.
 
@@ -67,4 +71,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-27 | 13 more exercises, most for the upper body: without equipment, with a backpack (new equipment), with dumbbells, and on the bars; with drawings and the voice. Eight ready workouts and a program with them. "Only without equipment" is now a choice of its own beside the equipment. Published; not tried on a real phone. |
 | 2026-12-27 | Exercises that suit a warm-up are marked, and the list can show only them. "Build me a workout" chooses its warm-up from them, a different one each time. Published; not tried on a real phone. |
 | 2026-12-27 | A warm-up that can be put before any workout and before those of a program: a quiet one, or running in place. Published; not tried on a real phone. |
-| 2026-12-27 | Belly routines with a count on the beat: 7 ready ones, 4 exercises with the feet on a wall (139-142). Not published yet; not tried on a real phone. |
+| 2026-12-27 | Rhythm routines with a count on the beat: 10 ready ones, numbered by how hard they are, 4 exercises with the feet on a wall (139-142). The count fits 19 songs, those in which the drum is clearly on the beat. The voice was recorded again after listening: lower, and not squeezed. Published; not tried on a real phone. |

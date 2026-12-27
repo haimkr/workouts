@@ -11,7 +11,7 @@ public enum WorkoutLevel
 public enum WorkoutGoal
 {
     Belly,
-    /// <summary>Three or four belly exercises in quick rounds, with a loud count on the beat of the music.</summary>
+    /// <summary>Three or four exercises in quick rounds, with a loud count on the beat of the music. Mostly for the belly.</summary>
     Beat,
     Run,
     /// <summary>For those who skate on wheels or on ice, done at home and without the skates.</summary>
@@ -89,9 +89,15 @@ public static class ReadyWorkouts
             ExerciseId.WallCrunch, ExerciseId.WallMarch, new(ExerciseId.WallTwist, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Easy, new("First belly on the beat", "בטן ראשונה על הקצב"), new("Four simple exercises that keep coming back.", "ארבעה תרגילים פשוטים שחוזרים על עצמם."), 20, 10, 3,
             ExerciseId.Crunch, ExerciseId.HeelTap, ExerciseId.HeelReach, new(ExerciseId.KneePlank, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Easy, new("Legs and buttocks in rounds", "רגליים וישבן בסיבובים"), new("Standing all the time, with small and simple movements.", "כל הזמן בעמידה, בתנועות פשוטות."), 20, 10, 3,
+            ExerciseId.Squat, ExerciseId.HeelRaiseBoth, new(ExerciseId.HipHingeTwo, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Running in place in rounds", "ריצה במקום בסיבובים"), new("Four ways to run in place. Quick, and with some noise for the neighbours.", "ארבע דרכים לרוץ במקום. מהיר, ועושה קצת רעש לשכנים."), 20, 10, 4,
+            ExerciseId.JogInPlace, ExerciseId.ButtKicks, ExerciseId.HighKnees, new(ExerciseId.SkipInPlace, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Whole body in rounds", "כל הגוף בסיבובים"), new("Legs standing, and then the hands on the floor.", "רגליים בעמידה, ואז ידיים על הרצפה."), 20, 10, 4,
+            ExerciseId.Squat, ExerciseId.ReverseLunge, ExerciseId.ShoulderTap, new(ExerciseId.MountainClimber, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Four on the beat", "ארבעה על הקצב"), new("A crunch, a bicycle, heel touches and a plank.", "כפיפת בטן, אופניים, נגיעות בעקבים ופלאנק."), 20, 10, 4,
             ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, new(ExerciseId.Plank, Rest: 20)),
-        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Legs on the beat", "רגליים על הקצב"), new("Three exercises in which the legs move and the belly holds.", "שלושה תרגילים שבהם הרגליים זזות והבטן מחזיקה."), 30, 10, 3,
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Lower belly in rounds", "בטן תחתונה בסיבובים"), new("Three exercises in which the legs move and the belly holds.", "שלושה תרגילים שבהם הרגליים זזות והבטן מחזיקה."), 30, 10, 3,
             ExerciseId.ReverseCrunch, ExerciseId.SingleLegLower, new(ExerciseId.KneeTuck, Rest: 20)),
         Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Four on the wall", "ארבעה על הקיר"), new("Four exercises, all of them with the legs on a wall.", "ארבעה תרגילים, כולם עם הרגליים על קיר."), 20, 10, 4,
             ExerciseId.WallCrunch, ExerciseId.WallTwist, ExerciseId.WallMarch, new(ExerciseId.WallToeReach, Rest: 20)),

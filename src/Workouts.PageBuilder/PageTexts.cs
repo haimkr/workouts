@@ -47,7 +47,7 @@ public static class PageTexts
     public static Text Of(WorkoutGoal goal) => goal switch
     {
         WorkoutGoal.Belly => new("Belly", "בטן"),
-        WorkoutGoal.Beat => new("Belly with a count", "בטן עם ספירה"),
+        WorkoutGoal.Beat => new("Rhythm routine", "רוטינה קצבית"),
         WorkoutGoal.Run => new("Strength for running", "חיזוק לריצה"),
         WorkoutGoal.Skate => new("Strength for skaters", "חיזוק למחליקים"),
         WorkoutGoal.Upper => new("Upper body", "גוף עליון"),
@@ -75,6 +75,7 @@ public static class PageTexts
         ["warmHelp"] = new("Three or four minutes that become a part of the workout, also in its link. The choice stays for the other ready workouts and for the programs.", "שלוש או ארבע דקות שנעשות חלק מהאימון, גם בקישור שלו. הבחירה נשמרת גם לשאר האימונים המוכנים ולתוכניות."),
         ["withWarm"] = new("with a warm-up", "עם חימום"),
         ["beatReady"] = new("Ready, about {0} min, with a count. You can connect a speaker, start, and lock the phone.", "מוכן, בערך {0} דק׳, עם ספירה. אפשר לחבר רמקול, להתחיל ולנעול את הטלפון."),
+        ["beatNumber"] = new("Rhythm routine {0}", "רוטינה קצבית {0}"),
         ["beatHelp"] = new("With the voice, a coach counts out loud in English, on the beat of the music. Too quick? Up on one count and down on the next.", "עם הליווי הקולי, מאמן סופר בקול באנגלית, על הקצב של המוזיקה. מהיר מדי? עולים בספירה אחת ויורדים בבאה."),
         ["orderRounds"] = new("In rounds", "בסיבובים"),
         ["orderRow"] = new("Each one in a row", "כל תרגיל ברצף"),
