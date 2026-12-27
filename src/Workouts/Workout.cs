@@ -20,6 +20,8 @@ public sealed record Workout(char Kind, Amount Amount, int Rest, int Rounds, IRe
     public const char Strength = 's';
     public const char Mobility = 'm';
     public const char WarmUp = 'w';
+    /// <summary>Quick rounds, which the voice counts on the beat of the music.</summary>
+    public const char Beat = 'b';
 
     public Amount AmountOf(WorkoutStep step) => step.Amount ?? Amount;
 

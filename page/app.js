@@ -19,6 +19,7 @@ import { loadUpdate, lookForUpdate } from './update.js';
 import { apart, attachedOf, choicesOf, WARM, withWarm } from './warm.js';
 import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
+import { BEATS, isBeat } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, save, say, searchBox, setLanguage, still, t } from './ui.js';
@@ -41,7 +42,7 @@ const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => nam
 const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
 /** Only a ready workout says how hard it is. */
 const isHard = workout => data.ready.some(r => r.level === 3 && say(r.name) === workout.name);
-const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : isHard(workout) ? SONGS.filter(name => !NOT_FOR_HARD.includes(name)) : SONGS;
+const songsFor = workout => isBeat(workout) ? Object.keys(BEATS) : isCalm(workout) ? [CALM, ...SONGS] : isHard(workout) ? SONGS.filter(name => !NOT_FOR_HARD.includes(name)) : SONGS;
 const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : !silent.has(name);
 function hear(workout, name, isWanted) {
     if (isCalm(workout)) {
@@ -65,7 +66,7 @@ const minutesOf = workout => minutes(timeline(workout, changesHalfway));
 /** A ready workout in the order that was chosen, with its name in the language of the page. */
 const readyWorkout = (ready, inOrder = order, howMany = times, forSeconds = seconds, before = warm) => {
     const workout = { ...readCode(ready.code, isKnown).workout, name: say(ready.name) };
-    return withWarm(inOrder === 'row' ? inARow(workout, howMany, Number(forSeconds), n => ({ sets: data.exercises[n].sets, hasSides: changesHalfway(n) })) : workout, before, data.exercises);
+    return withWarm(inOrder === 'row' && !isBeat(workout) ? inARow(workout, howMany, Number(forSeconds), n => ({ sets: data.exercises[n].sets, hasSides: changesHalfway(n) })) : workout, before, data.exercises);
 };
 /** The ready workout of a code, in any order. Its name in the code tells which one to compare with. */
 function readyOf(code) {
@@ -76,7 +77,11 @@ function readyOf(code) {
 
 /** Each exercise a few times in a row, or in rounds. The choice holds for all the ready workouts. */
 function orders(ready, before = warm) {
-    if (isSet(readyWorkout(ready, 'rounds', times, seconds, 'none'))) {
+    const plain = readyWorkout(ready, 'rounds', times, seconds, 'none');
+    if (isBeat(plain)) {
+        return el('p', { class: 'small' }, t('beatHelp'));
+    }
+    if (isSet(plain)) {
         return null; // it has one order
     }
     const chosen = change => value => {
@@ -354,7 +359,7 @@ function hero(label, workout, about, ...more) {
     return [
         el('section', { class: 'card hero-top' }, stage(workout)),
         parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start') },
-            el('button', { type: 'button', class: 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
+            el('button', { type: 'button', class: button && isBeat(workout) ? null : 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
         words(label, workout, about),
         card,
         chosen.length ? el('section', { class: 'card' }, ...chosen) : null,
@@ -1292,7 +1297,7 @@ function speaker(workout, parts) {
                 const made = await makeTrack(workout, parts, songsHeard(workout), progress);
                 const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
                 button.replaceWith(ready);
-                status.replaceChildren(t('speakerReady', minutes(made.parts)), el('span', { class: 'took muted' }, t('speakerTook', made.took.megabytes, made.took.bringing, made.took.joining)));
+                status.replaceChildren(t(isBeat(workout) ? 'beatReady' : 'speakerReady', minutes(made.parts)), el('span', { class: 'took muted' }, t('speakerTook', made.took.megabytes, made.took.bringing, made.took.joining)));
             } catch (error) {
                 console.error(error);
                 await lookForUpdate(true); // perhaps this page is an old one, whose sounds are gone
@@ -1306,6 +1311,7 @@ function speaker(workout, parts) {
             }
         },
     }, icon('sound'), t('speaker'));
+    isBeat(workout) && button.classList.add('main'); // the count is the point of it
     const card = el('section', { class: 'card speaker' },
         el('details', { class: 'songs', open: isMusicOpen, ontoggle: e => isMusicOpen = e.currentTarget.open },
             el('summary', {}, el('strong', {}, t('music')), ' ', el('span', { class: 'muted' }, t('musicChosen', songsFor(workout).filter(name => isHeard(workout, name)).length, songsFor(workout).length))),

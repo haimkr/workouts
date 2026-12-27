@@ -1,8 +1,10 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import addresses from './sounds.js';
+import { beatPlan, beatsOf, cutWords, isBeat, withTimeToOpen } from './beat.js';
 import { changeAt, keptFirst, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
+import { apart } from './warm.js';
 
 const list = Object.keys(addresses);
 
@@ -154,7 +156,7 @@ function openingOf({ name, kind }) {
  */
 async function musicOf(names, seconds, kept, current = null, coming = new Map(), follow = () => undefined) {
     if (names.length === 0) {
-        return { play: playlist([{ samples: new Float32Array(RATE), melt: 0 }]), nameAt: () => null };
+        return { play: playlist([{ samples: new Float32Array(RATE), melt: 0 }]), nameAt: () => null, begins: () => [{ name: null, at: 0 }] };
     }
     const songs = [];
     const heard = [];
@@ -186,7 +188,7 @@ async function musicOf(names, seconds, kept, current = null, coming = new Map(),
         throw new Error('No song came.');
     }
     const play = playlist(songs);
-    return { play, nameAt: sample => heard[play.which(sample)] };
+    return { play, nameAt: sample => heard[play.which(sample)], begins: until => play.beginnings(Math.ceil(until * RATE)).map(({ which, at }) => ({ name: heard[which], at: at / RATE })) };
 }
 
 const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
@@ -218,15 +220,24 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const voices = await Promise.all(names.map(name => bring(`${language}/${name}`, false, follow(`${language}/${name}`, 1))));
     const sounds = Object.fromEntries(names.map((name, i) => [name === opening ? 'opening' : name, voices[i]]));
     const lengths = Object.fromEntries(Object.entries(sounds).map(([name, samples]) => [name, samples.length / RATE]));
-    const longer = withTimeToExplain(parts, lengths);
-    const heard = plan(longer, lengths);
+    const hasCount = isBeat(workout);
+    const longer = hasCount ? withTimeToOpen(parts, lengths) : withTimeToExplain(parts, lengths);
+    if (hasCount) {
+        Object.assign(sounds, cutWords(await bring('en/beat', false)));
+    }
+    const length = longer.reduce((sum, p) => sum + p.ms, 0) / 1000 + 5;
+    const { warm, workout: own } = apart(workout);
+    /** What is said. In a routine the numbers are on the beat, so another song moves them. */
+    const planned = begins => hasCount
+        ? beatPlan(longer, lengths, beatsOf(begins, length), { before: warm.length, size: own.steps.length, rounds: own.rounds }, n => data.exercises[n].isHeld)
+        : plan(longer, lengths);
     const kept = new Map();
-    let music = await musicOf(turns, heard.seconds, kept, null, coming, name => follow(name, SONG_SIZE));
+    let music = await musicOf(turns, length, kept, null, coming, name => follow(name, SONG_SIZE));
     coming.clear();
     let pieces = [];
     /** Makes the pieces from this one to the end. Nothing changes until use(), when the new sound is really heard. */
-    const make = async (play, first) => {
-        const { total, mix } = mixer(heard, sounds, play);
+    const make = async (play, first, begins) => {
+        const { total, mix } = mixer(planned(begins), sounds, play);
         const made = [];
         for (let from = first * PIECE; from < total; from += PIECE) {
             made.push(new Blob([mix(from, PIECE)])); // the browser may keep a Blob outside the memory
@@ -239,7 +250,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
         return { sound: new Blob([wavHeader(total), ...all], { type: 'audio/wav' }), use: () => { pieces = all; } };
     };
     const joining = performance.now();
-    const { sound, use } = await make(music.play, 0);
+    const { sound, use } = await make(music.play, 0, music.begins(length));
     use();
     return {
         sound,
@@ -252,14 +263,15 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
             const before = music;
             const current = before.nameAt(at);
             const names = beginWith(turns, turns.indexOf(current) + 1);
-            const after = await musicOf(names, heard.seconds - seconds, kept, current);
+            const after = await musicOf(names, length - seconds, kept, current);
             const play = changeAt(at, before.play, after.play);
-            const made = await make(play, Math.floor(at / PIECE));
+            const begins = [...before.begins(length).filter(song => song.at < seconds), ...after.begins(length - seconds).map(song => ({ ...song, at: song.at + at / RATE }))];
+            const made = await make(play, Math.floor(at / PIECE), begins);
             return {
                 sound: made.sound,
                 use: () => {
                     made.use();
-                    music = { play, nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at) };
+                    music = { play, nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at), begins: () => begins };
                 },
             };
         },

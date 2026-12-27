@@ -11,6 +11,8 @@ public enum WorkoutLevel
 public enum WorkoutGoal
 {
     Belly,
+    /// <summary>Three or four belly exercises in quick rounds, with a loud count on the beat of the music.</summary>
+    Beat,
     Run,
     /// <summary>For those who skate on wheels or on ice, done at home and without the skates.</summary>
     Skate,
@@ -83,6 +85,20 @@ public static class ReadyWorkouts
             ExerciseId.ChairCrunch, ExerciseId.HeelTap, ExerciseId.ChairBridge, ExerciseId.HeelReach, ExerciseId.BackExtension, ExerciseId.KneePlank),
         Of(WorkoutGoal.Belly, WorkoutLevel.Medium, new("Belly with a disc", "בטן עם פיתה"), new("Steady holds over a balance disc, and crunches between them.", "החזקות יציבות על פיתה, וכפיפות בטן ביניהן."), 40, 15, 2,
             ExerciseId.Crunch, ExerciseId.DiscBridge, ExerciseId.Bicycle, ExerciseId.DiscPlank, ExerciseId.HeelReach, ExerciseId.SidePlank),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Easy, new("Belly on the wall", "בטן על הקיר"), new("The feet are on a wall, so the legs are held. A good one to begin with.", "הרגליים על הקיר, והוא מחזיק אותן. טוב להתחלה."), 20, 10, 3,
+            ExerciseId.WallCrunch, ExerciseId.WallMarch, new(ExerciseId.WallTwist, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Easy, new("First belly on the beat", "בטן ראשונה על הקצב"), new("Four simple exercises that keep coming back.", "ארבעה תרגילים פשוטים שחוזרים על עצמם."), 20, 10, 3,
+            ExerciseId.Crunch, ExerciseId.HeelTap, ExerciseId.HeelReach, new(ExerciseId.KneePlank, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Four on the beat", "ארבעה על הקצב"), new("A crunch, a bicycle, heel touches and a plank.", "כפיפת בטן, אופניים, נגיעות בעקבים ופלאנק."), 20, 10, 4,
+            ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, new(ExerciseId.Plank, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Legs on the beat", "רגליים על הקצב"), new("Three exercises in which the legs move and the belly holds.", "שלושה תרגילים שבהם הרגליים זזות והבטן מחזיקה."), 30, 10, 3,
+            ExerciseId.ReverseCrunch, ExerciseId.SingleLegLower, new(ExerciseId.KneeTuck, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Medium, new("Four on the wall", "ארבעה על הקיר"), new("Four exercises, all of them with the legs on a wall.", "ארבעה תרגילים, כולם עם הרגליים על קיר."), 20, 10, 4,
+            ExerciseId.WallCrunch, ExerciseId.WallTwist, ExerciseId.WallMarch, new(ExerciseId.WallToeReach, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Hard, new("Hard on the beat", "חזק על הקצב"), new("Half a minute each time and short rests. For those with practice.", "חצי דקה בכל פעם ומנוחות קצרות. למי שכבר מתאמנים."), 30, 10, 3,
+            ExerciseId.LegsUpCrunch, ExerciseId.Scissors, ExerciseId.Bicycle, new(ExerciseId.Plank, Rest: 20)),
+        Of(WorkoutGoal.Beat, WorkoutLevel.Hard, new("No brakes", "בלי ברקסים"), new("Twenty seconds each time, four rounds, and hardly any rest.", "עשרים שניות בכל פעם, ארבעה סיבובים וכמעט בלי מנוחה."), 20, 10, 4,
+            ExerciseId.ReverseCrunch, ExerciseId.LegsUpCrunch, ExerciseId.LegLower, new(ExerciseId.Bicycle, Rest: 20)),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("First strength", "חיזוק להתחלה"), new("A first taste of strength work for the legs.", "היכרות ראשונה עם חיזוק לרגליים."), 40, 20, 1,
             ExerciseId.Squat, ExerciseId.HeelRaiseBoth, ExerciseId.HipHingeTwo, new(ExerciseId.SideLegRaise, 60), ExerciseId.KneePlank),
         Of(WorkoutGoal.Run, WorkoutLevel.Easy, new("Before a run", "לפני הריצה"), new("Light movement before going out.", "תנועה קלה לפני שיוצאים."), 30, 10, 1,
@@ -282,6 +298,6 @@ public static class ReadyWorkouts
     }
 
     private static ReadyWorkout Of(WorkoutGoal goal, WorkoutLevel level, Text name, Text about, int work, int rest, int rounds, params Step[] steps) =>
-        new(goal, level, name, about, new Workout(goal switch { WorkoutGoal.Belly => Workout.Core, WorkoutGoal.Release => Workout.Mobility, WorkoutGoal.WarmUp => Workout.WarmUp, _ => Workout.Strength }, Amount.Seconds(work), rest, rounds,
+        new(goal, level, name, about, new Workout(goal switch { WorkoutGoal.Belly => Workout.Core, WorkoutGoal.Release => Workout.Mobility, WorkoutGoal.WarmUp => Workout.WarmUp, WorkoutGoal.Beat => Workout.Beat, _ => Workout.Strength }, Amount.Seconds(work), rest, rounds,
             [.. steps.Select(s => new WorkoutStep(s.Exercise, s.Work is { } own ? Amount.Seconds(own) : null, s.Rest, Exercises.Get(s.Exercise).Revision))]));
 }

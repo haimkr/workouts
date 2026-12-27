@@ -36,6 +36,7 @@ public static class PageTexts
     public static readonly IReadOnlyDictionary<char, Text> Kinds = new Dictionary<char, Text>
     {
         ['c'] = new("Belly and core", "בטן וליבה"),
+        ['b'] = new("On the beat", "על הקצב"),
         ['s'] = new("Strength", "כוח"),
         ['m'] = new("Mobility", "מוביליטי"),
         ['w'] = new("Warm-up", "חימום"),
@@ -46,6 +47,7 @@ public static class PageTexts
     public static Text Of(WorkoutGoal goal) => goal switch
     {
         WorkoutGoal.Belly => new("Belly", "בטן"),
+        WorkoutGoal.Beat => new("Belly with a count", "בטן עם ספירה"),
         WorkoutGoal.Run => new("Strength for running", "חיזוק לריצה"),
         WorkoutGoal.Skate => new("Strength for skaters", "חיזוק למחליקים"),
         WorkoutGoal.Upper => new("Upper body", "גוף עליון"),
@@ -72,6 +74,8 @@ public static class PageTexts
         ["warm-aerobic"] = new("Running in place", "ריצה במקום"),
         ["warmHelp"] = new("Three or four minutes that become a part of the workout, also in its link. The choice stays for the other ready workouts and for the programs.", "שלוש או ארבע דקות שנעשות חלק מהאימון, גם בקישור שלו. הבחירה נשמרת גם לשאר האימונים המוכנים ולתוכניות."),
         ["withWarm"] = new("with a warm-up", "עם חימום"),
+        ["beatReady"] = new("Ready, about {0} min, with a count. You can connect a speaker, start, and lock the phone.", "מוכן, בערך {0} דק׳, עם ספירה. אפשר לחבר רמקול, להתחיל ולנעול את הטלפון."),
+        ["beatHelp"] = new("With the voice, a coach counts out loud in English, on the beat of the music. Too quick? Up on one count and down on the next.", "עם הליווי הקולי, מאמן סופר בקול באנגלית, על הקצב של המוזיקה. מהיר מדי? עולים בספירה אחת ויורדים בבאה."),
         ["orderRounds"] = new("In rounds", "בסיבובים"),
         ["orderRow"] = new("Each one in a row", "כל תרגיל ברצף"),
         ["orderRoundsHelp"] = new("All the exercises one after the other, and again if there are more rounds.", "כל התרגילים אחד אחרי השני, ושוב אם יש עוד סיבובים."),

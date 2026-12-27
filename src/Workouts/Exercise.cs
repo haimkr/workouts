@@ -147,6 +147,10 @@ public enum ExerciseId
     SupportedPistol = 136,
     DumbbellRowBoth = 137,
     SideRaise = 138,
+    WallCrunch = 139,
+    WallTwist = 140,
+    WallMarch = 141,
+    WallToeReach = 142,
 }
 
 public enum ExerciseGroup

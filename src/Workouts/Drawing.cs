@@ -852,6 +852,30 @@ public static partial class Drawing
             { Spine = back, HandN = hand, HandF = hand + new P(-3, 1), ElbowN = Lerp(shoulder, hand, 0.5), ElbowF = Lerp(shoulder, hand, 0.5) + new P(-2, 1) };
     }
 
+    private const double FeetWall = 134;
+    private static string WallAt(double x) => Mat + Box(x, -24, 5, Floor + 24);
+
+    /// <summary>The whole foot on the wall, with the toes up.</summary>
+    private static Foot FlatOnWall(double heel)
+    {
+        var flat = OnToe(new P(0, 0), 0);
+        P Turned(P p) => new P(FeetWall, heel) + new P((p - flat.Heel).Y, -(p - flat.Heel).X);
+        return new(Turned(flat.Heel), Turned(flat.Ankle), Turned(flat.Toe));
+    }
+
+    private static readonly Foot WallNear = FlatOnWall(104), WallFar = FlatOnWall(101);
+
+    private static Body WallMarch(double t)
+    {
+        static Foot Leg(Foot wall, double k)
+        {
+            var lifted = Short(LyingHip + new P(12, -42), new P(6, -7));
+            return new(Lerp(wall.Heel, lifted.Heel, k), Lerp(wall.Ankle, lifted.Ankle, k), Lerp(wall.Toe, lifted.Toe, k));
+        }
+        var (near, far) = Sides(t);
+        return Lying(Leg(WallNear, near), Leg(WallFar, far));
+    }
+
     private const double Ball = 19;
 
     private static Body BallLegCurl(double t)
@@ -1592,6 +1616,10 @@ public static partial class Drawing
         ExerciseId.GobletSquat => new(t => SquatInSpace(t, hasWeight: true), LowerAndRise, Legs.Both, FloorLine),
         ExerciseId.WeightedHinge => new(WeightedHinge, LowerAndRise, Legs.Near, FloorLine),
         ExerciseId.BandSideWalk => new(BandSideWalk, [.. new[] { (0, 1), (1, 2), (2, 3), (3, 4), (4, 3), (3, 2), (2, 1), (1, 0) }.Select((k, i) => new Phase(i % 2 == 0 ? 0.8 : 1.2, k.Item1, k.Item2, i < 4 ? MoveWord.Step : MoveWord.Back))], Legs.Both, FloorLine),
+        ExerciseId.WallCrunch => new(t => Curled(t, 0, WallNear, WallFar), Crunches, Legs.Near, WallAt(FeetWall)),
+        ExerciseId.WallTwist => new(t => Curled(Math.Abs(t), t, WallNear, WallFar), SideBySide(1.1, MoveWord.Up, 0.4, 1.5, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
+        ExerciseId.WallMarch => new(WallMarch, SideBySide(1.2, MoveWord.Up, 0.2, 1.4, MoveWord.DownSlowly), Legs.Near, WallAt(FeetWall)),
+        ExerciseId.WallToeReach => new(ToeReach, Crunches, Legs.Near, WallAt(107)),
         ExerciseId.ToeReach => new(ToeReach, Crunches, Legs.Near, Mat),
         ExerciseId.BallLegCurl => new(BallLegCurl, [new(1.5, 0, 1, MoveWord.Forward), new(0.5, 1, 1, MoveWord.Forward), new(2.2, 1, 0, MoveWord.Back), new(0.3, 0, 0, MoveWord.Back)], Legs.Near, Mat),
         ExerciseId.BallCrunch => new(BallCrunch, Crunches, Legs.Near, FloorLine),

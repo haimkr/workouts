@@ -236,7 +236,7 @@ public static class Exercises
         new(ExerciseId.BirdDog, ExerciseGroup.Core, 1, SideRule.Alternate)
         {
             Sets = 2, Amount = 8, Harder = ExerciseId.Plank,
-            Name = new("Opposite arm and leg", "יד ורגל נגדיות"),
+            Name = new("Opposite arm and leg", "יד ורגל באלכסון"),
             Why = new("The back stays steady while the opposite arm and leg move.", "הגב נשאר יציב בזמן שיד ורגל נגדיות זזות."),
             Who = new("Those who are starting, and anyone who wants to practise balance and a steady back.", "למי שמתחילים, ולכל מי שרוצים לתרגל שיווי משקל וגב יציב."),
             How =
@@ -2203,6 +2203,70 @@ public static class Exercises
             Watch = new("The shoulders stay away from the ears, and the body doesn't swing.", "הכתפיים רחוקות מהאוזניים, והגוף לא מתנדנד."),
             MakeEasier = new("A lighter weight, or without one.", "משקל קל יותר, או בלי משקל."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
+        },
+        new(ExerciseId.WallCrunch, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 10,
+            Name = new("Crunch, feet on the wall", "כפיפת בטן, רגליים על הקיר"),
+            Why = new("Works the front of the belly. The wall holds the legs.", "מפעיל את קדמת הבטן. הקיר מחזיק את הרגליים."),
+            Who = new("A simple way to begin with crunches.", "דרך פשוטה להתחיל עם כפיפות בטן."),
+            How =
+            [
+                new("Lie on the back with the feet flat on the wall, and the knees and the hips bent like on a chair.", "לשכב על הגב עם כפות הרגליים על הקיר. הברכיים והירכיים כפופות כמו בישיבה על כיסא."),
+                new("Fingers beside the ears. Lift the head and the shoulders, as the belly gets tight.", "אצבעות ליד האוזניים. להרים את הראש והכתפיים כשהבטן מתכווצת."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The hands don't pull the head, and the lower back stays on the floor.", "הידיים לא מושכות את הראש, והגב התחתון נשאר על הרצפה."),
+            MakeEasier = new("Lift only the head and the top of the shoulders.", "להרים רק את הראש ואת קצה הכתפיים."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.WallTwist, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 12, Easier = ExerciseId.WallCrunch,
+            Name = new("Diagonal crunch, feet on the wall", "כפיפת בטן באלכסון, רגליים על הקיר"),
+            Why = new("Works the sides of the belly and its front. The wall holds the legs.", "מפעיל את צדי הבטן ואת הקדמה שלה. הקיר מחזיק את הרגליים."),
+            Who = new("Those who do the straight crunch with ease.", "למי שכפיפת הבטן הישרה כבר קלה להם."),
+            How =
+            [
+                new("Lie on the back with the feet flat on the wall, and the knees and the hips bent like on a chair.", "לשכב על הגב עם כפות הרגליים על הקיר. הברכיים והירכיים כפופות כמו בישיבה על כיסא."),
+                new("Fingers beside the ears. Lift one shoulder towards the opposite knee.", "אצבעות ליד האוזניים. להרים כתף אחת לכיוון הברך הנגדית."),
+                new("Go down slowly, and change sides.", "לרדת לאט, ולהחליף צד."),
+            ],
+            Watch = new("The shoulder moves, and not only the elbow.", "הכתף זזה, ולא רק המרפק."),
+            MakeEasier = new("A small movement, only with the shoulder.", "תנועה קטנה, רק עם הכתף."),
+            MakeHarder = new("Stop for 2 seconds on each side.", "לעצור 2 שניות בכל צד."),
+        },
+        new(ExerciseId.WallMarch, ExerciseGroup.Core, 1, SideRule.None)
+        {
+            Sets = 3, Amount = 12,
+            Name = new("Knee to the chest from the wall", "ברך לחזה מהקיר"),
+            Why = new("Works the belly, which keeps the pelvis still, and the front of the hips.", "מפעיל את הבטן, ששומרת על האגן יציב, ואת קדמת הירך."),
+            Who = new("Those for whom two legs in the air are too much.", "למי ששתי רגליים באוויר זה עדיין יותר מדי."),
+            How =
+            [
+                new("Lie on the back with the feet flat on the wall, and the knees and the hips bent like on a chair.", "לשכב על הגב עם כפות הרגליים על הקיר. הברכיים והירכיים כפופות כמו בישיבה על כיסא."),
+                new("Take one foot off the wall and bring the knee towards the chest.", "להוריד כף רגל אחת מהקיר ולקרב את הברך לחזה."),
+                new("Put it back quietly, and change legs.", "להחזיר אותה בשקט, ולהחליף רגל."),
+            ],
+            Watch = new("The lower back stays on the floor all the time.", "הגב התחתון נשאר על הרצפה כל הזמן."),
+            MakeEasier = new("Slide the foot up the wall instead.", "להחליק את כף הרגל במעלה הקיר במקום להרים."),
+            MakeHarder = new("Keep the head and the shoulders up all the time.", "להחזיק את הראש והכתפיים למעלה כל הזמן."),
+        },
+        new(ExerciseId.WallToeReach, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 3, Amount = 10, Easier = ExerciseId.WallCrunch,
+            Name = new("Reach for the toes, legs up the wall", "ידיים לבהונות, רגליים ישרות על הקיר"),
+            Why = new("Works the front of the belly. The wall holds the straight legs.", "מפעיל את קדמת הבטן. הקיר מחזיק את הרגליים הישרות."),
+            Who = new("Those who are comfortable with straight legs up the wall.", "למי שנוח להם עם רגליים ישרות על הקיר."),
+            How =
+            [
+                new("Lie on the back close to the wall, with the legs up and the heels on it.", "לשכב על הגב קרוב לקיר, רגליים למעלה והעקבים עליו."),
+                new("Hold the arms up, and lift the shoulders to bring the fingers closer to the toes.", "ידיים ישרות למעלה, ולהרים את הכתפיים כדי לקרב את האצבעות לבהונות."),
+                new("Go down slowly.", "לרדת לאט."),
+            ],
+            Watch = new("The belly lifts, without a swing of the arms.", "הבטן מרימה, בלי תנופה של הידיים."),
+            MakeEasier = new("A little farther from the wall, with bent knees.", "קצת יותר רחוק מהקיר, בברכיים כפופות."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
     ];
 

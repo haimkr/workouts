@@ -1,0 +1,138 @@
+// The count of a routine: a coach who counts out loud, on the beat of the song that is playing. Only times come out of here, so it is tested in Node.
+// All the words are in one recording (page/sound/en/beat.mp3), in English in both languages: here is where each begins in it and how long it is, in seconds.
+import { RATE } from './track.js';
+
+const WORDS = {
+    1: [0.1, 0.541], 2: [0.791, 0.496], 3: [1.438, 0.531], 4: [2.119, 0.446], 5: [2.715, 0.471], 6: [3.336, 0.461], 7: [3.947, 0.556], 8: [4.654, 0.384],
+    '1b': [5.188, 0.451], '2b': [5.789, 0.376], '3b': [6.316, 0.416], '4b': [6.882, 0.391], '5b': [7.423, 0.406], '6b': [7.979, 0.486], '7b': [8.616, 0.511], '8b': [9.277, 0.336],
+    d5: [9.763, 0.366], d4: [10.279, 0.281], d3: [10.71, 0.336], d2: [11.197, 0.336], d1: [11.683, 0.287],
+    first: [12.12, 1.431], second: [13.701, 1.037], 'last-round': [14.889, 1.426], 'last-eight': [16.465, 1.233], rest: [17.848, 0.497], over: [18.495, 1.721],
+};
+export const isBeat = workout => workout.kind === 'b';
+/** The songs with a beat that is clear and stays in its place all along: beats a minute, and where in a beat the drum falls. They were measured. */
+export const BEATS = { 'song-24': [133, 0.43], 'song-18': [132, 0.74], 'song-3': [128, 0.1], 'song-6': [128, 0.06] };
+const NO_SONG = [130, 0];
+const EVERY = 2;      // beats for one number, a little less than a second
+const LAST = 5;       // the last numbers go down: five, four, three, two, one
+const EDGE = 0.12;    // seconds
+const GAP = 0.25;
+const MUSIC = 0.68;
+const UNDER = 0.5;    // of the music, under a number: it goes on pushing
+const QUICK = 0.12;
+
+const name = word => `beat-${word}`;
+
+/** The words, cut out of the recording. */
+export const cutWords = samples => Object.fromEntries(Object.entries(WORDS).map(([word, [at, long]]) => [name(word), samples.subarray(Math.round(at * RATE), Math.round((at + long) * RATE))]));
+
+/**
+ * When the beats fall, in seconds from the beginning of the music.
+ * @param {{name: string?, at: number}[]} songs what is played, and when each of them begins
+ */
+export function beatsOf(songs, seconds) {
+    return songs.flatMap(({ name: song, at }, i) => {
+        const [bpm, phase] = BEATS[song] ?? NO_SONG;
+        const beat = 60 / bpm;
+        const end = Math.min(seconds, songs[i + 1]?.at ?? Infinity);
+        return Array.from({ length: Math.max(0, Math.ceil((end - at) / beat - phase)) }, (_, n) => at + (n + phase) * beat);
+    });
+}
+
+/** The same parts, and at the very beginning time for all that is said there. No rest becomes longer: the exercises are explained on the screen. */
+export function withTimeToOpen(parts, lengths) {
+    const words = EDGE + (lengths.opening ?? 0) + GAP + (lengths[parts[0].exercise] ?? 0) + GAP + WORDS.first[1] + GAP;
+    return parts.map((part, i) => i === 0 && part.part === 'ready' ? { ...part, ms: Math.max(part.ms, 1000 * Math.ceil(words)) } : part);
+}
+
+/** The numbers of one stretch of work. A hold has only the last ones. */
+function count(from, until, beats, isHeld) {
+    const first = beats.findIndex(b => b >= from + EDGE);
+    if (first < 0) {
+        return [];
+    }
+    const places = beats.slice(first).filter((b, i) => i % EVERY === 0 && b + WORDS.d1[1] + EDGE <= until);
+    const down = Math.min(LAST, places.length);
+    const up = places.length - down;
+    const eights = Math.floor(up / 8);
+    const spare = up % 8;
+    const said = places.slice(up).map((at, i) => [`d${down - i}`, at]);
+    if (isHeld) {
+        return said;
+    }
+    for (let n = 0; n < eights; n++) {
+        const isLast = n === eights - 1;
+        const start = 8 * n + (isLast ? spare : 0); // what is left over comes before the last eight
+        if (isLast && spare >= 2 && eights > 1) {
+            said.push(['last-eight', places[start - spare]]);
+        }
+        for (let i = 0; i < 8; i++) {
+            said.push([`${i + 1}${n % 2 === 0 ? '' : 'b'}`, places[start + i]]);
+        }
+    }
+    if (eights === 0) {
+        places.slice(0, up).forEach((at, i) => said.push([String(i + 1), at]));
+    }
+    return said;
+}
+
+/**
+ * All that is heard in a routine and when, as plan() gives it for an ordinary workout.
+ * @param {object[]} parts from withTimeToOpen()
+ * @param {Record<string, number>} lengths of the other recordings: opening, side, and the names of the exercises
+ * @param {number[]} beats from beatsOf()
+ * @param {{before: number, size: number, rounds: number}} shape how many exercises come before the first round, how many are in a round, and how many rounds
+ * @param {(number: number) => boolean} isHeld
+ */
+export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld) {
+    const beeps = [];
+    const voice = [];
+    const say = (what, at, long, more = {}) => {
+        if (long !== undefined && voice.every(v => at >= v.end + 0.02 || at + long + 0.02 <= v.at)) {
+            voice.push({ name: what, at, end: at + long, ...more });
+        }
+    };
+    const shout = (word, at) => say(name(word), at, WORDS[word][1], { under: UNDER, ramp: QUICK });
+    let start = 0;
+    let nth = 0; // of the exercises
+    for (const part of parts) {
+        const end = start + part.ms / 1000;
+        if (part.part === 'work') {
+            nth++;
+            beeps.push({ name: 'work', at: start });
+            const second = part.sideAt === null ? null : start + (part.sideAt + part.turn) / 1000;
+            for (const [from, until] of second === null ? [[start, end]] : [[start, start + part.sideAt / 1000], [second, end]]) {
+                count(from, until, beats, isHeld(part.exercise) || nth <= before).forEach(([word, at]) => shout(word, at));
+            }
+            if (second !== null) {
+                beeps.push({ name: 'side', at: start + part.sideAt / 1000 }, { name: 'work', at: second });
+                say('side', start + part.sideAt / 1000 + 0.3, lengths.side);
+            }
+        } else {
+            const isOpening = part.part === 'ready';
+            if (!isOpening) {
+                beeps.push({ name: 'rest', at: start });
+            }
+            const place = nth - before;
+            const round = place >= 0 && place % size === 0 ? place / size + 1 : null;
+            const word = round === null ? null : round === 1 ? 'first' : round === rounds ? 'last-round' : round === 2 ? 'second' : null;
+            if (word) {
+                shout(word, end - WORDS[word][1] - EDGE);
+            } else {
+                [3, 2, 1].forEach(n => beeps.push({ name: 'tick', at: end - n }));
+            }
+            let at = start + EDGE;
+            if (isOpening) {
+                say('opening', at, lengths.opening);
+                at += (lengths.opening ?? 0) + GAP;
+            } else {
+                shout('rest', at + 0.2);
+                at += 0.2 + WORDS.rest[1] + GAP;
+            }
+            say(String(part.exercise), at, lengths[part.exercise]);
+        }
+        start = end;
+    }
+    beeps.push({ name: 'side', at: start });
+    shout('over', start + 0.4);
+    return { beeps, voice: voice.sort((a, b) => a.at - b.at), seconds: start + 5, music: MUSIC };
+}

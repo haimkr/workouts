@@ -225,6 +225,14 @@ export function playlist(songs) {
             start += all[n++ % all.length].length;
         }
     };
+    /** Which song begins when, in samples, until this one. */
+    const beginnings = until => {
+        const found = [];
+        for (let i = 0, k = 0; i < until; i += all[k++ % all.length].length) {
+            found.push({ which: k % all.length, at: i });
+        }
+        return found;
+    };
     const play = i => {
         find(i);
         const at = i - start;
@@ -233,6 +241,7 @@ export function playlist(songs) {
         return n > 0 && at < before.fade ? before.samples[before.length + at] * (1 - at / before.fade) + now * (at / before.fade) : now;
     };
     /** The same for many samples in a row, which is much quicker than one by one. */
+    play.beginnings = beginnings;
     play.fill = (out, from) => {
         for (let i = 0; i < out.length;) {
             find(from + i);
@@ -277,7 +286,7 @@ export function changeAt(sample, before, after) {
 }
 
 /** Gives the samples of any stretch of the track, so a long one is made in small pieces. The music is a playlist, or a change from one to another. */
-export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
+export function mixer({ beeps, voice, seconds, music: loud = MUSIC }, sounds, musicAt) {
     const total = Math.round(seconds * RATE);
     return {
         total,
@@ -287,18 +296,18 @@ export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
             const near = voice.filter(v => v.end + RAMP > from / RATE && v.at - RAMP < (from + n) / RATE);
             const music = new Float64Array(n);
             musicAt.fill(music, from);
-            const away = new Float64Array(n).fill(RAMP); // how far the nearest voice is, in seconds
+            const under = new Float64Array(n).fill(1); // how loud the music stays beside the nearest voice
             for (const v of near) {
-                const last = Math.min(n, Math.ceil((v.end + RAMP) * RATE) - from + 1);
-                for (let i = Math.max(0, Math.floor((v.at - RAMP) * RATE) - from); i < last; i++) {
+                const { ramp = RAMP, under: least = UNDER_VOICE } = v;
+                const last = Math.min(n, Math.ceil((v.end + ramp) * RATE) - from + 1);
+                for (let i = Math.max(0, Math.floor((v.at - ramp) * RATE) - from); i < last; i++) {
                     const t = (from + i) / RATE;
-                    away[i] = Math.min(away[i], Math.max(0, v.at - t, t - v.end));
+                    under[i] = Math.min(under[i], least + (1 - least) * Math.max(0, v.at - t, t - v.end) / ramp);
                 }
             }
             for (let i = 0; i < n; i++) {
                 const t = (from + i) / RATE;
-                const level = UNDER_VOICE + (1 - UNDER_VOICE) * away[i] / RAMP;
-                out[i] = music[i] * MUSIC * level * Math.min(1, t, (seconds - t) / 3);
+                out[i] = music[i] * loud * under[i] * Math.min(1, t, (seconds - t) / 3);
             }
             const add = (at, length, sample) => {
                 const first = Math.round(at * RATE) - from;
@@ -315,7 +324,8 @@ export function mixer({ beeps, voice, seconds }, sounds, musicAt) {
             }
             const whole = new Int16Array(n);
             for (let i = 0; i < n; i++) {
-                whole[i] = Math.round(Math.max(-1, Math.min(1, out[i])) * 32_767);
+                const size = Math.abs(out[i]);
+                whole[i] = Math.round((size <= 0.9 ? out[i] : Math.sign(out[i]) * (0.9 + 0.1 * Math.tanh((size - 0.9) / 0.1))) * 32_767); // round at the top, instead of cut
             }
             return whole;
         },
