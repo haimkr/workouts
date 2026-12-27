@@ -66,4 +66,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-27 | "Build me a workout": four questions and a workout by fixed rules, which can become a four-week program. 11 more ready programs, with what each needs. Not tried on a real phone. |
 | 2026-12-27 | 13 more exercises, most for the upper body: without equipment, with a backpack (new equipment), with dumbbells, and on the bars; with drawings and the voice. Eight ready workouts and a program with them. "Only without equipment" is now a choice of its own beside the equipment. Published; not tried on a real phone. |
 | 2026-12-27 | Exercises that suit a warm-up are marked, and the list can show only them. "Build me a workout" chooses its warm-up from them, a different one each time. Published; not tried on a real phone. |
-| 2026-12-27 | A warm-up that can be put before any workout and before those of a program: a quiet one, or running in place. Not published yet; not tried on a real phone. |
+| 2026-12-27 | A warm-up that can be put before any workout and before those of a program: a quiet one, or running in place. Published; not tried on a real phone. |
