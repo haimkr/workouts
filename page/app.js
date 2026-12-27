@@ -1033,14 +1033,27 @@ function programsPage() {
             el('p', { class: 'small muted' }, t('programsJudgement'))));
 }
 
-/** On the first page: the program that was used last, as long as it isn't over. */
+let hiddenProgram = load('hiddenProgram'); // the program and the place in it, so it comes back when the person goes on with it
+
+/** On the first page: the program that was used last, as long as it isn't over and wasn't hidden. */
 function nextInProgram() {
     const { code, at } = parsePrograms(load('programs'))[0] ?? {};
     const { result, program } = code ? readProgram(code, isKnown) : {};
-    return result !== 'ok' || at >= countOf(program) ? null : el('div', { class: 'card shareable' }, el('a', { href: '#' + code, class: 'ready' },
+    const place = `${at} ${code}`;
+    if (result !== 'ok' || at >= countOf(program) || hiddenProgram === place) {
+        return null;
+    }
+    const hide = el('button', {
+        type: 'button', class: 'plain', 'aria-label': t('programHideLong'), onclick: () => {
+            save('hiddenProgram', hiddenProgram = place);
+            message = t('programHidden');
+            show();
+        },
+    }, t('programHide'));
+    return el('section', { class: 'my-program' }, el('div', { class: 'found' }, el('h2', {}, t('programYours')), hide), el('div', { class: 'card shareable' }, el('a', { href: '#' + code, class: 'ready' },
         still(workoutAt(program, at, changesHalfway).steps[0].exercise),
         el('span', {}, el('strong', {}, el('bdi', {}, programName(program))), el('span', { class: 'line' }, t('programNext'), ': ', el('bdi', {}, workoutAt(program, at, changesHalfway).name ?? t('defaultName'))),
-            el('span', { class: 'facts' }, programPlace(program, at)))));
+            el('span', { class: 'facts' }, programPlace(program, at))))));
 }
 
 /** The programs that are kept, each with the place in it. */
