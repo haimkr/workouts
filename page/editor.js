@@ -131,7 +131,7 @@ export function editor({ workout, isNew, note, care, start, keep, share, minutes
             }, t('add')))));
     };
     const found = el('p', { class: 'facts', role: 'status' });
-    const levels = [['', t('all')], ...[1, 2, 3].map(l => [String(l), t('level' + l)])];
+    const levels = [['', t('all')], ...[1, 2, 3, 4, 5].map(l => [String(l), t('level' + l)])];
     const firstGroup = groups.includes('Core') ? 'Core' : groups[0];
 
     const choices = el('div', {},

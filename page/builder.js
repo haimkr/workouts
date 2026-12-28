@@ -11,9 +11,10 @@ export const STYLES = ['usual', 'beat'];
 export const BEAT_LENGTHS = ['5', '10', '15'];
 export const BEAT_AREAS = ['whole', 'legs', 'belly', 'upper'];
 const MOST_STEPS = 30, MOST_SETS = 4, FEWEST = 3, MOST = 9;
-const SECONDS = { 1: 30, 2: 40, 3: 45 };
-const REST = 20;
+const SECONDS = { 1: 30, 2: 30, 3: 40, 4: 45, 5: 45 };
+const REST = 15, WITH_WEIGHTS = 20;
 
+const restOf = e => e.needs.some(n => ['dumbbells', 'backpack'].includes(n)) ? WITH_WEIGHTS : REST;
 const isWork = e => !e.notRecommended && !ONLY_WARM_UP.includes(e.number);
 const works = (exercise, ...parts) => exercise.main.some(p => parts.includes(p));
 /** What a place in the workout is for. */
@@ -44,8 +45,8 @@ const WARM_UP = { whole: ['moving', 'legs', 'upper'], legs: ['moving', 'legs', '
 const ONLY_WARM_UP = [121, 122, 123, 124];
 
 /** Simple movements that go up and down at an even pace, so they can be counted on the beat: those that are done standing, then the others. */
-const STANDING = [6, 40, 41, 44, 125];
-const ON_THE_BEAT = [...STANDING, 9, 24, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 49, 60, 61, 62, 63, 64, 65, 126, 128, 130];
+const STANDING = [6, 40, 41, 44, 125, 155, 156, 157, 158, 159];
+const ON_THE_BEAT = [...STANDING, 9, 24, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 49, 60, 61, 62, 63, 64, 65, 126, 128, 130, 160, 161, 162];
 /** Nobody goes to a wall and back in a rest of ten seconds, so these come only with each other. */
 const ON_THE_WALL = [139, 140, 141, 142, 143, 144];
 const MOST_ROUNDS = 6;
@@ -91,7 +92,7 @@ function buildBeat({ length, area, level }, exercises, turn) {
     if (chosen.length === 0) {
         return null;
     }
-    const seconds = level === '3' ? 30 : 20;
+    const seconds = Number(level) >= 4 ? 30 : 20;
     const whole = (count, rounds) => {
         const some = chosen.slice(0, count);
         const inOrder = [...some.filter(e => STANDING.includes(e.number)), ...some.filter(e => !STANDING.includes(e.number))];
@@ -163,8 +164,8 @@ export function build({ style = 'usual', length, gear, area, part, level }, exer
     }
 
     const step = (e, seconds, rest) => ({ exercise: e.number, revision: e.revision, unit: 's', amount: seconds, rest });
-    const stepOf = e => e.level > 1 && e.seconds <= 20 && e.side !== 'halfway' ? step(e, Math.max(10, e.seconds), 45) // a few hard ones, and a longer rest
-        : e.side === 'halfway' ? step(e, isStretch || level !== '1' ? 60 : 40, isStretch ? 10 : REST) : step(e, isStretch ? 45 : Math.min(SECONDS[level], Math.max(e.seconds, 20)), isStretch ? 10 : REST);
+    const stepOf = e => e.level > 2 && e.seconds <= 20 && e.side !== 'halfway' ? step(e, Math.max(10, e.seconds), e.level > 3 ? 45 : 30) // a few hard ones, and a longer rest
+        : e.side === 'halfway' ? step(e, isStretch || Number(level) > 2 ? 60 : 40, isStretch ? 10 : restOf(e)) : step(e, isStretch ? 45 : Math.min(SECONDS[level], Math.max(e.seconds, 20)), isStretch ? 10 : restOf(e));
     const before = target < 10 || isStretch ? [] : warmUp((WARM_UP[area] ?? WARM_UP.whole).slice(0, target === 10 ? 2 : 3), exercises,
         (e, n) => !e.notRecommended && e.level <= Number(level) && e.needs.length === 0 && !chosen.some(c => c.number === n),
         turn + AREAS.indexOf(area) + 1 + LENGTHS.indexOf(length) + Number(level))

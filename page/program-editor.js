@@ -117,7 +117,7 @@ export function programEditor({ program, isNew, from, note, keep, share, minutes
             picker.append(el('p', {}, t('foundNone')));
         }
     };
-    const levels = field(t('level'), select('level', [['', t('all')], ...[1, 2, 3].map(l => [l, t('level' + l)])], '', value => { level = value; pick(); }));
+    const levels = field(t('level'), select('level', [['', t('all')], ...[1, 2, 3, 4, 5].map(l => [l, t('level' + l)])], '', value => { level = value; pick(); }));
 
     const page = el('main', {},
         note,

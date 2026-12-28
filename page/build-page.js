@@ -7,7 +7,7 @@ import { tidyName } from './code.js';
 import { announce, el, equipment, load, save, t } from './ui.js';
 
 const KINDS = [...new Set(Object.values(data.exercises).flatMap(e => e.needs))];
-const USUAL = { style: 'usual', length: '10', gear: [], area: 'whole', part: '', level: '1' };
+const USUAL = { style: 'usual', length: '10', gear: [], area: 'whole', part: '', level: '2' };
 /** A rhythm routine has no equipment, so it isn't asked about. */
 const QUESTIONS = { usual: ['style', 'length', 'gear', 'area', 'level'], beat: ['style', 'length', 'area', 'level'] };
 
@@ -20,13 +20,13 @@ const fitting = answers => answers.style !== 'beat' ? answers : {
 function read() {
     let kept;
     try {
-        kept = JSON.parse(load('build') ?? '{}') ?? {};
+        kept = JSON.parse(load('build5') ?? '{}') ?? {};
     } catch {
         kept = {};
     }
     const oneOf = (name, allowed) => allowed.includes(kept[name]) ? kept[name] : USUAL[name];
     const part = oneOf('part', PARTS);
-    return fitting({ style: oneOf('style', STYLES), length: oneOf('length', [...LENGTHS, ...BEAT_LENGTHS]), gear: Array.isArray(kept.gear) ? KINDS.filter(k => kept.gear.includes(k)) : [], area: part ? '' : oneOf('area', AREAS), part, level: oneOf('level', ['1', '2', '3']) });
+    return fitting({ style: oneOf('style', STYLES), length: oneOf('length', [...LENGTHS, ...BEAT_LENGTHS]), gear: Array.isArray(kept.gear) ? KINDS.filter(k => kept.gear.includes(k)) : [], area: part ? '' : oneOf('area', AREAS), part, level: oneOf('level', ['1', '2', '3', '4', '5']) });
 }
 
 export function builder({ note, go, show, keepProgram, hero, list, openEditor, keep, minutesOf, levels }) {
@@ -45,7 +45,7 @@ export function builder({ note, go, show, keepProgram, hero, list, openEditor, k
             answers.length = USUAL.length; // it was of a routine
         }
         turn = 0;
-        save('build', JSON.stringify(answers));
+        save('build5', JSON.stringify(answers));
     };
     const onward = at => {
         go(isChanging || at === asked().length ? 'build.done' : 'build.' + (at + 1));

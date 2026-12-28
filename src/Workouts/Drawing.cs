@@ -22,6 +22,9 @@ public enum MoveWord
     Side,
     KneesHigh,
     HeelsUp,
+    Close,
+    Cross,
+    ChangeLegs,
 }
 
 /// <summary>
@@ -1411,6 +1414,127 @@ public static partial class Drawing
         return body with { ElbowN = n.Elbow, HandN = n.Hand, ElbowF = f.Elbow, HandF = f.Hand, Palm = new P(1, 0), PalmF = new P(1, 0) };
     }
 
+    /// <summary>Standing, from the front: the ankles and the arms where they are given, in this order the near side and the other one. The arms are angles from straight up, outwards.</summary>
+    private static Body FrontAt(P move, P near, P far, (double Upper, double Fore) arms)
+    {
+        var elbow = new P(86, 29) + Up(-arms.Upper, Arm);
+        var body = Moved(Front(elbow, elbow + Up(-arms.Fore, Fore)), move);
+        P Knee(P hip, P ankle, double out_) => Lerp(hip, ankle, 0.5) + new P(out_, 0);
+        return body with
+        {
+            KneeN = Knee(body.Hip, near, -1.5), FootN = Short(near, new P(-4, 7)), KneeF = Knee(body.HipF!.Value, far, 1.5), FootF = Short(far, new P(4, 7)),
+        };
+    }
+
+    /// <summary>0 is with the feet together, 1 with the feet apart, and between them the body is in the air.</summary>
+    private static Body Jack(double t)
+    {
+        var air = new P(0, -6 * Math.Sin(Math.PI * t));
+        var (near, far) = (new P(Lerp(92, 68, t), 131) + air, new P(Lerp(108, 132, t), 131) + air);
+        return FrontAt(new P(0, 5 * t) + air, near, far, (Lerp(172, 24, t), Lerp(176, 4, t)));
+    }
+
+    /// <summary>1 is a step to the near side, -1 to the other. The foot that steps comes a little off the floor on the way.</summary>
+    private static Body StepJack(double t)
+    {
+        var (near, far) = Sides(t);
+        P Foot(double x, double k, int side) => new(x + (side * 30 * k), 131 - (5 * Math.Sin(Math.PI * k)));
+        var open = near + far;
+        return FrontAt(new P(13 * (far - near), 3 * open), Foot(92, near, -1), Foot(108, far, 1), (Lerp(172, 24, open), Lerp(176, 4, open)));
+    }
+
+    /// <summary>0 and 2 are open, 1 is crossed with the near leg in front, and 3 with the other one.</summary>
+    private static Body CrossJack(double t)
+    {
+        var cross = InTheTurn(t / 2);
+        var front = t < 2 ? 1 : -1;
+        var air = new P(0, -6 * InTheTurn(t));
+        var near = Lerp(new P(70, 131), new P(107, 131 + (2.5 * front)), cross) + air;
+        var far = Lerp(new P(130, 131), new P(93, 131 - (2.5 * front)), cross) + air;
+        var body = FrontAt(new P(0, 5 * (1 - cross)) + air, near, far, (88, 88));
+        // the arms fold before the chest
+        var (elbow, hand) = (Lerp(body.ElbowN, body.Shoulder + new P(-2, 19), cross), Lerp(body.HandN, body.Shoulder + new P(17, 13 + (3 * front)), cross));
+        var (elbowF, handF) = (Lerp(body.ElbowF, body.ShoulderF!.Value + new P(2, 19), cross), Lerp(body.HandF, body.ShoulderF!.Value + new P(-17, 13 - (3 * front)), cross));
+        return body with { ElbowN = elbow, HandN = hand, ElbowF = elbowF, HandF = handF };
+    }
+
+    /// <summary>From the side: 0 is with the far foot ahead, 1 with the near one, and the arms go the other way.</summary>
+    private static Body SplitJack(double t)
+    {
+        var air = new P(0, -5 * Math.Sin(Math.PI * t));
+        Foot At(double k) => OnToe(new P(Lerp(94, 130, k), Floor) + air, Lerp(38, 0, k), Math.Sin(Math.PI * t) * 0.6);
+        return WithArms(Side(new P(102, Floor - 66) + air, 5, At(t), At(1 - t)), t);
+    }
+
+    /// <summary>1 is the near knee and the far elbow, -1 the others. The thigh comes towards the one who looks, so it is seen short.</summary>
+    private static Body StandingCross(double t)
+    {
+        var (near, far) = Sides(t);
+        var body = Moved(Front(new P(0, 0), new P(0, 0)), new P(0, 0));
+        var down = new P(4 * (near - far), 7 * (near + far));
+        var (shoulder, shoulderF) = (body.Shoulder + down, body.ShoulderF!.Value + down);
+        (P Knee, Foot Foot) Leg(P hip, double lift, int out_)
+        {
+            var knee = hip + Lerp(new P(4.5 * out_, 31), new P(-7 * out_, -2), lift);
+            var ankle = Lerp(new P(100 + (16 * out_), 131), hip + new P(-5 * out_, 27), lift);
+            return (knee, Short(ankle, Lerp(new P(4 * out_, 7), new P(1.5 * out_, 8), lift)));
+        }
+        // the hands are before the chin, and the elbow comes down across
+        static (P, P) ArmAt(P from, double k, int out_) => (from + Lerp(new P(5 * out_, 18), new P(-13 * out_, 16), k), from + Lerp(new P(-7 * out_, 3), new P(-12 * out_, -3), k));
+        var (n, f) = (Leg(body.Hip, near, -1), Leg(body.HipF!.Value, far, 1));
+        var ((elbow, hand), (elbowF, handF)) = (ArmAt(shoulder, far, -1), ArmAt(shoulderF, near, 1));
+        return body with
+        {
+            Head = body.Head + (down * 1.15), Shoulder = shoulder, ShoulderF = shoulderF, KneeN = n.Knee, FootN = n.Foot, KneeF = f.Knee, FootF = f.Foot,
+            ElbowN = elbow, HandN = hand, ElbowF = elbowF, HandF = handF,
+        };
+    }
+
+    /// <summary>Where a hand or a foot is in a walk that stays in its place: half of the time on the floor, going back, and half in the air, going ahead.</summary>
+    private static P InTheWalk(double t, double stride, double high)
+    {
+        var at = t - Math.Floor(t);
+        return at < 0.5 ? new P(stride * (1 - (4 * at)), 0) : new P(-stride * Math.Cos(Math.PI * ((2 * at) - 1)), -high * Math.Sin(Math.PI * ((2 * at) - 1)));
+    }
+
+    /// <summary>On hands and feet with the knees close to the floor. One hand goes together with the opposite foot.</summary>
+    private static Body BearCrawl(double t)
+    {
+        var (hip, shoulder) = (new P(94, 96), new P(133.5, 101));
+        Foot Leg(double at) => OnToe(new P(84, Floor) + InTheWalk(at, 6, 5), 62);
+        P Hand(double at) => new P(134, 137) + InTheWalk(at, 7, 6);
+        var (n, f, hand, handF) = (Leg(t), Leg(t + 0.5), Hand(t + 0.5), Hand(t));
+        return new Body(new P(150, 97), shoulder, hip, Joint(hip, n.Ankle, Thigh, Shin, 1), n, Joint(hip, f.Ankle, Thigh, Shin, 1), f,
+            Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, handF, Arm, Fore, -1), handF);
+    }
+
+    /// <summary>Face up on the hands and the feet, with the hips a little above the floor.</summary>
+    private static Body CrabWalk(double t)
+    {
+        var hip = new P(93, 120);
+        var shoulder = hip + Up(-62, Torso);
+        Foot Leg(double at) => OnAnkle(new P(131, 130.5) + InTheWalk(at, 6, 5), 0, 0);
+        P Hand(double at) => new P(54, 137) + InTheWalk(at, 5, 5);
+        var (n, f, hand, handF) = (Leg(t), Leg(t + 0.5), Hand(t + 0.5), Hand(t));
+        return new Body(shoulder + Up(-18, 17), shoulder, hip, Joint(hip, n.Ankle, Thigh, Shin, 1), n, Joint(hip, f.Ankle, Thigh, Shin, 1), f,
+            Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, handF, Arm, Fore, -1), handF) { Palm = new P(1, 0), PalmF = new P(1, 0) };
+    }
+
+    /// <summary>Low above the floor: 0 is with the far knee ahead and the near hand, 1 with the others, and 2 is 0 again.</summary>
+    private static Body LizardCrawl(double t)
+    {
+        var k = t <= 1 ? t : 2 - t;
+        var (hip, shoulder) = (new P(94, 115), new P(134, 115));
+        // what goes ahead is in the air, and what goes back pushes the floor
+        Foot Leg(double ahead, bool isUp) => OnAnkle(Lerp(new P(36, 128.4), new P(86, 127), ahead) + new P(0, isUp ? -7 * Math.Sin(Math.PI * ahead) : 0), Lerp(80, 50, ahead), isUp ? 0.6 : 0);
+        // the knee goes out to the side, beside the elbow, so on the way the thigh is seen short
+        P Knee(double ahead) => Lerp(new P(65, 121), new P(115, 126), ahead) + new P(0, 5 * Math.Sin(Math.PI * ahead));
+        P Hand(double ahead, bool isUp) => Lerp(new P(128, 137), new P(158, 137), ahead) + new P(0, isUp ? -5 * Math.Sin(Math.PI * ahead) : 0);
+        var (n, f, hand, handF) = (Leg(k, t < 1), Leg(1 - k, t > 1), Hand(1 - k, t > 1), Hand(k, t < 1));
+        return new Body(new P(151, 110), shoulder, hip, Knee(k), n, Knee(1 - k), f,
+            Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, handF, Arm, Fore, -1), handF) { Palm = new P(1, 0), PalmF = new P(1, 0) };
+    }
+
     /// <summary>Face up on the hands and heels, from sitting to a straight line.</summary>
     private static Body ReversePlank(double t)
     {
@@ -2054,6 +2178,14 @@ public static partial class Drawing
         ExerciseId.NarrowPushUp => new(NarrowPushUp, LowerAndRise, Legs.Near, Mat),
         ExerciseId.FeetUpPushUp => new(FeetUpPushUp, LowerAndRise, Legs.Near, FloorLine + ChairBehind),
         ExerciseId.PlankUpDown => new(PlankUpDown, [new(0.9, 0, 1, MoveWord.DownSlowly), new(0.9, 1, 2, MoveWord.DownSlowly), new(0.5, 2, 2), new(0.9, 2, 3, MoveWord.Up), new(0.9, 3, 4, MoveWord.Up), new(0.5, 4, 4)], Legs.Near, Mat),
+        ExerciseId.JumpingJack => new(Jack, [new(0.42, 0, 1, MoveWord.Open), new(0.42, 1, 0, MoveWord.Close)], Legs.Both, FloorLine),
+        ExerciseId.StepJack => new(StepJack, SideBySide(0.7, MoveWord.Side, 0.15, 0.7, MoveWord.Close), Legs.Both, FloorLine),
+        ExerciseId.SplitJack => new(SplitJack, [new(0.42, 0, 1, MoveWord.ChangeLegs), new(0.42, 1, 0, MoveWord.ChangeLegs)], Legs.Both, FloorLine),
+        ExerciseId.CrossJack => new(CrossJack, [new(0.42, 0, 1, MoveWord.Cross), new(0.42, 1, 2, MoveWord.Open), new(0.42, 2, 3, MoveWord.Cross), new(0.42, 3, 4, MoveWord.Open)], Legs.Both, FloorLine),
+        ExerciseId.StandingCross => new(StandingCross, SideBySide(0.7, MoveWord.Cross, 0.15, 0.6, MoveWord.Back), Legs.Both, FloorLine),
+        ExerciseId.BearCrawl => new(BearCrawl, Steps(1.8, MoveWord.Forward), Legs.Both, Mat),
+        ExerciseId.CrabWalk => new(CrabWalk, Steps(1.8, MoveWord.Forward), Legs.Both, Mat),
+        ExerciseId.LizardCrawl => new(LizardCrawl, [new(1.2, 0, 1, MoveWord.Forward), new(0.1, 1, 1, MoveWord.Forward), new(1.2, 1, 2, MoveWord.Forward), new(0.1, 2, 2, MoveWord.Forward)], Legs.Both, Mat),
         ExerciseId.ReversePlank => new(ReversePlank, Hold, Legs.Near, Mat),
         ExerciseId.BandTurnOut => new(BandTurnOut, [new(1.2, 0, 1, MoveWord.Open), new(0.6, 1, 1, MoveWord.Open), new(2, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.BladePushUp => new(BladePushUp, [new(1.2, 0, 1, MoveWord.Up), new(0.6, 1, 1, MoveWord.Up), new(1.5, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, Mat),

@@ -122,12 +122,16 @@ const HINT = 6000; // milliseconds for one sentence
 
 /**
  * What to remind the person of now: one sentence after another, how the exercise is done and what to look after. In a rest it is how the next one begins;
- * in the exercise the most important one comes first, and each round goes on from other ones.
- * @param {{how: object[], watch: object}} exercise
+ * in the exercise the most important one comes first, then how to make it easier and harder, and each round goes on from other ones.
+ * @param {{how: object[], watch: object, makeEasier: object, makeHarder: object}} exercise
+ * @param {boolean} hasWays the easier and the harder way are already on the screen
+ * @returns {{text: object, label: string?}} the label is the name of a text of the page that comes before it
  */
-export function hintAt({ how, watch }, part, elapsed) {
-    const all = part.part === 'work' ? [watch, ...how] : [...how, watch];
-    return all[(Math.floor(elapsed / HINT) + (part.part === 'work' ? 2 * (part.round - 1) : 0)) % all.length];
+export function hintAt({ how, watch, makeEasier, makeHarder }, part, elapsed, hasWays = false) {
+    const [first, ...others] = [watch, ...how].map(text => ({ text }));
+    const ways = hasWays ? [] : [['easier', makeEasier], ['harder', makeHarder]].filter(w => w[1]).map(([label, text]) => ({ label, text }));
+    const all = part.part === 'work' ? [first, ...ways, ...others] : [...others, first];
+    return all[(Math.floor(elapsed / HINT) + (part.part === 'work' ? 3 * (part.round - 1) : 0)) % all.length];
 }
 
 /** The state at a place in the workout, for a clock that follows a sound instead of the time. */

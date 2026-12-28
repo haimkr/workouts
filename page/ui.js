@@ -243,8 +243,8 @@ export function exerciseCard(number, title, extra = '', more = null, mark = null
 
 /** Where a workout is now, in the same count of exercises as before it starts. The round only when there is more than one. */
 /** Another sentence takes the place of the one before it, and comes in from the side when the screen moves by itself. */
-export function putHint(place, text, moves) {
-    const words = text ? say(text) : '';
+export function putHint(place, hint, moves) {
+    const words = hint ? [hint.label && t(hint.label), say(hint.text)].filter(x => x).join(' ') : '';
     if (place.textContent !== words) {
         place.replaceChildren(el('span', { class: moves ? 'is-new' : null }, words));
     }

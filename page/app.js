@@ -32,7 +32,8 @@ const changesHalfway = number => data.exercises[number].side === 'halfway';
 
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
 setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
-let level = oneOf(load('level'), ['1', '2', '3'], '1');
+const LEVELS = ['1', '2', '3', '4', '5'];
+let level = oneOf(load('level5') ?? { 2: '3', 3: '4' }[load('level')], LEVELS, '2'); // until 2026-12-28 there were three, under another name
 let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready workouts
 let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
@@ -45,7 +46,7 @@ const beatOn = new Set((load('beatSongs') ?? SONGS.filter(name => BEATS[name] &&
 /** At least half of it is stretching and rolling: there a fast song isn't wanted, unless a person chooses it. */
 const isCalm = workout => workout.steps.filter(s => data.exercises[s.exercise].group === 'Mobility').length * 2 >= workout.steps.length;
 /** Only a ready workout says how hard it is. */
-const isHard = workout => data.ready.some(r => r.level === 3 && say(r.name) === workout.name);
+const isHard = workout => data.ready.some(r => r.level >= 4 && say(r.name) === workout.name);
 const songsFor = workout => isCalm(workout) ? [CALM, ...SONGS] : SONGS.filter(name => !(isHard(workout) && NOT_FOR_HARD.includes(name)) && (!isBeat(workout) || BEATS[name]));
 const isHeard = (workout, name) => isCalm(workout) ? calmOn.has(name) : isBeat(workout) ? beatOn.has(name) : !silent.has(name);
 function hear(workout, name, isWanted) {
@@ -265,10 +266,12 @@ const turns = (count, go) => count < 2 ? [] : [['previousExercise', -1], ['nextE
 
 const placeOf = (numbers, at) => numbers.length > 1 ? t('exerciseOf', nameOf(numbers[at]), at + 1, numbers.length) : nameOf(numbers[at]);
 
+const WEIGHTS = ['dumbbells', 'backpack']; // the others need less rest
 /** A small workout of one exercise, with the sets and the time that fit it. A few hard repetitions need a longer rest. */
 function workoutOf(number) {
-    const { group, sets, seconds: amount, side, level, revision } = data.exercises[number];
-    const rest = amount <= 20 && level > 1 && side === 'none' ? 45 : 20;
+    const { group, sets, seconds: amount, side, level, revision, needs } = data.exercises[number];
+    const [usual, long] = needs.some(n => WEIGHTS.includes(n)) || level > 3 ? [20, 45] : [15, 30];
+    const rest = amount <= 20 && level > 2 && side === 'none' ? long : usual;
     return {
         kind: { Core: 'c', Mobility: 'm' }[group] ?? 's', name: nameOf(number), unit: 's', amount, rest, rounds: 1,
         steps: Array.from({ length: sets }, () => ({ exercise: number, revision, unit: 's', amount, rest })),
@@ -473,7 +476,7 @@ function readyCard(ready) {
 }
 
 const goals = () => Object.keys(data.goals).map(g => [g, say(data.goals[g])]);
-const levels = () => ['1', '2', '3'].map(l => [l, t('level' + l)]);
+const levels = () => LEVELS.map(l => [l, t('level' + l)]);
 
 /** To the workout before or after this one, without scrolling. */
 const stepper = (at, count) => {
@@ -489,13 +492,23 @@ const stepper = (at, count) => {
     return el('div', { class: 'turns' }, turn('previousWorkout', -1), el('p', { class: 'label' }, at === 0 ? t('today') : t('workoutOf', at + 1, count)), turn('nextWorkout', 1));
 };
 
+/** Those of the chosen level, and where there is hardly any, also those that are the nearest to it: two at least, so that tomorrow has another one. */
+function nearest(all) {
+    for (let far = 0; ; far++) {
+        const some = all.filter(r => Math.abs(r.level - level) <= far);
+        if (some.length >= Math.min(2, all.length)) {
+            return some;
+        }
+    }
+}
+
 function daily() {
     // Without equipment, because nobody said what there is; but who chooses a gym in a park is there, and all of its workouts need it.
     const ofGoal = data.ready.filter(r => r.goal === goal);
     const without = ofGoal.filter(r => needsOf(readyWorkout(r)).length === 0);
     const plain = without.length > 0 ? without : ofGoal;
     const hasLevels = new Set(plain.map(r => r.level)).size > 1;
-    const all = hasLevels ? plain.filter(r => String(r.level) === level) : plain;
+    const all = hasLevels ? nearest(plain) : plain;
     const at = ((shift % all.length) + all.length) % all.length; // from that of today
     const place = (placeInCycle(new Date(), all.length) + at) % all.length;
     const workout = readyWorkout(all[place]);
@@ -508,7 +521,7 @@ function daily() {
             el('p', {}, t('welcomeHelp'))),
         nextInProgram(),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
-        hasLevels ? segments('level', t('level'), levels(), level, v => save('level', level = v)) : null,
+        hasLevels ? segments('level', t('level'), levels(), level, v => save('level5', level = v)) : null,
         ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place]), warmChoice(workout)),
         buildLink(),
         list(workout),
@@ -641,11 +654,13 @@ function exercisesPage() {
 }
 
 const FIRST = 4; // so many of each goal are in sight, and the others are a tap away
+const AEROBIC = 'aerobic'; // a tag and not a goal, but it is looked for like one
 const openGoals = new Set();
+const foldedGoals = new Set(); // the parts that were closed, as long as the page is open
 
 function readyWorkouts() {
     const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
-    const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
+    const fits = ({ ready, needs, time }) => (!filters.goal || (filters.goal === AEROBIC ? ready.sports.includes(AEROBIC) : ready.goal === filters.goal))
         && (!filters.level || String(ready.level) === filters.level)
         && (!filters.sport || ready.sports.includes(filters.sport))
         && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
@@ -658,9 +673,16 @@ function readyWorkouts() {
         found.replaceChildren(...byGoal(chosen));
         count.textContent = chosen.length === 0 ? t(gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
         clear.hidden = Object.values(filters).every(f => !f) && gearShown.size === 0;
+        putFold();
     };
     /** Under the name of its goal, when both goals are in sight. */
-    const byGoal = chosen => goals().flatMap(([g, text]) => {
+    const byGoal = chosen => {
+        // who marked a rope looks for a rope: what uses it comes first, and then what needs nothing
+        const [using, others] = gearShown.size === 0 || gearShown.has('None') ? [[], chosen] : [chosen.filter(x => x.needs.length > 0), chosen.filter(x => x.needs.length === 0)];
+        const first = using.sort((a, b) => a.ready.level - b.ready.level || a.time - b.time).map(x => readyCard(x.ready));
+        return [...(first.length === 0 ? [] : [el('h2', {}, t('withGear')), ...first]), ...inGoals(others)];
+    };
+    const inGoals = chosen => goals().flatMap(([g, text]) => {
         const every = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || numberOf(a.ready) - numberOf(b.ready) || a.time - b.time).map(x => readyCard(x.ready));
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
         const hidden = filters.goal || openGoals.has(g) || every.length <= FIRST + 1 ? [] : every.splice(FIRST);
@@ -671,8 +693,26 @@ function readyWorkouts() {
                 hidden[0].querySelector('a').focus({ preventScroll: true });
             },
         }, t('showMore', hidden.length));
-        return every.length === 0 ? [] : [filters.goal ? null : el('h2', {}, text), ...every, more, about].filter(x => x);
+        const all = [...every, more, about].filter(x => x);
+        return every.length === 0 ? [] : filters.goal ? all : [el('details', {
+            class: 'part', open: !foldedGoals.has(g), ontoggle: e => {
+                foldedGoals[e.target.open ? 'delete' : 'add'](g);
+                putFold();
+            },
+        }, el('summary', {}, el('h2', {}, text), ' ', el('span', { class: 'muted' }, String(every.length + hidden.length))), ...all)];
     });
+    const fold = el('button', {
+        type: 'button', class: 'plain', onclick: () => {
+            const parts = [...found.querySelectorAll('.part')];
+            const isOpen = parts.some(p => p.open);
+            parts.forEach(p => { p.open = !isOpen; });
+        },
+    });
+    const putFold = () => {
+        const parts = [...found.querySelectorAll('.part')];
+        fold.hidden = parts.length < 2;
+        fold.textContent = t(parts.some(p => p.open) ? 'foldAll' : 'unfoldAll');
+    };
     const gear = gearFilter([...new Set(all.flatMap(x => x.needs))], refresh);
     refresh();
     return el('main', {},
@@ -680,14 +720,14 @@ function readyWorkouts() {
         el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
         buildLink(),
         familyLink(),
-        strip(segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; })),
+        strip(segments('filter-goal', t('goal'), [['', t('all')], [AEROBIC, t('sport-aerobic')], ...goals()], filters.goal, v => { filters.goal = v; })),
         el('div', { class: 'pills by-two' },
             pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
             pill(filters, 'level', t('level'), levels(), refresh),
-            pill(filters, 'sport', t('sport'), [...new Set(data.ready.flatMap(r => r.sports))].map(s => [s, t('sport-' + s)]), refresh),
+            pill(filters, 'sport', t('sport'), [...new Set(data.ready.flatMap(r => r.sports))].filter(s => s !== AEROBIC).map(s => [s, t('sport-' + s)]), refresh),
             gear.button),
         gear.tags,
-        el('div', { class: 'found' }, count, clear),
+        el('div', { class: 'found' }, count, clear, fold),
         found);
 }
 

@@ -2,12 +2,12 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (153 exercises, the next free number is 155), 130 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (161 exercises, the next free number is 163), 136 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does the count down from eight after "Eight more" sound good (its 8, 7 and 6 are cut from the count up). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
 - **Also to try on a real phone:** the warm-up before a workout, the PDF, "Build me a workout", and on an iPhone the spoken workout with a locked screen (issue 4).
-- **Ideas that wait for a decision:** a program of rhythm routines, a fourth level, a PDF of a whole program, songs in Hebrew and music from free playlists (issues 5, 6, 7, 9 and 10). None is begun.
+- **Ideas that wait for a decision:** a program of rhythm routines, a PDF of a whole program, songs in Hebrew and music from free playlists (issues 5, 6, 7, 9 and 10). None is begun.
 - **Waiting in GitHub:** two pull requests of Dependabot.
 - **Work goes on in the branch `flexibility`,** and a push of it to `main` publishes. Each publish needs a yes of its own.
 - **Revisions:** links have been sent to people since 2026-12-26, so the rule in DESIGN §5 holds: an exercise that changes in a way that matters gets a higher revision.
@@ -88,3 +88,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-28 | A workout with a voice starts with one tap: the sound is prepared, and the workout begins by itself when it is ready. |
 | 2026-12-28 | Four rhythm routines for runners: from a march to a run, legs, core and a sprint in place. They and "Running in place in rounds" are now found with the filter for runners. |
 | 2026-12-28 | Reminders pass while training, also on the large screen. In a routine the figure moves with the count, a hold goes by the time, and the rest is spoken in the language of the page. In side heel reaches the far arm is straight. What is sent when sharing says that it can be shown on a large screen. |
+| 2026-12-28 | Eight exercises for coordination and walks on a mat (155 to 162), and six rhythm routines: coordination, jumping jacks, quick feet, animal walks and two with a rope. Five levels, worked out for workouts. While training, how to make the exercise easier or harder is shown, also on the large screen. Shorter rests in 59 ready workouts without weights. In the list: Aerobic beside the goals, parts that fold, and what uses the marked equipment comes first. Not tried on a real phone yet. |

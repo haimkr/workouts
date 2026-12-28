@@ -2,7 +2,7 @@
 // and what it shows depends only on the time in the workout, so tools/video/make.mjs can make a video of it, picture by picture.
 import data from './data.js';
 import { hintAt, minutes, place, view } from './clock.js';
-import { drawing, el, nameOf, placeText, putHint, t } from './ui.js';
+import { drawing, el, nameOf, placeText, putHint, say, t } from './ui.js';
 
 /**
  * @param {object[]} parts of the workout, from timeline() or as makeTrack() made them longer.
@@ -10,18 +10,19 @@ import { drawing, el, nameOf, placeText, putHint, t } from './ui.js';
  * Without that the drawing stands exactly where it is at this time; with it, it moves by itself.
  */
 export function tvScreen(workout, parts) {
-    const [title, where, phase, name, clock, coming, hint, picture] = ['p', 'p', 'p', 'h1', 'p', 'p', 'p', 'div'].map(tag => el(tag));
+    const [title, where, phase, name, clock, coming, ways, hint, picture] = ['p', 'p', 'p', 'h1', 'p', 'p', 'div', 'p', 'div'].map(tag => el(tag));
     phase.className = 'tv-phase';
     clock.className = 'tv-clock';
     clock.dir = 'ltr';
     picture.className = 'tv-picture';
     coming.className = 'tv-coming';
     hint.className = 'tv-hint';
+    ways.className = 'tv-ways';
     title.textContent = workout.name ?? t('defaultName');
     const works = parts.filter(p => p.part === 'work');
     const progress = el('div', { class: 'progress' }, ...works.map(() => el('span')));
     const box = el('main', { class: 'tv' },
-        el('div', { class: 'tv-top' }, title, where), picture, el('div', { class: 'tv-words' }, phase, name, clock, coming), hint, progress);
+        el('div', { class: 'tv-top' }, title, where), picture, el('div', { class: 'tv-words' }, phase, name, clock, coming, ways), hint, progress);
     let shown = -1;
     let svg = null;
 
@@ -36,11 +37,13 @@ export function tvScreen(workout, parts) {
         name.textContent = isOver ? t('finished', works.length, minutes(parts)) : v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise));
         clock.textContent = isOver ? '' : String(v.left);
         coming.textContent = v.next && !isOver ? t('next', nameOf(v.next)) : '';
-        putHint(hint, isOver ? null : hintAt(data.exercises[v.exercise], v, state.elapsed), isPaused !== undefined);
+        putHint(hint, isOver ? null : hintAt(data.exercises[v.exercise], v, state.elapsed, true), isPaused !== undefined);
         [...progress.children].forEach((bar, i) => { bar.className = i < done ? 'is-done' : i === done ? 'is-now' : ''; });
         if (state.index !== shown) {
             picture.replaceChildren(drawing(v.exercise, data.exercises[v.exercise].isHeld && v.part === 'work'));
             svg = picture.querySelector('svg');
+            const { makeEasier, makeHarder } = data.exercises[v.exercise];
+            ways.replaceChildren(...[['easier', makeEasier], ['harder', makeHarder]].filter(w => w[1]).map(([label, text]) => el('p', {}, el('strong', {}, t(label)), ' ', say(text))));
             shown = state.index;
         }
         if (isPaused !== undefined) {

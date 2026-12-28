@@ -8,7 +8,7 @@ public static class Exercises
 {
     public static readonly IReadOnlyList<Exercise> All =
     [
-        new(ExerciseId.HeelRaise, ExerciseGroup.Calf, 2, SideRule.Halfway)
+        new(ExerciseId.HeelRaise, ExerciseGroup.Calf, 3, SideRule.Halfway)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Step], Easier = ExerciseId.HeelRaiseBoth, Harder = ExerciseId.Hops,
             Name = new("Heel raise on one leg", "עליית עקב על רגל אחת"),
@@ -25,7 +25,7 @@ public static class Exercises
             MakeEasier = new("On both legs, or on the floor instead of a step.", "על שתי הרגליים, או על הרצפה במקום על מדרגה."),
             MakeHarder = new("With a backpack, adding weight slowly.", "עם תיק גב, ולהוסיף משקל לאט."),
         },
-        new(ExerciseId.HeelRaiseBent, ExerciseGroup.Calf, 2, SideRule.Halfway)
+        new(ExerciseId.HeelRaiseBent, ExerciseGroup.Calf, 3, SideRule.Halfway)
         {
             Sets = 3, Amount = 12, Needs = [Equipment.Step], Easier = ExerciseId.HeelRaiseBoth,
             Name = new("Heel raise with a bent knee", "עליית עקב בברך כפופה"),
@@ -57,7 +57,7 @@ public static class Exercises
             MakeEasier = new("On both legs.", "על שתי הרגליים."),
             MakeHarder = new("Without the wall, or with a backpack.", "בלי להיעזר בקיר, או עם תיק גב."),
         },
-        new(ExerciseId.Hops, ExerciseGroup.Calf, 2, SideRule.None)
+        new(ExerciseId.Hops, ExerciseGroup.Calf, 3, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.HeelRaise, Harder = ExerciseId.JumpRope,
             Name = new("Small hops in place", "קפיצות קטנות במקום"),
@@ -89,7 +89,7 @@ public static class Exercises
             MakeEasier = new("The same movement without a rope.", "אותה תנועה בלי חבל."),
             MakeHarder = new("Change from leg to leg.", "לעבור מרגל לרגל."),
         },
-        new(ExerciseId.Squat, ExerciseGroup.Legs, 1, SideRule.None)
+        new(ExerciseId.Squat, ExerciseGroup.Legs, 2, SideRule.None)
         {
             Sets = 3, Amount = 10, Harder = ExerciseId.SplitSquat,
             Name = new("Squat", "סקוואט"),
@@ -105,7 +105,7 @@ public static class Exercises
             MakeEasier = new("Sit down on a chair and stand up from it.", "להתיישב על כיסא ולקום ממנו."),
             MakeHarder = new("Hold a weight close to the chest.", "להחזיק משקל קרוב לחזה."),
         },
-        new(ExerciseId.SplitSquat, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        new(ExerciseId.SplitSquat, ExerciseGroup.Legs, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.Squat,
             Name = new("Split squat", "סקוואט מפוצל"),
@@ -121,7 +121,7 @@ public static class Exercises
             MakeEasier = new("A hand on a wall, and only half way down.", "להיעזר ביד על קיר, ולרדת רק חצי דרך."),
             MakeHarder = new("Weights in the hands, or the back foot on a low bench.", "משקל בידיים, או כף הרגל האחורית על ספסל נמוך."),
         },
-        new(ExerciseId.HipHinge, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        new(ExerciseId.HipHinge, ExerciseGroup.Legs, 4, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.HipHingeTwo,
             Name = new("Hip hinge on one leg", "כפיפה מהירך על רגל אחת"),
@@ -185,7 +185,7 @@ public static class Exercises
             MakeEasier = new("Open less.", "פתיחה קטנה יותר."),
             MakeHarder = new("A resistance band above the knees.", "גומיית התנגדות מעל הברכיים."),
         },
-        new(ExerciseId.PelvicDrop, ExerciseGroup.Pelvis, 2, SideRule.Halfway)
+        new(ExerciseId.PelvicDrop, ExerciseGroup.Pelvis, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Step], Easier = ExerciseId.SideLegRaise,
             Name = new("Pelvic drop on a step", "הורדת אגן על מדרגה"),
@@ -201,7 +201,7 @@ public static class Exercises
             MakeEasier = new("A hand on the wall, and a small movement.", "עם יד על הקיר, ותנועה קטנה."),
             MakeHarder = new("Without the wall, or a weight in the hand of the free side.", "בלי להיעזר בקיר, או משקל ביד של הצד החופשי."),
         },
-        new(ExerciseId.Plank, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.Plank, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Easier = ExerciseId.KneePlank, Harder = ExerciseId.SidePlank,
             Name = new("Plank", "פלאנק"),
@@ -217,7 +217,7 @@ public static class Exercises
             MakeEasier = new("On the knees, or against a wall.", "על הברכיים, או מול קיר."),
             MakeHarder = new("Lift one leg for a few seconds, and change.", "להרים רגל אחת לכמה שניות, ולהחליף."),
         },
-        new(ExerciseId.SidePlank, ExerciseGroup.Core, 2, SideRule.Halfway)
+        new(ExerciseId.SidePlank, ExerciseGroup.Core, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.KneeSidePlank, Harder = ExerciseId.SidePlankDip,
             Name = new("Side plank", "פלאנק צד"),
@@ -312,7 +312,7 @@ public static class Exercises
             Watch = new("Slowly, with the breath, and only as far as is pleasant.", "לאט, עם הנשימה, ורק בטווח נעים."),
             MakeEasier = new("Sitting on a chair, hands on the knees.", "בישיבה על כיסא, ידיים על הברכיים."),
         },
-        new(ExerciseId.KneePlank, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.KneePlank, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 30, IsTime = true, IsHeld = true, Harder = ExerciseId.Plank,
             Name = new("Plank on the knees", "פלאנק על הברכיים"),
@@ -328,7 +328,7 @@ public static class Exercises
             MakeEasier = new("Rest for a moment in the middle, and go on.", "לנוח רגע באמצע, ולהמשיך."),
             MakeHarder = new("Lift the knees for the last 5 seconds.", "להרים את הברכיים בחמש השניות האחרונות."),
         },
-        new(ExerciseId.KneeSidePlank, ExerciseGroup.Core, 1, SideRule.Halfway)
+        new(ExerciseId.KneeSidePlank, ExerciseGroup.Core, 2, SideRule.Halfway)
         {
             Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Harder = ExerciseId.SidePlank,
             Name = new("Side plank on the knees", "פלאנק צד על הברכיים"),
@@ -344,7 +344,7 @@ public static class Exercises
             MakeEasier = new("Rest for a moment in the middle of each side.", "לנוח רגע באמצע של כל צד."),
             MakeHarder = new("Lift the upper leg while holding.", "להרים את הרגל העליונה תוך כדי ההחזקה."),
         },
-        new(ExerciseId.SidePlankDip, ExerciseGroup.Core, 3, SideRule.Halfway)
+        new(ExerciseId.SidePlankDip, ExerciseGroup.Core, 4, SideRule.Halfway)
         {
             Sets = 2, Amount = 10, Easier = ExerciseId.SidePlank,
             Name = new("Side plank with pelvis dips", "פלאנק צד עם הורדת אגן"),
@@ -408,7 +408,7 @@ public static class Exercises
             MakeEasier = new("Only the legs, or only a tap of the heel.", "רק הרגליים, או רק נגיעת עקב."),
             MakeHarder = new("Slower, with 3 seconds at the far point.", "לאט יותר, עם 3 שניות בנקודה הרחוקה."),
         },
-        new(ExerciseId.LegLower, ExerciseGroup.Core, 3, SideRule.None)
+        new(ExerciseId.LegLower, ExerciseGroup.Core, 4, SideRule.None)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.DeadBug,
             Name = new("Straight leg lowering", "הורדת רגליים ישרות"),
@@ -424,7 +424,7 @@ public static class Exercises
             MakeEasier = new("With bent knees, or one leg at a time.", "בברכיים כפופות, או רגל אחת בכל פעם."),
             MakeHarder = new("Hold for 3 seconds at the lowest point.", "להחזיק 3 שניות בנקודה הנמוכה."),
         },
-        new(ExerciseId.HollowHold, ExerciseGroup.Core, 3, SideRule.None)
+        new(ExerciseId.HollowHold, ExerciseGroup.Core, 4, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.CurlUp,
             Name = new("Hollow hold", "הולו הולד"),
@@ -440,7 +440,7 @@ public static class Exercises
             MakeEasier = new("With bent knees.", "בברכיים כפופות."),
             MakeHarder = new("With the arms stretched back beside the ears.", "עם הידיים ישרות לאחור, ליד האוזניים."),
         },
-        new(ExerciseId.MountainClimber, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.MountainClimber, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 20, IsTime = true, Easier = ExerciseId.Plank,
             Name = new("Mountain climber", "מטפס הרים"),
@@ -472,7 +472,7 @@ public static class Exercises
             MakeEasier = new("A smaller lift, with the hands on the floor helping.", "הרמה קטנה יותר, בעזרת הידיים על הרצפה."),
             MakeHarder = new("With the arms stretched forward.", "עם הידיים ישרות קדימה."),
         },
-        new(ExerciseId.Crunch, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.Crunch, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 12, Harder = ExerciseId.LegsUpCrunch,
             Name = new("Crunch", "כפיפת בטן קטנה"),
@@ -488,7 +488,7 @@ public static class Exercises
             MakeEasier = new("With the arms stretched towards the knees.", "עם הידיים ישרות לכיוון הברכיים."),
             MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
         },
-        new(ExerciseId.LegsUpCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.LegsUpCrunch, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.Crunch, Harder = ExerciseId.HollowHold,
             Name = new("Crunch with legs up", "כפיפת בטן עם רגליים באוויר"),
@@ -504,7 +504,7 @@ public static class Exercises
             MakeEasier = new("With the feet on a chair.", "עם כפות הרגליים על כיסא."),
             MakeHarder = new("With the arms stretched up, towards the feet.", "עם הידיים ישרות למעלה, לכיוון כפות הרגליים."),
         },
-        new(ExerciseId.ObliqueCrunch, ExerciseGroup.Core, 1, SideRule.Alternate)
+        new(ExerciseId.ObliqueCrunch, ExerciseGroup.Core, 2, SideRule.Alternate)
         {
             Sets = 3, Amount = 10, Harder = ExerciseId.Bicycle,
             Name = new("Diagonal crunch", "כפיפת בטן באלכסון"),
@@ -520,7 +520,7 @@ public static class Exercises
             MakeEasier = new("A smaller lift, with the arms stretched forward.", "הרמה קטנה יותר, עם הידיים ישרות קדימה."),
             MakeHarder = new("Lift the opposite knee to meet the shoulder.", "להרים גם את הברך הנגדית, לקראת הכתף."),
         },
-        new(ExerciseId.HeelReach, ExerciseGroup.Core, 1, SideRule.Alternate)
+        new(ExerciseId.HeelReach, ExerciseGroup.Core, 2, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Harder = ExerciseId.Bicycle,
             Name = new("Side heel reaches", "נגיעות בעקבים מהצד"),
@@ -536,7 +536,7 @@ public static class Exercises
             MakeEasier = new("Keep the head on the floor.", "להשאיר את הראש על הרצפה."),
             MakeHarder = new("Move the feet a little further away.", "להרחיק מעט את כפות הרגליים."),
         },
-        new(ExerciseId.Bicycle, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.Bicycle, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.ObliqueCrunch,
             Name = new("Bicycle", "אופניים"),
@@ -552,7 +552,7 @@ public static class Exercises
             MakeEasier = new("Stretch the leg higher, or keep the head on the floor.", "ליישר את הרגל גבוה יותר, או להשאיר את הראש על הרצפה."),
             MakeHarder = new("Stretch the leg lower, and stop for 2 seconds on each side.", "ליישר את הרגל נמוך יותר, ולעצור 2 שניות בכל צד."),
         },
-        new(ExerciseId.KneeTuck, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.KneeTuck, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 12, Harder = ExerciseId.ReverseCrunch,
             Name = new("Knees to chest", "ברכיים לחזה"),
@@ -568,7 +568,7 @@ public static class Exercises
             MakeEasier = new("Touch the floor with the feet each time, or one leg at a time.", "לגעת ברצפה בכל פעם, או רגל אחת בכל פעם."),
             MakeHarder = new("Send the legs further, almost straight.", "להרחיק את הרגליים יותר, כמעט עד יישור."),
         },
-        new(ExerciseId.ReverseCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.ReverseCrunch, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 10, Easier = ExerciseId.KneeTuck, Harder = ExerciseId.LegLower,
             Name = new("Reverse crunch", "כפיפת בטן הפוכה"),
@@ -584,7 +584,7 @@ public static class Exercises
             MakeEasier = new("Press the hands into the floor to help.", "ללחוץ עם הידיים על הרצפה כדי לעזור."),
             MakeHarder = new("Go down for 4 seconds.", "לרדת במשך 4 שניות."),
         },
-        new(ExerciseId.SingleLegLower, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.SingleLegLower, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 10, Easier = ExerciseId.HeelTap, Harder = ExerciseId.Scissors,
             Name = new("Single straight leg lower", "הורדת רגל ישרה אחת"),
@@ -600,7 +600,7 @@ public static class Exercises
             MakeEasier = new("With the knees a little bent.", "בברכיים מעט כפופות."),
             MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
         },
-        new(ExerciseId.Scissors, ExerciseGroup.Core, 3, SideRule.Alternate)
+        new(ExerciseId.Scissors, ExerciseGroup.Core, 4, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.SingleLegLower, Harder = ExerciseId.LegLower,
             Name = new("Scissors", "מספריים"),
@@ -648,7 +648,7 @@ public static class Exercises
             MakeEasier = new("A smaller movement.", "תנועה קטנה יותר."),
             MakeHarder = new("With weights in the hands, or on one leg.", "עם משקולות בידיים, או על רגל אחת."),
         },
-        new(ExerciseId.SingleLegBridge, ExerciseGroup.Pelvis, 2, SideRule.Halfway)
+        new(ExerciseId.SingleLegBridge, ExerciseGroup.Pelvis, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.Bridge, Harder = ExerciseId.HipHinge,
             Name = new("One leg bridge", "גשר על רגל אחת"),
@@ -664,7 +664,7 @@ public static class Exercises
             MakeEasier = new("On both legs, or with the other knee bent.", "על שתי הרגליים, או כשהברך השנייה כפופה."),
             MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
         },
-        new(ExerciseId.StepUp, ExerciseGroup.Legs, 1, SideRule.Halfway)
+        new(ExerciseId.StepUp, ExerciseGroup.Legs, 2, SideRule.Halfway)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Step], Harder = ExerciseId.SplitSquat,
             Name = new("Step up", "עלייה על מדרגה"),
@@ -680,7 +680,7 @@ public static class Exercises
             MakeEasier = new("A lower step, or a hand on the wall.", "מדרגה נמוכה יותר, או יד על הקיר."),
             MakeHarder = new("With weights in the hands.", "עם משקולות בידיים."),
         },
-        new(ExerciseId.ReverseLunge, ExerciseGroup.Legs, 2, SideRule.Alternate)
+        new(ExerciseId.ReverseLunge, ExerciseGroup.Legs, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.Squat,
             Name = new("Reverse lunge", "מכרע לאחור"),
@@ -696,7 +696,7 @@ public static class Exercises
             MakeEasier = new("Go down only half way, a hand on the wall.", "לרדת רק חצי דרך, עם יד על הקיר."),
             MakeHarder = new("With weights in the hands.", "עם משקולות בידיים."),
         },
-        new(ExerciseId.SeatedTwist, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.SeatedTwist, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 10, Easier = ExerciseId.ObliqueCrunch, Harder = ExerciseId.Bicycle,
             Name = new("Seated twist", "סיבובי גו בישיבה"),
@@ -712,7 +712,7 @@ public static class Exercises
             MakeEasier = new("Sit more upright.", "לשבת זקוף יותר."),
             MakeHarder = new("Lean back a little more, or lift the feet.", "להישען עוד קצת אחורה, או להרים את כפות הרגליים."),
         },
-        new(ExerciseId.GobletSquat, ExerciseGroup.Legs, 2, SideRule.None)
+        new(ExerciseId.GobletSquat, ExerciseGroup.Legs, 3, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Dumbbells], Easier = ExerciseId.Squat,
             Name = new("Squat with a dumbbell", "סקוואט עם משקולת"),
@@ -728,7 +728,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight, or none.", "משקל קל יותר, או בלי משקל."),
             MakeHarder = new("A little more weight, when all the rounds feel steady.", "קצת יותר משקל, כשכל הסיבובים יציבים."),
         },
-        new(ExerciseId.WeightedHinge, ExerciseGroup.Legs, 2, SideRule.None)
+        new(ExerciseId.WeightedHinge, ExerciseGroup.Legs, 3, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Dumbbells], Easier = ExerciseId.HipHingeTwo, Harder = ExerciseId.HipHinge,
             Name = new("Hip hinge with dumbbells", "כפיפה מהירך עם משקולות"),
@@ -760,7 +760,7 @@ public static class Exercises
             MakeEasier = new("A lighter band, or smaller steps.", "גומייה קלה יותר, או צעדים קטנים יותר."),
             MakeHarder = new("The band around the ankles.", "הגומייה סביב הקרסוליים."),
         },
-        new(ExerciseId.ToeReach, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.ToeReach, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 2, Amount = 10, Easier = ExerciseId.LegsUpCrunch,
             Name = new("Toe reach crunch", "כפיפת בטן לכפות הרגליים"),
@@ -776,7 +776,7 @@ public static class Exercises
             MakeEasier = new("Bend the knees a little.", "לכופף מעט את הברכיים."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.BallLegCurl, ExerciseGroup.Legs, 2, SideRule.None)
+        new(ExerciseId.BallLegCurl, ExerciseGroup.Legs, 3, SideRule.None)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Ball], Easier = ExerciseId.Bridge,
             Name = new("Leg curl on a ball", "כפיפת ברכיים על כדור"),
@@ -792,7 +792,7 @@ public static class Exercises
             MakeEasier = new("Only lift the pelvis, without rolling the ball.", "רק להרים את האגן, בלי לגלגל."),
             MakeHarder = new("Roll out more slowly.", "לגלגל החוצה לאט יותר."),
         },
-        new(ExerciseId.BallCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.BallCrunch, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Ball], Easier = ExerciseId.Crunch,
             Name = new("Crunch on a ball", "כפיפת בטן על כדור"),
@@ -840,7 +840,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight, or none.", "משקל קל יותר, או בלי משקל."),
             MakeHarder = new("A little more weight, or go down in 4 seconds.", "קצת יותר משקל, או לרדת ב-4 שניות."),
         },
-        new(ExerciseId.WeightedTwist, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.WeightedTwist, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.SeatedTwist,
             Name = new("Seated twist with a dumbbell", "סיבובי גו עם משקולת"),
@@ -856,7 +856,7 @@ public static class Exercises
             MakeEasier = new("Without the weight, or sit more upright.", "בלי המשקולת, או לשבת זקוף יותר."),
             MakeHarder = new("Hold the weight a little further from the chest.", "להרחיק מעט את המשקולת מהחזה."),
         },
-        new(ExerciseId.WeightedCrunch, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.WeightedCrunch, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.Crunch,
             Name = new("Crunch with a dumbbell", "כפיפת בטן עם משקולת"),
@@ -888,7 +888,7 @@ public static class Exercises
             MakeEasier = new("A lighter band, or none.", "גומייה קלה יותר, או בלי גומייה."),
             MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
         },
-        new(ExerciseId.BandSquat, ExerciseGroup.Legs, 1, SideRule.None)
+        new(ExerciseId.BandSquat, ExerciseGroup.Legs, 2, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Loop], Easier = ExerciseId.Squat, Harder = ExerciseId.BandSideWalk,
             Name = new("Squat with a band", "סקוואט עם גומייה"),
@@ -904,7 +904,7 @@ public static class Exercises
             MakeEasier = new("A lighter band, or go down less.", "גומייה קלה יותר, או לרדת פחות."),
             MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
         },
-        new(ExerciseId.BallBridge, ExerciseGroup.Legs, 1, SideRule.None)
+        new(ExerciseId.BallBridge, ExerciseGroup.Legs, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Ball], Easier = ExerciseId.Bridge, Harder = ExerciseId.BallLegCurl,
             Name = new("Bridge on a ball", "גשר על כדור"),
@@ -920,7 +920,7 @@ public static class Exercises
             MakeEasier = new("Bring the ball closer, under the knees.", "לקרב את הכדור, אל מתחת לברכיים."),
             MakeHarder = new("Lift the arms off the floor.", "להרים את הידיים מהרצפה."),
         },
-        new(ExerciseId.BallPlank, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.BallPlank, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Needs = [Equipment.Ball], Easier = ExerciseId.KneePlank, Harder = ExerciseId.Plank,
             Name = new("Plank on a ball, on the knees", "פלאנק על כדור, על הברכיים"),
@@ -952,7 +952,7 @@ public static class Exercises
             MakeEasier = new("Stand closer to the wall.", "לעמוד קרוב יותר לקיר."),
             MakeHarder = new("Hands on a heavy table that doesn't move.", "ידיים על שולחן כבד ויציב."),
         },
-        new(ExerciseId.KneePushUp, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.KneePushUp, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
             Name = new("Push-up on the knees", "שכיבות סמיכה על הברכיים"),
@@ -968,7 +968,7 @@ public static class Exercises
             MakeEasier = new("Go down only half way, or on the wall.", "לרדת רק חצי דרך, או על הקיר."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.PushUp, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.PushUp, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 3, Amount = 8, Easier = ExerciseId.KneePushUp, Harder = ExerciseId.PikePushUp,
             Name = new("Push-up", "שכיבות סמיכה"),
@@ -984,7 +984,7 @@ public static class Exercises
             MakeEasier = new("On the knees. It is fine to change in the middle.", "על הברכיים. אפשר לעבור לזה גם באמצע."),
             MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
         },
-        new(ExerciseId.ShoulderTap, ExerciseGroup.Upper, 2, SideRule.Alternate)
+        new(ExerciseId.ShoulderTap, ExerciseGroup.Upper, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 8, Easier = ExerciseId.KneePlank, Harder = ExerciseId.MountainClimber,
             Name = new("Shoulder taps", "נגיעות כתף"),
@@ -1016,7 +1016,7 @@ public static class Exercises
             MakeEasier = new("Leave the chest on the floor.", "להשאיר את החזה על הרצפה."),
             MakeHarder = new("Stop for 2 seconds when the elbows are back.", "לעצור 2 שניות כשהמרפקים מאחור."),
         },
-        new(ExerciseId.PikePushUp, ExerciseGroup.Upper, 3, SideRule.None)
+        new(ExerciseId.PikePushUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 2, Amount = 6, Easier = ExerciseId.PushUp,
             Name = new("Pike push-up", "שכיבות סמיכה בזווית"),
@@ -1048,7 +1048,7 @@ public static class Exercises
             MakeEasier = new("Hold the band wider.", "להחזיק את הגומייה רחב יותר."),
             MakeHarder = new("Hold the band closer.", "להחזיק את הגומייה צר יותר."),
         },
-        new(ExerciseId.BandRow, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.BandRow, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Band], Easier = ExerciseId.PronePull, Harder = ExerciseId.DumbbellRow,
             Name = new("Seated band row", "חתירה בישיבה עם גומייה"),
@@ -1064,7 +1064,7 @@ public static class Exercises
             MakeEasier = new("Hold the band closer to its ends, or bend the knees.", "להחזיק קרוב יותר לקצוות, או לכופף ברכיים."),
             MakeHarder = new("Hold the band closer to the feet.", "להחזיק את הגומייה קרוב יותר לרגליים."),
         },
-        new(ExerciseId.BandPress, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.BandPress, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Band], Harder = ExerciseId.DumbbellPress,
             Name = new("Overhead press with a band", "לחיצת כתפיים עם גומייה"),
@@ -1096,7 +1096,7 @@ public static class Exercises
             MakeEasier = new("One foot on the band.", "רגל אחת על הגומייה."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.DumbbellRow, ExerciseGroup.Upper, 1, SideRule.Halfway)
+        new(ExerciseId.DumbbellRow, ExerciseGroup.Upper, 2, SideRule.Halfway)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells, Equipment.Chair], Easier = ExerciseId.PronePull,
             Name = new("One-arm dumbbell row", "חתירה ביד אחת עם משקולת"),
@@ -1112,7 +1112,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight.", "משקל קל יותר."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.DumbbellPress, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.DumbbellPress, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Dumbbells], Easier = ExerciseId.BandPress,
             Name = new("Overhead press with dumbbells", "לחיצת כתפיים עם משקולות"),
@@ -1128,7 +1128,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight, or sitting on a chair.", "משקל קל יותר, או בישיבה על כיסא."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.DumbbellCurl, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.DumbbellCurl, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.BandCurl,
             Name = new("Arm curl with dumbbells", "כפיפת מרפקים עם משקולות"),
@@ -1144,7 +1144,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight.", "משקל קל יותר."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.FloorPress, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.FloorPress, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Dumbbells], Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
             Name = new("Floor press with dumbbells", "לחיצת חזה על הרצפה"),
@@ -1192,7 +1192,7 @@ public static class Exercises
             MakeEasier = new("A hand on the wall, or both feet on the disc.", "יד על הקיר, או שתי הרגליים על הפיתה."),
             MakeHarder = new("Turn the head slowly from side to side.", "לסובב לאט את הראש מצד לצד."),
         },
-        new(ExerciseId.DiscSquat, ExerciseGroup.Legs, 2, SideRule.None)
+        new(ExerciseId.DiscSquat, ExerciseGroup.Legs, 3, SideRule.None)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Disc], Easier = ExerciseId.Squat,
             Name = new("Squat on a disc", "סקוואט על פיתה"),
@@ -1224,7 +1224,7 @@ public static class Exercises
             MakeEasier = new("Feet on the floor.", "כפות הרגליים על הרצפה."),
             MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
         },
-        new(ExerciseId.DiscPlank, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.DiscPlank, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Needs = [Equipment.Disc], Easier = ExerciseId.KneePlank,
             Name = new("Plank on a disc", "פלאנק על פיתה"),
@@ -1240,7 +1240,7 @@ public static class Exercises
             MakeEasier = new("Knees on the floor.", "ברכיים על הרצפה."),
             MakeHarder = new("Feet closer together.", "רגליים קרובות יותר."),
         },
-        new(ExerciseId.ChairBridge, ExerciseGroup.Pelvis, 1, SideRule.None)
+        new(ExerciseId.ChairBridge, ExerciseGroup.Pelvis, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.Bridge, Harder = ExerciseId.ChairSingleBridge,
             Name = new("Bridge with the feet on a chair", "גשר עם רגליים על כיסא"),
@@ -1256,7 +1256,7 @@ public static class Exercises
             MakeEasier = new("Lift only half way.", "להרים רק חצי דרך."),
             MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
         },
-        new(ExerciseId.ChairCrunch, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.ChairCrunch, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Chair], Easier = ExerciseId.HeelTap, Harder = ExerciseId.LegsUpCrunch,
             Name = new("Crunch with the legs on a chair", "כפיפת בטן עם רגליים על כיסא"),
@@ -1272,7 +1272,7 @@ public static class Exercises
             MakeEasier = new("Hands crossed on the chest.", "ידיים משולבות על החזה."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.ChairSingleBridge, ExerciseGroup.Pelvis, 3, SideRule.Halfway)
+        new(ExerciseId.ChairSingleBridge, ExerciseGroup.Pelvis, 4, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.ChairBridge,
             Name = new("One leg bridge on a chair", "גשר על רגל אחת עם כיסא"),
@@ -1304,7 +1304,7 @@ public static class Exercises
             MakeEasier = new("Push with the hands on the thighs, or a higher chair.", "לדחוף עם הידיים על הירכיים, או כיסא גבוה יותר."),
             MakeHarder = new("Only touch the seat, and go up again.", "רק לגעת במושב, ולעלות שוב."),
         },
-        new(ExerciseId.ChairSplitSquat, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        new(ExerciseId.ChairSplitSquat, ExerciseGroup.Legs, 4, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Chair], Easier = ExerciseId.SplitSquat,
             Name = new("Split squat with a foot on a chair", "מכרע עם רגל אחורית על כיסא"),
@@ -1320,7 +1320,7 @@ public static class Exercises
             MakeEasier = new("Go down only a little, or keep both feet on the floor.", "לרדת רק מעט, או להשאיר את שתי הרגליים על הרצפה."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.StepDown, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        new(ExerciseId.StepDown, ExerciseGroup.Legs, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Step], Easier = ExerciseId.StepUp,
             Name = new("Step down", "ירידה ממדרגה"),
@@ -1511,7 +1511,7 @@ public static class Exercises
             MakeEasier = new("Only turn the rope, and rise on the toes instead of jumping.", "רק לסובב, ולעלות על קצות האצבעות במקום לקפוץ."),
             MakeHarder = new("Go on to jumping over the rope.", "לעבור לקפיצה מעל החבל."),
         },
-        new(ExerciseId.RopeRun, ExerciseGroup.Calf, 3, SideRule.None)
+        new(ExerciseId.RopeRun, ExerciseGroup.Calf, 4, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.JumpRope, Harder = ExerciseId.RopeHighKnees,
             Name = new("Running with the rope", "ריצה קלה בחבל"),
@@ -1527,7 +1527,7 @@ public static class Exercises
             MakeEasier = new("Two feet together.", "שתי הרגליים יחד."),
             MakeHarder = new("Lift the knees.", "להרים את הברכיים."),
         },
-        new(ExerciseId.RopeFrontBack, ExerciseGroup.Calf, 3, SideRule.None)
+        new(ExerciseId.RopeFrontBack, ExerciseGroup.Calf, 4, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.JumpRope,
             Name = new("Rope, forward and back", "קפיצה בחבל קדימה ואחורה"),
@@ -1543,7 +1543,7 @@ public static class Exercises
             MakeEasier = new("Jump in place.", "לקפוץ במקום."),
             MakeHarder = new("From side to side.", "מצד לצד."),
         },
-        new(ExerciseId.RopeHighKnees, ExerciseGroup.Calf, 3, SideRule.None)
+        new(ExerciseId.RopeHighKnees, ExerciseGroup.Calf, 4, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.RopeRun,
             Name = new("Rope with high knees", "קפיצה בחבל עם ברכיים גבוהות"),
@@ -1559,7 +1559,7 @@ public static class Exercises
             MakeEasier = new("Lower knees.", "ברכיים נמוכות יותר."),
             MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
         },
-        new(ExerciseId.RopeOneLeg, ExerciseGroup.Calf, 3, SideRule.Halfway)
+        new(ExerciseId.RopeOneLeg, ExerciseGroup.Calf, 5, SideRule.Halfway)
         {
             Sets = 2, Amount = 20, IsTime = true, Needs = [Equipment.Rope], Easier = ExerciseId.RopeRun,
             Name = new("Rope on one leg", "קפיצה בחבל על רגל אחת"),
@@ -1574,7 +1574,7 @@ public static class Exercises
             Watch = new("Stop at any pain in the foot, ankle or calf.", "עוצרים בכל כאב בכף הרגל, בקרסול או בשוק."),
             MakeEasier = new("Two jumps on each leg in turn.", "שתי קפיצות על כל רגל לסירוגין."),
         },
-        new(ExerciseId.DeadHang, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.DeadHang, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 15, IsTime = true, IsHeld = true, Needs = [Equipment.PullUpBar], Harder = ExerciseId.ScapularPull,
             Name = new("Hanging from a bar", "תלייה על מתח"),
@@ -1607,7 +1607,7 @@ public static class Exercises
             MakeEasier = new("Toes on the floor.", "קצות האצבעות על הרצפה."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.LowBarRow, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.LowBarRow, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.ParallelBars], Easier = ExerciseId.PronePull, Harder = ExerciseId.NegativePullUp,
             Name = new("Row under a low bar", "משיכה מתחת למוט נמוך"),
@@ -1624,7 +1624,7 @@ public static class Exercises
             MakeEasier = new("Stand more upright, or bend the knees.", "לעמוד זקוף יותר, או לכופף ברכיים."),
             MakeHarder = new("Walk the feet further forward.", "להרחיק את הרגליים קדימה."),
         },
-        new(ExerciseId.NegativePullUp, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.NegativePullUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 3, Amount = 3, Needs = [Equipment.PullUpBar], Easier = ExerciseId.LowBarRow, Harder = ExerciseId.ChinUp,
             Name = new("Slow way down from a pull-up", "ירידה איטית ממתח"),
@@ -1640,7 +1640,7 @@ public static class Exercises
             MakeEasier = new("Keep one foot on the bench to help.", "להשאיר רגל אחת על הספסל, שתעזור."),
             MakeHarder = new("Go down in 5 to 8 seconds.", "לרדת ב-5 עד 8 שניות."),
         },
-        new(ExerciseId.ChinUp, ExerciseGroup.Upper, 3, SideRule.None)
+        new(ExerciseId.ChinUp, ExerciseGroup.Upper, 5, SideRule.None)
         {
             Sets = 3, Amount = 4, Needs = [Equipment.PullUpBar], Easier = ExerciseId.NegativePullUp, Harder = ExerciseId.PullUp,
             Name = new("Chin-up, palms towards you", "מתח באחיזה הפוכה"),
@@ -1656,7 +1656,7 @@ public static class Exercises
             MakeEasier = new("A foot on a bench helps on the way up.", "רגל על ספסל עוזרת בעלייה."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.PullUp, ExerciseGroup.Upper, 3, SideRule.None)
+        new(ExerciseId.PullUp, ExerciseGroup.Upper, 5, SideRule.None)
         {
             Sets = 3, Amount = 3, Needs = [Equipment.PullUpBar], Easier = ExerciseId.ChinUp,
             Name = new("Pull-up", "מתח"),
@@ -1672,7 +1672,7 @@ public static class Exercises
             MakeEasier = new("Only the slow way down, or a foot on a bench.", "רק ירידה איטית, או רגל על ספסל."),
             MakeHarder = new("Go down in 4 seconds.", "לרדת ב-4 שניות."),
         },
-        new(ExerciseId.HangingKneeRaise, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.HangingKneeRaise, ExerciseGroup.Core, 4, SideRule.None)
         {
             Sets = 2, Amount = 6, Needs = [Equipment.PullUpBar], Easier = ExerciseId.SupportKneeRaise,
             Name = new("Knee raises, hanging", "הרמת ברכיים בתלייה"),
@@ -1688,7 +1688,7 @@ public static class Exercises
             MakeEasier = new("One knee at a time.", "ברך אחת בכל פעם."),
             MakeHarder = new("Legs straighter.", "רגליים ישרות יותר."),
         },
-        new(ExerciseId.BarSupport, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.BarSupport, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 15, IsTime = true, IsHeld = true, Needs = [Equipment.ParallelBars], Harder = ExerciseId.NegativeDip,
             Name = new("Holding yourself on parallel bars", "החזקה על מקבילים"),
@@ -1705,7 +1705,7 @@ public static class Exercises
             MakeEasier = new("Toes on the floor, to carry part of the weight.", "קצות האצבעות על הרצפה, שיישאו חלק מהמשקל."),
             MakeHarder = new("Bend the knees and lift them a little.", "לכופף ברכיים ולהרים אותן מעט."),
         },
-        new(ExerciseId.NegativeDip, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.NegativeDip, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 3, Amount = 4, Needs = [Equipment.ParallelBars], Easier = ExerciseId.BarSupport, Harder = ExerciseId.Dip,
             Name = new("Slow way down on parallel bars", "ירידה איטית במקבילים"),
@@ -1721,7 +1721,7 @@ public static class Exercises
             MakeEasier = new("Feet on the floor all the way.", "הרגליים על הרצפה כל הדרך."),
             MakeHarder = new("Go down in 5 to 8 seconds.", "לרדת ב-5 עד 8 שניות."),
         },
-        new(ExerciseId.Dip, ExerciseGroup.Upper, 3, SideRule.None)
+        new(ExerciseId.Dip, ExerciseGroup.Upper, 5, SideRule.None)
         {
             Sets = 3, Amount = 4, Needs = [Equipment.ParallelBars], Easier = ExerciseId.NegativeDip,
             Name = new("Dips on parallel bars", "מקבילים"),
@@ -1737,7 +1737,7 @@ public static class Exercises
             MakeEasier = new("A foot on the floor or on a bench helps on the way up.", "רגל על הרצפה או על ספסל עוזרת בעלייה."),
             MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
         },
-        new(ExerciseId.SupportKneeRaise, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.SupportKneeRaise, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.ParallelBars], Harder = ExerciseId.HangingKneeRaise,
             Name = new("Knee raises on parallel bars", "הרמת ברכיים על מקבילים"),
@@ -1753,7 +1753,7 @@ public static class Exercises
             MakeEasier = new("One knee at a time.", "ברך אחת בכל פעם."),
             MakeHarder = new("Legs straighter.", "רגליים ישרות יותר."),
         },
-        new(ExerciseId.BenchPushUp, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.BenchPushUp, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Bench], Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
             Name = new("Push-up with hands on a bench", "שכיבות סמיכה על ספסל"),
@@ -1769,7 +1769,7 @@ public static class Exercises
             MakeEasier = new("On something higher, such as a rail or a wall.", "על משהו גבוה יותר, כמו מעקה או קיר."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.BenchStepUp, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        new(ExerciseId.BenchStepUp, ExerciseGroup.Legs, 3, SideRule.Halfway)
         {
             Sets = 2, Amount = 8, Needs = [Equipment.Bench], Easier = ExerciseId.StepUp,
             Name = new("Step-up on a bench", "עלייה על ספסל"),
@@ -1931,7 +1931,7 @@ public static class Exercises
             MakeEasier = new("Lower knees, with a hand on a wall.", "ברכיים נמוכות יותר, עם יד על קיר."),
             MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
         },
-        new(ExerciseId.JogInPlace, ExerciseGroup.Calf, 1, SideRule.None)
+        new(ExerciseId.JogInPlace, ExerciseGroup.Calf, 2, SideRule.None)
         {
             Sets = 1, Amount = 40, IsTime = true, Easier = ExerciseId.MarchInPlace, Harder = ExerciseId.HighKnees,
             Name = new("Easy run in place", "ריצה קלה במקום"),
@@ -1947,7 +1947,7 @@ public static class Exercises
             MakeEasier = new("Marching in place.", "צעידה במקום."),
             MakeHarder = new("Quicker small steps, just as quiet.", "צעדים קטנים ומהירים יותר, שקטים באותה מידה."),
         },
-        new(ExerciseId.ButtKicks, ExerciseGroup.Calf, 2, SideRule.None)
+        new(ExerciseId.ButtKicks, ExerciseGroup.Calf, 3, SideRule.None)
         {
             Sets = 1, Amount = 30, IsTime = true, Easier = ExerciseId.JogInPlace,
             Name = new("Run with heels to the buttocks", "ריצה עם עקבים לכיוון הישבן"),
@@ -1963,7 +1963,7 @@ public static class Exercises
             MakeEasier = new("One heel at a time, walking.", "עקב אחד בכל פעם, בהליכה."),
             MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
         },
-        new(ExerciseId.HighKnees, ExerciseGroup.Calf, 2, SideRule.None)
+        new(ExerciseId.HighKnees, ExerciseGroup.Calf, 3, SideRule.None)
         {
             Sets = 1, Amount = 20, IsTime = true, Easier = ExerciseId.JogInPlace, Harder = ExerciseId.RopeHighKnees,
             Name = new("Run with high knees", "ריצה עם ברכיים גבוהות"),
@@ -1979,7 +1979,7 @@ public static class Exercises
             MakeEasier = new("Marching with high knees, without a jump.", "צעידה עם ברכיים גבוהות, בלי קפיצה."),
             MakeHarder = new("A quicker rhythm.", "קצב מהיר יותר."),
         },
-        new(ExerciseId.SkipInPlace, ExerciseGroup.Calf, 2, SideRule.None)
+        new(ExerciseId.SkipInPlace, ExerciseGroup.Calf, 3, SideRule.None)
         {
             Sets = 1, Amount = 30, IsTime = true, Easier = ExerciseId.MarchInPlace,
             Name = new("Skips with a knee lift", "דילוגים עם הרמת ברך"),
@@ -1995,7 +1995,7 @@ public static class Exercises
             MakeEasier = new("Marching, and only rising on the toes in place of the jump.", "צעידה, ובמקום הקפיצה רק לעלות על האצבעות."),
             MakeHarder = new("Move slowly forward while skipping.", "להתקדם לאט תוך כדי דילוג."),
         },
-        new(ExerciseId.NarrowPushUp, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.NarrowPushUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 3, Amount = 6, Easier = ExerciseId.PushUp,
             Name = new("Narrow push-up", "שכיבות סמיכה צרות"),
@@ -2011,7 +2011,7 @@ public static class Exercises
             MakeEasier = new("On the knees.", "על הברכיים."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.FeetUpPushUp, ExerciseGroup.Upper, 3, SideRule.None)
+        new(ExerciseId.FeetUpPushUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 3, Amount = 6, Needs = [Equipment.Chair], Easier = ExerciseId.PushUp,
             Name = new("Push-up with the feet on a chair", "שכיבות סמיכה עם רגליים על כיסא"),
@@ -2027,7 +2027,7 @@ public static class Exercises
             MakeEasier = new("Feet on a low step, or on the floor.", "רגליים על מדרגה נמוכה, או על הרצפה."),
             MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
         },
-        new(ExerciseId.PlankUpDown, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.PlankUpDown, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 2, Amount = 6, Easier = ExerciseId.ShoulderTap,
             Name = new("Plank, down and up", "פלאנק יורד ועולה"),
@@ -2043,7 +2043,7 @@ public static class Exercises
             MakeEasier = new("On the knees.", "על הברכיים."),
             MakeHarder = new("Feet closer together.", "רגליים קרובות יותר."),
         },
-        new(ExerciseId.ReversePlank, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.ReversePlank, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, IsHeld = true, Easier = ExerciseId.Bridge,
             Name = new("Reverse plank", "פלאנק הפוך"),
@@ -2075,7 +2075,7 @@ public static class Exercises
             MakeEasier = new("Arms wider to the sides.", "ידיים רחבות יותר לצדדים."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.BackpackRow, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.BackpackRow, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Backpack], Easier = ExerciseId.PronePull, Harder = ExerciseId.DumbbellRowBoth,
             Name = new("Backpack row", "חתירה עם תיק גב"),
@@ -2091,7 +2091,7 @@ public static class Exercises
             MakeEasier = new("Take something out, or lean less.", "להוציא משהו מהתיק, או להישען פחות."),
             MakeHarder = new("Put one more book in, or stop for 2 seconds at the top.", "להוסיף ספר, או לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.BackpackPress, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.BackpackPress, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 3, Amount = 8, Needs = [Equipment.Backpack], Easier = ExerciseId.WallPushUp,
             Name = new("Overhead press with a backpack", "לחיצת כתפיים עם תיק גב"),
@@ -2107,7 +2107,7 @@ public static class Exercises
             MakeEasier = new("Take something out.", "להוציא משהו מהתיק."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.BackpackCurl, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.BackpackCurl, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Backpack], Harder = ExerciseId.DumbbellCurl,
             Name = new("Arm curl with a backpack", "כפיפת מרפקים עם תיק גב"),
@@ -2123,7 +2123,7 @@ public static class Exercises
             MakeEasier = new("Take something out.", "להוציא משהו מהתיק."),
             MakeHarder = new("Go down in 3 seconds.", "לרדת ב-3 שניות."),
         },
-        new(ExerciseId.BandPullUp, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.BandPullUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 3, Amount = 5, Needs = [Equipment.PullUpBar, Equipment.Band], Easier = ExerciseId.LowBarRow, Harder = ExerciseId.PullUp,
             Name = new("Pull-up with the help of a band", "מתח בעזרת גומייה"),
@@ -2140,7 +2140,7 @@ public static class Exercises
             MakeEasier = new("A thicker band.", "גומייה עבה יותר."),
             MakeHarder = new("A thinner band.", "גומייה דקה יותר."),
         },
-        new(ExerciseId.LSit, ExerciseGroup.Core, 3, SideRule.None)
+        new(ExerciseId.LSit, ExerciseGroup.Core, 5, SideRule.None)
         {
             Sets = 3, Amount = 10, IsTime = true, IsHeld = true, Needs = [Equipment.ParallelBars], Easier = ExerciseId.SupportKneeRaise,
             Name = new("Legs forward on parallel bars", "החזקת רגליים ישרות במקבילים"),
@@ -2156,7 +2156,7 @@ public static class Exercises
             MakeEasier = new("With bent knees, or only one leg straight.", "בברכיים כפופות, או רק רגל אחת ישרה."),
             MakeHarder = new("A few seconds more.", "עוד כמה שניות."),
         },
-        new(ExerciseId.SupportedPistol, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        new(ExerciseId.SupportedPistol, ExerciseGroup.Legs, 5, SideRule.Halfway)
         {
             Sets = 2, Amount = 6, Easier = ExerciseId.SplitSquat,
             Name = new("One-leg squat with support", "סקוואט על רגל אחת עם תמיכה"),
@@ -2172,7 +2172,7 @@ public static class Exercises
             MakeEasier = new("Go down only half way, or to a chair.", "לרדת רק חצי דרך, או עד כיסא."),
             MakeHarder = new("Hold with one hand.", "להחזיק ביד אחת."),
         },
-        new(ExerciseId.DumbbellRowBoth, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.DumbbellRowBoth, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 3, Amount = 10, Needs = [Equipment.Dumbbells], Easier = ExerciseId.DumbbellRow,
             Name = new("Dumbbell row with both arms", "חתירה בשתי ידיים עם משקולות"),
@@ -2188,7 +2188,7 @@ public static class Exercises
             MakeEasier = new("A lighter weight, or one hand on a chair.", "משקל קל יותר, או יד אחת על כיסא."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.SideRaise, ExerciseGroup.Upper, 1, SideRule.None)
+        new(ExerciseId.SideRaise, ExerciseGroup.Upper, 2, SideRule.None)
         {
             Sets = 2, Amount = 10, Needs = [Equipment.Dumbbells], Harder = ExerciseId.DumbbellPress,
             Name = new("Side raises with dumbbells", "הרמות ידיים לצדדים עם משקולות"),
@@ -2220,7 +2220,7 @@ public static class Exercises
             MakeEasier = new("Lift only the head and the top of the shoulders.", "להרים רק את הראש ואת קצה הכתפיים."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.WallTwist, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.WallTwist, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.WallCrunch,
             Name = new("Diagonal crunch, feet on the wall", "כפיפת בטן באלכסון, רגליים על הקיר"),
@@ -2253,7 +2253,7 @@ public static class Exercises
             MakeEasier = new("Slide the foot up the wall instead.", "להחליק את כף הרגל במעלה הקיר במקום להרים."),
             MakeHarder = new("Keep the head and the shoulders up all the time.", "להחזיק את הראש והכתפיים למעלה כל הזמן."),
         },
-        new(ExerciseId.WallToeReach, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.WallToeReach, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 10, Easier = ExerciseId.WallCrunch,
             Name = new("Reach for the toes, legs up the wall", "ידיים לבהונות, רגליים ישרות על הקיר"),
@@ -2269,7 +2269,7 @@ public static class Exercises
             MakeEasier = new("A little farther from the wall, with bent knees.", "קצת יותר רחוק מהקיר, בברכיים כפופות."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.WallSway, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.WallSway, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.WallMarch,
             Name = new("Legs from side to side on the wall", "רגליים מצד לצד על הקיר"),
@@ -2286,7 +2286,7 @@ public static class Exercises
             MakeEasier = new("A smaller movement, with the knees a little bent.", "תנועה קטנה יותר, בברכיים מעט כפופות."),
             MakeHarder = new("The heels a little off the wall.", "העקבים קצת רחוק מהקיר."),
         },
-        new(ExerciseId.WallSideReach, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.WallSideReach, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.HeelReach,
             Name = new("Crunch to the sides, legs up the wall", "כפיפת בטן לצדדים, רגליים על הקיר"),
@@ -2303,7 +2303,7 @@ public static class Exercises
             MakeEasier = new("Put the head down each time in the middle.", "להניח את הראש בכל פעם שחוזרים למרכז."),
             MakeHarder = new("Stop for 2 seconds on each side.", "לעצור 2 שניות בכל צד."),
         },
-        new(ExerciseId.SitLegsOver, ExerciseGroup.Core, 2, SideRule.Alternate)
+        new(ExerciseId.SitLegsOver, ExerciseGroup.Core, 3, SideRule.Alternate)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.SitKneesIn, Harder = ExerciseId.SitCircles,
             Name = new("Legs over a bottle", "רגליים מעל בקבוק"),
@@ -2320,7 +2320,7 @@ public static class Exercises
             MakeEasier = new("Bend the knees.", "לכופף את הברכיים."),
             MakeHarder = new("Without touching the floor at the sides.", "בלי לגעת ברצפה בצדדים."),
         },
-        new(ExerciseId.SitOpenClose, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.SitOpenClose, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 12, Easier = ExerciseId.SitKneesIn,
             Name = new("Open and close over a bottle", "פתיחה וסגירה מעל בקבוק"),
@@ -2337,7 +2337,7 @@ public static class Exercises
             MakeEasier = new("Put the heels down for a moment each time the legs are open.", "להניח את העקבים לרגע בכל פעם שהרגליים פתוחות."),
             MakeHarder = new("Stop for 2 seconds when the legs are together.", "לעצור 2 שניות כשהרגליים צמודות."),
         },
-        new(ExerciseId.SitKneesIn, ExerciseGroup.Core, 1, SideRule.None)
+        new(ExerciseId.SitKneesIn, ExerciseGroup.Core, 2, SideRule.None)
         {
             Sets = 3, Amount = 12, Harder = ExerciseId.SitOpenClose,
             Name = new("Knees in and out, sitting", "ברכיים פנימה והחוצה בישיבה"),
@@ -2353,7 +2353,7 @@ public static class Exercises
             MakeEasier = new("Touch the floor with the heels each time the legs are stretched.", "לגעת ברצפה עם העקבים בכל פעם שהרגליים ישרות."),
             MakeHarder = new("Lift the hands off the floor.", "להרים את הידיים מהרצפה."),
         },
-        new(ExerciseId.SitCircles, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.SitCircles, ExerciseGroup.Core, 3, SideRule.None)
         {
             Sets = 3, Amount = 10, Easier = ExerciseId.SitLegsOver,
             Name = new("Leg circles, sitting", "עיגולים עם הרגליים בישיבה"),
@@ -2370,7 +2370,7 @@ public static class Exercises
             MakeEasier = new("Smaller circles, with bent knees.", "עיגולים קטנים יותר, בברכיים כפופות."),
             MakeHarder = new("Larger circles.", "עיגולים גדולים יותר."),
         },
-        new(ExerciseId.Boat, ExerciseGroup.Core, 2, SideRule.None)
+        new(ExerciseId.Boat, ExerciseGroup.Core, 4, SideRule.None)
         {
             Sets = 3, Amount = 20, IsTime = true, IsHeld = true,
             Name = new("Boat", "סירה"),
@@ -2402,7 +2402,7 @@ public static class Exercises
             MakeEasier = new("Hold the band wider, or use a lighter one.", "להחזיק את הגומייה רחב יותר, או לקחת גומייה קלה יותר."),
             MakeHarder = new("Stop for 2 seconds when the hands are open.", "לעצור 2 שניות כשהידיים פתוחות."),
         },
-        new(ExerciseId.BladePushUp, ExerciseGroup.Upper, 2, SideRule.None)
+        new(ExerciseId.BladePushUp, ExerciseGroup.Upper, 3, SideRule.None)
         {
             Sets = 2, Amount = 10, Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
             Name = new("Shoulder blade push-up", "שכיבת סמיכה לשכמות"),
@@ -2418,7 +2418,7 @@ public static class Exercises
             MakeEasier = new("On the knees, or standing with the hands on a wall.", "על הברכיים, או בעמידה עם הידיים על הקיר."),
             MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
         },
-        new(ExerciseId.BellySwim, ExerciseGroup.Upper, 2, SideRule.Alternate)
+        new(ExerciseId.BellySwim, ExerciseGroup.Upper, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 16, Easier = ExerciseId.BirdDog,
             Name = new("Swimming on the belly", "שחייה על הבטן"),
@@ -2465,6 +2465,134 @@ public static class Exercises
             Watch = new("Slowly, and only as far as the shoulder is comfortable.", "לאט, ורק עד איפה שנוח לכתף."),
             MakeEasier = new("One arm at a time, with the other hand on the thigh.", "יד אחת בכל פעם, כשהיד השנייה על הירך."),
             MakeHarder = new("Lean lower, until the back is nearly level with the floor.", "להטות את הגוף נמוך יותר, עד שהגב כמעט מקביל לרצפה."),
+        },
+        new(ExerciseId.JumpingJack, ExerciseGroup.Calf, 3, SideRule.None)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.StepJack, Harder = ExerciseId.CrossJack,
+            Name = new("Jumping jacks", "קפיצות פישוק"),
+            Why = new("Raises the pulse quickly, and the arms and the legs learn to move together.", "מעלה את הדופק מהר, והידיים והרגליים לומדות לזוז יחד."),
+            Who = new("Those who hop in place with ease and without pain.", "למי שקופצים במקום בקלות ובלי כאב."),
+            How =
+            [
+                new("Stand with the feet together and the arms beside the body.", "לעמוד ברגליים צמודות, ידיים לצד הגוף."),
+                new("Jump with the feet apart, and lift the arms to the sides until they are over the head.", "לקפוץ לפישוק, ולהרים את הידיים דרך הצדדים אל מעל הראש."),
+                new("Jump back together, and bring the arms down.", "לקפוץ חזרה לרגליים צמודות, ולהוריד את הידיים."),
+            ],
+            Watch = new("Small jumps and quiet landings, with soft knees.", "קפיצות קטנות ונחיתה שקטה, בברכיים רכות."),
+            MakeEasier = new("Step to the side in place of the jump.", "צעד הצידה במקום הקפיצה."),
+            MakeHarder = new("Faster, or cross the arms and the legs on the way back.", "מהר יותר, או להצליב ידיים ורגליים בחזרה."),
+        },
+        new(ExerciseId.StepJack, ExerciseGroup.Calf, 1, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Harder = ExerciseId.JumpingJack,
+            Name = new("Side steps with the arms up", "פישוק בצעד, עם ידיים למעלה"),
+            Why = new("The movement of jumping jacks without a jump: a quiet way to warm up and to practise moving arms and legs together.", "התנועה של קפיצות פישוק בלי קפיצה: דרך שקטה להתחמם ולתרגל ידיים ורגליים יחד."),
+            Who = new("Almost everyone who stands and walks without pain.", "כמעט לכל מי שעומדים והולכים בלי כאב."),
+            How =
+            [
+                new("Stand with the feet together and the arms beside the body.", "לעמוד ברגליים צמודות, ידיים לצד הגוף."),
+                new("Step to one side with one foot, and lift both arms to the sides and over the head.", "לעשות צעד הצידה עם רגל אחת, ולהרים את שתי הידיים דרך הצדדים אל מעל הראש."),
+                new("Come back to the middle, and do the same to the other side.", "לחזור למרכז, ולעשות אותו דבר לצד השני."),
+            ],
+            Watch = new("The foot is put down softly, and the back stays tall.", "מניחים את כף הרגל ברכות, והגב נשאר זקוף."),
+            MakeEasier = new("Lift the arms only to the height of the shoulders.", "להרים את הידיים רק עד גובה הכתפיים."),
+            MakeHarder = new("The same with a jump: jumping jacks.", "אותו דבר בקפיצה: קפיצות פישוק."),
+        },
+        new(ExerciseId.SplitJack, ExerciseGroup.Calf, 3, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.MarchInPlace,
+            Name = new("Jumps with one foot ahead", "קפיצות קדימה ואחורה"),
+            Why = new("The legs change places in the air and the arms go the other way, so it takes attention and not only strength.", "הרגליים מתחלפות באוויר והידיים זזות הפוך, אז צריך כאן ריכוז ולא רק כוח."),
+            Who = new("Those who hop in place with ease and without pain.", "למי שקופצים במקום בקלות ובלי כאב."),
+            How =
+            [
+                new("Stand with one foot a small step ahead of the other, and the opposite arm ahead.", "לעמוד כשרגל אחת צעד קטן לפני השנייה, והיד הנגדית קדימה."),
+                new("Jump, and change the legs in the air.", "לקפוץ, ולהחליף בין הרגליים באוויר."),
+                new("The arms change together with the legs.", "הידיים מתחלפות יחד עם הרגליים."),
+            ],
+            Watch = new("A small distance between the feet is enough. Land quietly.", "מספיק מרחק קטן בין כפות הרגליים. נוחתים בשקט."),
+            MakeEasier = new("Change the legs with a step, without a jump.", "להחליף רגליים בצעד, בלי קפיצה."),
+            MakeHarder = new("Two jumps ahead and back, and then one jump with the feet apart.", "שתי קפיצות קדימה ואחורה, ואז קפיצת פישוק אחת."),
+        },
+        new(ExerciseId.CrossJack, ExerciseGroup.Calf, 3, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.JumpingJack,
+            Name = new("Jumping jacks with a cross", "קפיצות פישוק עם הצלבה"),
+            Why = new("Each time another leg and another arm are in front, so the head works too.", "בכל פעם רגל אחרת ויד אחרת מלפנים, אז גם הראש עובד."),
+            Who = new("Those who already do jumping jacks with ease.", "למי שכבר עושים קפיצות פישוק בקלות."),
+            How =
+            [
+                new("Jump with the feet apart, and open the arms to the sides at the height of the shoulders.", "לקפוץ לפישוק, ולפתוח את הידיים לצדדים בגובה הכתפיים."),
+                new("Jump back, and cross the legs and the arms before the body.", "לקפוץ חזרה, ולהצליב את הרגליים ואת הידיים לפני הגוף."),
+                new("Open again, and next time put the other leg and the other arm in front.", "לפתוח שוב, ובפעם הבאה להעביר מלפנים את הרגל השנייה ואת היד השנייה."),
+            ],
+            Watch = new("Begin slowly. If the feet get mixed up, stop and start again.", "מתחילים לאט. אם הרגליים מתבלבלות, עוצרים ומתחילים שוב."),
+            MakeEasier = new("Cross only the arms, and the legs as in jumping jacks.", "להצליב רק את הידיים, והרגליים כמו בקפיצות פישוק."),
+            MakeHarder = new("Quicker, without losing the order.", "מהר יותר, בלי לאבד את הסדר."),
+        },
+        new(ExerciseId.StandingCross, ExerciseGroup.Core, 2, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true,
+            Name = new("Knee to the opposite elbow, standing", "ברך למרפק הנגדי בעמידה"),
+            Why = new("Works the belly and the front of the hips while standing on one leg, with an arm and a leg that cross.", "עובד על הבטן ועל קדמת האגן בעמידה על רגל אחת, עם יד ורגל שמצטלבות."),
+            Who = new("Those who stand on one leg for a moment without holding on.", "למי שעומדים לרגע על רגל אחת בלי להיעזר."),
+            How =
+            [
+                new("Stand tall, with the hands before the chin and the elbows bent.", "לעמוד זקוף, ידיים לפני הסנטר ומרפקים כפופים."),
+                new("Lift one knee across, and bring the opposite elbow down towards it.", "להרים ברך אחת באלכסון, ולהוריד אליה את המרפק הנגדי."),
+                new("Come back up tall, and change sides.", "לחזור לעמידה זקופה, ולהחליף צד."),
+            ],
+            Watch = new("They don't have to touch. The knee comes up more than the back bends.", "לא חייבים לגעת. הברך עולה יותר ממה שהגב מתכופף."),
+            MakeEasier = new("A lower knee, with one hand on a wall.", "ברך נמוכה יותר, עם יד אחת על קיר."),
+            MakeHarder = new("With a small jump on the standing leg.", "עם קפיצה קטנה על הרגל העומדת."),
+        },
+        new(ExerciseId.BearCrawl, ExerciseGroup.Core, 3, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.BirdDog, Harder = ExerciseId.LizardCrawl,
+            Name = new("Bear walk", "הליכת דוב"),
+            Why = new("The belly holds the body still while an arm and the opposite leg move.", "הבטן מחזיקה את הגוף יציב בזמן שיד ורגל נגדית זזות."),
+            Who = new("Those who are on hands and knees without pain in the wrists.", "למי שנמצאים על ידיים וברכיים בלי כאב בשורש כף היד."),
+            How =
+            [
+                new("Hands under the shoulders, knees under the hips, and the knees a little above the floor.", "ידיים מתחת לכתפיים, ברכיים מתחת לאגן, והברכיים מעט מעל הרצפה."),
+                new("Take a small step with one hand and the opposite foot, together.", "לעשות צעד קטן עם יד אחת ועם הרגל הנגדית, יחד."),
+                new("A few steps ahead and a few back. On a mat, small steps are enough.", "כמה צעדים קדימה וכמה אחורה. על מזרן מספיקים צעדים קטנים."),
+            ],
+            Watch = new("The back is level, and the hips don't sway from side to side.", "הגב ישר, והאגן לא מתנדנד מצד לצד."),
+            MakeEasier = new("Stay in place, and only lift the knees for a few seconds.", "להישאר במקום, ורק להרים את הברכיים לכמה שניות."),
+            MakeHarder = new("Slower, with the knees closer to the floor.", "לאט יותר, כשהברכיים קרובות יותר לרצפה."),
+        },
+        new(ExerciseId.CrabWalk, ExerciseGroup.Upper, 3, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 30, IsTime = true,
+            Name = new("Crab walk", "הליכת סרטן"),
+            Why = new("Works the back of the arms and the buttocks, face up.", "עובד על גב הזרוע ועל הישבן, עם הפנים למעלה."),
+            Who = new("Those who lean on their hands behind the back without pain in the shoulders or the wrists.", "למי שנשענים על הידיים מאחורי הגב בלי כאב בכתפיים או בשורש כף היד."),
+            How =
+            [
+                new("Sit with bent knees, and the hands on the floor behind the hips.", "לשבת בברכיים כפופות, כפות הידיים על הרצפה מאחורי האגן."),
+                new("Lift the hips a little off the floor.", "להרים מעט את האגן מהרצפה."),
+                new("Walk with one hand and the opposite foot together, a few steps ahead and a few back.", "ללכת עם יד אחת ועם הרגל הנגדית יחד, כמה צעדים קדימה וכמה אחורה."),
+            ],
+            Watch = new("The chest is open and the shoulders are far from the ears.", "החזה פתוח, והכתפיים רחוקות מהאוזניים."),
+            MakeEasier = new("Sit down to rest every few steps.", "לשבת לנוח אחרי כל כמה צעדים."),
+            MakeHarder = new("Keep the hips higher.", "להחזיק את האגן גבוה יותר."),
+        },
+        new(ExerciseId.LizardCrawl, ExerciseGroup.Core, 4, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 20, IsTime = true, Easier = ExerciseId.BearCrawl,
+            Name = new("Lizard crawl", "זחילת לטאה"),
+            Why = new("The whole body works close to the floor: arms, belly and hips.", "כל הגוף עובד קרוב לרצפה: ידיים, בטן ואגן."),
+            Who = new("Those who do push-ups and the bear walk with ease.", "למי שעושים שכיבות סמיכה והליכת דוב בקלות."),
+            How =
+            [
+                new("Begin as in a push-up, with the body low and the elbows bent.", "להתחיל כמו בשכיבת סמיכה, כשהגוף נמוך והמרפקים כפופים."),
+                new("Bring one knee ahead beside the elbow, and reach the opposite hand ahead.", "להביא ברך אחת קדימה, לצד המרפק, ולשלוח קדימה את היד הנגדית."),
+                new("Pull the body ahead, and change sides.", "למשוך את הגוף קדימה, ולהחליף צד."),
+            ],
+            Watch = new("Slowly. When the lower back sinks, rest or stand higher.", "לאט. כשהגב התחתון שוקע, נחים או מתרוממים מעט."),
+            MakeEasier = new("Higher above the floor, or a bear walk.", "גבוה יותר מעל הרצפה, או הליכת דוב."),
+            MakeHarder = new("Closer to the floor, with longer steps.", "קרוב יותר לרצפה, בצעדים ארוכים יותר."),
         },
     ];
 

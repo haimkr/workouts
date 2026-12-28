@@ -314,6 +314,11 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .body-side .lines { fill: none; }
 .body-side .is-chosen { fill: #ff7a00; }
 @media (hover: hover) { .body-side [data-part]:not(.is-chosen):hover { fill: #5f8391; } }
+.part > summary { display: flex; align-items: center; gap: .5rem; min-height: 3rem; cursor: pointer; list-style: none; }
+.part > summary::-webkit-details-marker { display: none; }
+.part > summary h2 { margin: 0; }
+.part > summary::after { content: ""; width: .6rem; height: .6rem; margin-inline: auto .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.part[open] > summary::after { transform: rotate(225deg); }
 .search + .wide { margin-top: .5rem; }
 .body-card .field { margin: .75rem 0; }
 
@@ -330,6 +335,8 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .tv-clock { font-size: calc(15 * var(--u)); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
 [dir=rtl] .tv-clock { text-align: right; }
 .tv-coming { font-size: calc(2.4 * var(--u)); min-height: 1.3em; }
+.tv-ways { margin-top: calc(1 * var(--u)); font-size: calc(1.9 * var(--u)); line-height: 1.25; }
+.tv-ways p + p { margin-top: calc(.4 * var(--u)); }
 .tv-hint { grid-column: 1 / -1; display: grid; place-content: center; min-height: 2.5em; margin: 0; font-size: calc(2.6 * var(--u)); font-weight: 600; text-align: center; text-wrap: balance; }
 .tv .progress { grid-column: 1 / -1; }
 .tv .progress span { height: calc(.8 * var(--u)); }

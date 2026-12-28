@@ -163,6 +163,14 @@ public enum ExerciseId
     BellySwim = 152,
     ArrowOnToes = 153,
     CrawlArms = 154,
+    JumpingJack = 155,
+    StepJack = 156,
+    SplitJack = 157,
+    CrossJack = 158,
+    StandingCross = 159,
+    BearCrawl = 160,
+    CrabWalk = 161,
+    LizardCrawl = 162,
 }
 
 public enum ExerciseGroup
@@ -221,7 +229,7 @@ public sealed record Text(string En, string He);
 
 public sealed record Exercise(ExerciseId Id, ExerciseGroup Group, int Level, SideRule Side)
 {
-    public const int MaxLevel = 3;
+    public const int MaxLevel = 5;
 
     /// <summary>A usual amount to start with, for a program that plans in sets.</summary>
     public required int Sets { get; init; }

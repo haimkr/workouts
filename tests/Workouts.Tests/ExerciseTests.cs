@@ -16,7 +16,8 @@ public class ExerciseTests
         126 NarrowPushUp, 127 FeetUpPushUp, 128 PlankUpDown, 129 ReversePlank, 130 ProneRaise, 131 BackpackRow, 132 BackpackPress, 133 BackpackCurl, 134 BandPullUp, 135 LSit, 136 SupportedPistol, 137 DumbbellRowBoth, 138 SideRaise,
         139 WallCrunch, 140 WallTwist, 141 WallMarch, 142 WallToeReach, 143 WallSway, 144 WallSideReach,
         145 SitLegsOver, 146 SitOpenClose, 147 SitKneesIn, 148 SitCircles, 149 Boat,
-        150 BandTurnOut, 151 BladePushUp, 152 BellySwim, 153 ArrowOnToes, 154 CrawlArms
+        150 BandTurnOut, 151 BladePushUp, 152 BellySwim, 153 ArrowOnToes, 154 CrawlArms,
+        155 JumpingJack, 156 StepJack, 157 SplitJack, 158 CrossJack, 159 StandingCross, 160 BearCrawl, 161 CrabWalk, 162 LizardCrawl
         """;
 
     [Fact]
@@ -129,8 +130,8 @@ public class ExerciseTests
     public void A_warm_up_is_easy_movement_that_needs_nothing()
     {
         var suits = Exercises.All.Where(e => WarmUps.Of(e.Id).Count > 0).ToList();
-        Assert.All(suits, e => Assert.True(e.Needs.Count == 0 && !e.IsHeld && e.Level < Exercise.MaxLevel && e.NotRecommended is null));
-        // Of every kind some of the first level, more than a warm-up takes, so it can change.
-        Assert.All(Enum.GetValues<WarmUpFor>(), kind => Assert.True(suits.Count(e => e.Level == 1 && WarmUps.Of(e.Id).Contains(kind)) >= (kind == WarmUpFor.Moving ? 2 : 3)));
+        Assert.All(suits, e => Assert.True(e.Needs.Count == 0 && !e.IsHeld && e.Level <= 3 && e.NotRecommended is null));
+        // Of every kind some easy ones, more than a warm-up takes, so it can change.
+        Assert.All(Enum.GetValues<WarmUpFor>(), kind => Assert.True(suits.Count(e => e.Level <= 2 && WarmUps.Of(e.Id).Contains(kind)) >= (kind == WarmUpFor.Moving ? 2 : 3)));
     }
 }

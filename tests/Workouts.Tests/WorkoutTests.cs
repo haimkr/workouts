@@ -90,12 +90,24 @@ public class WorkoutTests
                 for (var i = 0; i < 30; i++)
                 {
                     var ready = ReadyWorkouts.On(day.AddDays(i), goal, level);
-                    var given = goal is WorkoutGoal.Release or WorkoutGoal.WarmUp ? WorkoutLevel.Easy : level; // they have one level only
-                    Assert.Equal((goal, given, goal == WorkoutGoal.Park), (ready.Goal, ready.Level, ready.Needs.Count > 0)); // an outdoor gym always needs its bars
+                    Assert.Equal((goal, goal == WorkoutGoal.Park), (ready.Goal, ready.Needs.Count > 0)); // an outdoor gym always needs its bars
                     Assert.NotEqual(ready, ReadyWorkouts.On(day.AddDays(i + 1), goal, level));
                 }
             }
         }
+    }
+
+    [Fact]
+    public void More_work_less_rest_or_a_harder_exercise_never_make_a_workout_easier()
+    {
+        static Workout Of(int work, int rest, int rounds, params ExerciseId[] steps) => new(Workout.Beat, Amount.Seconds(work), rest, rounds, [.. steps.Select(s => new WorkoutStep(s))]);
+        var usual = Difficulty.Score(Of(20, 10, 4, ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.Plank));
+        Assert.True(Difficulty.Score(Of(30, 10, 4, ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.Plank)) > usual);
+        Assert.True(Difficulty.Score(Of(20, 10, 5, ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.Plank)) > usual);
+        Assert.True(Difficulty.Score(Of(20, 10, 4, ExerciseId.LegsUpCrunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.Plank)) > usual);
+        Assert.True(Difficulty.Score(Of(20, 20, 4, ExerciseId.Crunch, ExerciseId.Bicycle, ExerciseId.HeelReach, ExerciseId.Plank)) < usual);
+        Assert.Equal(WorkoutLevel.Easy, ReadyWorkouts.All.Single(w => w.Name.En == "Four on the beat").Level); // between easy and medium, as people who did it said
+        Assert.True(ReadyWorkouts.All.Select(w => w.Level).Distinct().Count() == 5);
     }
 
     [Fact]
@@ -105,7 +117,7 @@ public class WorkoutTests
         Assert.All(ReadyWorkouts.All, ready =>
         {
             var steps = ready.Workout.Steps;
-            Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)ready.Level, $"{s.Exercise}"));
+            Assert.All(steps, s => Assert.True(Exercises.Get(s.Exercise) is { NotRecommended: null } e && e.Level <= (int)ready.Level + 1, $"{s.Exercise}"));
             Assert.True(ready.Name.En == "Plank before lunch" || steps.Zip(steps.Skip(1)).All(p => p.First.Exercise != p.Second.Exercise), "twice in a row"); // there it is the challenge
             Assert.True(ready.Goal != WorkoutGoal.Belly || planks.Contains(steps[^1].Exercise), "a belly workout ends with a plank");
             foreach (var name in new[] { ready.Name.He, ready.Name.En })
@@ -121,7 +133,7 @@ public class WorkoutTests
     [Fact]
     public void A_family_workout_is_easy_and_needs_nothing() => Assert.All(FamilyWorkouts.All.SelectMany(w => w.Workout.Steps).Select(s => Exercises.Get(s.Exercise)), e =>
     {
-        Assert.Equal(1, e.Level);
+        Assert.InRange(e.Level, 1, 2);
         Assert.Empty(e.Needs);
     });
 
