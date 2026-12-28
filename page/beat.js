@@ -1,12 +1,12 @@
 // The count of a routine: a coach who counts out loud, on the beat of the song that is playing. Only times come out of here, so it is tested in Node.
-// All the words are in one recording (page/sound/beat.mp3), in English in both languages: here is where each begins in it and how long it is, in seconds.
+// The numbers are in one recording (page/sound/beat.mp3), in English in both languages, and what is said in a rest is in the language of the page. Here is where each begins in it and how long it is, in seconds.
 import { RATE } from './track.js';
 
 const WORDS = {
     1: [0.1, 0.69], 2: [0.94, 0.63], 3: [1.72, 0.58], 4: [2.45, 0.475], 5: [3.075, 0.515], 6: [3.74, 0.57], 7: [4.46, 0.66], 8: [5.27, 0.331],
     '1b': [5.751, 0.48], '2b': [6.381, 0.44], '3b': [6.971, 0.4], '4b': [7.521, 0.4], '5b': [8.071, 0.395], '6b': [8.616, 0.49], '7b': [9.256, 0.47], '8b': [9.876, 0.345],
     d5: [10.371, 0.575], d4: [11.096, 0.505], d3: [11.751, 0.39], d2: [12.291, 0.485], d1: [12.926, 0.401],
-    first: [13.477, 1.217], second: [14.844, 1.144], 'last-round': [16.138, 1.396], 'eight-more': [17.684, 1.452], rest: [19.286, 0.461], over: [19.897, 1.91],
+    'eight-more': [17.684, 1.452], over: [19.897, 1.91],
 };
 export const isBeat = workout => workout.kind === 'b';
 /**
@@ -47,9 +47,36 @@ export function beatsOf(songs, seconds) {
     });
 }
 
+/** How many numbers were counted until now in the work that began then, with the part of the next one: 2.5 is half way from the third number to the fourth. */
+export function countAt(beats, from, now) {
+    const first = beats.findIndex(b => b >= from + EDGE);
+    const last = beats.findLastIndex(b => b <= now);
+    if (first < 0 || last < first) {
+        return 0;
+    }
+    const long = (beats[last + 1] ?? Infinity) - beats[last];
+    return (last - first + (now - beats[last]) / long) / EVERY;
+}
+
+const NUMBER = 60 / 140 * EVERY; // seconds from one number to the next in most of the songs
+/**
+ * Where a drawing is after so many numbers, in its own seconds. Each movement begins on a number and takes two of them, or one, or half of one, whichever is
+ * nearest to how long it takes by itself: up on one and two, down on three and four.
+ * @param {number[]} moves when each movement of the drawing begins, and at the end the length of all of them
+ */
+export function momentAt(moves, counted) {
+    const size = moves.length - 1;
+    const total = moves[size];
+    const own = total / size / NUMBER;
+    const numbers = own > Math.SQRT2 ? 2 : own > Math.SQRT1_2 ? 1 : 0.5;
+    const done = Math.floor(counted / numbers);
+    const at = done % size;
+    return Math.floor(done / size) * total + moves[at] + (moves[at + 1] - moves[at]) * (counted / numbers - done);
+}
+
 /** The same parts, and at the very beginning time for all that is said there. No rest becomes longer: the exercises are explained on the screen. */
 export function withTimeToOpen(parts, lengths) {
-    const words = EDGE + (lengths.opening ?? 0) + GAP + (lengths[parts[0].exercise] ?? 0) + GAP + WORDS.first[1] + GAP;
+    const words = EDGE + (lengths.opening ?? 0) + GAP + (lengths[parts[0].exercise] ?? 0) + GAP + (lengths['round-1'] ?? 0) + GAP + (lengths.go ?? 0) + GAP;
     return parts.map((part, i) => i === 0 && part.part === 'ready' ? { ...part, ms: Math.max(part.ms, 1000 * Math.ceil(words)) } : part);
 }
 
@@ -81,7 +108,7 @@ function count(from, until, beats, isHeld) {
 /**
  * All that is heard in a routine and when, as plan() gives it for an ordinary workout.
  * @param {object[]} parts from withTimeToOpen()
- * @param {Record<string, number>} lengths of the other recordings: opening, side, and the names of the exercises
+ * @param {Record<string, number>} lengths of the other recordings: opening, side, rest, rest-10 and so on, round-1, round-2, round-last, go, ten, and the names of the exercises
  * @param {number[]} beats from beatsOf()
  * @param {{before: number, size: number, rounds: number}} shape how many exercises come before the first round, how many are in a round, and how many rounds
  * @param {(number: number) => boolean} isHeld
@@ -106,6 +133,9 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
             for (const [from, until] of second === null ? [[start, end]] : [[start, start + part.sideAt / 1000], [second, end]]) {
                 count(from, until, beats, isHeld(part.exercise) || nth <= before).forEach(([word, at]) => shout(word, at));
             }
+            if (isHeld(part.exercise)) { // a hold goes by the time and not by the count
+                say('ten', end - 10, part.ms >= 18_000 && second === null ? lengths.ten : undefined);
+            }
             if (second !== null) {
                 beeps.push({ name: 'side', at: start + part.sideAt / 1000 }, { name: 'work', at: second });
                 say('side', start + part.sideAt / 1000 + 0.3, lengths.side);
@@ -117,19 +147,22 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
             }
             const place = nth - before;
             const round = place >= 0 && place % size === 0 ? place / size + 1 : null;
-            const word = round === null ? null : round === 1 ? 'first' : round === rounds ? 'last-round' : round === 2 ? 'second' : null;
-            if (word) {
-                shout(word, end - WORDS[word][1] - EDGE);
-            } else {
-                [3, 2, 1].forEach(n => beeps.push({ name: 'tick', at: end - n }));
-            }
+            const word = round === null ? null : round === 1 ? 'round-1' : round === rounds ? 'round-last' : round === 2 ? 'round-2' : null;
+            word || [3, 2, 1].forEach(n => beeps.push({ name: 'tick', at: end - n }));
+            const goes = end - EDGE - (lengths.go ?? 0);
+            const talks = word ? goes - EDGE - (lengths[word] ?? 0) : goes; // until here there is time for the rest and the next exercise
+            say('go', goes, lengths.go);
+            word && say(word, talks, lengths[word]);
             let at = start + EDGE;
             if (isOpening) {
                 say('opening', at, lengths.opening);
                 at += (lengths.opening ?? 0) + GAP;
             } else {
-                shout('rest', at + 0.2);
-                at += 0.2 + WORDS.rest[1] + GAP;
+                at += 0.2;
+                const timed = `rest-${part.ms / 1000}`; // where the rest is short, only that it is a rest
+                const rest = at + lengths[timed] + GAP + (lengths[part.exercise] ?? 0) + EDGE <= talks ? timed : 'rest';
+                say(rest, at, lengths[rest]);
+                at += (lengths[rest] ?? 0) + GAP;
             }
             say(String(part.exercise), at, lengths[part.exercise]);
         }

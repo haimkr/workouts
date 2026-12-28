@@ -111,13 +111,15 @@ public class ExerciseTests
     public void A_drawing_has_no_script_link_style_or_words()
     {
         string[] elements = ["svg", "g", "line", "rect", "polyline", "path", "ellipse", "text", "animate", "animateTransform"];
-        string[] attributes = ["class", "data-exercise", "data-word", "viewBox", "aria-hidden", "x", "y", "x1", "y1", "x2", "y2", "rx", "ry", "cx", "cy", "width", "height", "stroke", "stroke-width", "stroke-linejoin", "fill", "points", "d", "transform", "opacity",
+        string[] attributes = ["class", "data-exercise", "data-word", "data-moves", "viewBox", "aria-hidden", "x", "y", "x1", "y1", "x2", "y2", "rx", "ry", "cx", "cy", "width", "height", "stroke", "stroke-width", "stroke-linejoin", "fill", "points", "d", "transform", "opacity",
             "attributeName", "type", "calcMode", "values", "keyTimes", "dur", "repeatCount"];
         foreach (var e in Exercises.All)
         {
             var svg = XDocument.Parse(Drawing.Svg(e.Id)).Root!;
             Assert.All(svg.DescendantsAndSelf(), x => Assert.Contains(x.Name.ToString(), elements));
             Assert.All(svg.DescendantsAndSelf().Attributes(), a => Assert.Contains(a.Name.ToString(), attributes));
+            var moves = svg.Attribute("data-moves")!.Value.Split(' ').Select(m => double.Parse(m, System.Globalization.CultureInfo.InvariantCulture)).ToList(); // the page reads them as numbers
+            Assert.True(moves.Count > 1 && moves[0] == 0 && moves.Zip(moves.Skip(1)).All(m => m.First < m.Second));
             Assert.Equal("", svg.Value);
             Assert.All(svg.Descendants("text"), t => Assert.True(Enum.TryParse<MoveWord>(t.Attribute("data-word")!.Value, out _)));
         }

@@ -20,6 +20,8 @@ public enum MoveWord
     Switch,
     Step,
     Side,
+    KneesHigh,
+    HeelsUp,
 }
 
 /// <summary>
@@ -1054,9 +1056,17 @@ public static partial class Drawing
     }
 
     /// <summary>The shoulders stay a little up, and the body bends to the side of the hand that goes to its heel.</summary>
-    private static Body HeelReach(double t) =>
-        AtWall(OnTheBack, TrunkAtWall(54, 25 * t, 36, 12), (_, hip) => FlatOnTheFloor(hip, 33),
-            side => (new Space(55 - (15 * t * side), 7, 19 * side), new Space(0, 0.3, side)));
+    private static Body HeelReach(double t)
+    {
+        var trunk = TrunkAtWall(54, 14 * t, 36, 12);
+        return AtWall(OnTheBack, trunk, (_, hip) => FlatOnTheFloor(hip, 33), side =>
+        {
+            // Both arms stay straight beside the body: one goes to its heel, and the other is drawn back along the thigh.
+            var shoulder = trunk.Chest + (trunk.Across * (12.5 * side));
+            var way = new Space(46 - (8 * t * side), 9, 18 * side) - shoulder;
+            return (shoulder + (way * ((Arm + Fore - 0.5) / way.Length)), new Space(0, 0.3, side));
+        });
+    }
 
     /// <summary>1 is with the right leg stretched and the right shoulder up, towards the knee of the other side.</summary>
     private static Body Bicycle(double t)
@@ -1875,8 +1885,8 @@ public static partial class Drawing
     private static string BenchAt(double x) => Box(x, 110, 44, 5) + Box(x + 5, 115, 4, 27) + Box(x + 35, 115, 4, 27);
 
     /// <summary>So many turns of the rope at an even speed, about a hundred a minute.</summary>
-    private static Phase[] Turns(int turns) =>
-        [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.15, i / (4.0 * turns), (i + 1) / (4.0 * turns), MoveWord.Jump, IsEven: true))];
+    private static Phase[] Turns(int turns, MoveWord word = MoveWord.Jump) =>
+        [.. Enumerable.Range(0, 4 * turns).Select(i => new Phase(0.15, i / (4.0 * turns), (i + 1) / (4.0 * turns), word, IsEven: true))];
 
     /// <summary>One step of each leg, over and over at an even pace: in a run about 150 steps a minute, and 100 in a march.</summary>
     private static Phase[] Steps(double seconds, MoveWord word) =>
@@ -2020,13 +2030,13 @@ public static partial class Drawing
         ExerciseId.CalfStretch => new(CalfStretch, HoldAfter(2, MoveWord.Forward), Legs.Near, FloorLine + Box(WallX, -24, 5, Floor + 26)),
         ExerciseId.MarchInPlace => new(t => StepsInPlace(t, 0), Steps(1.2, MoveWord.Switch), Legs.Near, FloorLine),
         ExerciseId.JogInPlace => new(t => RunInPlace(t, new P(-6, 46), 40), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
-        ExerciseId.ButtKicks => new(t => RunInPlace(t, new P(-10, 7), 138), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
-        ExerciseId.HighKnees => new(t => RunInPlace(t, KneeUp, 15), Steps(0.8, MoveWord.Jump), Legs.Near, FloorLine),
+        ExerciseId.ButtKicks => new(t => RunInPlace(t, new P(-10, 7), 138), Steps(0.8, MoveWord.HeelsUp), Legs.Near, FloorLine),
+        ExerciseId.HighKnees => new(t => RunInPlace(t, KneeUp, 15), Steps(0.8, MoveWord.KneesHigh), Legs.Near, FloorLine),
         ExerciseId.SkipInPlace => new(t => StepsInPlace(t, 9), Steps(1.2, MoveWord.Jump), Legs.Near, FloorLine),
         ExerciseId.RopeBeside => new(RopeBeside, Turns(1), Legs.Near, FloorLine),
         ExerciseId.RopeRun => new(t => RopeRun(t, new P(0, 42), 38), Turns(2), Legs.Near, FloorLine),
         ExerciseId.RopeFrontBack => new(RopeFrontBack, Turns(2), Legs.Near, FloorLine + Box(100, Floor - 2, 4, 9)),
-        ExerciseId.RopeHighKnees => new(t => RopeRun(t, new P(26, 24), 15), Turns(2), Legs.Near, FloorLine),
+        ExerciseId.RopeHighKnees => new(t => RopeRun(t, new P(26, 24), 15), Turns(2, MoveWord.KneesHigh), Legs.Near, FloorLine),
         ExerciseId.RopeOneLeg => new(t => WithRope(Hop(InTheTurn(t), onOne: true), t), Turns(1), Legs.Near, FloorLine),
         ExerciseId.DeadHang => new(DeadHang, Hold, Legs.Near, BarPost),
         ExerciseId.ScapularPull => new(ScapularPull, SlowCrunches, Legs.Near, BarPost),
@@ -2240,7 +2250,7 @@ public static partial class Drawing
         var (left, top, width) = Frame([.. bodies, .. frontBodies], move.Behind);
         var high = second is null ? top : (int)Math.Min(-30, Math.Floor(moments.Min(t => Math.Min(move.At(t).Head.Y, second.At(t).Head.Y)) - 14)); // with a step or a bench the head is higher
         var s = new StringBuilder();
-        s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(second is not null ? move.Behind == Mat ? "20 44 280 118" : $"20 {high} 280 {162 - high}" : $"{left} {top} {width} {162 - top}")}\" aria-hidden=\"true\">");
+        s.Append(CultureInfo.InvariantCulture, $"<svg class=\"ex-art\" data-exercise=\"{exercise}\" viewBox=\"{(second is not null ? move.Behind == Mat ? "20 44 280 118" : $"20 {high} 280 {162 - high}" : $"{left} {top} {width} {162 - top}")}\" data-moves=\"{Moves(move.Phases)}\" aria-hidden=\"true\">");
         s.Append(move.Behind);
         if (second is not null)
         {
@@ -2282,6 +2292,22 @@ public static partial class Drawing
     }
 
     private const string Shirt = "#2f7d95", Trousers = "#5b7690", Skin = "#d9a47e", Shoes = "#c8452f", Works = "#ff8a1f", Rope = "#8d7ab8", BallColour = "#a99bd0", Bag = "#7a8c4a", Iron = "#46545c";
+
+    /// <summary>When each movement begins, in seconds, and at the end the length of all of them, so that the page can move the figure with the count of a routine.</summary>
+    private static string Moves(Phase[] phases)
+    {
+        var at = 0.0;
+        var begins = new List<double> { 0 };
+        foreach (var phase in phases)
+        {
+            if (phase.From != phase.To && at > 0)
+            {
+                begins.Add(at);
+            }
+            at += phase.Seconds;
+        }
+        return string.Join(' ', begins.Append(at).Select(b => b.ToString("0.##", CultureInfo.InvariantCulture)));
+    }
 
     private static void Words(StringBuilder s, Phase[] phases, double total, string clock, int middle)
     {

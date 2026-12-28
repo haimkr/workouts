@@ -118,6 +118,18 @@ export function view(parts, state) {
     };
 }
 
+const HINT = 6000; // milliseconds for one sentence
+
+/**
+ * What to remind the person of now: one sentence after another, how the exercise is done and what to look after. In a rest it is how the next one begins;
+ * in the exercise the most important one comes first, and each round goes on from other ones.
+ * @param {{how: object[], watch: object}} exercise
+ */
+export function hintAt({ how, watch }, part, elapsed) {
+    const all = part.part === 'work' ? [watch, ...how] : [...how, watch];
+    return all[(Math.floor(elapsed / HINT) + (part.part === 'work' ? 2 * (part.round - 1) : 0)) % all.length];
+}
+
 /** The state at a place in the workout, for a clock that follows a sound instead of the time. */
 export function place(parts, ms, { status, skipped }) {
     let left = Math.max(0, ms);

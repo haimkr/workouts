@@ -87,3 +87,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-28 | Tags by sport (runners, skaters, swimmers) with a filter, "Strength for skaters" became "Legs and balance", five exercises for swimmers (150 to 154) and three workouts of them. The lines are recorded. |
 | 2026-12-28 | A workout with a voice starts with one tap: the sound is prepared, and the workout begins by itself when it is ready. |
 | 2026-12-28 | Four rhythm routines for runners: from a march to a run, legs, core and a sprint in place. They and "Running in place in rounds" are now found with the filter for runners. |
+| 2026-12-28 | Reminders pass while training, also on the large screen. In a routine the figure moves with the count, a hold goes by the time, and the rest is spoken in the language of the page. In side heel reaches the far arm is straight. What is sent when sharing says that it can be shown on a large screen. |

@@ -19,6 +19,8 @@ public static class PageTexts
         MoveWord.Switch => new("Change sides", "מחליפים"),
         MoveWord.Step => new("Step to the side", "צעד הצידה"),
         MoveWord.Side => new("To the side", "הצידה"),
+        MoveWord.KneesHigh => new("Knees high", "ברכיים גבוה"),
+        MoveWord.HeelsUp => new("Heels up", "עקבים לישבן"),
         _ => throw new ArgumentOutOfRangeException(nameof(word), word, null),
     };
 
@@ -340,6 +342,7 @@ public static class PageTexts
         ["pdfScan"] = new("Scan or tap: the workout with a clock, a voice and music", "לסרוק או ללחוץ: האימון עם שעון, קול ומוזיקה"),
         ["pdfDate"] = new("Made on {0}. The newest explanations are in the link.", "נוצר ב-{0}. ההסברים המעודכנים נמצאים בקישור."),
         ["pdfPage"] = new("Page {0} of {1}", "עמוד {0} מתוך {1}"),
+        ["shareTv"] = new("It can also be shown on a large screen, to work out in the living room.", "אפשר גם להקרין על מסך גדול ולהתאמן בסלון."),
         ["shareSite"] = new("Share this site", "שיתוף האתר"),
         ["shareSiteText"] = new("Short workouts with moving drawings, a clock and a voice, in Hebrew and in English. There are ready ones, and you can also put together an exercise, a workout or a whole program and send it in a link.", "אימונים קצרים עם ציורים שזזים, שעון וליווי קולי, בעברית ובאנגלית. יש אימונים מוכנים, ואפשר גם להרכיב תרגיל, אימון או תוכנית שלמה ולשלוח בקישור."),
         ["counting"] = new("We count only how many times the page was opened and a workout was started, with Cloudflare, without cookies. Which workout is not sent.", "אנחנו סופרים רק כמה פעמים נפתח האתר וכמה פעמים התחילו אימון, בעזרת Cloudflare ובלי קוקיז. לא נשלח איזה אימון."),

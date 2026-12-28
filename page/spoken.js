@@ -1,7 +1,7 @@
 // Brings the recorded sounds and makes the one long sound of a workout from them.
 import data from './data.js';
 import addresses from './sounds.js';
-import { beatPlan, beatsOf, cutWords, isBeat, withTimeToOpen } from './beat.js';
+import { beatPlan, beatsOf, countAt, cutWords, isBeat, withTimeToOpen } from './beat.js';
 import { changeAt, keptFirst, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 import { apart } from './warm.js';
@@ -202,6 +202,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const opening = openingOf(workout);
     const wanted = new Set([opening, 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', 'keep-1', 'keep-2', 'keep-3',
         ...[...new Set([...workout.steps.map(s => s.rest), 25, 30, 35, 40, 45, 50])].flatMap(rest => [`done-set-${rest}`, `done-exercise-${rest}`]), ...workout.steps.flatMap(s => [`again-${s.rest}`, `${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
+    isBeat(workout) && ['rest', ...workout.steps.map(s => `rest-${s.rest}`), 'round-1', 'round-2', 'round-last'].forEach(name => wanted.add(name));
     const names = [...wanted].filter(name => list.includes(`${language}/${name}`));
     const seconds = parts.reduce((sum, p) => sum + p.ms, 0) / 1000;
     const surely = Math.ceil(seconds / LONGEST_SONG);
@@ -228,6 +229,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const planned = begins => hasCount
         ? beatPlan(longer, lengths, beatsOf(begins, length), { before: warm.length, size: own.steps.length, rounds: own.rounds }, n => data.exercises[n].isHeld)
         : plan(longer, lengths);
+    let beats = [];
     const kept = new Map();
     let music = await musicOf(turns, length, kept, null, coming, name => follow(name, SONG_SIZE));
     coming.clear();
@@ -248,8 +250,11 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     };
     const { sound, use } = await make(music.play, 0, music.begins(length));
     use();
+    beats = hasCount ? beatsOf(music.begins(length), length) : [];
     return {
         sound,
+        /** In a routine: how many numbers were said until this second in the work that began at that one. */
+        countAt: hasCount ? (from, seconds) => countAt(beats, from, seconds) : null,
         parts: longer,
         songAt: seconds => music.nameAt(Math.round(seconds * RATE)),
         /** The same sound with the next song from this moment on. What was heard before it stays as it was. */
@@ -266,6 +271,7 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
                 sound: made.sound,
                 use: () => {
                     made.use();
+                    beats = hasCount ? beatsOf(begins, length) : [];
                     music = { play, nameAt: sample => sample < at ? before.nameAt(sample) : after.nameAt(sample - at), begins: () => begins };
                 },
             };

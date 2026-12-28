@@ -242,6 +242,14 @@ export function exerciseCard(number, title, extra = '', more = null, mark = null
 }
 
 /** Where a workout is now, in the same count of exercises as before it starts. The round only when there is more than one. */
+/** Another sentence takes the place of the one before it, and comes in from the side when the screen moves by itself. */
+export function putHint(place, text, moves) {
+    const words = text ? say(text) : '';
+    if (place.textContent !== words) {
+        place.replaceChildren(el('span', { class: moves ? 'is-new' : null }, words));
+    }
+}
+
 export function placeText(workout, round, at) {
     const { exercise, exercises, time, times } = countedAt(workout.steps, at);
     return [workout.rounds > 1 ? t('place', round, workout.rounds, exercise, exercises) : t('exerciseCount', exercise, exercises), times > 1 ? t('setOf', time, times) : null].filter(x => x).join(' · ');

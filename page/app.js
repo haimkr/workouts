@@ -2,7 +2,7 @@ import data from './data.js';
 import { extendProgram, extendWorkout, swap, swapProgram } from './add-to.js';
 import { body, PARTS } from './body.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
-import { begin, beginning, minutes, next, place, timeline, view } from './clock.js';
+import { begin, beginning, hintAt, minutes, next, place, place as momentOf, timeline, view } from './clock.js';
 import { builder } from './build-page.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
@@ -21,10 +21,10 @@ import { apart, attachedOf, choicesOf, WARM, withWarm } from './warm.js';
 import { wavHeader } from './track.js';
 import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
-import { BEATS, isBeat } from './beat.js';
+import { BEATS, isBeat, momentAt } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -185,7 +185,7 @@ function versionText() {
 /** The help page has the button of the form in its own text. */
 const footer = hasReport => {
     const button = el('button', {
-        type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
+        type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareTv')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
     return el('footer', {}, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
@@ -386,7 +386,7 @@ function hero(label, workout, about, ...more) {
 }
 
 /** What a friend sees above the link: the name of the workout and what it takes. */
-const shared = workout => `${t(isOne(workout) ? 'kindExercise' : 'kindWorkout', workout.name ?? t('defaultName'))}\n${facts(workout)}\n${t('shareNote')}`;
+const shared = workout => `${t(isOne(workout) ? 'kindExercise' : 'kindWorkout', workout.name ?? t('defaultName'))}\n${facts(workout)}\n${t('shareTv')}\n${t('shareNote')}`;
 
 /** A practice of one exercise and not a whole workout. */
 const isOne = workout => new Set(workout.steps.map(s => s.exercise)).size === 1;
@@ -950,7 +950,7 @@ const programRules = program => [
     program.rounds ? t(program.rounds.amount === 1 ? 'programRound' : 'programRounds', program.rounds.from, program.rounds.amount) : null,
 ].filter(x => x).join(' ');
 
-const shareProgram = (program, hasWords) => sharing('sendProgram', programName(program), `${t('kindProgram', programName(program))}\n${programFacts(program)}\n${t('shareNote')}`,
+const shareProgram = (program, hasWords) => sharing('sendProgram', programName(program), `${t('kindProgram', programName(program))}\n${programFacts(program)}\n${t('shareTv')}\n${t('shareNote')}`,
     () => linkOf(writeProgram(program)), hasWords);
 
 function keepProgram(program) {
@@ -1402,7 +1402,7 @@ function speaker(workout, parts) {
     return { button, status, card };
 }
 
-function startTrack(workout, { sound, parts, songAt, nextSong }, audio) {
+function startTrack(workout, { sound, parts, songAt, nextSong, countAt }, audio) {
     count('started');
     keepScreenOn(true); // the person may still lock it, and the sound goes on
     setTimeout(() => stockSongs(songsHeard(workout), 1, true), 5000); // each workout adds a song for the next ones
@@ -1431,7 +1431,7 @@ function startTrack(workout, { sound, parts, songAt, nextSong }, audio) {
     stopSample();
     document.body.classList.remove('has-menu');
     const track = {
-        audio,
+        audio, countAt,
         isChanging: false, // for the moment in which the sound is replaced its clock says nothing
         song: () => songAt(audio.currentTime),
         hasMore: songsFor(workout).filter(name => isHeard(workout, name)).length > 1,
@@ -1478,6 +1478,15 @@ function startTrack(workout, { sound, parts, songAt, nextSong }, audio) {
         },
     };
     running = { workout, parts, track, state: begin(0), timer: setInterval(() => send('tick'), 100), show: player(parts, workout, track) };
+    if (countAt) {
+        const follow = () => {
+            if (running?.track === track) {
+                track.follow();
+                requestAnimationFrame(follow);
+            }
+        };
+        requestAnimationFrame(follow);
+    }
     audio.play().catch(() => send('tick')); // refused: it shows as paused, and a tap goes on
     running.show();
     scrollTo(0, 0);
@@ -1571,25 +1580,26 @@ function largeScreen(parts, workout, nextSong) {
         document.addEventListener('fullscreenchange', left);
         screen.orientation?.lock?.('landscape').catch(() => { }); // else the page turns itself
     }).catch(() => { }); // an iPhone has none for a page, and the large screen is there without it
-    return { close, isOpen: () => shell.isConnected, show: () => {
+    return { close, isOpen: () => shell.isConnected, svg: () => box.querySelector('.tv-picture svg'), show: isStopped => {
         const isPaused = running.state.status === 'paused';
-        showAt(beginning(parts, running.state.index) + running.state.elapsed, isPaused);
+        showAt(beginning(parts, running.state.index) + running.state.elapsed, isPaused, isStopped);
         showButtons(isPaused);
     } };
 }
 
 /** Builds the page of the clock once, and returns what brings it up to date. */
 function player(parts, workout, track = null) {
-    const [place, phase, name, clock, coming, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'div', 'details'].map(tag => el(tag));
+    const [place, phase, name, clock, coming, hint, picture, details] = ['p', 'p', 'h2', 'p', 'p', 'p', 'div', 'details'].map(tag => el(tag));
     place.className = 'muted';
     phase.className = 'phase';
     clock.className = 'clock';
     clock.dir = 'ltr';
     coming.className = 'coming';
+    hint.className = 'hint';
     const pause = el('button', { type: 'button', class: 'main', onclick: () => send(running.state.status === 'paused' ? 'resume' : 'pause') });
     let large = null;
     const awake = el('p', { class: 'small muted' });
-    const enlarge = el('button', { type: 'button', class: 'wide', onclick: () => { large = running.large = largeScreen(parts, workout, track?.song() && track.hasMore ? nextSong : null); large.show(); } }, icon('tv'), t('largeScreen'));
+    const enlarge = el('button', { type: 'button', class: 'wide', onclick: () => { large = running.large = largeScreen(parts, workout, track?.song() && track.hasMore ? nextSong : null); running.show(); } }, icon('tv'), t('largeScreen'));
     const progress = el('div', { class: 'progress', 'aria-hidden': 'true' }, ...workout.steps.map(() => el('span')));
     const sharing = share(workout);
     const song = el('bdi');
@@ -1607,7 +1617,7 @@ function player(parts, workout, track = null) {
             nextSong.disabled = false;
         },
     }, t('songNext'));
-    const box = el('main', { class: 'player' }, progress, sharing, place, phase, clock, name, picture, coming,
+    const box = el('main', { class: 'player' }, progress, sharing, place, phase, clock, name, picture, hint, coming,
         el('div', { class: 'buttons' }, pause, el('button', { type: 'button', onclick: () => send('skip') }, t('skip'))),
         enlarge, awake,
         track?.song() ? el('p', { class: 'playing' }, el('span', {}, '♪ ', song), track.hasMore ? nextSong : null) : null,
@@ -1616,6 +1626,23 @@ function player(parts, workout, track = null) {
         el('p', { class: 'stop' }, el('button', { type: 'button', class: 'quiet', onclick: () => send('stop') }, t('stop'))));
     app.replaceChildren(box);
     pause.focus();
+    /** Whether the figure moves with the count now, and not by itself: in the work of a routine, unless it is a hold. */
+    const isCounted = ({ part, exercise }) => Boolean(track?.countAt) && part === 'work' && !data.exercises[exercise].isHeld;
+    if (track?.countAt) {
+        track.follow = () => {
+            const seconds = track.audio.currentTime;
+            const { index, elapsed } = momentOf(parts, seconds * 1000, { status: 'running', skipped: 0 });
+            const part = parts[index];
+            if (track.isChanging || index !== shownIndex || !isCounted(part)) {
+                return;
+            }
+            const second = part.sideAt === null ? Infinity : part.sideAt + part.turn;
+            const from = seconds - (elapsed - (elapsed >= second ? second : 0)) / 1000;
+            for (const svg of [picture.querySelector('svg'), large?.isOpen() && large.svg()]) {
+                svg && svg.setCurrentTime(momentAt(svg.dataset.moves.split(' ').map(Number), track.countAt(from, seconds)));
+            }
+        };
+    }
     let shownIndex = -1;
     let shownSide = null;
     let shownExercise = null;
@@ -1628,9 +1655,10 @@ function player(parts, workout, track = null) {
 
     return () => {
         const { state } = running;
-        large?.isOpen() && large.show();
         const v = view(parts, state);
         const isPaused = state.status === 'paused';
+        const isStopped = isPaused || isCounted(v); // then the count moves it
+        large?.isOpen() && large.show(isStopped);
         const word = v.side ? t('side' + v.side) : t(v.part);
         box.dataset.part = isPaused ? 'paused' : v.side === 'turn' ? 'rest' : v.side === 2 ? 'side2' : v.part;
         put(awake, isPaused ? '\u00a0' : t(isScreenKept() ? 'screenStays' : 'screenMayTurnOff'));
@@ -1639,6 +1667,7 @@ function player(parts, workout, track = null) {
         put(clock, String(v.left));
         put(name, v.part === 'work' ? nameOf(v.exercise) : t('next', nameOf(v.exercise)));
         put(coming, v.next ? t('next', nameOf(v.next)) : '\u00a0');
+        putHint(hint, hintAt(data.exercises[v.exercise], v, state.elapsed), true);
         track?.song() && put(song, titleOf(track.song()));
         put(pause, isPaused ? t('goOn') : t('pause'));
         sharing.hidden = !isPaused; // while it runs a wrong tap would take the person away
@@ -1656,8 +1685,8 @@ function player(parts, workout, track = null) {
         }
         [shownIndex, shownSide, shownExercise] = [state.index, v.side, v.exercise];
         const svg = picture.querySelector('svg');
-        if (svg.animationsPaused() !== isPaused) {
-            isPaused ? svg.pauseAnimations() : svg.unpauseAnimations();
+        if (svg.animationsPaused() !== isStopped) {
+            isStopped ? svg.pauseAnimations() : svg.unpauseAnimations();
         }
     };
 }
