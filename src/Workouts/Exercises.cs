@@ -2469,13 +2469,13 @@ public static class Exercises
         new(ExerciseId.JumpingJack, ExerciseGroup.Calf, 3, SideRule.None)
         {
             Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.StepJack, Harder = ExerciseId.CrossJack,
-            Name = new("Jumping jacks", "קפיצות פישוק"),
+            Name = new("Jumping jacks", "קפיצות פיסוק"),
             Why = new("Raises the pulse quickly, and the arms and the legs learn to move together.", "מעלה את הדופק מהר, והידיים והרגליים לומדות לזוז יחד."),
             Who = new("Those who hop in place with ease and without pain.", "למי שקופצים במקום בקלות ובלי כאב."),
             How =
             [
                 new("Stand with the feet together and the arms beside the body.", "לעמוד ברגליים צמודות, ידיים לצד הגוף."),
-                new("Jump with the feet apart, and lift the arms to the sides until they are over the head.", "לקפוץ לפישוק, ולהרים את הידיים דרך הצדדים אל מעל הראש."),
+                new("Jump with the feet apart, and lift the arms to the sides until they are over the head.", "לקפוץ לפיסוק, ולהרים את הידיים דרך הצדדים אל מעל הראש."),
                 new("Jump back together, and bring the arms down.", "לקפוץ חזרה לרגליים צמודות, ולהוריד את הידיים."),
             ],
             Watch = new("Small jumps and quiet landings, with soft knees.", "קפיצות קטנות ונחיתה שקטה, בברכיים רכות."),
@@ -2485,8 +2485,8 @@ public static class Exercises
         new(ExerciseId.StepJack, ExerciseGroup.Calf, 1, SideRule.Alternate)
         {
             Sets = 2, Amount = 30, IsTime = true, Harder = ExerciseId.JumpingJack,
-            Name = new("Side steps with the arms up", "פישוק בצעד, עם ידיים למעלה"),
-            Why = new("The movement of jumping jacks without a jump: a quiet way to warm up and to practise moving arms and legs together.", "התנועה של קפיצות פישוק בלי קפיצה: דרך שקטה להתחמם ולתרגל ידיים ורגליים יחד."),
+            Name = new("Side steps with the arms up", "פיסוק בצעד, עם ידיים למעלה"),
+            Why = new("The movement of jumping jacks without a jump: a quiet way to warm up and to practise moving arms and legs together.", "התנועה של קפיצות פיסוק בלי קפיצה: דרך שקטה להתחמם ולתרגל ידיים ורגליים יחד."),
             Who = new("Almost everyone who stands and walks without pain.", "כמעט לכל מי שעומדים והולכים בלי כאב."),
             How =
             [
@@ -2496,7 +2496,7 @@ public static class Exercises
             ],
             Watch = new("The foot is put down softly, and the back stays tall.", "מניחים את כף הרגל ברכות, והגב נשאר זקוף."),
             MakeEasier = new("Lift the arms only to the height of the shoulders.", "להרים את הידיים רק עד גובה הכתפיים."),
-            MakeHarder = new("The same with a jump: jumping jacks.", "אותו דבר בקפיצה: קפיצות פישוק."),
+            MakeHarder = new("The same with a jump: jumping jacks.", "אותו דבר בקפיצה: קפיצות פיסוק."),
         },
         new(ExerciseId.SplitJack, ExerciseGroup.Calf, 3, SideRule.Alternate)
         {
@@ -2512,22 +2512,22 @@ public static class Exercises
             ],
             Watch = new("A small distance between the feet is enough. Land quietly.", "מספיק מרחק קטן בין כפות הרגליים. נוחתים בשקט."),
             MakeEasier = new("Change the legs with a step, without a jump.", "להחליף רגליים בצעד, בלי קפיצה."),
-            MakeHarder = new("Two jumps ahead and back, and then one jump with the feet apart.", "שתי קפיצות קדימה ואחורה, ואז קפיצת פישוק אחת."),
+            MakeHarder = new("Two jumps ahead and back, and then one jump with the feet apart.", "שתי קפיצות קדימה ואחורה, ואז קפיצת פיסוק אחת."),
         },
         new(ExerciseId.CrossJack, ExerciseGroup.Calf, 3, SideRule.Alternate)
         {
             Sets = 2, Amount = 30, IsTime = true, Easier = ExerciseId.JumpingJack,
-            Name = new("Jumping jacks with a cross", "קפיצות פישוק עם הצלבה"),
+            Name = new("Jumping jacks with a cross", "קפיצות פיסוק עם הצלבה"),
             Why = new("Each time another leg and another arm are in front, so the head works too.", "בכל פעם רגל אחרת ויד אחרת מלפנים, אז גם הראש עובד."),
-            Who = new("Those who already do jumping jacks with ease.", "למי שכבר עושים קפיצות פישוק בקלות."),
+            Who = new("Those who already do jumping jacks with ease.", "למי שכבר עושים קפיצות פיסוק בקלות."),
             How =
             [
-                new("Jump with the feet apart, and open the arms to the sides at the height of the shoulders.", "לקפוץ לפישוק, ולפתוח את הידיים לצדדים בגובה הכתפיים."),
+                new("Jump with the feet apart, and open the arms to the sides at the height of the shoulders.", "לקפוץ לפיסוק, ולפתוח את הידיים לצדדים בגובה הכתפיים."),
                 new("Jump back, and cross the legs and the arms before the body.", "לקפוץ חזרה, ולהצליב את הרגליים ואת הידיים לפני הגוף."),
                 new("Open again, and next time put the other leg and the other arm in front.", "לפתוח שוב, ובפעם הבאה להעביר מלפנים את הרגל השנייה ואת היד השנייה."),
             ],
             Watch = new("Begin slowly. If the feet get mixed up, stop and start again.", "מתחילים לאט. אם הרגליים מתבלבלות, עוצרים ומתחילים שוב."),
-            MakeEasier = new("Cross only the arms, and the legs as in jumping jacks.", "להצליב רק את הידיים, והרגליים כמו בקפיצות פישוק."),
+            MakeEasier = new("Cross only the arms, and the legs as in jumping jacks.", "להצליב רק את הידיים, והרגליים כמו בקפיצות פיסוק."),
             MakeHarder = new("Quicker, without losing the order.", "מהר יותר, בלי לאבד את הסדר."),
         },
         new(ExerciseId.StandingCross, ExerciseGroup.Core, 2, SideRule.Alternate)
