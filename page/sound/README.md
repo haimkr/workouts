@@ -35,5 +35,6 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | Push More | [song-27.mp3](song-27.mp3) | 150 | trance |
 | Dog Race | [song-28.mp3](song-28.mp3) | 142 | trance |
 | Off the Leash | [song-29.mp3](song-29.mp3) | 155 | trance |
+| Talking Dogs | [song-30.mp3](song-30.mp3) | 150 | trance |
 
 The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song.
