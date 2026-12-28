@@ -177,3 +177,14 @@ test('the songs that the phone has come first, then the one on its way', () => {
     const order = (here, coming = '') => keptFirst(['a', 'b', 'c', 'd'], name => here.includes(name), name => coming.includes(name)).join('');
     assert.deepEqual([order(''), order('bd'), order('b', 'd'), order('abcd')], ['abcd', 'bdac', 'bdac', 'abcd']);
 });
+
+test('with bells, one is heard at each start and three strokes at each end, and the first word waits for them', () => {
+    const more = { ...lengths, done: 0.8, 'bell-start': 1.6, 'bell-end': 2 };
+    const both = timeline({ rounds: 1, steps: [step(14), step(15)] }, n => n === 15);
+    const { beeps, voice } = plan(both, more);
+    assert.deepEqual(said(beeps.filter(b => b.name !== 'tick')), ['work@10', 'rest@50', 'work@70', 'side@90', 'work@95', 'rest@115']);
+    assert.deepEqual(said(voice.filter(v => /done|go|end/.test(v.name))), ['go@10.1', 'done@50.9', 'go@70.1', 'go@95.1', 'end@116.4']);
+    const sounds = { 'bell-start': new Float32Array(RATE).fill(1), 'bell-end': new Float32Array(RATE).fill(-1) };
+    const { mix } = mixer({ beeps, voice: [], seconds: 120 }, sounds, playlist([{ samples: new Float32Array(3 * RATE), melt: RATE }]));
+    assert.ok(mix(10.5 * RATE, 1)[0] > 10_000 && mix(50.5 * RATE, 1)[0] < -10_000);
+});

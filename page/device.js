@@ -1,5 +1,9 @@
 // What the clock needs from the phone: sounds, and a screen that stays on.
 const TONES = { tick: [660, 0.09], work: [990, 0.35], rest: [520, 0.35], side: [780, 0.25] };
+const BELLS = { work: 'bell-start', rest: 'bell-end', end: 'bell-end' };
+const BELL = 0.6; // how loud
+const bells = new Map(); // the sound of each, when it is here
+let hasBells = false;
 let audio = null;
 let lock = null;
 let wantsLock = false;
@@ -16,13 +20,36 @@ export function wakeSound() {
     }
 }
 
+/** From now on bells are heard at the start and at the end of an exercise, or only tones. Until a bell is here, and where it doesn't come, a tone is heard. */
+export function useBells(isOn, bringFile) {
+    hasBells = isOn;
+    for (const name of isOn && audio ? new Set(Object.values(BELLS)) : []) {
+        bells.has(name) || bringFile(name).then(bytes => audio.decodeAudioData(bytes)).then(sound => bells.set(name, sound)).catch(error => console.warn(error));
+    }
+}
+
 export function play(cue) {
-    if (cue === 'end') {
+    const bell = hasBells && bells.get(BELLS[cue]);
+    if (bell) {
+        ring(bell);
+    } else if (cue === 'end') {
         beep('side', 0);
         beep('work', 0.3);
     } else {
         beep(cue, 0);
     }
+}
+
+function ring(bell) {
+    if (audio?.state !== 'running') {
+        return;
+    }
+    const sound = audio.createBufferSource();
+    const gain = audio.createGain();
+    sound.buffer = bell;
+    gain.gain.value = BELL;
+    sound.connect(gain).connect(audio.destination);
+    sound.start();
 }
 
 function beep(kind, delay) {

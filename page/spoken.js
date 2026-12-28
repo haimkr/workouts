@@ -2,7 +2,7 @@
 import data from './data.js';
 import addresses from './sounds.js';
 import { beatPlan, beatsOf, countAt, cutWords, isBeat, withTimeToOpen } from './beat.js';
-import { changeAt, keptFirst, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
+import { BELLS, changeAt, keptFirst, mixed, mixer, plan, playlist, RATE, wavHeader, withTimeToExplain } from './track.js';
 import { language, say } from './ui.js';
 import { apart } from './warm.js';
 
@@ -192,11 +192,15 @@ async function musicOf(names, seconds, kept, current = null, coming = new Map(),
 
 const beginWith = (names, first) => names.map((_, i) => names[(first + i) % names.length]);
 
+/** "Let's go!" as an announcer shouts it: how long the words are, and after them there is only an echo. */
+const SHOUT = ['lets-go', 0.62];
+
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
  * @param {string[]} chosen some of SONGS; each time in another order.
+ * @param {boolean} hasBells whether bells are heard at the start and at the end of each exercise, instead of soft tones.
  * @param {function('bring'|'mix', number): void} progress what is done now, and how much of all of it is done, from 0 to 1.
  * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
-export async function makeTrack(workout, parts, chosen, progress = () => { }) {
+export async function makeTrack(workout, parts, chosen, hasBells, progress = () => { }) {
     const here = await keptSongs(chosen);
     const turns = keptFirst(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name), name => stocking.has(name));
     const opening = openingOf(workout);
@@ -219,6 +223,16 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
     const sounds = Object.fromEntries(names.map((name, i) => [name === opening ? 'opening' : name, voices[i]]));
     const lengths = Object.fromEntries(Object.entries(sounds).map(([name, samples]) => [name, samples.length / RATE]));
     const hasCount = isBeat(workout);
+    if (hasBells) {
+        for (const bell of Object.values(BELLS)) {
+            sounds[bell] = await bring(bell);
+            lengths[bell] = sounds[bell].length / RATE;
+        }
+        if (hasCount || language === 'en') {
+            sounds.go = await bring(SHOUT[0]);
+            lengths.go = SHOUT[1];
+        }
+    }
     const longer = hasCount ? withTimeToOpen(parts, lengths) : withTimeToExplain(parts, lengths);
     if (hasCount) {
         Object.assign(sounds, cutWords(await bring('beat', false)));

@@ -3,13 +3,18 @@
 export const RATE = 32_000;
 
 const BEEPS = { tick: [660, 0.09], work: [990, 0.35], rest: [520, 0.35], side: [780, 0.25] };
+/** What is heard in place of a tone, when it was brought: a bell at the start, and three strokes when an exercise is over. */
+export const BELLS = { work: 'bell-start', rest: 'bell-end' };
+const BELL = 0.5;         // how loud
 const TAIL = 5;           // for the last words, after the workout is over
 const MUSIC = 0.5;        // the music under everything
 const UNDER_VOICE = 0.28; // of that, while somebody speaks
 const RAMP = 0.35;
 
 const NAME_AT = 0.7; // after the beep
-const DONE_AT = 0.4;
+/** When the first word after an exercise is said: after the tone, or after the three strokes of the bell. */
+export const doneAt = lengths => lengths[BELLS.rest] === undefined ? 0.4 : 0.85;
+const goAt = lengths => lengths[BELLS.work] === undefined ? 0.3 : 0.12;
 const GAP = 0.6;
 const COUNTDOWN = 10;
 const OPENING = 30; // the very beginning takes no longer, unless the explanation alone does
@@ -29,14 +34,14 @@ const lengthOf = part => part.sideAt === null ? `for-${part.ms / 1000}` : `each-
 function doneOf(parts, i, part, next, lengths) {
     const over = parts.slice(0, i).findLast(p => p.part === 'work')?.exercise;
     const long = parts.slice(i).some(p => p.part === 'work' && p.exercise === over) ? 'done-set' : 'done-exercise';
-    const fits = name => lengths[name] !== undefined && (part.ms === undefined || DONE_AT + lengths[name] + GAP + (lengths[next] ?? 0) + TICKS <= part.ms / 1000);
+    const fits = name => lengths[name] !== undefined && (part.ms === undefined || doneAt(lengths) + lengths[name] + GAP + (lengths[next] ?? 0) + TICKS <= part.ms / 1000);
     return part.part !== 'rest' ? 'done' : [`${long}-${part.ms / 1000}`, long].find(fits) ?? 'done';
 }
 
 /** When the name of what comes next is said. After an exercise, what doneOf() gives comes before it. */
 function nameAt(parts, i, part, next, lengths) {
     const done = lengths[doneOf(parts, i, part, next, lengths)];
-    return part.part !== 'ready' && done !== undefined ? DONE_AT + done + GAP : NAME_AT;
+    return part.part !== 'ready' && done !== undefined ? doneAt(lengths) + done + GAP : NAME_AT;
 }
 
 /** What is said at the very beginning, one after the other: which workout it is, the first exercise, and how it is done. */
@@ -122,13 +127,13 @@ export function plan(parts, lengths) {
             beeps.push({ name: 'work', at: start });
             if (parts[i - 1]?.part === 'work') {
                 const at = start + nameAt(parts, i, part, nameOf(i), lengths); // no rest came before it
-                say('done', start + DONE_AT, 1);
+                say('done', start + doneAt(lengths), 1);
                 say(nameOf(i), at, 1);
                 if (nameOf(i) !== 'again') {
                     say(lengthOf(part), at + (lengths[nameOf(i)] ?? 0) + GAP, 2);
                 }
             } else {
-                say('go', start + 0.3, 2);
+                say('go', start + goAt(lengths), 2);
             }
             if (part.sideAt !== null) {
                 beeps.push({ name: 'side', at: start + part.sideAt / 1000 });
@@ -137,7 +142,7 @@ export function plan(parts, lengths) {
                     beeps.push({ name: 'tick', at: second - before });
                 }
                 beeps.push({ name: 'work', at: second });
-                say('go', second + 0.3, 2);
+                say('go', second + goAt(lengths), 2);
             }
             for (const [until, importance] of part.sideAt === null ? [[end, 1.5]] : [[start + part.sideAt / 1000, 3], [end, 1.5]]) {
                 if (stretch >= LONG_WORK) {
@@ -158,10 +163,10 @@ export function plan(parts, lengths) {
         } else {
             const isRepeat = part.part === 'rest' && nameOf(i) === 'again';
             // One sentence says all of it at once: "that's the set, rest for 45 seconds, and then the same exercise again".
-            const whole = isRepeat && DONE_AT + lengths[`again-${seconds}`] + TICKS <= seconds ? `again-${seconds}` : null;
+            const whole = isRepeat && doneAt(lengths) + lengths[`again-${seconds}`] + TICKS <= seconds ? `again-${seconds}` : null;
             if (part.part === 'rest') {
                 beeps.push({ name: 'rest', at: start });
-                say(whole ?? doneOf(parts, i, part, nameOf(i), lengths), start + DONE_AT, 1);
+                say(whole ?? doneOf(parts, i, part, nameOf(i), lengths), start + doneAt(lengths), 1);
             }
             let named = start + nameAt(parts, i, part, nameOf(i), lengths);
             const isOpening = i === 0 && part.part === 'ready';
@@ -193,8 +198,8 @@ export function plan(parts, lengths) {
         }
         start = end;
     });
-    beeps.push({ name: 'side', at: start }, { name: 'work', at: start + 0.3 });
-    say('end', start + 0.9, 1);
+    beeps.push(...lengths[BELLS.rest] === undefined ? [{ name: 'side', at: start }, { name: 'work', at: start + 0.3 }] : [{ name: 'rest', at: start }]);
+    say('end', start + 0.5 + doneAt(lengths), 1);
 
     const voice = [];
     for (const wish of wishes.sort((a, b) => a.importance - b.importance || a.at - b.at)) {
@@ -319,6 +324,11 @@ export function mixer({ beeps, voice, seconds, music: loud = MUSIC }, sounds, mu
                 add(at, sounds[name].length, i => sounds[name][i]);
             }
             for (const { name, at } of beeps) {
+                const bell = sounds[BELLS[name]];
+                if (bell) {
+                    add(at, bell.length, i => BELL * bell[i]);
+                    continue;
+                }
                 const [hz, long] = BEEPS[name];
                 add(at, Math.round(long * RATE), i => 0.35 * Math.sin(2 * Math.PI * hz * i / RATE) * Math.min(1, i / 400) * Math.exp(-3 * i / (long * RATE)));
             }

@@ -45,7 +45,7 @@ public class PageTests
     [Fact]
     public void Every_song_is_in_the_list_beside_the_files()
     {
-        var songs = Page.Sounds(Path.Combine(Root, "page")).Where(s => !s.Contains('/') && s != "beat").ToList(); // that one is the count of the routines
+        var songs = Page.Sounds(Path.Combine(Root, "page")).Where(s => !s.Contains('/') && s is not ("beat" or "bell-start" or "bell-end" or "lets-go")).ToList(); // the count of the routines, the bells and the shout
         var list = File.ReadAllText(Path.Combine(Root, "page", "sound", "README.md"));
         var titles = Regex.Matches(File.ReadAllText(Path.Combine(Root, "page", "spoken.js")), @"'?([\w-]+)'?: \['([^']+)', \d+, '\w+'\]").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         Assert.Equal(songs.Order(), titles.Keys.Order());

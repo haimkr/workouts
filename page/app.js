@@ -6,7 +6,7 @@ import { begin, beginning, hintAt, minutes, next, place, place as momentOf, time
 import { builder } from './build-page.js';
 import { choice, count, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
-import { isScreenKept, keepScreenOn, play, wakeSound } from './device.js';
+import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
 import { look, LOOKS, wear } from './look.js';
@@ -1259,6 +1259,7 @@ function edit(code) {
 
 function start(workout) {
     wakeSound();
+    useBells(!isCalm(workout), bringFile);
     count('started');
     keepScreenOn(true);
     message = null;
@@ -1411,7 +1412,7 @@ function speaker(workout, parts) {
                 bar.value = done;
             };
             try {
-                const made = await makeTrack(workout, parts, songsHeard(workout), progress);
+                const made = await makeTrack(workout, parts, songsHeard(workout), !isCalm(workout), progress);
                 if (isWanted()) {
                     startTrack(workout, made, audio);
                 }

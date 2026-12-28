@@ -5,8 +5,9 @@ import { timeline } from '../../page/clock.js';
 import { RATE } from '../../page/track.js';
 
 const step = (exercise, amount = 20, rest = 10) => ({ exercise, unit: 's', amount, rest, revision: 0 });
-const lengths = { opening: 3, side: 1, 31: 1.5, 32: 1.5, 1: 1.5, rest: 0.9, 'rest-10': 2.7, 'round-1': 1.2, 'round-2': 1.1, 'round-last': 1.1, go: 0.8, ten: 1 };
-const heard = (steps, rounds, songs = [{ name: 'song-24', at: 0 }], more = {}) => {
+const LENGTHS = { opening: 3, side: 1, 31: 1.5, 32: 1.5, 1: 1.5, rest: 0.9, 'rest-10': 2.7, 'round-1': 1.2, 'round-2': 1.1, 'round-last': 1.1, go: 0.8, ten: 1 };
+const heard = (steps, rounds, songs = [{ name: 'song-24', at: 0 }], more = {}, bells = {}) => {
+    const lengths = { ...LENGTHS, ...bells };
     const parts = withTimeToOpen(timeline({ steps, rounds }, n => n === 16), lengths);
     const beats = beatsOf(songs, 2000);
     return { parts, beats, ...beatPlan(parts, lengths, beats, { before: 0, size: steps.length, rounds, ...more }, n => n === 1) };
@@ -95,4 +96,16 @@ test('in a rest that is too short for all of it, how long it is isn\'t said, and
     const starts = voice.filter(v => v.name === 'go');
     assert.equal(starts.length, works.length);
     assert.ok(starts.every((v, i) => v.end <= works[i] && works[i] - v.end < 0.2)); // the exercise begins right after it
+});
+
+test('with bells, the bell and the shout come right before the first number, and three strokes at the end', () => {
+    const { parts, beeps, voice } = heard([step(31), step(1)], 2, undefined, {}, { 'bell-start': 1.6, 'bell-end': 2 });
+    const starts = parts.flatMap((p, i) => p.part === 'work' ? [parts.slice(0, i).reduce((sum, q) => sum + q.ms, 0) / 1000] : []);
+    const bells = beeps.filter(b => b.name === 'work');
+    assert.equal(bells.length, starts.length);
+    starts.forEach((at, i) => {
+        const go = voice.filter(v => v.name === 'go')[i];
+        assert.ok(bells[i].at < go.at && go.end < at && at - bells[i].at < 1.5);
+    });
+    assert.equal(beeps.filter(b => b.name === 'rest').length, starts.length); // the last one ends the routine
 });

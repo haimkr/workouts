@@ -37,4 +37,4 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | Off the Leash | [song-29.mp3](song-29.mp3) | 155 | trance |
 | Talking Dogs | [song-30.mp3](song-30.mp3) | 150 | trance |
 
-The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song.
+The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song, and neither are the bells, made by arithmetic: [bell-start.mp3](bell-start.mp3) and [bell-end.mp3](bell-end.mp3), nor the shout of the start, [lets-go.mp3](lets-go.mp3), made with the same service.

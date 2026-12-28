@@ -1,6 +1,6 @@
 // The count of a routine: a coach who counts out loud, on the beat of the song that is playing. Only times come out of here, so it is tested in Node.
 // The numbers are in one recording (page/sound/beat.mp3), in English in both languages, and what is said in a rest is in the language of the page. Here is where each begins in it and how long it is, in seconds.
-import { RATE } from './track.js';
+import { BELLS, doneAt, RATE } from './track.js';
 
 const WORDS = {
     1: [0.1, 0.69], 2: [0.94, 0.63], 3: [1.72, 0.58], 4: [2.45, 0.475], 5: [3.075, 0.515], 6: [3.74, 0.57], 7: [4.46, 0.66], 8: [5.27, 0.331],
@@ -28,6 +28,8 @@ const GAP = 0.25;
 const MUSIC = 0.68;
 const UNDER = 0.5;    // of the music, under a number: it goes on pushing
 const QUICK = 0.12;
+const BELL = 0.12;    // from the bell of the start to the shout
+const TURNED = 0.4;   // the bell of the second side comes so much before the first number
 
 const name = word => `beat-${word}`;
 
@@ -116,6 +118,7 @@ function count(from, until, beats, isHeld) {
 export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld) {
     const beeps = [];
     const voice = [];
+    const hasBells = lengths[BELLS.work] !== undefined;
     const say = (what, at, long, more = {}) => {
         if (long !== undefined && voice.every(v => at >= v.end + 0.02 || at + long + 0.02 <= v.at)) {
             voice.push({ name: what, at, end: at + long, ...more });
@@ -124,11 +127,13 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
     const shout = (word, at) => say(name(word), at, WORDS[word][1], { under: UNDER, ramp: QUICK });
     let start = 0;
     let nth = 0; // of the exercises
-    for (const part of parts) {
+    for (const [i, part] of parts.entries()) {
         const end = start + part.ms / 1000;
         if (part.part === 'work') {
             nth++;
-            beeps.push({ name: 'work', at: start });
+            if (!hasBells || i === 0 || parts[i - 1].part === 'work') { // else the bell and the shout came before the first number
+                beeps.push({ name: 'work', at: start });
+            }
             const second = part.sideAt === null ? null : start + (part.sideAt + part.turn) / 1000;
             for (const [from, until] of second === null ? [[start, end]] : [[start, start + part.sideAt / 1000], [second, end]]) {
                 count(from, until, beats, isHeld(part.exercise) || nth <= before).forEach(([word, at]) => shout(word, at));
@@ -137,7 +142,7 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
                 say('ten', end - 10, part.ms >= 18_000 && second === null ? lengths.ten : undefined);
             }
             if (second !== null) {
-                beeps.push({ name: 'side', at: start + part.sideAt / 1000 }, { name: 'work', at: second });
+                beeps.push({ name: 'side', at: start + part.sideAt / 1000 }, { name: 'work', at: second - (hasBells ? TURNED : 0) });
                 say('side', start + part.sideAt / 1000 + 0.3, lengths.side);
             }
         } else {
@@ -148,9 +153,11 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
             const place = nth - before;
             const round = place >= 0 && place % size === 0 ? place / size + 1 : null;
             const word = round === null ? null : round === 1 ? 'round-1' : round === rounds ? 'round-last' : round === 2 ? 'round-2' : null;
-            word || [3, 2, 1].forEach(n => beeps.push({ name: 'tick', at: end - n }));
             const goes = end - EDGE - (lengths.go ?? 0);
-            const talks = word ? goes - EDGE - (lengths[word] ?? 0) : goes; // until here there is time for the rest and the next exercise
+            const bell = hasBells ? goes - BELL : goes;
+            hasBells && beeps.push({ name: 'work', at: bell });
+            word || [3, 2, 1].forEach(n => beeps.push({ name: 'tick', at: (hasBells ? bell : end) - n }));
+            const talks = word ? bell - EDGE - (lengths[word] ?? 0) : bell; // until here there is time for the rest and the next exercise
             say('go', goes, lengths.go);
             word && say(word, talks, lengths[word]);
             let at = start + EDGE;
@@ -158,7 +165,7 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
                 say('opening', at, lengths.opening);
                 at += (lengths.opening ?? 0) + GAP;
             } else {
-                at += 0.2;
+                at += hasBells ? doneAt(lengths) - EDGE : 0.2;
                 const timed = `rest-${part.ms / 1000}`; // where the rest is short, only that it is a rest
                 const rest = at + lengths[timed] + GAP + (lengths[part.exercise] ?? 0) + EDGE <= talks ? timed : 'rest';
                 say(rest, at, lengths[rest]);
@@ -168,7 +175,7 @@ export function beatPlan(parts, lengths, beats, { before, size, rounds }, isHeld
         }
         start = end;
     }
-    beeps.push({ name: 'side', at: start });
-    shout('over', start + 0.4);
+    beeps.push({ name: hasBells ? 'rest' : 'side', at: start });
+    shout('over', start + (hasBells ? doneAt(lengths) : 0.4));
     return { beeps, voice: voice.sort((a, b) => a.at - b.at), seconds: start + 5, music: MUSIC };
 }
