@@ -14,8 +14,8 @@ public enum WorkoutGoal
     /// <summary>Three or four exercises in quick rounds, with a loud count on the beat of the music. Mostly for the belly.</summary>
     Beat,
     Run,
-    /// <summary>For those who skate on wheels or on ice, done at home and without the skates.</summary>
-    Skate,
+    /// <summary>Legs, one leg at a time and balance, at home and without equipment.</summary>
+    Legs,
     Upper,
     /// <summary>Easy movement, stretches and rolling. All of it is of one level.</summary>
     Release,
@@ -27,16 +27,27 @@ public enum WorkoutGoal
     WarmUp,
 }
 
+/// <summary>Whom a workout suits by the sport they do. It is a tag and not a goal: a workout can have some, or none.</summary>
+public enum Sport
+{
+    Run,
+    /// <summary>On wheels or on ice.</summary>
+    Skate,
+    Swim,
+}
+
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
 public sealed record ReadyWorkout(WorkoutGoal Goal, WorkoutLevel Level, Text Name, Text About, Workout Workout)
 {
+    public IReadOnlyList<Sport> Sports { get; init; } = Goal switch { WorkoutGoal.Run => [Sport.Run], WorkoutGoal.Legs => [Sport.Skate], _ => [] };
+
     /// <summary>All that is needed at home for it.</summary>
     public IReadOnlyList<Equipment> Needs => [.. Workout.Steps.SelectMany(s => Exercises.Get(s.Exercise).Needs).Distinct().Order()];
 }
 
 /// <summary>
 /// The ready workouts, by time. The belly ones are done lying down and end with a plank: a focus means more exercises of one kind,
-/// since the parts of the belly don't work alone. Those for runners, for skaters and for the upper body start standing and end on the floor, and in the latter pushing and pulling take turns. The choice, the order and
+/// since the parts of the belly don't work alone. Those for runners, for the legs and for the upper body start standing and end on the floor, and in the latter pushing and pulling take turns. The choice, the order and
 /// the times are our own judgement, for a healthy adult.
 /// </summary>
 public static class ReadyWorkouts
@@ -175,17 +186,17 @@ public static class ReadyWorkouts
             new(ExerciseId.ChairSplitSquat, 60), ExerciseId.HeelRaiseBoth, new(ExerciseId.HipHinge, 60), new(ExerciseId.ChairSingleBridge, 60), new(ExerciseId.SidePlankDip, 60)),
         Of(WorkoutGoal.Run, WorkoutLevel.Hard, new("Strong disc", "פיתה חזקה"), new("Balance on a disc, and one-leg strength on the floor.", "שיווי משקל על פיתה, וכוח על רגל אחת על הרצפה."), 45, 20, 2,
             new(ExerciseId.DiscBalance, 60), ExerciseId.DiscSquat, new(ExerciseId.SplitSquat, 60), ExerciseId.DiscBridge, new(ExerciseId.HipHinge, 60), ExerciseId.DiscPlank),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Easy, new("Skating basics", "בסיס להחלקה"), new("Legs, balance and a steady middle, at an easy level.", "רגליים, שיווי משקל וליבה יציבה, ברמה קלה."), 30, 15, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Easy, new("Skating basics", "בסיס להחלקה"), new("Legs, balance and a steady middle, at an easy level.", "רגליים, שיווי משקל וליבה יציבה, ברמה קלה."), 30, 15, 2,
             ExerciseId.Squat, new(ExerciseId.SingleLegStand, 40), ExerciseId.HeelRaiseBoth, new(ExerciseId.SideLegRaise, 40), ExerciseId.Bridge, ExerciseId.KneePlank),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Easy, new("Hips and balance", "אגן ושיווי משקל"), new("For the side of the hip, and for standing on one leg.", "לצד הירך, ולעמידה על רגל אחת."), 30, 15, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Easy, new("Hips and balance", "אגן ושיווי משקל"), new("For the side of the hip, and for standing on one leg.", "לצד הירך, ולעמידה על רגל אחת."), 30, 15, 2,
             ExerciseId.HipHingeTwo, new(ExerciseId.SingleLegStand, 40), ExerciseId.Squat, new(ExerciseId.Clamshell, 40), ExerciseId.Bridge, new(ExerciseId.KneeSidePlank, 40)),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Medium, new("Strong push", "דחיפה חזקה"), new("Squats, lunges and work for the buttocks.", "סקוואטים, מכרעים ועבודה לישבן."), 40, 20, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Medium, new("Strong push", "דחיפה חזקה"), new("Squats, lunges and work for the buttocks.", "סקוואטים, מכרעים ועבודה לישבן."), 40, 20, 2,
             ExerciseId.Squat, ExerciseId.ReverseLunge, new(ExerciseId.SideLegRaise, 60), new(ExerciseId.SingleLegBridge, 60), ExerciseId.Plank),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Medium, new("Steady on one leg", "יציבים על רגל אחת"), new("Almost all of it is one leg at a time.", "כמעט הכול על רגל אחת בכל פעם."), 40, 20, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Medium, new("Steady on one leg", "יציבים על רגל אחת"), new("Almost all of it is one leg at a time.", "כמעט הכול על רגל אחת בכל פעם."), 40, 20, 2,
             new(ExerciseId.SplitSquat, 60), new(ExerciseId.SingleLegStand, 60), ExerciseId.HeelRaiseBoth, new(ExerciseId.Clamshell, 60), ExerciseId.SidePlank),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Hard, new("Low and long", "נמוך ולאורך זמן"), new("Long work with bent knees, and then the middle.", "עבודה ארוכה בברכיים כפופות, ואז הליבה."), 45, 15, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Hard, new("Low and long", "נמוך ולאורך זמן"), new("Long work with bent knees, and then the middle.", "עבודה ארוכה בברכיים כפופות, ואז הליבה."), 45, 15, 2,
             ExerciseId.Squat, new(ExerciseId.SplitSquat, 60), new(ExerciseId.HipHinge, 60), new(ExerciseId.SingleLegBridge, 60), new(ExerciseId.SidePlankDip, 40), ExerciseId.Plank),
-        Of(WorkoutGoal.Skate, WorkoutLevel.Hard, new("Skaters' challenge", "אתגר מחליקים"), new("Lunges, small hops and one leg at a time.", "מכרעים, קפיצות קטנות ועבודה על רגל אחת."), 45, 15, 2,
+        Of(WorkoutGoal.Legs, WorkoutLevel.Hard, new("Skaters' challenge", "אתגר מחליקים"), new("Lunges, small hops and one leg at a time.", "מכרעים, קפיצות קטנות ועבודה על רגל אחת."), 45, 15, 2,
             ExerciseId.Squat, ExerciseId.ReverseLunge, new(ExerciseId.Hops, 20), new(ExerciseId.HipHinge, 60), new(ExerciseId.SideLegRaise, 60), new(ExerciseId.SingleLegBridge, 60), new(ExerciseId.SidePlankDip, 40)),
         Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("First upper body", "גוף עליון להתחלה"), new("Push-ups on the wall and on the knees, and work for the back.", "שכיבות סמיכה על הקיר ועל הברכיים, ועבודה לגב."), 30, 20, 1,
             ExerciseId.WallPushUp, ExerciseId.BirdDog, ExerciseId.KneePushUp, ExerciseId.PronePull, ExerciseId.BackExtension, ExerciseId.KneePlank),
@@ -226,9 +237,9 @@ public static class ReadyWorkouts
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Quiet stretches", "מתיחות רגועות"), new("All on the floor, for the end of a day.", "הכול על הרצפה, לסוף היום."), 45, 10, 1,
             ExerciseId.CatCow, new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.BirdDog, ExerciseId.ChildPose),
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("After a run", "אחרי הריצה"), new("Ankles, hips and the back of the thighs.", "קרסוליים, אגן וירך אחורית."), 45, 10, 1,
-            new(ExerciseId.AnkleRock, 60), new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.CatCow, ExerciseId.ChildPose),
+            new(ExerciseId.AnkleRock, 60), new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.CatCow, ExerciseId.ChildPose) with { Sports = [Sport.Run] },
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Shoulders and chest", "כתפיים וחזה"), new("Stretches and turns for the upper body, standing and then on the floor.", "מתיחות וסיבובים לגוף העליון, בעמידה ואחר כך על הרצפה."), 45, 10, 1,
-            ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.BackRotation, 60), ExerciseId.CatCow, ExerciseId.ChildPose),
+            ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.BackRotation, 60), ExerciseId.CatCow, ExerciseId.ChildPose) with { Sports = [Sport.Swim] },
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("A break from sitting", "הפסקה מישיבה"), new("All standing, beside a wall. No mat is needed.", "הכול בעמידה, ליד קיר. לא צריך מזרן."), 45, 10, 1,
             ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.LegSwing, 60), new(ExerciseId.CalfStretch, 60), new(ExerciseId.ThighFrontStretch, 60)),
         Of(WorkoutGoal.Release, WorkoutLevel.Easy, new("Range of movement, whole body", "טווח תנועה לכל הגוף"), new("From the shoulders to the calves, standing and then on the floor.", "מהכתפיים ועד השוקיים, בעמידה ואחר כך על הרצפה."), 45, 10, 1,
@@ -248,7 +259,7 @@ public static class ReadyWorkouts
         Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("Only a bench", "רק ספסל"), new("For a garden without bars: legs and push-ups.", "לגינה בלי מתח: רגליים ושכיבות סמיכה."), 30, 20, 2,
             new(ExerciseId.BenchStepUp, 60), ExerciseId.BenchPushUp, new(ExerciseId.SplitSquat, 60), ExerciseId.PushUp, ExerciseId.HeelRaiseBoth),
         Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("A stop in the middle of a run", "עצירה באמצע ריצה"), new("Five exercises, once each, and on with the run.", "חמישה תרגילים, פעם אחת כל אחד, וממשיכים לרוץ."), 30, 20, 1,
-            new(ExerciseId.BenchStepUp, 60), new(ExerciseId.DeadHang, 20), ExerciseId.BenchPushUp, ExerciseId.LowBarRow, new(ExerciseId.SupportKneeRaise, 20)),
+            new(ExerciseId.BenchStepUp, 60), new(ExerciseId.DeadHang, 20), ExerciseId.BenchPushUp, ExerciseId.LowBarRow, new(ExerciseId.SupportKneeRaise, 20)) with { Sports = [Sport.Run] },
         Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("On the way to the first pull-up", "בדרך למתח הראשון"), new("For those who can't do a pull-up yet.", "למי שעוד לא עושים מתח אחד."), 20, 45, 2,
             ExerciseId.DeadHang, ExerciseId.ScapularPull, ExerciseId.NegativePullUp, new(ExerciseId.LowBarRow, 30), ExerciseId.HangingKneeRaise),
         Of(WorkoutGoal.Park, WorkoutLevel.Medium, new("On the way to dips", "בדרך למקבילים"), new("For those who can't do dips yet.", "למי שעוד לא עושים מקבילים."), 20, 45, 2,
@@ -283,10 +294,16 @@ public static class ReadyWorkouts
             ExerciseId.BackpackPress, ExerciseId.ReverseLunge, ExerciseId.BackpackRow, ExerciseId.HipHingeTwo, ExerciseId.PlankUpDown),
         Of(WorkoutGoal.Whole, WorkoutLevel.Hard, new("One leg, two arms", "רגל אחת, שתי ידיים"), new("One-leg squats beside a door frame, narrow push-ups and the belly.", "סקוואט על רגל אחת ליד משקוף, שכיבות סמיכה צרות ובטן."), 40, 30, 2,
             new(ExerciseId.SupportedPistol, 60), ExerciseId.NarrowPushUp, ExerciseId.LegLower, ExerciseId.ProneRaise, ExerciseId.PlankUpDown),
+        Of(WorkoutGoal.Upper, WorkoutLevel.Easy, new("Swimmers' basics", "בסיס לשחייה"), new("Two drills of swimming on land, and then the back and the middle.", "שני דרילים של שחייה ביבשה, ואז הגב והליבה."), 30, 15, 2,
+            ExerciseId.CrawlArms, ExerciseId.ArrowOnToes, ExerciseId.PronePull, ExerciseId.BirdDog, ExerciseId.KneePlank) with { Sports = [Sport.Swim] },
+        Of(WorkoutGoal.Upper, WorkoutLevel.Medium, new("Shoulders for swimming", "כתפיים לשחייה"), new("With a long band: the back of the shoulders, and the shoulder blades.", "עם גומייה ארוכה: הכתף האחורית והשכמות."), 40, 20, 2,
+            ExerciseId.BandTurnOut, ExerciseId.BandPullApart, ExerciseId.BladePushUp, ExerciseId.BellySwim, ExerciseId.BandRow) with { Sports = [Sport.Swim] },
+        Of(WorkoutGoal.Upper, WorkoutLevel.Hard, new("Swimmers' challenge", "אתגר שחיינים"), new("Push-ups, swimming on the belly and a long hold, without equipment.", "שכיבות סמיכה, שחייה על הבטן והחזקה ארוכה, בלי ציוד."), 45, 15, 2,
+            ExerciseId.CrawlArms, ExerciseId.PushUp, ExerciseId.BellySwim, ExerciseId.HollowHold, ExerciseId.BladePushUp) with { Sports = [Sport.Swim] },
         Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Short warm-up", "חימום קצר"), new("A little of the whole body, before any workout.", "קצת מכל הגוף, לפני כל אימון."), 30, 10, 1,
             ExerciseId.MarchInPlace, ExerciseId.HeelRaiseBoth, ExerciseId.Squat, new(ExerciseId.LegSwing, 40), ExerciseId.WallPushUp, ExerciseId.HipHingeTwo, ExerciseId.JogInPlace),
         Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Warm-up for the arms", "חימום לידיים ולכתפיים"), new("Before push-ups, bars or dumbbells.", "לפני שכיבות סמיכה, מתח או משקולות."), 30, 10, 1,
-            ExerciseId.JogInPlace, ExerciseId.WallSlide, ExerciseId.WallPushUp, new(ExerciseId.BackRotation, 60), ExerciseId.PronePull, ExerciseId.KneePushUp),
+            ExerciseId.JogInPlace, ExerciseId.WallSlide, ExerciseId.WallPushUp, new(ExerciseId.BackRotation, 60), ExerciseId.PronePull, ExerciseId.KneePushUp) with { Sports = [Sport.Swim] },
         Of(WorkoutGoal.WarmUp, WorkoutLevel.Easy, new("Warm-up on the floor", "חימום על הרצפה"), new("Before a belly workout, on a mat.", "לפני אימון בטן, על מזרן."), 30, 10, 1,
             ExerciseId.CatCow, ExerciseId.BirdDog, ExerciseId.Bridge, ExerciseId.HeelTap, ExerciseId.KneeTuck, new(ExerciseId.KneeSidePlank, 40)),
     ];

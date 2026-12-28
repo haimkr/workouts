@@ -2386,6 +2386,86 @@ public static class Exercises
             MakeEasier = new("Hold the thighs from behind, or leave the toes on the floor.", "להחזיק את הירכיים מאחור, או להשאיר את הבהונות על הרצפה."),
             MakeHarder = new("Straighten the legs.", "ליישר את הרגליים."),
         },
+        new(ExerciseId.BandTurnOut, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 12, Needs = [Equipment.Band], Harder = ExerciseId.BandPullApart,
+            Name = new("Turning the arms out with a band", "סיבוב כתפיים החוצה עם גומייה"),
+            Why = new("Works the small muscles at the back of the shoulder, which turn the arm out and steady it.", "מפעיל את השרירים הקטנים מאחורי הכתף, שמסובבים את הזרוע החוצה ומייצבים אותה."),
+            Who = new("Those who swim, or do a lot of push-ups, and want work for the other side. Needs a long, light band without tears.", "למי ששוחים, או עושים הרבה שכיבות סמיכה, ורוצים לעבוד גם על הצד השני. צריך גומייה ארוכה וקלה, בלי קרעים."),
+            How =
+            [
+                new("Stand with the elbows bent and close to the ribs, and hold the band with the palms up.", "לעמוד במרפקים כפופים וקרובים לצלעות, ולהחזיק את הגומייה בכפות ידיים שפונות למעלה."),
+                new("Turn the hands out to the sides. The elbows stay in their place.", "לסובב את הידיים החוצה לצדדים. המרפקים נשארים במקום."),
+                new("Come back slowly.", "לחזור לאט."),
+            ],
+            Watch = new("Only the forearms move, and the shoulders stay low.", "רק האמות זזות, והכתפיים נשארות נמוכות."),
+            MakeEasier = new("Hold the band wider, or use a lighter one.", "להחזיק את הגומייה רחב יותר, או לקחת גומייה קלה יותר."),
+            MakeHarder = new("Stop for 2 seconds when the hands are open.", "לעצור 2 שניות כשהידיים פתוחות."),
+        },
+        new(ExerciseId.BladePushUp, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 10, Easier = ExerciseId.WallPushUp, Harder = ExerciseId.PushUp,
+            Name = new("Shoulder blade push-up", "שכיבת סמיכה לשכמות"),
+            Why = new("Works the muscles that hold the shoulder blades to the ribs. The movement is small, and the elbows don't bend.", "מפעיל את השרירים שמחזיקים את השכמות צמודות לצלעות. התנועה קטנה, והמרפקים לא מתכופפים."),
+            Who = new("Those who can hold a plank on straight arms.", "למי שמצליחים להחזיק פלאנק על ידיים ישרות."),
+            How =
+            [
+                new("Lean on the hands and the toes with straight arms, and the body in one line.", "להישען על כפות הידיים והבהונות בידיים ישרות, והגוף בקו אחד."),
+                new("Without bending the elbows, let the chest sink a little between the shoulders.", "בלי לכופף מרפקים, לתת לחזה לשקוע מעט בין הכתפיים."),
+                new("Push the floor away, until the shoulder blades move apart.", "לדחוף את הרצפה, עד שהשכמות מתרחקות זו מזו."),
+            ],
+            Watch = new("The hips stay in line, and only the shoulder blades move.", "האגן נשאר בקו הגוף, ורק השכמות זזות."),
+            MakeEasier = new("On the knees, or standing with the hands on a wall.", "על הברכיים, או בעמידה עם הידיים על הקיר."),
+            MakeHarder = new("Stop for 2 seconds at the top.", "לעצור 2 שניות למעלה."),
+        },
+        new(ExerciseId.BellySwim, ExerciseGroup.Upper, 2, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 16, Easier = ExerciseId.BirdDog,
+            Name = new("Swimming on the belly", "שחייה על הבטן"),
+            Why = new("The back and the buttocks lift an arm and the opposite leg, a little like in the front crawl.", "הגב והישבן מרימים יד ורגל נגדית, קצת כמו בשחיית חתירה."),
+            Who = new("Those who swim or run, and are comfortable lying on the belly.", "למי ששוחים או רצים, ונוח להם לשכב על הבטן."),
+            How =
+            [
+                new("Lie on your belly, with the arms long ahead and the legs straight.", "לשכב על הבטן, ידיים ארוכות קדימה ורגליים ישרות."),
+                new("Lift one arm and the opposite leg a little from the floor.", "להרים מעט מהרצפה יד אחת ואת הרגל הנגדית."),
+                new("Change sides, at an even pace.", "להחליף צד, בקצב אחיד."),
+            ],
+            Watch = new("The arm and the leg reach far and not high, and the eyes look at the floor.", "היד והרגל נשלחות רחוק ולא גבוה, והמבט לרצפה."),
+            MakeEasier = new("Only the arms, or only the legs.", "רק הידיים, או רק הרגליים."),
+            MakeHarder = new("Keep both arms and both legs a little over the floor all the time.", "להשאיר את שתי הידיים ושתי הרגליים מעט מעל הרצפה כל הזמן."),
+        },
+        new(ExerciseId.ArrowOnToes, ExerciseGroup.Upper, 1, SideRule.None)
+        {
+            Sets = 2, Amount = 12, Easier = ExerciseId.HeelRaiseBoth,
+            Name = new("Arrow on the toes", "חץ על קצות האצבעות"),
+            Why = new("A drill of the glide position: the body gets long, and the calves work.", "דריל של תנוחת הגלישה: הגוף מתארך, והשוקיים עובדות."),
+            Who = new("Those who swim and want to practise the glide on land. The calf work is good practice for runners too.", "למי ששוחים ורוצים לתרגל את הגלישה ביבשה. העבודה לשוקיים מתאימה גם לרצים."),
+            How =
+            [
+                new("Stand with the feet together, stretch the arms up, and put one hand on the other.", "לעמוד ברגליים צמודות, למתוח את הידיים למעלה, ולהניח כף יד על כף יד."),
+                new("Rise on the toes and get as long as you can.", "לעלות על קצות האצבעות, ולהתארך כמה שאפשר."),
+                new("Stop for a moment and go down slowly. The arms stay up.", "לעצור לרגע ולרדת לאט. הידיים נשארות למעלה."),
+            ],
+            Watch = new("The belly is a little firm, and the lower back doesn't arch.", "הבטן אסופה מעט, והגב התחתון לא מתקשת."),
+            MakeEasier = new("The arms a little apart, or beside a wall.", "ידיים מעט פתוחות, או ליד קיר."),
+            MakeHarder = new("Close the eyes at the top, beside a wall.", "לעצום עיניים למעלה, ליד קיר."),
+        },
+        new(ExerciseId.CrawlArms, ExerciseGroup.Upper, 1, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 20, Harder = ExerciseId.BellySwim,
+            Name = new("Front crawl arms", "ידיים של שחיית חתירה"),
+            Why = new("A drill of the front crawl on land: the shoulders go round slowly, and the back holds the body still.", "דריל של שחיית חתירה ביבשה: הכתפיים מסתובבות לאט, והגב מחזיק את הגוף יציב."),
+            Who = new("Those who swim, and those who want an easy movement for the shoulders.", "למי ששוחים, ולמי שרוצים תנועה קלה לכתפיים."),
+            How =
+            [
+                new("Stand with the knees a little bent, and lean forward from the hips with a long back.", "לעמוד בברכיים כפופות מעט, ולהטות את הגוף קדימה מהירכיים, בגב ארוך."),
+                new("Reach one arm ahead, pull it down and back past the thigh, and bring it ahead again over the back with a high elbow.", "לשלוח יד אחת קדימה, למשוך אותה למטה ואחורה עד אחרי הירך, ולהחזיר קדימה מעל הגב במרפק גבוה."),
+                new("The other arm does the same half a turn later.", "היד השנייה עושה אותו דבר, בהפרש של חצי סיבוב."),
+            ],
+            Watch = new("Slowly, and only as far as the shoulder is comfortable.", "לאט, ורק עד איפה שנוח לכתף."),
+            MakeEasier = new("One arm at a time, with the other hand on the thigh.", "יד אחת בכל פעם, כשהיד השנייה על הירך."),
+            MakeHarder = new("Lean lower, until the back is nearly level with the floor.", "להטות את הגוף נמוך יותר, עד שהגב כמעט מקביל לרצפה."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

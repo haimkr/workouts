@@ -17,7 +17,7 @@ public static class WarmUps
     {
         ExerciseId.MarchInPlace or ExerciseId.JogInPlace or ExerciseId.ButtKicks or ExerciseId.HighKnees => [WarmUpFor.Moving],
         ExerciseId.LegSwing or ExerciseId.AnkleRock or ExerciseId.HeelRaiseBoth or ExerciseId.Squat or ExerciseId.HipHingeTwo => [WarmUpFor.Legs],
-        ExerciseId.WallSlide or ExerciseId.WallPushUp or ExerciseId.PronePull => [WarmUpFor.Upper],
+        ExerciseId.WallSlide or ExerciseId.WallPushUp or ExerciseId.PronePull or ExerciseId.CrawlArms => [WarmUpFor.Upper],
         ExerciseId.BackRotation => [WarmUpFor.Upper, WarmUpFor.Core],
         ExerciseId.CatCow or ExerciseId.BirdDog or ExerciseId.Bridge => [WarmUpFor.Core],
         _ => [],

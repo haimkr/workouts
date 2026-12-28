@@ -87,7 +87,7 @@ public static class Page
     /// <summary>All the exercises, texts and drawings, and the ready workouts as codes, so the page doesn't work them out again.</summary>
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
-        Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
+        Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Sports = w.Sports.Select(s => s.ToString().ToLowerInvariant()), Code = WorkoutCode.Write(w.Workout) }),
         Family = FamilyWorkouts.All.Select(w => new { w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
         Programs = ReadyPrograms.All.Select(p => new { Goal = p.Goal.ToString().ToLowerInvariant(), Level = (int)p.Level, p.Name, p.About, Code = new { En = ProgramCode.Write(p.En), He = ProgramCode.Write(p.He) } }),
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),

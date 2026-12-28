@@ -15,7 +15,8 @@ public class ExerciseTests
         113 ChestStretch, 114 BackRotation, 115 WallSlide, 116 SideStretch, 117 InnerThighStretch, 118 GluteStretch, 119 ThighFrontStretch, 120 CalfStretch, 121 MarchInPlace, 122 JogInPlace, 123 ButtKicks, 124 HighKnees, 125 SkipInPlace,
         126 NarrowPushUp, 127 FeetUpPushUp, 128 PlankUpDown, 129 ReversePlank, 130 ProneRaise, 131 BackpackRow, 132 BackpackPress, 133 BackpackCurl, 134 BandPullUp, 135 LSit, 136 SupportedPistol, 137 DumbbellRowBoth, 138 SideRaise,
         139 WallCrunch, 140 WallTwist, 141 WallMarch, 142 WallToeReach, 143 WallSway, 144 WallSideReach,
-        145 SitLegsOver, 146 SitOpenClose, 147 SitKneesIn, 148 SitCircles, 149 Boat
+        145 SitLegsOver, 146 SitOpenClose, 147 SitKneesIn, 148 SitCircles, 149 Boat,
+        150 BandTurnOut, 151 BladePushUp, 152 BellySwim, 153 ArrowOnToes, 154 CrawlArms
         """;
 
     [Fact]

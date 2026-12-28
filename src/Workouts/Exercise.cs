@@ -158,6 +158,11 @@ public enum ExerciseId
     SitKneesIn = 147,
     SitCircles = 148,
     Boat = 149,
+    BandTurnOut = 150,
+    BladePushUp = 151,
+    BellySwim = 152,
+    ArrowOnToes = 153,
+    CrawlArms = 154,
 }
 
 public enum ExerciseGroup

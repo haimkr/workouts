@@ -36,7 +36,7 @@ let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready work
 let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let warm = oneOf(load('warm'), WARM, 'none'); // before the ready workouts and those of a program
-let goal = oneOf(load('goal'), Object.keys(data.goals), Object.keys(data.goals)[0]);
+let goal = oneOf(load('goal') === 'skate' ? 'legs' : load('goal'), /* its name until 2026-12-28 */ Object.keys(data.goals), Object.keys(data.goals)[0]);
 const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => SONGS.includes(name))); // so a song that is new is heard
 const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => name === CALM || SONGS.includes(name)));
 /** In a routine what pushes is marked at first: trance, and club and techno. */
@@ -453,6 +453,12 @@ const routines = data.ready.filter(r => r.goal === 'beat').map(ready => ({ ready
     .sort((a, b) => a.ready.level - b.ready.level || a.time - b.time).map(x => x.ready);
 const numberOf = ready => routines.indexOf(ready) + 1;
 
+/** Whom it suits by their sport, when the name of its goal doesn't say it. */
+const sportTags = ({ sports, goal: own }) => {
+    const said = sports.filter(s => s !== own);
+    return said.length === 0 ? null : el('span', { class: 'tags' }, ...said.map(s => el('span', { class: 'tag is-warm' }, t('sport-' + s))));
+};
+
 function readyCard(ready) {
     const workout = readyWorkout(ready);
     const own = apart(workout).workout;
@@ -461,7 +467,7 @@ function readyCard(ready) {
         el('span', {},
             el('strong', {}, (numberOf(ready) ? numberOf(ready) + '. ' : '') + say(ready.name)),
             el('span', { class: 'line' }, say(ready.about)),
-            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), own === workout ? null : t('withWarm'), t('exercisesMany', together(own.steps).length)].filter(x => x).join(' · ')), needTags(needsOf(workout)))),
+            el('span', { class: 'facts' }, [t('level' + ready.level), t('about', minutesOf(workout)), own === workout ? null : t('withWarm'), t('exercisesMany', together(own.steps).length)].filter(x => x).join(' · ')), sportTags(ready), needTags(needsOf(workout)))),
         share(workout));
 }
 
@@ -515,7 +521,7 @@ function daily() {
 }
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
-const filters = { goal: '', length: '', level: '' };
+const filters = { goal: '', length: '', level: '', sport: '' };
 const gearShown = new Set(); // the equipment that was marked, or only 'None'
 
 /** Whether the marked equipment is enough. What needs nothing always fits, so with everything marked everything is shown, and with 'None' only what needs nothing. */
@@ -640,6 +646,7 @@ function readyWorkouts() {
     const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
     const fits = ({ ready, needs, time }) => (!filters.goal || ready.goal === filters.goal)
         && (!filters.level || String(ready.level) === filters.level)
+        && (!filters.sport || ready.sports.includes(filters.sport))
         && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
         && hasGear(needs);
     const found = el('div');
@@ -673,9 +680,10 @@ function readyWorkouts() {
         buildLink(),
         familyLink(),
         strip(segments('filter-goal', t('goal'), [['', t('all')], ...goals()], filters.goal, v => { filters.goal = v; })),
-        el('div', { class: 'pills' },
+        el('div', { class: 'pills by-two' },
             pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
             pill(filters, 'level', t('level'), levels(), refresh),
+            pill(filters, 'sport', t('sport'), [...new Set(data.ready.flatMap(r => r.sports))].map(s => [s, t('sport-' + s)]), refresh),
             gear.button),
         gear.tags,
         el('div', { class: 'found' }, count, clear),

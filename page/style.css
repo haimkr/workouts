@@ -103,6 +103,7 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .pills select { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; }
 .pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; padding-inline: .5rem; white-space: nowrap; }
 @media (max-width: 22rem) { .pills { flex-wrap: wrap; } .pills button { flex-basis: 100%; } }
+.pills.by-two { display: grid; grid-template-columns: 1fr 1fr; }
 .pills button::after { content: " ▾"; }
 .pills .is-on, #gear-tags .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .pills option { background: var(--card); color: var(--fg); }

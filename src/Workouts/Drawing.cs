@@ -1469,6 +1469,70 @@ public static partial class Drawing
         return body with { Weight = [hand - across, hand + across], WeightF = [Mirror(hand - across), Mirror(hand + across)] };
     }
 
+    /// <summary>From the front, the elbows at the ribs: only the forearms turn out.</summary>
+    private static Body BandTurnOut(double t)
+    {
+        var elbow = new P(82, 48.5);
+        var turn = Rad(Lerp(-42, 72, t)); // round the upper arm, seen a little from above
+        var body = Front(elbow, elbow + new P(-19 * Math.Sin(turn), 1 + (7 * Math.Cos(turn))));
+        return body with { Band = [body.HandN, body.HandF] };
+    }
+
+    /// <summary>With straight arms: the chest sinks between the shoulders (0), and the floor is pushed away (1).</summary>
+    private static Body BladePushUp(double t)
+    {
+        var foot = OnToe(new P(35.3, Floor), 80);
+        var body = PushUp(foot.Ankle, 103.5, Lerp(104, 97, t), new P(139, 137), foot, null);
+        var elbow = Lerp(body.Shoulder, body.HandN, 0.5);
+        return body with { ElbowN = elbow, ElbowF = elbow + new P(-2, 0), Arch = Lerp(-3, 6, t) };
+    }
+
+    /// <summary>On the belly: 1 is the near arm with the far leg, and -1 is the other two.</summary>
+    private static Body BellySwim(double t)
+    {
+        var body = BackExtension(0.3);
+        var (near, far) = ((1 + t) / 2, (1 - t) / 2);
+        P Hand(double up) => body.Shoulder + Up(Lerp(100, 74, up), 39);
+        (P Knee, Foot Foot) Leg(double up)
+        {
+            var way = Up(Lerp(-90.5, -76, up), 1);
+            return (body.Hip + (way * Thigh), Short(body.Hip + (way * (Thigh + Shin)), (way * 13) + new P(0, 8)));
+        }
+        var (n, f) = (Leg(far), Leg(near));
+        return body with
+        {
+            HandN = Hand(near), ElbowN = Lerp(body.Shoulder, Hand(near), 0.51), HandF = Hand(far), ElbowF = Lerp(body.Shoulder, Hand(far), 0.51),
+            KneeN = n.Knee, FootN = n.Foot, KneeF = f.Knee, FootF = f.Foot,
+        };
+    }
+
+    /// <summary>The arms are up beside the ears all the time, and the heels rise.</summary>
+    private static Body ArrowOnToes(double t)
+    {
+        var (near, far) = (OnToe(new P(108, Floor), Lerp(0, 42, t)), OnToe(new P(106, Floor), Lerp(0, 42, t)));
+        var hip = new P(near.Ankle.X + 2, near.Ankle.Y - 63.8);
+        var hand = hip + Up(1, Torso) + new P(2, -39.5);
+        var body = Side(hip, 1, near, far, hand, hand + new P(1, 1));
+        return body with { Palm = new P(0.1, -1), PalmF = new P(0.1, -1) };
+    }
+
+    /// <summary>Leaning forward: each arm goes ahead, down, back and over the back, half a turn after the other.</summary>
+    private static Body CrawlArms(double t)
+    {
+        var body = Side(new P(84, 80), 62, OnToe(new P(112, Floor), 0), OnToe(new P(107, Floor), 0));
+        (P Elbow, P Hand) ArmAt(double turn)
+        {
+            turn = (turn - Math.Floor(turn)) * 2;
+            var pull = 78 + (180 * turn);
+            // In the water the hand is a little ahead of the elbow. Over the back the elbow leads, and the forearm hangs from it.
+            var fore = turn <= 1 ? pull + (28 * Math.Sin(Math.PI * turn)) : 258 - (180 * (turn - 1));
+            var elbow = body.Shoulder + Up(pull, Arm);
+            return (elbow, elbow + Up(fore, Fore));
+        }
+        var (near, far) = (ArmAt(t), ArmAt(t + 0.5));
+        return body with { ElbowN = near.Elbow, HandN = near.Hand, ElbowF = far.Elbow, HandF = far.Hand };
+    }
+
     private const double DiscHeight = 9;
 
     private static Body Raised(Body b, double height) => Moved(b, new P(0, -height));
@@ -1981,6 +2045,11 @@ public static partial class Drawing
         ExerciseId.FeetUpPushUp => new(FeetUpPushUp, LowerAndRise, Legs.Near, FloorLine + ChairBehind),
         ExerciseId.PlankUpDown => new(PlankUpDown, [new(0.9, 0, 1, MoveWord.DownSlowly), new(0.9, 1, 2, MoveWord.DownSlowly), new(0.5, 2, 2), new(0.9, 2, 3, MoveWord.Up), new(0.9, 3, 4, MoveWord.Up), new(0.5, 4, 4)], Legs.Near, Mat),
         ExerciseId.ReversePlank => new(ReversePlank, Hold, Legs.Near, Mat),
+        ExerciseId.BandTurnOut => new(BandTurnOut, [new(1.2, 0, 1, MoveWord.Open), new(0.6, 1, 1, MoveWord.Open), new(2, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.BladePushUp => new(BladePushUp, [new(1.2, 0, 1, MoveWord.Up), new(0.6, 1, 1, MoveWord.Up), new(1.5, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, Mat),
+        ExerciseId.BellySwim => new(BellySwim, SideToSide(0.9, 0.3), Legs.Both, Mat),
+        ExerciseId.ArrowOnToes => new(ArrowOnToes, [new(1.2, 0, 1, MoveWord.Up), new(0.8, 1, 1, MoveWord.Hold), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Both, FloorLine),
+        ExerciseId.CrawlArms => new(CrawlArms, [.. Enumerable.Range(0, 4).Select(i => new Phase(0.8, i / 4.0, (i + 1) / 4.0, MoveWord.Reach, IsEven: true))], Legs.Near, FloorLine),
         ExerciseId.ProneRaise => new(ProneRaise, SlowCrunches, Legs.Near, Mat),
         ExerciseId.BackpackRow => new(BackpackRow, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.BackpackPress => new(BackpackPress, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
