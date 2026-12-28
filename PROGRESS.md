@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (153 exercises, the next free number is 155), 126 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (153 exercises, the next free number is 155), 130 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does the count down from eight after "Eight more" sound good (its 8, 7 and 6 are cut from the count up). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
@@ -85,3 +85,5 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-27 | After a review of the screens: the count in a workout is the same as on its card (exercise 1 of 6, set 1 of 2), the list of ready workouts shows four of each goal and the goals are in one row, clearer names for the two ways to make a workout, a clearer button on a broken link, no footer under the questions, and lines that open are at least 44 pixels high. Behind the page the figure stands faintly in ten moves (`Drawing.Backdrop`). |
 | 2026-12-27 | Light, dark or as the phone is, chosen in the help page and kept in the browser (`page/look.js`). The figures behind the page are a little stronger. |
 | 2026-12-28 | Tags by sport (runners, skaters, swimmers) with a filter, "Strength for skaters" became "Legs and balance", five exercises for swimmers (150 to 154) and three workouts of them. The lines are recorded. |
+| 2026-12-28 | A workout with a voice starts with one tap: the sound is prepared, and the workout begins by itself when it is ready. |
+| 2026-12-28 | Four rhythm routines for runners: from a march to a run, legs, core and a sprint in place. They and "Running in place in rounds" are now found with the filter for runners. |

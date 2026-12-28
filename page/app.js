@@ -18,6 +18,7 @@ import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
 import { apart, attachedOf, choicesOf, WARM, withWarm } from './warm.js';
+import { wavHeader } from './track.js';
 import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat } from './beat.js';
@@ -1257,7 +1258,6 @@ function send(event) {
 
 // ---- a workout that is heard ----
 
-/** A workout for a speaker: its button and what it says, and a card with the music. First the sound is made, and then a second tap starts it, because a phone plays only in a tap. */
 // ---- hearing a song before choosing it ----
 
 const SAMPLE_FROM = 30; // seconds: after the opening of the song
@@ -1317,6 +1317,16 @@ const sampleButton = name => {
 let isMusicOpen = false; // the page is drawn again at each mark, and the list stays as it was
 const songsHeard = workout => songsFor(workout).filter(name => isHeard(workout, name));
 const STOCK = 5; // songs in the phone, enough for a workout of some twelve minutes
+
+/** A phone plays only what a tap began. So the tap plays a moment of silence, and the same player may then play the workout when it is ready. */
+function openPlayer() {
+    const silence = 2400; // samples, a tenth of a second or so
+    const audio = new Audio(URL.createObjectURL(new Blob([wavHeader(silence), new Int16Array(silence)], { type: 'audio/wav' })));
+    audio.play().catch(() => { }); // then the workout opens as paused, and a tap goes on
+    return audio;
+}
+
+/** A workout for a speaker: its button and what it says, and a card with the music. One tap makes the sound and starts it as soon as it is ready. */
 function speaker(workout, parts) {
     if (load('voiceUsed')) { // only for those who train with it
         setTimeout(() => stockSongs(songsHeard(workout), STOCK), 1500);
@@ -1341,12 +1351,18 @@ function speaker(workout, parts) {
     }).filter(x => x));
     const button = el('button', {
         type: 'button', onclick: async () => {
-            button.disabled = choose.disabled = true;
+            const audio = openPlayer();
+            keepScreenOn(true);
+            choose.disabled = true;
             save('voiceUsed', '1');
             const bar = el('progress', { max: 1, value: 0, 'aria-label': t('speakerWait') });
             const stage = el('span', {}, t('speakerWait'));
             const percent = el('span', { 'aria-hidden': 'true' });
-            status.replaceChildren(stage, ' ', percent, bar);
+            // Drawing the page again takes this button away, and then nothing starts.
+            const cancel = el('button', { type: 'button', class: 'is-preparing', onclick: () => { keepScreenOn(false); show(); } }, t('speakerCancel'));
+            const isWanted = () => cancel.isConnected && !running;
+            button.replaceWith(cancel);
+            status.replaceChildren(stage, ' ', percent, bar, el('span', { class: 'muted' }, t('speakerSoon')));
             let done = 0;
             const progress = (what, part) => {
                 done = Math.max(done, part); // a file that began again doesn't take it back
@@ -1356,22 +1372,26 @@ function speaker(workout, parts) {
             };
             try {
                 const made = await makeTrack(workout, parts, songsHeard(workout), progress);
-                const ready = el('button', { type: 'button', class: 'main is-ready', onclick: () => startTrack(workout, made) }, icon('sound'), t('speakerStart'));
-                button.replaceWith(ready);
-                status.replaceChildren(t(isBeat(workout) ? 'beatReady' : 'speakerReady', minutes(made.parts)), el('span', { class: 'took muted' }, t('speakerTook', made.took.megabytes, made.took.bringing, made.took.joining)));
+                if (isWanted()) {
+                    startTrack(workout, made, audio);
+                }
             } catch (error) {
                 console.error(error);
+                if (!isWanted()) {
+                    return;
+                }
+                keepScreenOn(false);
                 await lookForUpdate(true); // perhaps this page is an old one, whose sounds are gone
                 if (loadUpdate()) {
                     return;
                 }
-                button.disabled = false;
+                cancel.replaceWith(button);
                 status.textContent = t('speakerFailed');
             } finally {
                 choose.disabled = false;
             }
         },
-    }, icon('sound'), t('speaker'));
+    }, icon('sound'), t('speakerStart'));
     isBeat(workout) && button.classList.add('main'); // the count is the point of it
     const card = el('section', { class: 'card speaker' },
         el('details', { class: 'songs', open: isMusicOpen, ontoggle: e => isMusicOpen = e.currentTarget.open },
@@ -1382,12 +1402,13 @@ function speaker(workout, parts) {
     return { button, status, card };
 }
 
-function startTrack(workout, { sound, parts, songAt, nextSong }) {
+function startTrack(workout, { sound, parts, songAt, nextSong }, audio) {
     count('started');
     keepScreenOn(true); // the person may still lock it, and the sound goes on
     setTimeout(() => stockSongs(songsHeard(workout), 1, true), 5000); // each workout adds a song for the next ones
     let url = URL.createObjectURL(sound);
-    const audio = new Audio(url);
+    URL.revokeObjectURL(audio.src); // the silence
+    audio.src = url;
     const session = navigator.mediaSession;
     audio.addEventListener('ended', () => { send('tick'); URL.revokeObjectURL(url); });
     audio.addEventListener('pause', () => send('tick'));
@@ -1646,7 +1667,7 @@ function player(parts, workout, track = null) {
 /** A new version loads at once when nothing is lost by it; else when the person goes to another page. */
 async function update(isForced = false) {
     await lookForUpdate(isForced);
-    const isBusy = running || message || building || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-ready, .actions :disabled');
+    const isBusy = running || message || building || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-preparing');
     if (!isBusy && !document.hidden) {
         loadUpdate();
     }

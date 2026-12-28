@@ -38,7 +38,6 @@ const PIECE = 10 * RATE;
 const LONGEST_SONG = 180; // seconds: so many songs are surely needed, and they are brought together
 const SONG_SIZE = 50; // in words, for the progress
 const BRINGING = .7; // of the progress, and the rest is for joining the voice and the music
-let brought = 0; // bytes, also from what the phone keeps
 const file = name => new URL(`../sounds/${name}.${addresses[name]}.mp3`, import.meta.url);
 
 /** Whether the voice knows all the exercises of this workout, in the language of the page. */
@@ -79,7 +78,6 @@ export async function bringFile(name, isQuick = false, came = () => { }) {
                 size += value.length;
                 came(length > 0 ? Math.min(1, size / length) : 0);
             }
-            brought += size;
             came(1);
             return await new Blob(chunks).arrayBuffer();
         } finally {
@@ -197,10 +195,8 @@ const beginWith = (names, first) => names.map((_, i) => names[(first + i) % name
 /** The sound, and the parts of the workout as they are in it: a rest with an explanation is longer.
  * @param {string[]} chosen some of SONGS; each time in another order.
  * @param {function('bring'|'mix', number): void} progress what is done now, and how much of all of it is done, from 0 to 1.
- * @returns {Promise<{sound: Blob, parts: object[], took: object, songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
+ * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
 export async function makeTrack(workout, parts, chosen, progress = () => { }) {
-    const began = performance.now();
-    const broughtBefore = brought;
     const here = await keptSongs(chosen);
     const turns = keptFirst(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name), name => stocking.has(name));
     const opening = openingOf(workout);
@@ -250,12 +246,10 @@ export async function makeTrack(workout, parts, chosen, progress = () => { }) {
         const all = [...pieces.slice(0, first), ...made];
         return { sound: new Blob([wavHeader(total), ...all], { type: 'audio/wav' }), use: () => { pieces = all; } };
     };
-    const joining = performance.now();
     const { sound, use } = await make(music.play, 0, music.begins(length));
     use();
     return {
         sound,
-        took: { megabytes: ((brought - broughtBefore) / 1e6).toFixed(1), bringing: Math.round((joining - began) / 1000), joining: Math.round((performance.now() - joining) / 1000) },
         parts: longer,
         songAt: seconds => music.nameAt(Math.round(seconds * RATE)),
         /** The same sound with the next song from this moment on. What was heard before it stays as it was. */
