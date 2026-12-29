@@ -2031,8 +2031,8 @@ public static partial class Drawing
     private static readonly Phase[] SlowCrunches = [new(1.2, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)];
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
-    private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold)];
-    private static Phase[] HoldAfter(double seconds, MoveWord word) => [new(seconds, 0, 1, word), new(1, 1, 1, MoveWord.Hold)];
+    private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(6, 1, 1, MoveWord.Hold)];
+    private static Phase[] HoldAfter(double seconds, MoveWord word) => [new(seconds, 0, 1, word), new(6, 1, 1, MoveWord.Hold)];
     private static readonly Phase[] LowerAndRise = [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.5, 1, 1), new(1.3, 1, 0, MoveWord.Up), new(0.5, 0, 0)];
 
     /// <summary>Slowly down, and quickly back up with the help of the feet.</summary>

@@ -291,5 +291,5 @@ export class Figure {
 const ease = x => x * x * (3 - 2 * x);
 /** Where the movement is after so many seconds: down slowly, a moment, up, a moment (as in the drawing). */
 export function squatAt(seconds) { const s = seconds % 4.9; return s < 2.6 ? ease(s / 2.6) : s < 3.1 ? 1 : s < 4.4 ? 1 - ease((s - 3.1) / 1.3) : 0; }
-/** Up, and held for a moment. */
-export function holdAt(seconds) { const s = seconds % 2.6; return s < 1.6 ? ease(s / 1.6) : 1; }
+/** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
+export function holdAt(seconds) { return seconds < 2.4 ? ease(seconds / 2.4) : 1; }

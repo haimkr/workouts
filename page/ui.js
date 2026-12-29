@@ -66,11 +66,15 @@ export function drawing(number, isStill) {
 const IN_3D = [6, 14, 15, 21, 22], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
 
-/** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready, and where it doesn't work, the flat one is seen. */
+/** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready the place is empty, so one doesn't turn into the other; where it doesn't work, or takes too long, the flat one is seen. */
 export function moving(number, isStill) {
     const box = drawing(number, isStill);
     if (IN_3D.includes(number)) {
         box.dataset.deep = number;
+        if (viewNow() !== 'flat') {
+            box.classList.add('is-waiting');
+            setTimeout(() => box.classList.remove('is-waiting'), 4000);
+        }
         deepen(box);
     }
     return box;
@@ -85,6 +89,7 @@ async function deepen(box) {
     } catch (error) {
         console.warn(error);
     }
+    box.classList.remove('is-waiting');
 }
 
 function chooseView(name) {

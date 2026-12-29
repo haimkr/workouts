@@ -339,8 +339,13 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 }
 [data-deep] { position: relative; }
 [data-deep] canvas { position: absolute; inset: 0; width: 100%; height: 90%; touch-action: pan-y; cursor: grab; }
-.is-deep svg { visibility: hidden; }
-.is-deep .ex-move .ex-word { visibility: visible; }
+:is(.is-deep, .is-waiting) svg { visibility: hidden; }
+:is(.is-deep, .is-waiting) .ex-move .ex-word { visibility: visible; }
+.is-deep[data-hold] .ex-word { opacity: 0 !important; }
+.is-deep[data-hold="Up"] .ex-word[data-word="Up"], .is-deep[data-hold="Hold"] .ex-word[data-word="Hold"] { opacity: 1 !important; }
+[data-deep] canvas.is-first { animation: appear .35s; }
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-deep] canvas.is-first { animation: none; } }
 .muscles { display: flex; align-items: center; gap: 1rem; margin-top: .75rem; }
 .muscles p { margin: .15rem 0; }
 .body-map { flex: 0 0 7.5rem; padding: .35rem; border-radius: 12px; background: var(--stage); }

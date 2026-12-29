@@ -97,3 +97,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | The figure has real knees. While training, opening "How to do it" no longer makes the page wider than the phone. |
 | 2026-12-30 | A full screen for the figure, from the explanation of an exercise: turned with one finger, nearer with two, and stopped. |
 | 2026-12-30 | The link to the project on GitHub is out of the foot of the page, for now. |
+| 2026-12-30 | An exercise that is held is shown held: the figure goes up once and stays, and a flat drawing stays for six seconds. The flat drawing isn't seen any more before the figure appears. |

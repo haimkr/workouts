@@ -88,6 +88,7 @@ function stage(number) {
         }
         // A new part of the workout begins its drawing from the beginning. The figure goes there from where it is, and doesn't jump.
         const now3d = self.isHeld ? 1 : move.at(self.svg.getCurrentTime());
+        if (move.at === holdAt) canvas.parentElement.dataset.hold = now3d < 1 ? 'Up' : 'Hold'; // the words of the drawing go round, and here there is one way up
         if (was === null) left = 0;
         else if (Math.abs(now3d - was) > 0.15) left += was - now3d;
         was = now3d;
@@ -102,7 +103,8 @@ function stage(number) {
 
 /** Puts the figure over a flat drawing. A stage whose drawing has left the page is used again. */
 export function deepen(box, number) {
-    const free = stages.find(s => !s.canvas.isConnected) ?? stage(number);
+    const used = stages.find(s => !s.canvas.isConnected), free = used ?? stage(number);
+    free.canvas.classList.toggle('is-first', !used); // it appears softly once, and not at every part of a workout
     free.take(number);
     free.svg = box.querySelector('svg');
     [free.closer, free.lift, free.isFull, free.turnedAt] = [1, 0, !!box.closest('.full3d'), -Infinity];
