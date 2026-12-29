@@ -315,11 +315,11 @@ public static partial class Drawing
         return a + (u * along) + (across * (Math.Sqrt(Math.Max(0, (first * first) - (along * along))) / Math.Max(across.Length, 0.001)));
     }
 
-    /// <summary>The squat, worked out in space: the knees go forward and out, over the feet, and the hips go back and down between them.</summary>
+    /// <summary>The squat, worked out in space: the knees go forward and out, over the feet, and the hips go back and down between them. At the bottom the back and the shin lean the same, as seen from the side.</summary>
     private static Body SquatInSpace(double t, bool hasWeight = false, bool hasBand = false)
     {
-        var lean = Lerp(3, 36, t);
-        var middle = new Space(Lerp(0, -21, t), Lerp(70, 35, t), 0);
+        var lean = Lerp(2, 30, t);
+        var middle = new Space(Lerp(0, -15.5, t), Lerp(70, 35, t), 0);
         var chest = middle + new Space(Torso * Math.Sin(Rad(lean)), Torso * Math.Cos(Rad(lean)), 0);
         (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
         {
@@ -335,7 +335,7 @@ public static partial class Drawing
         }
         var (near, far) = (Half(1), Half(-1));
         var weight = chest + new Space(19, -9, 0);
-        return new Body(Seen(chest + new Space(17 * Math.Sin(Rad(lean * 0.6)), 20, 0)), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
+        return new Body(Seen(chest + new Space(17 * Math.Sin(Rad(lean * 0.85)), 20, 0)), near.Shoulder, near.Hip, near.Knee, near.Foot, far.Knee, far.Foot, near.Elbow, near.Hand, far.Elbow, far.Hand)
         {
             HipF = far.Hip, ShoulderF = far.Shoulder, IsTurned = true,
             Weight = hasWeight ? [Seen(weight + new Space(0, 8, 0)), Seen(weight + new Space(0, -8, 0))] : null,
