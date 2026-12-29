@@ -141,7 +141,7 @@ function show() {
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
-    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help', code === '' && !isJustDone())]));
+    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help')]));
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
@@ -186,11 +186,11 @@ function versionText() {
 
 /** An installed page shows no address, so the way to pass the page on is here. */
 /** The help page has the button of the form in its own text. */
-const footer = (hasReport, hasLike) => {
+const footer = hasReport => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareTv')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, hasLike ? likeButton() : null, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+    return el('footer', {}, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
 };
 
@@ -236,14 +236,30 @@ const segments = (name, label, options, value, change) => el('div', { class: 'se
             },
         }), el('span', {}, text))));
 
-/** The same choices in one row that moves to the side, with the chosen one in sight. */
+/**
+ * The same choices in one row that moves to the side, with the chosen one in sight. An arrow at an end says that there are more there.
+ * The arrows are only for the eye and the finger: with a keyboard the choice itself moves the row.
+ */
 function strip(box) {
     box.classList.add('strip');
+    const arrow = (side, by) => el('button', {
+        type: 'button', class: 'strip-' + side, hidden: true, tabindex: '-1', 'aria-hidden': 'true', onclick: () =>
+            box.scrollBy({ left: by * (language === 'he' ? -1 : 1) * box.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
+    }, icon('next'));
+    const [back, on] = [arrow('back', -1), arrow('on', 1)];
+    const look = () => {
+        const gone = Math.abs(box.scrollLeft); // it is below zero from right to left
+        back.hidden = gone < 8;
+        on.hidden = box.scrollWidth - box.clientWidth - gone < 8;
+    };
+    box.addEventListener('scroll', look, { passive: true });
+    new ResizeObserver(look).observe(box);
     requestAnimationFrame(() => {
         const [chosen, all] = [box.querySelector('label:has(:checked)').getBoundingClientRect(), box.getBoundingClientRect()];
         box.scrollLeft += chosen.left + (chosen.width / 2) - all.left - (all.width / 2);
+        look();
     });
-    return box;
+    return el('div', { class: 'strip-box' }, box, back, on);
 }
 
 const needsOf = workout => [...new Set(workout.steps.flatMap(s => data.exercises[s.exercise].needs))];
@@ -373,22 +389,25 @@ const note = () => {
 };
 
 /** Counted once in a browser, and then it isn't shown there any more. Nothing says who pressed it. */
-function likeButton() {
+function likeButton(isShort) {
     if (load('liked')) {
         return null;
     }
-    const button = el('button', { type: 'button', class: 'like', onclick: () => {
+    const button = el('button', { type: 'button', class: 'like', 'aria-label': isShort ? t('like') : null, onclick: () => {
         if (button.classList.contains('is-liked')) {
             return;
         }
         save('liked', '1');
         countOnce('liked');
         button.classList.add('is-liked');
+        button.removeAttribute('aria-label');
         button.lastChild.textContent = t('liked');
         announce(t('liked'));
-    } }, icon('like'), el('span', {}, t('like')));
+    } }, icon('like'), el('span', {}, t(isShort ? 'likeShort' : 'like')));
     return button;
 }
+/** The name of a main page, with the like beside it. After a workout it is already under the words of the end. */
+const heading = text => el('div', { class: 'titled' }, el('h1', {}, text), isJustDone() ? null : likeButton(true));
 
 /** What is said of a workout, under its picture and the buttons that start it. */
 const words = (label, workout, about) => el('section', { class: 'card hero' },
@@ -544,7 +563,7 @@ function daily() {
     return el('main', {},
         note(),
         el('section', { class: 'intro' },
-            el('h1', {}, t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
+            heading(t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
         nextInProgram(),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
@@ -668,7 +687,7 @@ function exercisesPage() {
     refresh();
     return el('main', {},
         lists('exercises'),
-        el('section', { class: 'intro' }, el('h1', {}, t('exercises')), el('p', {}, t('exercisesHelp'))),
+        el('section', { class: 'intro' }, heading(t('exercises')), el('p', {}, t('exercisesHelp'))),
         searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
         bodyButton, bodyCard,
         el('div', { class: 'pills' },
@@ -744,7 +763,7 @@ function readyWorkouts() {
     refresh();
     return el('main', {},
         lists('ready'),
-        el('section', { class: 'intro' }, el('h1', {}, t('readyList')), el('p', {}, t('readyHelp'))),
+        el('section', { class: 'intro' }, heading(t('readyList')), el('p', {}, t('readyHelp'))),
         buildLink(),
         familyLink(),
         strip(segments('filter-goal', t('goal'), [['', t('all')], [AEROBIC, t('sport-aerobic')], ...goals()], filters.goal, v => { filters.goal = v; })),
@@ -1121,7 +1140,7 @@ function programsPage() {
     return el('main', {},
         note(),
         lists('programs'),
-        el('section', { class: 'intro' }, el('h1', {}, t('programs')), el('p', {}, t('programsHelp'))),
+        el('section', { class: 'intro' }, heading(t('programs')), el('p', {}, t('programsHelp'))),
         buildLink(),
         el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')),
         myPrograms(),
@@ -1212,7 +1231,7 @@ function mine() {
     };
     return el('main', {},
         note(),
-        el('section', { class: 'intro' }, el('h1', {}, t('mine')), codes.length === 0 ? el('p', {}, t('mineNone')) : null),
+        el('section', { class: 'intro' }, heading(t('mine')), codes.length === 0 ? el('p', {}, t('mineNone')) : null),
         el('a', { href: '#new', class: 'button main wide' }, t('make')),
         codes.length === 0 ? null : el('ul', { class: 'card mine' }, ...codes.map(code => {
             const { result, workout } = readCode(code, isKnown);

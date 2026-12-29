@@ -78,8 +78,7 @@ button:disabled { opacity: .45; cursor: default; }
 summary { cursor: pointer; min-height: 2.75rem; align-content: center; }
 .choices, .buttons { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.5rem; margin-top: 1.5rem; }
-footer .like { flex: 0 1 auto; }
-.like { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.like { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
 .like.is-liked svg { fill: currentColor; }
 .like.is-liked { color: var(--accent); }
 .after .like { margin-bottom: 1rem; }
@@ -100,6 +99,16 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .segments:has(label:nth-of-type(7):last-of-type) label:first-of-type { flex-basis: 100%; }
 }
 .segments.strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.strip-box { position: relative; }
+.strip-box > button { position: absolute; inset-block: 0; z-index: 2; width: 3.6rem; min-height: 0; padding: 0; display: flex; align-items: center; border: 0; border-radius: 0; box-shadow: none; color: var(--accent); }
+.strip-box > button[hidden] { display: none; }
+.strip-box > button .icon { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--accent); background: var(--card); box-shadow: var(--raised); }
+.strip-box > button svg { width: 1.3rem; height: 1.3rem; stroke-width: 2.6; }
+.strip-on { inset-inline-end: 0; justify-content: flex-end; }
+.strip-back { inset-inline-start: 0; justify-content: flex-start; }
+.strip-box > button { background: linear-gradient(to left, var(--soft) 45%, #0000); }
+[dir="rtl"] .strip-box > .strip-on, [dir="ltr"] .strip-box > .strip-back { background: linear-gradient(to right, var(--soft) 45%, #0000); }
+[dir="rtl"] .strip-on svg, [dir="ltr"] .strip-back svg { transform: scaleX(-1); }
 .segments.strip label { flex: none !important; }
 .segments.strip span { padding-inline: .9rem; white-space: nowrap; }
 .search { display: block; margin: .75rem 0 .25rem; }

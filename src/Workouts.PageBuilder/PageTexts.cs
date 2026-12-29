@@ -355,6 +355,7 @@ public static class PageTexts
         ["shareSite"] = new("Share this site", "שיתוף האתר"),
         ["shareSiteText"] = new("Short workouts with moving drawings, a clock and a voice, in Hebrew and in English. There are ready ones, and you can also put together an exercise, a workout or a whole program and send it in a link.", "אימונים קצרים עם ציורים שזזים, שעון וליווי קולי, בעברית ובאנגלית. יש אימונים מוכנים, ואפשר גם להרכיב תרגיל, אימון או תוכנית שלמה ולשלוח בקישור."),
         ["like"] = new("Do you like it? Give a like", "אהבתם? תנו לייק"),
+        ["likeShort"] = new("Like", "לייק"),
         ["liked"] = new("Thank you!", "תודה!"),
         ["counting"] = new("We count only how many times the page was opened and a workout was started, and once in each browser, that it is new here and that it gave a like. With Cloudflare, without cookies. No name is sent, nor which workout it was.", "אנחנו סופרים רק כמה פעמים נפתח האתר וכמה פעמים התחילו אימון, ופעם אחת בכל דפדפן: שהוא חדש כאן, ושנתנו בו לייק. בעזרת Cloudflare ובלי קוקיז. לא נשלחים שם או איזה אימון עשיתם."),
         ["uncounted"] = new("Visits from this browser won't be counted.", "כניסות מהדפדפן הזה לא ייספרו."),
