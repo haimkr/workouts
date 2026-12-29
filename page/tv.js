@@ -2,7 +2,7 @@
 // and what it shows depends only on the time in the workout, so tools/video/make.mjs can make a video of it, picture by picture.
 import data from './data.js';
 import { hintAt, minutes, place, view } from './clock.js';
-import { drawing, el, nameOf, placeText, putHint, say, t } from './ui.js';
+import { el, moving, nameOf, placeText, putHint, say, t } from './ui.js';
 
 /**
  * @param {object[]} parts of the workout, from timeline() or as makeTrack() made them longer.
@@ -40,7 +40,7 @@ export function tvScreen(workout, parts) {
         putHint(hint, isOver ? null : hintAt(data.exercises[v.exercise], v, state.elapsed, true), isPaused !== undefined);
         [...progress.children].forEach((bar, i) => { bar.className = i < done ? 'is-done' : i === done ? 'is-now' : ''; });
         if (state.index !== shown) {
-            picture.replaceChildren(drawing(v.exercise, data.exercises[v.exercise].isHeld && v.part === 'work'));
+            picture.replaceChildren(moving(v.exercise, data.exercises[v.exercise].isHeld && v.part === 'work'));
             svg = picture.querySelector('svg');
             const { makeEasier, makeHarder } = data.exercises[v.exercise];
             ways.replaceChildren(...[['easier', makeEasier], ['harder', makeHarder]].filter(w => w[1]).map(([label, text]) => el('p', {}, el('strong', {}, t(label)), ' ', say(text))));

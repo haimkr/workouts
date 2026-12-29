@@ -62,6 +62,45 @@ export function drawing(number, isStill) {
     return box;
 }
 
+/** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
+const IN_3D = [6], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
+
+/** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready, and where it doesn't work, the flat one is seen. */
+export function moving(number, isStill) {
+    const box = drawing(number, isStill);
+    if (IN_3D.includes(number)) {
+        box.dataset.deep = number;
+        deepen(box);
+    }
+    return box;
+}
+
+async function deepen(box) {
+    if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
+    try {
+        const figure = await import('./deep3d.js');
+        figure.look(viewNow());
+        box.isConnected && !box.classList.contains('is-deep') && viewNow() !== 'flat' && figure.deepen(box, Number(box.dataset.deep));
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+function chooseView(name) {
+    save('view', name);
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+    for (const box of document.querySelectorAll('[data-deep]')) {
+        if (name === 'flat') {
+            box.classList.remove('is-deep');
+            box.querySelector('canvas')?.remove();
+        } else {
+            deepen(box);
+        }
+    }
+    name !== 'flat' && import('./deep3d.js').then(figure => figure.look(name), () => {});
+}
+
 /** The still drawing alone, small, for a list. */
 export function still(number) {
     const box = drawing(number, true);
@@ -164,12 +203,19 @@ function muscles({ main, also }) {
 
 let tabs = 0;
 
+/** The ways to see an exercise that has a figure in three dimensions. */
+function views(exercise) {
+    if (!IN_3D.some(n => data.exercises[n] === exercise)) return null;
+    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint'), ' ', t('view3dKnees')), el('div', { class: 'buttons' }, ...VIEWS.map(name =>
+        el('button', { type: 'button', 'data-view': name, 'aria-pressed': String(name === viewNow()), onclick: () => chooseView(name) }, t('view3d-' + name)))));
+}
+
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */
 export function about(exercise) {
     const id = `about-${++tabs}`;
     const line = (key, text) => text ? el('p', {}, el('strong', {}, t(key)), ' ', say(text)) : null;
     const parts = [
-        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), line('feet', exercise.feet), muscles(exercise)],
+        ['how', views(exercise), el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), line('feet', exercise.feet), muscles(exercise)],
         ['whyWho', line('why', exercise.why), line('who', exercise.who)],
         ['change', line('easier', exercise.makeEasier), line('harder', exercise.makeHarder)],
     ];
@@ -230,7 +276,7 @@ export function exerciseCard(number, title, extra = '', more = null, mark = null
             card.querySelector('.drawing')?.remove();
             if (card.open) {
                 document.querySelector('.pause[aria-pressed="false"]')?.click(); // one moves at a time
-                card.querySelector('summary').after(drawing(number, false));
+                card.querySelector('summary').after(moving(number, false));
             }
         },
     },

@@ -314,6 +314,13 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
   .actions button { flex: none; width: 100%; }
   .actions p { flex: none; }
 }
+.views { margin: .25rem 0 .75rem; }
+.views button { flex: 1 1 5.5rem; }
+.views button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+[data-deep] { position: relative; }
+[data-deep] canvas { position: absolute; inset: 0; width: 100%; height: 90%; touch-action: pan-y; cursor: grab; }
+.is-deep svg { visibility: hidden; }
+.is-deep .ex-move .ex-word { visibility: visible; }
 .muscles { display: flex; align-items: center; gap: 1rem; margin-top: .75rem; }
 .muscles p { margin: .15rem 0; }
 .body-map { flex: 0 0 7.5rem; padding: .35rem; border-radius: 12px; background: var(--stage); }
