@@ -1287,12 +1287,12 @@ public static partial class Drawing
     private static Body PikePushUp(double t)
     {
         var foot = OnToe(new P(74, Floor), 25);
-        var hip = Lerp(new P(84, 71), new P(91, 73), t);
-        var shoulder = hip + Up(Lerp(135, 148, t), Torso);
+        var hip = Lerp(new P(84, 71), new P(94, 77), t); // the body goes forward too, so the head comes down in front of the hands
+        var shoulder = hip + Up(Lerp(135, 139, t), Torso);
         var hand = new P(129, 137);
         var elbow = Joint(shoulder, hand, Arm, Fore, -1);
         var knee = Lerp(hip, foot.Ankle, 0.5);
-        return new Body(shoulder + Up(Lerp(140, 138, t), 17), shoulder, hip, knee, foot, knee, foot, elbow, hand, elbow, hand);
+        return new Body(shoulder + Up(Lerp(140, 122, t), 17), shoulder, hip, knee, foot, knee, foot, elbow, hand, elbow, hand);
     }
 
     /// <summary>On the belly with the chest a little up; the elbows go back to the ribs.</summary>

@@ -13,7 +13,7 @@ import { look, LOOKS, wear } from './look.js';
 import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
 import { bringPrograms, countOf, fromWeek, isProgram, mark, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
 import { programEditor } from './program-editor.js';
-import { fits as isNamed } from './search.js';
+import { complete, fits as isNamed, fitsTags, suggest } from './search.js';
 import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
@@ -581,7 +581,7 @@ function daily() {
 }
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
-const filters = { goal: '', length: '', level: '', sport: '' };
+const filters = { goal: '', length: '', level: '', sport: '', text: '' };
 const gearShown = new Set(); // the equipment that was marked, or only 'None'
 
 /** Whether the marked equipment is enough. What needs nothing always fits, so with everything marked everything is shown, and with 'None' only what needs nothing. */
@@ -704,8 +704,39 @@ const AEROBIC = 'aerobic'; // a tag and not a goal, but it is looked for like on
 const openGoals = new Set();
 const foldedGoals = new Set(); // the parts that were closed, as long as the page is open
 
+const tag = key => [key, data.texts[key]];
+const tagsOf = needs => (needs.length === 0 ? ['None'] : needs).map(n => tag('needs-' + n));
+/** Those whose name or tags fit what was written. When it isn't a tag, those with an exercise of that name too. */
+function written(all, text, wordsOf, stepsOf) {
+    const isTag = all.some(x => fitsTags({ he: '', en: '' }, wordsOf(x)[1], text));
+    return all.filter(x => fitsTags(...wordsOf(x), text) || (!isTag && stepsOf(x).some(s => isNamed(s.exercise, data.exercises[s.exercise].name, text))));
+}
+
+/** The field of a list. From the first letter the tags that fit it are offered under it, and a tap writes the tag. */
+function tagSearch(chosen, all, refresh, what) {
+    const tags = [...new Map(all.flatMap(x => x.tags).map(one => [one[1].en, one])).values()];
+    const offers = el('div', { class: 'offers', role: 'group', 'aria-label': t('tags'), hidden: true });
+    const write = text => {
+        chosen.text = text;
+        refresh();
+        const fitting = suggest(tags, text, language);
+        offers.hidden = fitting.length === 0;
+        offers.replaceChildren(...fitting.map(one => el('button', {
+            type: 'button', onpointerdown: e => e.preventDefault(), /* the keyboard stays */ onclick: () => {
+                input.value = complete(text, one);
+                input.focus();
+                write(input.value);
+            },
+        }, one)));
+    };
+    const box = searchBox(chosen.text, write, what);
+    const input = box.querySelector('input');
+    return el('div', {}, box, offers);
+}
+
 function readyWorkouts() {
-    const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }));
+    const all = data.ready.map(ready => ({ ready, needs: needsOf(readyWorkout(ready)), time: minutesOf(readyWorkout(ready)) }))
+        .map(x => ({ ...x, tags: [['', data.goals[x.ready.goal]], tag('level' + x.ready.level), ...x.ready.sports.map(s => tag('sport-' + s)), ...tagsOf(x.needs)] }));
     const fits = ({ ready, needs, time }) => (!filters.goal || (filters.goal === AEROBIC ? ready.sports.includes(AEROBIC) : ready.goal === filters.goal))
         && (!filters.level || String(ready.level) === filters.level)
         && (!filters.sport || ready.sports.includes(filters.sport))
@@ -715,10 +746,11 @@ function readyWorkouts() {
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
-        const chosen = all.filter(fits);
+        const chosen = written(all.filter(fits), filters.text, x => [x.ready.name, [...x.tags, ['', { he: `${x.time} דקות`, en: `${x.time} minutes` }]]],
+            ({ ready }) => readyWorkout(ready).steps);
         found.replaceChildren(...byGoal(chosen));
-        count.textContent = chosen.length === 0 ? t(gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
-        clear.hidden = Object.values(filters).every(f => !f) && gearShown.size === 0;
+        count.textContent = chosen.length === 0 ? t(filters.text.trim() ? 'searchNone' : gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
+        clear.hidden = Object.values(filters).every(f => !f.trim()) && gearShown.size === 0;
         putFold();
     };
     /** Under the name of its goal, when both goals are in sight. */
@@ -731,7 +763,7 @@ function readyWorkouts() {
     const inGoals = chosen => goals().flatMap(([g, text]) => {
         const every = chosen.filter(x => x.ready.goal === g).sort((a, b) => a.ready.level - b.ready.level || numberOf(a.ready) - numberOf(b.ready) || a.time - b.time).map(x => readyCard(x.ready));
         const about = data.texts['note-' + g] ? el('p', { class: 'small muted' }, el('strong', {}, t('note-' + g + '-title')), ' ', t('note-' + g)) : null; // beside the workouts it speaks of
-        const hidden = filters.goal || openGoals.has(g) || every.length <= FIRST + 1 ? [] : every.splice(FIRST);
+        const hidden = filters.goal || filters.text.trim() || openGoals.has(g) || every.length <= FIRST + 1 ? [] : every.splice(FIRST);
         const more = hidden.length === 0 ? null : el('button', {
             type: 'button', class: 'wide', 'aria-label': `${t('showMore', hidden.length)}, ${text}`, onclick: () => {
                 openGoals.add(g);
@@ -741,8 +773,8 @@ function readyWorkouts() {
         }, t('showMore', hidden.length));
         const all = [...every, more, about].filter(x => x);
         return every.length === 0 ? [] : filters.goal ? all : [el('details', {
-            class: 'part', open: !foldedGoals.has(g), ontoggle: e => {
-                foldedGoals[e.target.open ? 'delete' : 'add'](g);
+            class: 'part', open: !!filters.text.trim() || !foldedGoals.has(g), ontoggle: e => {
+                filters.text.trim() || foldedGoals[e.target.open ? 'delete' : 'add'](g);
                 putFold();
             },
         }, el('summary', {}, el('h2', {}, text), ' ', el('span', { class: 'muted' }, String(every.length + hidden.length))), ...all)];
@@ -763,7 +795,8 @@ function readyWorkouts() {
     refresh();
     return el('main', {},
         lists('ready'),
-        el('section', { class: 'intro' }, heading(t('readyList')), el('p', {}, t('readyHelp'))),
+        el('section', { class: 'intro' }, heading(t('readyList'))),
+        tagSearch(filters, all, refresh, 'searchReady'),
         buildLink(),
         familyLink(),
         strip(segments('filter-goal', t('goal'), [['', t('all')], [AEROBIC, t('sport-aerobic')], ...goals()], filters.goal, v => { filters.goal = v; })),
@@ -1115,36 +1148,39 @@ const buildPage = builder({
 });
 const buildLink = () => el('a', { class: 'button wide', href: '#build' }, icon('wand'), t('build'));
 
-const shownPrograms = { goal: '' };
+const shownPrograms = { goal: '', text: '' };
 const needsOfProgram = program => [...new Set(program.workouts.flatMap(needsOf))];
 
 function programsPage() {
     const all = data.programs.map(p => {
         const { program } = readProgram(p.code[language], isKnown);
-        return { ...p, program, needs: needsOfProgram(program) };
+        const needs = needsOfProgram(program);
+        return { ...p, program, needs, tags: [['', data.goals[p.goal]], tag('level' + p.level), ...tagsOf(needs)] };
     });
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
-    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { shownPrograms.goal = ''; gearShown.clear(); show(); } }, t('clear'));
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { shownPrograms.goal = shownPrograms.text = ''; gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
-        const chosen = all.filter(p => (!shownPrograms.goal || p.goal === shownPrograms.goal) && hasGear(p.needs));
+        const chosen = written(all.filter(p => (!shownPrograms.goal || p.goal === shownPrograms.goal) && hasGear(p.needs)), shownPrograms.text,
+            p => [p.name, p.tags], p => p.program.workouts.flatMap(w => w.steps));
         found.replaceChildren(...chosen.map(({ level, name, about, code, program, needs }) =>
             el('div', { class: 'card shareable' }, el('a', { href: '#' + code[language], class: 'ready' }, still(program.workouts[0].steps[0].exercise),
                 el('span', {}, el('strong', {}, say(name)), el('span', { class: 'line' }, say(about)), el('span', { class: 'facts' }, `${t('level' + level)} · ${programFacts(program)}`), needTags(needs.length === 0 ? ['None'] : needs))),
                 shareProgram(program))));
-        count.textContent = chosen.length === 0 ? t('programsNone') : chosen.length === 1 ? t('programsOne') : t('programsMany', chosen.length);
-        clear.hidden = !shownPrograms.goal && gearShown.size === 0;
+        count.textContent = chosen.length === 0 ? t(shownPrograms.text.trim() ? 'searchNone' : 'programsNone') : chosen.length === 1 ? t('programsOne') : t('programsMany', chosen.length);
+        clear.hidden = !shownPrograms.goal && !shownPrograms.text.trim() && gearShown.size === 0;
     };
     const gear = gearFilter([...new Set(all.flatMap(p => p.needs))], refresh);
     refresh();
     return el('main', {},
         note(),
         lists('programs'),
-        el('section', { class: 'intro' }, heading(t('programs')), el('p', {}, t('programsHelp'))),
+        el('section', { class: 'intro' }, heading(t('programs'))),
         buildLink(),
         el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')),
         myPrograms(),
         el('section', {}, el('h2', {}, t('programsReady')), el('p', {}, t('programsGrow')),
+            tagSearch(shownPrograms, all, refresh, 'searchPrograms'),
             el('div', { class: 'pills' }, pill(shownPrograms, 'goal', t('goal'), goals().filter(([g]) => data.programs.some(p => p.goal === g)), refresh), gear.button),
             gear.tags,
             el('div', { class: 'found' }, count, clear),

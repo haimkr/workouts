@@ -1019,13 +1019,13 @@ public static class Exercises
         new(ExerciseId.PikePushUp, ExerciseGroup.Upper, 4, SideRule.None)
         {
             Sets = 2, Amount = 6, Easier = ExerciseId.PushUp,
-            Name = new("Pike push-up", "שכיבות סמיכה בזווית"),
+            Name = new("Pike push-up", "שכיבות סמיכה פייק"),
             Why = new("Works mostly the shoulders and the back of the arms.", "מחזק בעיקר את הכתפיים ואת היד האחורית."),
             Who = new("Those who do full push-ups with ease, and whose shoulders are comfortable over the head.", "למי ששכיבות סמיכה מלאות קלות להם, ונוח להם עם ידיים מעל הראש."),
             How =
             [
                 new("Hands and feet on the floor and the pelvis high, like an upside-down V.", "כפות ידיים ורגליים על הרצפה והאגן גבוה, כמו V הפוך."),
-                new("Bend the elbows and bring the head down between the hands, slowly.", "לכופף מרפקים ולהוריד את הראש בין הידיים, לאט."),
+                new("Bend the elbows back, and bring the head slowly forward and down, to a point a little in front of the hands.", "לכופף מרפקים לאחור, ולהוריד לאט את הראש קדימה ולמטה, לנקודה קצת לפני כפות הידיים."),
                 new("Push the floor and go back up.", "לדחוף את הרצפה ולחזור למעלה."),
             ],
             Watch = new("The head doesn't touch the floor, and the pelvis stays high.", "הראש לא נוגע ברצפה, והאגן נשאר גבוה."),

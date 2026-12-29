@@ -1,10 +1,11 @@
-// Finds exercises by a part of their name, in both languages. Pure, so it is tested in Node.
+// Finds exercises by a part of their name, and workouts and programs by their name and tags, in both languages. Pure, so it is tested in Node.
 
 /** Other names that people use, beside the one that is written on the page. */
 const ALSO = [
     [[6, 46, 57, 76], 'סקווט כריעה squat'],
     [[7, 44, 83], "לאנג' לאנג'ים lunge מכרע"],
     [[60, 61, 62, 65, 111], 'פוש אפ push up press up'],
+    [[65], 'פייק pike v הפוך'],
     [[103, 104, 105], 'פול אפ עליות מתח pull up chin up'],
     [[108, 109], 'דיפס dips'],
     [[8, 41, 47], 'דדליפט deadlift rdl'],
@@ -29,6 +30,13 @@ const ALSO = [
     [[18, 87, 119], 'ארבע ראשי quads quadriceps'],
 ];
 
+/** What people write for a tag, beside the words of the tag itself. */
+const TAGS = {
+    'level1': 'קלה מתחילים beginner', 'level2': 'קלה מתחילים beginner', 'level3': 'בינונית', 'level4': 'מתקדמים advanced', 'level5': 'מתקדמים advanced',
+    'sport-run': 'ריצה רץ running', 'sport-skate': 'החלקה סקייט skating', 'sport-swim': 'שחייה שחיין swimming', 'sport-aerobic': 'קרדיו cardio',
+    'needs-rope': 'דלגית skipping', 'needs-dumbbells': 'משקולת weights', 'needs-pullupbar': 'מתח', 'needs-None': 'ללא without',
+};
+
 const FINAL = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 
 /** Without what people write in different ways: vowel marks, capitals, quotes, hyphens, final letters and doubled letters. */
@@ -43,4 +51,38 @@ export function fits(number, name, written) {
     const words = plain(written.slice(0, 60)).split(' ').filter(Boolean).map(ending);
     const all = plain([name.he, name.en, ...ALSO.filter(([numbers]) => numbers.includes(number)).map(([, names]) => names)].join(' '));
     return words.every(word => all.includes(word)) || all.replaceAll(' ', '').includes(words.join(''));
+}
+
+const OFFERED = 4;
+/** The tags that the word being written begins, in the language of the page: first those that begin with it, and none that is already there. */
+export function suggest(tags, written, language) {
+    const word = written.split(/\s+/).at(-1);
+    if (!plain(word)) {
+        return [];
+    }
+    const none = { he: '', en: '' };
+    return tags.filter(tag => fitsTags(none, [tag], word) && !plain(written).includes(plain(tag[1][language])))
+        .map(tag => tag[1][language]).sort((a, b) => plain(b).startsWith(plain(word)) - plain(a).startsWith(plain(word))).slice(0, OFFERED);
+}
+
+/** What was written, with the tag in the place of its beginning: also of two words of it, as in "no eq". */
+export function complete(written, tag) {
+    const words = written.trim().split(/\s+/);
+    let last = 1;
+    while (last < words.length && fitsTags({ he: tag, en: '' }, [], words.at(-last - 1))) {
+        last++;
+    }
+    return [...words.slice(0, -last), tag].join(' ') + ' ';
+}
+
+/**
+ * Whether each word that was written begins a word of the name or of a tag, in any order. Only the beginning, because "easy" in
+ * Hebrew is also the end of "weight"; but a letter that is joined before a Hebrew word ("for runners") may be left out.
+ * @param {{he: string, en: string}} name
+ * @param {[string, {he: string, en: string}][]} tags the key of each, and its words
+ */
+export function fitsTags(name, tags, written) {
+    const words = plain(written.slice(0, 60)).split(' ').filter(Boolean).map(ending);
+    const all = plain([name, ...tags.map(([, text]) => text)].flatMap(text => [text.he, text.en]).concat(tags.map(([key]) => TAGS[key] ?? '')).join(' ')).split(' ');
+    return words.every(word => all.some(one => /^\d+$/.test(word) ? one === word : one.startsWith(word) || (/^[בהולמכש]/.test(one) && word.length > 1 && one.slice(1).startsWith(word))));
 }
