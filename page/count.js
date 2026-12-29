@@ -1,4 +1,4 @@
-// Counts how many times the page was opened and a workout was started, with Cloudflare Web Analytics, and nothing else.
+// Counts how many times the page was opened and a workout was started, and once in each browser that it is new and that it was liked, with Cloudflare Web Analytics, and nothing else.
 // The workout is written in the address of the page, and Cloudflare's script reads the address of the page it is in. So it runs
 // in a small page of its own, in a frame, and the address that it reads and sends is that of the small page. (A frame without an
 // origin would close it in for good, but Cloudflare refuses what comes from one.)
@@ -11,7 +11,7 @@ const frames = new Map();
 export const isUncounted = () => !!load('uncounted');
 export const leaveOut = isOut => save('uncounted', isOut ? '1' : '');
 
-/** @param {'opened' | 'started'} what */
+/** @param {'opened' | 'started' | 'new' | 'liked'} what */
 export function count(what) {
     if (location.hostname !== SITE || window.top !== window || !navigator.onLine || isUncounted()) {
         return;
@@ -23,6 +23,15 @@ export function count(what) {
     frames.get(what)?.remove();
     frames.set(what, frame);
     document.body.append(frame);
+    return frame;
+}
+
+/** Counts it one time in this browser. When nothing can be kept here it isn't counted at all, or it would be counted every time. */
+export function countOnce(what) {
+    const key = 'counted-' + what;
+    if (load(key) !== '1' && save(key, '0')) {
+        count(what)?.addEventListener('load', () => save(key, '1'));
+    }
 }
 
 /** The address with #uncounted leaves this browser out, and with #counted takes it back in. Which of them it was, if it was one. */

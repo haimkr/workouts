@@ -80,6 +80,7 @@ const ICONS = {
     today: '<path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/>',
     ready: '<path d="M8 12h8M5 8v8M8 6v12M16 6v12M19 8v8"/>',
     mine: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    like: '<path d="M12 19.5C5.5 14.8 3.5 11.8 3.5 8.8A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 8.5 1.5c0 3-2 6-8.5 10.7z"/>',
     share: '<path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.2" r="3"/><circle cx="18" cy="18.8" r="3"/>',
     next: '<path d="M9 5l7 7-7 7"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',

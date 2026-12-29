@@ -78,6 +78,11 @@ button:disabled { opacity: .45; cursor: default; }
 summary { cursor: pointer; min-height: 2.75rem; align-content: center; }
 .choices, .buttons { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem 1.5rem; margin-top: 1.5rem; }
+footer .like { flex: 0 1 auto; }
+.like { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.like.is-liked svg { fill: currentColor; }
+.like.is-liked { color: var(--accent); }
+.after .like { margin-bottom: 1rem; }
 footer p { flex: 100%; margin: 0; text-align: center; }
 footer button { display: inline-flex; align-items: center; gap: .4rem; }
 footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }

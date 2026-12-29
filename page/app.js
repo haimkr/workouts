@@ -4,7 +4,7 @@ import { body, PARTS } from './body.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, hintAt, minutes, next, place, place as momentOf, timeline, view } from './clock.js';
 import { builder } from './build-page.js';
-import { choice, count, isUncounted, leaveOut } from './count.js';
+import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
@@ -64,6 +64,7 @@ function hear(workout, name, isWanted) {
 let shift = 0;
 let shownDay = '';
 let message = null;
+let doneMessage = null; // what was said when a workout was finished
 let keptMessage = null; // for the page that the address goes to
 let running = null; // {parts, state, timer, show}
 
@@ -140,7 +141,7 @@ function show() {
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
-    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help')]));
+    app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help', code === '' && !isJustDone())]));
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
@@ -161,13 +162,14 @@ const header = () => el('header', {},
 
 /** A form of Google in the language of the page, in its own tab. The place in it is only what the page itself wrote, never a name that a person gave. */
 const FORMS = { he: '1FAIpQLScj7MmuQCHNuXJ1_48BJflb69e8_XZHOgsSbrpd4eYndN2kAA', en: '1FAIpQLSd_0VY-GuvyeG-D2vVyvD7eBmFkoGZggMs32YHLVDOWtghl2A' };
-function reportLink(hasWords) {
+/** @param {number} [number] the exercise that it is about, where it isn't the one in the picture */
+function reportLink(hasWords, number) {
     const form = `https://docs.google.com/forms/d/e/${FORMS[language]}/viewform`;
     const fill = () => {
         const code = tidy(location.hash);
-        const page = document.querySelector('nav [aria-current]')?.textContent;
-        const ready = data.ready.find(r => r.code === code)?.name[language];
-        const exercise = document.querySelector('.on-stage')?.firstChild.textContent;
+        const page = code === 'help' ? t('help') : (document.querySelector('.segments [aria-current]') ?? document.querySelector('nav [aria-current]'))?.textContent;
+        const ready = readyOf(code)?.name[language];
+        const exercise = number === undefined ? document.querySelector('.on-stage')?.firstChild.textContent : nameOf(number);
         link.href = `${form}?usp=pp_url&entry.1918908386=${encodeURIComponent([page, ready, exercise, VERSION].filter(x => x).join(' · '))}`;
     };
     const link = el('a', { class: hasWords ? 'button write' : 'report', href: form, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('report'), title: t('report'), onclick: fill }, icon('write'), hasWords ? t('report') : null);
@@ -184,11 +186,11 @@ function versionText() {
 
 /** An installed page shows no address, so the way to pass the page on is here. */
 /** The help page has the button of the form in its own text. */
-const footer = hasReport => {
+const footer = (hasReport, hasLike) => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareTv')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+    return el('footer', {}, hasLike ? likeButton() : null, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
         el('p', { class: 'small muted' }, t('counting')));
 };
 
@@ -279,13 +281,16 @@ function workoutOf(number) {
 }
 const alone = (number, text) => el('a', { class: 'button alone', href: '#' + writeCode(workoutOf(number)), 'aria-label': `${text}: ${nameOf(number)}` }, text);
 
+/** Under the explanation of an exercise in a list. */
+const underCard = number => el('div', { class: 'buttons' }, toWorkout(number), reportLink(true, number));
+
 /** All about an exercise, over the page: it opens from the picture, so nobody has to scroll down to the list. */
 function openSheet(numbers, at, closed) {
     const title = el('h2', { id: 'sheet-title' });
     const content = el('div', { class: 'exercise' });
     const put = () => {
         title.textContent = placeOf(numbers, at);
-        content.replaceChildren(...[drawing(numbers[at], false), about(data.exercises[numbers[at]]), el('div', { class: 'buttons' }, ...[toWorkout(numbers[at]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null].filter(x => x))].filter(x => x));
+        content.replaceChildren(...[drawing(numbers[at], false), about(data.exercises[numbers[at]]), el('div', { class: 'buttons' }, ...[toWorkout(numbers[at]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null, reportLink(true, numbers[at])].filter(x => x))].filter(x => x));
         sheet.scrollTop = 0;
     };
     const go = by => {
@@ -361,7 +366,29 @@ const care = () => el('div', { class: 'care' },
     el('p', {}, t('safetyShort')),
     el('details', {}, el('summary', {}, t('safetyMore')), el('p', {}, t('safety')), el('p', {}, t('responsibility'))));
 
-const note = () => message ? el('p', { class: 'message', role: 'status' }, message) : null;
+const isJustDone = () => !!message && message === doneMessage;
+const note = () => {
+    const box = message ? el('p', { class: 'message', role: 'status' }, message) : null;
+    return isJustDone() ? el('div', { class: 'after' }, box, likeButton()) : box;
+};
+
+/** Counted once in a browser, and then it isn't shown there any more. Nothing says who pressed it. */
+function likeButton() {
+    if (load('liked')) {
+        return null;
+    }
+    const button = el('button', { type: 'button', class: 'like', onclick: () => {
+        if (button.classList.contains('is-liked')) {
+            return;
+        }
+        save('liked', '1');
+        countOnce('liked');
+        button.classList.add('is-liked');
+        button.lastChild.textContent = t('liked');
+        announce(t('liked'));
+    } }, icon('like'), el('span', {}, t('like')));
+    return button;
+}
 
 /** What is said of a workout, under its picture and the buttons that start it. */
 const words = (label, workout, about) => el('section', { class: 'card hero' },
@@ -606,7 +633,7 @@ function exercisesPage() {
         const parts = part ? [['main', 'partMain'], ['also', 'partAlso']].map(([key, title]) => [([, e]) => e[key].includes(part), t(title, t('part-' + part))])
             : Object.entries(data.groups).map(([group, name]) => [([, e]) => e.group === group, say(name)]);
         found.replaceChildren(...parts.flatMap(([isIn, name]) => {
-            const some = chosen.filter(isIn).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', toWorkout(n), data.exercises[n].warm.length > 0 ? t('warmSuits') : null), alone(n, t('doOne'))));
+            const some = chosen.filter(isIn).map(([n]) => el('div', { class: 'pick' }, exerciseCard(n, nameOf(n), '', underCard(n), data.exercises[n].warm.length > 0 ? t('warmSuits') : null), alone(n, t('doOne'))));
             return some.length === 0 ? [] : [...(shownExercises.group && shownExercises.group !== 'warm' && !part ? [] : [el('h2', {}, name)]), ...some];
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
@@ -805,7 +832,7 @@ const shownOf = whole => {
 const list = (workout, { groups, count: warming } = shownOf(workout)) => el('section', {},
     el('h2', {}, t('exercises')),
     ...groups.map(({ step, times }, i) => exerciseCard(step.exercise, `${i + 1}. ${nameOf(step.exercise)}`,
-        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`, toWorkout(step.exercise), i < warming ? t('warm') : null)),
+        `${times > 1 ? times + ' × ' : ''}${amountOf(step)} · ${t('stepRest', step.rest)}`, underCard(step.exercise), i < warming ? t('warm') : null)),
     el('p', { class: 'small muted' }, t('levels')));
 
 /** What changed since the link was made, with a choice for each exercise. Nothing when the link is up to date. */
@@ -1578,6 +1605,7 @@ function end(text) {
     running = null;
     keepScreenOn(false);
     message = !text ? null : text === 'finished' ? `${t('finished', done.steps, done.minutes)}${isRecorded ? ' ' + t('recorded') : ''}` : t(text);
+    doneMessage = text === 'finished' ? message : null;
     announce('');
     show();
     scrollTo(0, 0);
@@ -1762,7 +1790,7 @@ document.addEventListener('visibilitychange', () => {
     } else if (!running && new Date().toDateString() !== shownDay) {
         shift = 0;
         show();
-        count('opened'); // another day in a page that stayed open
+        countOpened(); // another day in a page that stayed open
     }
 });
 
@@ -1796,7 +1824,13 @@ addEventListener('hashchange', () => {
     update(); // a page that stays open for hours gets the new version here
 });
 
+function countOpened() {
+    count('opened');
+    countOnce('new');
+    load('liked') && countOnce('liked'); // it was pressed without a connection
+}
+
 const chosen = choice();
 message = chosen && t(chosen);
 show();
-setTimeout(() => count('opened'), 3000); // not before a new version was looked for: loading it would count twice
+setTimeout(countOpened, 3000); // not before a new version was looked for: loading it would count twice
