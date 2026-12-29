@@ -125,6 +125,7 @@ const ICONS = {
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     make: '<path d="M12 5v14M5 12h14"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
+    full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     body: '<circle cx="12" cy="5" r="2.3"/><path d="M6.5 10.5h11M12 9.5v5M12 14.5l-3 6M12 14.5l3 6"/>',
     paper: '<path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h6"/>',
@@ -203,11 +204,36 @@ function muscles({ main, also }) {
 
 let tabs = 0;
 
+const viewButtons = names => names.map(name => el('button', { type: 'button', 'data-view': name, 'aria-pressed': String(name === viewNow()), onclick: () => chooseView(name) }, t('view3d-' + name)));
+
+/** The figure alone on the whole screen, before a workout: turned with one finger, brought nearer with two, and stopped. */
+function openFull(number) {
+    const picture = el('div', { class: 'full3d-picture' }), close = () => box.close();
+    const pause = el('button', {
+        type: 'button', onclick: () => {
+            const svg = picture.querySelector('svg'), isPaused = svg.animationsPaused();
+            isPaused ? svg.unpauseAnimations() : svg.pauseAnimations();
+            pause.textContent = t(isPaused ? 'view3dStop' : 'view3dMove');
+        },
+    }, t('view3dStop'));
+    const box = el('dialog', {
+        class: 'full3d', 'aria-label': nameOf(number), onclose: () => {
+            removeEventListener('hashchange', close);
+            box.remove();
+        },
+    }, el('div', { class: 'sheet-top' }, el('h2', {}, nameOf(number)), el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
+        picture, el('p', { class: 'small' }, t('view3dFullHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS.filter(v => v !== 'flat')), pause));
+    document.body.append(box);
+    addEventListener('hashchange', close);
+    box.showModal();
+    picture.append(moving(number, false));
+}
+
 /** The ways to see an exercise that has a figure in three dimensions. */
 function views(exercise) {
-    if (!IN_3D.some(n => data.exercises[n] === exercise)) return null;
-    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...VIEWS.map(name =>
-        el('button', { type: 'button', 'data-view': name, 'aria-pressed': String(name === viewNow()), onclick: () => chooseView(name) }, t('view3d-' + name)))));
+    const number = IN_3D.find(n => data.exercises[n] === exercise);
+    if (!number) return null;
+    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS), el('button', { type: 'button', class: 'to-full', onclick: () => openFull(number) }, icon('full'), t('view3dFull'))));
 }
 
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */

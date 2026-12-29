@@ -317,6 +317,26 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 .views { margin: .25rem 0 .75rem; }
 .views button { flex: 1 1 5.5rem; }
 .views button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.views .to-full { flex-basis: 100%; }
+.player .to-full { display: none; } /* a workout has its large screen, with the clock */
+.full3d { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: .5rem 1rem 1rem; border: 0; background: #e0ecef; color: #18262b; }
+.full3d[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.full3d .sheet-top { background: none; }
+.full3d .plain { color: inherit; }
+.full3d-picture, .full3d .drawing { width: 100%; max-width: none; height: 100%; min-height: 0; margin: 0; }
+.full3d .drawing .ex-art { position: absolute; inset: auto 0 0; height: 100%; }
+.full3d .is-deep .ex-art { height: auto; max-height: 100%; }
+.full3d .drawing canvas { touch-action: none; }
+.full3d p { margin: .4rem 0; text-align: center; }
+.full3d .buttons { gap: .5rem; }
+.full3d .buttons button { flex: 1 1 28%; color: var(--fg); }
+.full3d .buttons [aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (orientation: landscape) and (max-height: 34rem) {
+  .full3d[open] { grid-template: auto auto 1fr / minmax(0, 1fr) 15rem; column-gap: 1rem; }
+  .full3d-picture { grid-area: 1 / 1 / 4 / 2; }
+  .full3d .buttons { align-content: start; }
+  .full3d .buttons button { flex-basis: 40%; }
+}
 [data-deep] { position: relative; }
 [data-deep] canvas { position: absolute; inset: 0; width: 100%; height: 90%; touch-action: pan-y; cursor: grab; }
 .is-deep svg { visibility: hidden; }

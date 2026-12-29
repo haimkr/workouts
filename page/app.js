@@ -190,7 +190,7 @@ const footer = hasReport => {
     const button = el('button', {
         type: 'button', class: 'plain', onclick: () => sendLink(button, { title: t('title'), text: `${t('shareSiteText')}\n${t('shareTv')}\n${t('shareNote')}`, url: `${location.origin}${location.pathname}` }),
     }, icon('share'), t('shareSite'));
-    return el('footer', {}, hasReport ? reportLink(true) : null, button, el('a', { href: 'https://github.com/haimkr/workouts', target: '_blank', rel: 'noopener' }, t('project')),
+    return el('footer', {}, hasReport ? reportLink(true) : null, button,
         el('p', { class: 'small muted' }, t('counting')));
 };
 

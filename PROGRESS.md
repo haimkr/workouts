@@ -95,3 +95,5 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | The squat is seen in three dimensions, in its explanation and while training: a figure of our own that goes slowly to and fro, is turned with a finger, and can be changed for the flat drawing. |
 | 2026-12-30 | Four planks in three dimensions: on the forearms and on the side, each also on the knees. The dashed knee lines of the squat are out, the figure doesn't jump when the same exercise begins again, and the muscles in orange are those of each exercise. |
 | 2026-12-30 | The figure has real knees. While training, opening "How to do it" no longer makes the page wider than the phone. |
+| 2026-12-30 | A full screen for the figure, from the explanation of an exercise: turned with one finger, nearer with two, and stopped. |
+| 2026-12-30 | The link to the project on GitHub is out of the foot of the page, for now. |
