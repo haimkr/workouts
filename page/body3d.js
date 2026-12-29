@@ -222,7 +222,7 @@ export class Body {
     constructor() {
         const rest = this.neck(squat(0, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
         const names = this.names = [...new Set(BODY.map(p => p.bone))], S = place(BODY, rest), ds = new Float64Array(BODY.length), owner = BODY.map(b => names.indexOf(b.bone)), nears = [], pulls = [];
-        this.index = index; this.made = new Float32Array(3 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
+        this.index = index; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
         for (let i = 0; i < count; i++) {
             const p = [points[3 * i], points[3 * i + 1], points[3 * i + 2]], torso = inBone(rest.torso, p), free = smooth(6, 0, torso[1]), least = new Array(names.length).fill(1e3);
             for (let j = 0; j < BODY.length; j++) {
@@ -237,7 +237,10 @@ export class Body {
             const shirt = Math.min(torso[1] - 3.5, collar, hole, 14.6 - wide), shorts = Math.min(3.5 - torso[1], thigh[1] + 20);
             this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(0, 0.9, shirt) + smooth(0, 0.9, shorts) * lerp(0.7, 1.5, smooth(-6, -20, thigh[1]));
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
-            this.made.set([shirt, shorts, Math.max(front, seat)], 3 * i);
+            // Across and along the fibres of the muscle, and how far to the side in the belly.
+            this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
+            // For the muscles that are marked: in the shirt how far ahead the point is, and elsewhere the front of the thigh above 0 and the buttocks below it.
+            this.made.set([shirt, shorts, shirt > -0.5 ? torso[2] : front - seat], 3 * i);
         }
         this.nears = new Float64Array(nears); this.pulls = new Float64Array(pulls); this.S = S;
     }

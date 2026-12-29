@@ -5,14 +5,14 @@ import { holdAt, kneePlank, kneeSidePlank, plank, sidePlank, squat, squatAt } fr
 
 /**
  * By the number of the exercise: the movement, where it is after so many seconds, and the smart view: the side that shows most and how far it goes to and fro.
- * middle is the height one looks at, near how much nearer it is than a person who stands, and front where the front of the body is, when it isn't ahead.
+ * marks are the muscles that work most (view3d.js), as in the collection; middle is the height one looks at, near how much nearer it is than a person who stands, and front where the front of the body is, when it isn't ahead.
  */
 const MOVES = {
-    6: { movement: squat, at: squatAt, best: [-52, 9], sway: 26 },
-    14: { movement: plank, at: holdAt, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
-    15: { movement: sidePlank, at: holdAt, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
-    21: { movement: kneePlank, at: holdAt, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
-    22: { movement: kneeSidePlank, at: holdAt, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
+    6: { marks: [1, 1, 0, 0], movement: squat, at: squatAt, best: [-52, 9], sway: 26 },
+    14: { marks: [0, 0, 1, 0], movement: plank, at: holdAt, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
+    15: { marks: [0, 0, 0, 1], movement: sidePlank, at: holdAt, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
+    21: { marks: [0, 0, 1, 0], movement: kneePlank, at: holdAt, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
+    22: { marks: [0, 0, 0, 1], movement: kneeSidePlank, at: holdAt, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
 };
 const VIEWS = { front: [0, 6], side: [-90, 5], back: [180, 8], above: [-35, 62] };
 const SWAY = 16000, REST = 4000; // milliseconds: once to and fro, and how long a figure that was turned by hand stays so
@@ -48,6 +48,7 @@ function stage(number) {
         if (move === MOVES[number]) return;
         move = MOVES[number];
         scene.take(move.movement);
+        scene.glow = move.marks;
         [scene.round, scene.high] = move.best;
         scene.target = [0, move.middle ?? 66, 0];
         was = null;
