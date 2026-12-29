@@ -294,8 +294,8 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 [dir=ltr] .is-new { animation-name: come-ltr; }
 @keyframes come-ltr { from { opacity: 0; transform: translateX(1.5rem); } }
 @media (prefers-reduced-motion: reduce) { .is-new { animation: none; } }
-.player .buttons { flex-wrap: nowrap; }
-.player .buttons button { flex: 1; min-height: 4.5rem; font-size: 1.4rem; }
+.player > .buttons { flex-wrap: nowrap; }
+.player > .buttons button { flex: 1; min-height: 4.5rem; font-size: 1.4rem; }
 .player details { text-align: start; margin-top: 1rem; }
 .stop { margin-top: 2.5rem; }
 

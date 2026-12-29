@@ -25,6 +25,11 @@ float hairs(vec2 p) { float w = max(fwidth(p.x), fwidth(p.y)); return mix(noise(
 /** The fibres of a muscle, 0 dark and 1 light; p is across and along them. From far only their middle colour is left. */
 float fibres(vec2 p) { return mix(.75, smoothstep(.1, .7, noise(vec2(p.x * 2.3, p.y * .13)) * .6 + noise(vec2(p.x * 5., p.y * .25 + 7.)) * .4), 1. - smoothstep(.4, 1.5, fwidth(p.x) * 2.3)); }
 float oval(float a, float b) { a = abs(a); b = abs(b); return pow(a * a * a + b * b * b, 1. / 3.); }
+/** How high the skin of the knee is: the edge of the kneecap, a hollow at each side under it, and small folds over it. p is from the middle of the kneecap. */
+float knee(vec2 p) {
+    float r = length(vec2(p.x / (3.9 + .16 * p.y), p.y / 4.1)), folds = sin((p.y + .12 * p.x * p.x + .5 * noise(p * .9)) * 4.6) * smoothstep(4., 5., p.y) * (1. - smoothstep(6.4, 7.6, p.y)) * (1. - smoothstep(2.2, 4., abs(p.x)));
+    return .55 * (1. - smoothstep(.5, 1.3, r)) - .4 * exp(-dot(vec2(abs(p.x) - 2.7, p.y + 4.3), vec2(abs(p.x) - 2.7, p.y + 4.3)) / 2.6) + .035 * folds + .012 * (noise(p * 2.2) - .5) * (1. - smoothstep(.6, 1.3, r));
+}
 float stroke(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
 /** How far a point is from the letters Run@WD, which are 1.9 high and 10 long. */
 float arch(vec2 p) { vec2 q = p - vec2(.45, .8); return min(q.y > 0. ? abs(length(q) - .45) : 9., min(stroke(p, vec2(0), vec2(0, 1.25)), stroke(p, vec2(.9, .8), vec2(.9, 0)))); }
@@ -54,6 +59,16 @@ void main() {
         float slant = fibres(vec2(side - vFibre.y, side + vFibre.y) * .7), straight = fibres(vFibre.xy), line = max(1. - smoothstep(.1, .6, out1), max(1. - smoothstep(.1, .5, abs(h - 13.7)), 1. - smoothstep(.1, .5, abs(h - 18.3)))) * (1. - smoothstep(4.4, 5.2, out1));
         float way = a > .5 ? mix(straight, slant, smoothstep(4.6, 5.8, out1)) : straight;
         vec3 muscle = mix(vec3(.86, .185, .011), vec3(1., .275, .018), way); if (a > .5) muscle = mix(muscle, vec3(1., .42, .12), .22 * line);
+        vec2 q = vec2(vFibre.x, vFibre.y + 31.6);
+        float near = vMade.x < -20. && vMade.y < .2 ? 1. - smoothstep(6.5, 9., length(q)) : 0.;
+        if (near > 0.) {
+            // The skin is bent as if it had this height, and is a little redder on the kneecap and darker in the hollows.
+            float k = knee(q), e = .12; vec2 slope = vec2(knee(q + vec2(e, 0.)) - k, knee(q + vec2(0., e)) - k) / e * near;
+            vec3 px = dFdx(vWorld), py = dFdy(vWorld); vec2 qx = dFdx(q), qy = dFdy(q); slope /= max(1., pow((length(qx) + length(qy)) / (length(px) + length(py) + 1e-6), 2.)); vec3 s1 = cross(py, n), s2 = cross(n, px); float area = dot(px, s1);
+            n = normalize(n - (s1 * dot(slope, qx) + s2 * dot(slope, qy)) * sign(area) / max(abs(area), 1e-6));
+            float cap = 1. - smoothstep(.2, 1.3, length(q / vec2(4.2, 4.4)));
+            base = mix(base, base * vec3(1.02, .86, .80), near * cap * (.55 + .35 * noise(q * 1.7))); base *= 1. + near * .5 * min(k, 0.);
+        }
         base = mix(base, muscle, .92 * max(a * max(belly, flank), low * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))));
     }
     if (kind == 2) {
