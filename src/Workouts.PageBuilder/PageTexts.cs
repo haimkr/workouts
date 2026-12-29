@@ -328,7 +328,6 @@ public static class PageTexts
         ["copyYourself"] = new("Copy this link:", "להעתיק את הקישור הזה:"),
         ["how"] = new("How to do it", "איך עושים"),
         ["view3dHint"] = new("From where to see it. The figure can also be turned by dragging it.", "מאיפה לראות. אפשר גם לגרור את הדמות כדי לסובב."),
-        ["view3dKnees"] = new("The dashed line: on the way down the knee stays over the line of the foot, and doesn't fall inward.", "הקו המקווקו: בירידה הברך נשארת מעל קו כף הרגל, ולא נופלת פנימה."),
         ["view3d-smart"] = new("Smart view", "מבט חכם"),
         ["view3d-front"] = new("Front", "מלפנים"),
         ["view3d-side"] = new("Side", "מהצד"),

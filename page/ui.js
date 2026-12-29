@@ -63,7 +63,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [6], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [6, 14, 15, 21, 22], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
 
 /** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready, and where it doesn't work, the flat one is seen. */
@@ -206,7 +206,7 @@ let tabs = 0;
 /** The ways to see an exercise that has a figure in three dimensions. */
 function views(exercise) {
     if (!IN_3D.some(n => data.exercises[n] === exercise)) return null;
-    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint'), ' ', t('view3dKnees')), el('div', { class: 'buttons' }, ...VIEWS.map(name =>
+    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...VIEWS.map(name =>
         el('button', { type: 'button', 'data-view': name, 'aria-pressed': String(name === viewNow()), onclick: () => chooseView(name) }, t('view3d-' + name)))));
 }
 

@@ -30,13 +30,40 @@ export function squat(t, rest = false) {
     return bones;
 }
 
-/** The dashed lines of the squat: from each knee down to the floor, and there along the foot, past the toes. While the knee is over the foot they meet. */
-export function kneeLines(bones) {
-    return ['L', 'R'].flatMap(n => {
-        const { o: ankle, z: ahead } = bones['foot' + n], knee = bones['shin' + n].o, front = add(knee, bones['shin' + n].z, 7), on = p => [p[0], 0.5, p[2]], bent = smooth(13, 19, dot(sub(front, ankle), ahead));
-        return [{ from: front, to: on(front), size: bent }, { from: on(add(ankle, ahead, 15.5)), to: on(add(ankle, ahead, 34)), size: bent }];
-    });
-}
+/** From a point that is held, a point at this height and this far away; way is 1 toward the head and -1 toward the feet. */
+const reach = (from, y, far, way) => [0, y, from[2] + way * Math.sqrt(far * far - (y - from[1]) ** 2)];
+const MAT = { o: [0, 0, 0], x: [0.62, 0, 0], y: [0, 1, 0], z: [0, 0, 1.55] };
+
+/** On the forearms, the face to the floor and the head ahead: from a low pelvis (0) to one line (1). On the toes, or on the knees. */
+const prone = onKnees => t => {
+    const X = [1, 0, 0], held = onKnees ? [0, 5.2, -26] : [0, 16.2, -66], line = lerp(held[1], 24, (onKnees ? THIGH : THIGH + SHIN) / (TORSO + (onKnees ? THIGH : THIGH + SHIN)));
+    const middle = reach(held, lerp(line - (onKnees ? 4.5 : 8), line, t), onKnees ? THIGH : THIGH + SHIN - 0.1, 1), chest = reach(middle, 24, TORSO, 1), up = unit(sub(chest, middle));
+    const ahead = unit(add(up, [0, 0.12, 0])), bones = { floor: MAT, torso: frame(middle, up, X), head: frame(add(add(chest, up, 17), [0, 1, 0]), ahead, X) };
+    for (const [n, s] of [['L', 1], ['R', -1]]) {
+        const at = (p, x) => [x * s, p[1], p[2]], hip = at(middle, 8), knee = onKnees ? at(held, 8.5) : at(add(middle, sub(held, middle), 0.5), 7.6), ankle = onKnees ? [8 * s, 9, held[2] - 31.7] : at(held, 7);
+        const tilt = rad(onKnees ? 72 : -14), toes = [0, -Math.cos(tilt), -Math.sin(tilt)]; // on the toes the heel is up; on the knees the foot lies on its upper side
+        bones['thigh' + n] = frame(hip, sub(hip, knee), X); bones['shin' + n] = frame(knee, sub(knee, ankle), X); bones['foot' + n] = { o: ankle, x: X, y: cross(toes, X), z: toes };
+        const shoulder = at(chest, 14), elbow = [14 * s, 3.8, 0], hand = [11.5 * s, 2.6, 0]; elbow[2] = chest[2] + 0.5; hand[2] = elbow[2] + 19.8;
+        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), X); bones['fore' + n] = frame(elbow, sub(elbow, hand), X); bones['hand' + n] = frame(hand, [0, 0, -1], [0, s, 0]);
+    }
+    return bones;
+};
+
+/** On the left forearm, the other arm straight up: from a low pelvis (0) to one line (1). On the side of the foot, or on the knee. */
+const sideways = onKnees => t => {
+    const down = [0, -1, 0], long = onKnees ? THIGH : THIGH + SHIN, held = [0, onKnees ? 10 : 8.8, onKnees ? -26 : -64], line = lerp(held[1], 38, long / (TORSO + long));
+    const middle = reach(held, lerp(line - (onKnees ? 9 : 13), line, t), long - 0.4, 1), chest = reach(middle, 38, TORSO, 1), up = unit(sub(chest, middle)), torso = frame(middle, up, down);
+    const bones = { floor: MAT, torso, head: frame(add(chest, up, 17.5), unit(add(up, [0, 0.1, 0])), down) };
+    for (const [n, s] of [['L', 1], ['R', -1]]) {
+        const hip = add(middle, torso.x, 8 * s), foot = [0, held[1] - 4.3 * s, held[2]], way = unit(sub(foot, hip)), knee = add(hip, way, THIGH), back = unit([0.8, 0.02, -0.6]);
+        const ankle = add(knee, onKnees ? back : way, SHIN), shin = frame(knee, sub(knee, ankle), down);
+        bones['thigh' + n] = frame(hip, sub(hip, knee), down); bones['shin' + n] = shin; bones['foot' + n] = { ...shin, o: ankle };
+        const shoulder = add(chest, torso.x, 14 * s), elbow = s > 0 ? [shoulder[0], 3.8, shoulder[2]] : add(shoulder, unit([0.03, 1, 0.05]), ARM), hand = s > 0 ? [elbow[0] - 19.8, 2.6, elbow[2] + 1] : add(elbow, unit([-0.05, 1, 0.05]), FORE), Z = [0, 0, s];
+        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), Z); bones['fore' + n] = frame(elbow, sub(elbow, hand), Z); bones['hand' + n] = frame(hand, sub(elbow, hand), s > 0 ? [0, 1, 0] : Z);
+    }
+    return bones;
+};
+export const plank = prone(false), kneePlank = prone(true), sidePlank = sideways(false), kneeSidePlank = sideways(true);
 
 // The shapes: a cone with round ends from a to b, or an egg (r is three numbers). Each belongs to a bone. k is how softly it joins the others: small for a muscle that is seen.
 const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg = (bone, a, r, k) => ({ bone, a, r, k }), both = f => [f(1), f(-1)].flat();
@@ -261,3 +288,5 @@ export class Figure {
 const ease = x => x * x * (3 - 2 * x);
 /** Where the movement is after so many seconds: down slowly, a moment, up, a moment (as in the drawing). */
 export function squatAt(seconds) { const s = seconds % 4.9; return s < 2.6 ? ease(s / 2.6) : s < 3.1 ? 1 : s < 4.4 ? 1 - ease((s - 3.1) / 1.3) : 0; }
+/** Up, and held for a moment. */
+export function holdAt(seconds) { const s = seconds % 2.6; return s < 1.6 ? ease(s / 1.6) : 1; }

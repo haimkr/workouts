@@ -39,7 +39,6 @@ float letters(vec2 p) {
 }
 void main() {
     if (shade) { seen = vec4(1.); return; }
-    if (kind == 8) { seen = vec4(12.92 * colour * step(colour, vec3(.0031308)) + (1.055 * pow(colour, vec3(1. / 2.4)) - .055) * step(vec3(.0031308), colour), 1.); return; }
     vec3 base = colour, n = normalize(vNormal), v = normalize(eye - vWorld);
     if (kind == 1) {
         float e = fwidth(vMade.x) + .001, f = fwidth(vMade.y) + .001, a = smoothstep(-e, e, vMade.x), b = smoothstep(-f, f, vMade.y);
@@ -74,7 +73,7 @@ const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4;
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
 const linear = h => [16, 8, 0].map(s => (((h >> s & 255) / 255 + 0.055) / 1.055) ** 2.4);
-const COLOURS = { skin: [0xd49c74, 0], face: [0xd49c74, 6], cloth: [0xd49c74, 1], shoe: [0xc8452f, 2], sole: [0xf3efe8, 5], sock: [0xf3efe8, 0], eye: [0xffffff, 4], hair: [0xb48e56, 7], lash: [0x46332b, 0], mouth: [0xc58468, 0], floor: [0xdcd6ca, 0], line: [0x0b6a83, 8] };
+const COLOURS = { skin: [0xd49c74, 0], face: [0xd49c74, 6], cloth: [0xd49c74, 1], shoe: [0xc8452f, 2], sole: [0xf3efe8, 5], sock: [0xf3efe8, 0], eye: [0xffffff, 4], hair: [0xb48e56, 7], lash: [0x46332b, 0], mouth: [0xc58468, 0], floor: [0xdcd6ca, 0] };
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 /** Worked out once, also when the figure is seen in two places. */
@@ -93,25 +92,11 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
         return { bone, vao, p, n, count: index.length, colour: linear(COLOURS[look][0]), kind: COLOURS[look][1] };
     };
-    const body = made.body ??= new Body(), solids = made.parts ??= parts(), figure = figures.get(movement) ?? new Figure(movement, body);
-    figures.set(movement, figure);
+    const body = made.body ??= new Body(), solids = made.parts ??= parts(), figureOf = m => { if (!figures.has(m)) figures.set(m, new Figure(m, body)); return figures.get(m); };
+    let figure = figureOf(movement);
     const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
     const all = [soft, ...solids.map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
         mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1])))];
-
-    // One dash, six-sided, 1 long and 1 thick; a line is many of them.
-    const six = Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3) / 2, Math.sin(i * Math.PI / 3) / 2]), rim = [0, 1].flatMap(y => six.flatMap(([x, z]) => [x, y, z]));
-    const dash = mesh('dash', 'line', new Float32Array(rim), new Float32Array(rim), new Uint16Array([...six.flatMap((_, i) => { const j = (i + 1) % 6; return [i, j, i + 6, j, j + 6, i + 6]; }), ...[0, 6].flatMap(a => [1, 2, 3, 4].flatMap(i => [a, a + i, a + i + 1]))]));
-    const drawLines = lines => {
-        gl.uniform3fv(at.colour, dash.colour); gl.uniform1i(at.kind, dash.kind); gl.bindVertexArray(dash.vao);
-        for (const { from, to, size } of lines) {
-            const way = to.map((v, i) => v - from[i]), long = Math.hypot(...way), y = unit(way), x = unit(cross(y, Math.abs(y[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0])), z = cross(x, y), thick = 1.1 * size;
-            if (size > 0.02) for (let d = 0; d < long; d += 4.2) {
-                gl.uniformMatrix4fv(at.bone, false, [...x.map(v => v * thick), 0, ...y.map(v => v * Math.min(2.6, long - d)), 0, ...z.map(v => v * thick), 0, ...from.map((v, i) => v + y[i] * d), 1]);
-                gl.drawElements(gl.TRIANGLES, dash.count, gl.UNSIGNED_SHORT, 0);
-            }
-        }
-    };
 
     const SHADOW = 2048, map = gl.createTexture(), frame = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, map); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
     for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -119,7 +104,10 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
     gl.uniformMatrix4fv(at.sun, false, times([1 / 90, 0, 0, 0, 0, 1 / 100, 0, 0, 0, 0, -2 / 390, 0, 0, -0.1, -410 / 390, 1], lookAt([-60, 210, 90], [0, 50, 0])));
     gl.enable(gl.DEPTH_TEST);
     const self = {
-        figure, glow: 1, round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1, lines: null,
+        glow: 1, round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1,
+        /** Another movement of the same body. */
+        take(movement) { figure = figureOf(movement); },
+        prepare() { figure.prepare(); },
         pose(t) { figure.pose(t); for (const [b, d] of [[soft.p, figure.points], [soft.n, figure.normals]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); } },
         size(w, h, ratio) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); },
         draw() {
@@ -136,7 +124,6 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);
                     gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
                 }
-                if (!shade && self.lines) drawLines(self.lines(figure.bones));
             }
         },
     };
