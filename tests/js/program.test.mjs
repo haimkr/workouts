@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { readCode, renew, writeCode } from '../../page/code.js';
-import { bringPrograms, countOf, fromWeek, mark, parsePrograms, place, readProgram, workoutAt, writeProgram } from '../../page/program.js';
+import { bringPrograms, countOf, fromWeek, mark, MOST_PROGRAMS, parsePrograms, place, readProgram, workoutAt, writeProgram } from '../../page/program.js';
 
 const examples = JSON.parse(readFileSync(new URL('../programs.json', import.meta.url), 'utf8'));
 const isKnown = number => number >= 1 && number <= 30 && number !== 13;
@@ -51,6 +51,17 @@ test('a workout that would grow too much stays as it was', () => {
     assert.equal(workoutAt({ ...program, week: [1], workouts: [long], rounds: { from: 2, amount: 1 } }, 3, () => false), long);
 });
 
+test('a program that is too long for a link has no code', () => {
+    const long = first => ({ kind: 'c', rounds: 1, name: null, unit: 's', amount: 40, rest: 20, steps: Array.from({ length: 30 }, (_, i) => ({ exercise: 100 + (first + i) % 40, revision: 2 + i % 2, unit: 's', amount: 41 + i, rest: 7 + i })) });
+    const made = count => ({ weeks: 4, name: null, week: Array.from({ length: count }, (_, i) => i + 1), seconds: null, rounds: null, workouts: Array.from({ length: count }, (_, i) => long(i)) });
+    const written = [1, 2, 3, 4, 5, 6].map(count => writeProgram(made(count)));
+    assert.notEqual(written[0], null);
+    assert.equal(written[5], null);
+    for (const one of written.filter(x => x !== null)) {
+        assert.equal(readProgram(one, all).result, 'ok');
+    }
+});
+
 test('the same workout twice in a week is written once', () => {
     const [a, b] = codes.map(c => readCode(c, all).workout);
     const made = fromWeek([b, a, b], { weeks: 2, name: null, seconds: null, rounds: null });
@@ -60,6 +71,12 @@ test('the same workout twice in a week is written once', () => {
 test('programs come back from pasted text, once each', () => {
     const { all: brought, found, added } = bringPrograms([{ code, at: 5, done: [1] }], `x https://example.org/#${code}. ${examples[0].code}\n${codes[0]}`);
     assert.deepEqual([brought, found, added], [[{ code: examples[0].code, at: 0, done: [] }, { code, at: 5, done: [1] }], 2, 1]);
+});
+
+test('pasted text adds programs only up to a limit, and takes nothing away', () => {
+    const many = Array.from({ length: MOST_PROGRAMS + 5 }, (_, i) => writeProgram({ ...program, name: `x${i}` }));
+    const { all: brought, found, added, left } = bringPrograms([{ code, at: 5, done: [1] }], many.join(' '));
+    assert.deepEqual([brought.length, brought.at(-1), found, added, left], [MOST_PROGRAMS, { code, at: 5, done: [1] }, MOST_PROGRAMS + 5, MOST_PROGRAMS - 1, 6]);
 });
 
 test('what is followed is kept once, and broken storage is an empty list', () => {

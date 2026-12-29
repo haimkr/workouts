@@ -20,11 +20,16 @@ export function add(codes, workout, nameWithout) {
     return { codes: [named, ...codes], code: named };
 }
 
-/** Finds the workouts in pasted text, links or codes, and adds those that aren't there. */
+/** Pasted text may be from anyone, and what is kept is read again on every page, so it adds only up to this many. What is there already always stays. */
+export const MOST = 300;
+
+/** Finds the workouts in pasted text, links or codes, and adds those that aren't there. Those that had no room are counted in left. */
 export function bringBack(codes, text) {
-    const found = text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readCode(code, () => true).result === 'ok').map(renew);
-    const added = [...new Set(found)].filter(code => !codes.includes(code));
-    return { codes: [...added, ...codes], found: new Set(found).size, added: added.length };
+    const found = new Set(text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readCode(code, () => true).result === 'ok').map(renew));
+    const kept = new Set(codes);
+    const missing = [...found].filter(code => !kept.has(code));
+    const added = missing.slice(0, Math.max(0, MOST - codes.length));
+    return { codes: [...added, ...codes], found: found.size, added: added.length, left: missing.length - added.length };
 }
 
 /** What was kept, without anything that isn't a workout. One that was kept in the first way of writing comes in that of now. */

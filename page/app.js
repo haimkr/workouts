@@ -11,7 +11,7 @@ import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
 import { look, LOOKS, wear } from './look.js';
 import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
-import { bringPrograms, countOf, fromWeek, isProgram, mark, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
+import { bringPrograms, countOf, fromWeek, isProgram, mark, MOST_PROGRAMS, parsePrograms, place as placeIn, readProgram, workoutAt, writeProgram } from './program.js';
 import { programEditor } from './program-editor.js';
 import { complete, fits as isNamed, fitsTags, suggest } from './search.js';
 import { tvScreen } from './tv.js';
@@ -23,7 +23,7 @@ import { versionIn } from './version.js';
 import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat, momentAt } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
-import { add, bringBack, parse } from './mine.js';
+import { add, bringBack, MOST, parse } from './mine.js';
 import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
@@ -201,6 +201,8 @@ function helpPage() {
     const leave = el('input', { type: 'checkbox', checked: isUncounted(), onchange: e => {
         leaveOut(e.target.checked);
         document.querySelector('header').replaceWith(header());
+        message = null; // it may say how to take the mark off
+        document.querySelector('.message')?.remove();
     } });
     const first = about(t('helpStart'), ...says('helpStartChoose', 'helpStartButtons', 'helpStartSides'));
     first.open = true;
@@ -1296,7 +1298,8 @@ function mine() {
                     const result = change(all => bringBack(all, box.value));
                     const more = bringPrograms(parsePrograms(load('programs')), box.value);
                     const isKept = result && save('programs', JSON.stringify(more.all));
-                    refresh(isKept ? t('brought', result.found + more.found, result.added + more.added) : t('notSaved'));
+                    const left = isKept ? result.left + more.left : 0;
+                    refresh(!isKept ? t('notSaved') : t('brought', result.found + more.found, result.added + more.added) + (left > 0 ? ' ' + t('broughtFull', left, MOST, MOST_PROGRAMS) : ''));
                     scrollTo(0, 0);
                 },
             }, t('bring'))));

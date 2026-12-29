@@ -10,3 +10,12 @@ TestResults/
 .env
 .claude/settings.local.json
 dist-music/
+# data of a person, which tools/privacy-scan.sh stops too
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.fit
+*.gpx
+*.tcx
+*.zip

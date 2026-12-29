@@ -9,6 +9,8 @@ set -u
 cd "$(git rev-parse --show-toplevel)" || exit 2
 terms="${PRIVACY_TERMS:-$(git config privacy.terms || true)}"
 fail=0
+# Without this, git writes a name that isn't in English as "\327\251.db", and no rule below knows it. Names with a quote mark or a tab stay in quotes.
+git() { command git -c core.quotePath=false "$@"; }
 
 case "${1:---staged}" in
   --staged)
@@ -17,12 +19,13 @@ case "${1:---staged}" in
     ;;
   --history)
     files=$(git log --all --name-only --format= | sort -u)
-    text=$(git log -p --all --no-color --format='+%an %ae %cn %ce%n+%B' | grep -vE '^(-|\+\+\+)')
+    # The messages apart from the changes: a line that begins with a dash is a deleted one only in a change.
+    text=$(git log --all --no-color --format='%an %ae %cn %ce%n%B'; git log -p --all --no-color --format= | grep -vE '^(-|\+\+\+)')
     ;;
   *) echo "usage: $0 [--staged|--history]" >&2; exit 2 ;;
 esac
 
-bad=$(printf '%s\n' "$files" | grep -iE '\.(db|db-wal|db-shm|sqlite|fit|gpx|tcx|zip|log|env)$|(^|/)\.env')
+bad=$(printf '%s\n' "$files" | grep -iE '\.(db|db-wal|db-shm|sqlite|fit|gpx|tcx|zip|log|env)"?$|(^|/|")\.env')
 if [ -n "$bad" ]; then echo "privacy-scan: data files:"; printf '%s\n' "$bad" | sed 's/^/  /'; fail=1; fi
 
 mail=$(printf '%s\n' "$text" | grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' \
@@ -34,7 +37,7 @@ if printf '%s\n' "$text" | grep -qiE '[a-z]:[\\/]+(users|proj)[\\/]+[a-z]|/(home
 fi
 
 if [ -n "$terms" ] && [ -f "$terms" ]; then
-  hits=$(printf '%s\n' "$text" | grep -o -i -F -f "$terms" | sort -u)
+  hits=$(printf '%s\n' "$files" "$text" | grep -o -i -F -f "$terms" | sort -u)
   if [ -n "$hits" ]; then echo "privacy-scan: terms from the private list:"; printf '%s\n' "$hits" | sed 's/^/  /'; fail=1; fi
 else
   echo "privacy-scan: note: no private list here, only the general rules ran" >&2

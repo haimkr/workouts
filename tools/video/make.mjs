@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 
 const [number, language, output, only] = process.argv.slice(2);
 const [WIDTH, HEIGHT, FPS, WORKERS] = [Number(process.env.WIDTH ?? 1920), Number(process.env.HEIGHT ?? 1080), 25, Number(process.env.WORKERS ?? 4)];
@@ -18,11 +18,16 @@ const began = Date.now();
 const log = text => console.log(`${((Date.now() - began) / 1000).toFixed(0)} s  ${text}`);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const root = resolve('dist');
 const server = createServer((request, response) => {
     try {
         const path = new URL(request.url, 'http://localhost').pathname;
-        const file = path === '/' ? '/index.html' : path;
-        response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(join('dist', file)));
+        const file = join(root, path === '/' ? 'index.html' : path);
+        if (!file.startsWith(root + sep)) {
+            throw new Error('outside the page');
+        }
+        const content = readFileSync(file); // before the answer begins, or a missing file would stop the tool
+        response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(content);
     } catch {
         response.writeHead(404).end();
     }
@@ -37,34 +42,56 @@ const run = (args, input) => {
     return { child, ended };
 };
 
-/** A browser with the page in it, and the screen of the workout ready on it. */
+const browsers = new Set();
+process.on('exit', () => browsers.forEach(child => child.kill())); // also after an error
+process.on('SIGINT', () => process.exit(130));
+
+/** A browser with the page in it, and the screen of the workout ready on it. It is driven through two pipes and not a port, which others on this computer could use. */
 async function open(at) {
     const profile = join(work, `browser-${at}`);
-    const child = spawn(browser, ['--headless=new', '--mute-audio', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
-    let port;
-    for (let i = 0; i < 100 && !port; i++) {
-        await new Promise(done => setTimeout(done, 100));
-        try {
-            port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
-        } catch {
-            // not yet
-        }
-    }
-    const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page');
-    const socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise(done => socket.addEventListener('open', done));
+    const child = spawn(browser, ['--headless=new', '--mute-audio', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+    browsers.add(child);
+    const [, , , asks, answers] = child.stdio;
     const waiting = new Map();
-    let last = 0;
-    socket.addEventListener('message', ({ data }) => {
-        const { id, result, error } = JSON.parse(data);
-        const entry = waiting.get(id);
-        waiting.delete(id);
-        error ? entry?.failed(new Error(error.message)) : entry?.done(result);
+    let [last, sessionId, isClosed] = [0, undefined, false];
+    const fail = error => {
+        waiting.forEach(entry => entry.failed(error));
+        waiting.clear();
+    };
+    child.on('error', fail).on('exit', () => {
+        isClosed = true;
+        fail(new Error('the browser closed'));
+    });
+    asks.on('error', fail);
+    answers.on('error', fail);
+    let parts = []; // of a message that didn't end yet: a NUL ends each one
+    answers.on('data', chunk => {
+        for (let end; (end = chunk.indexOf(0)) >= 0; chunk = chunk.subarray(end + 1)) {
+            const { id, result, error } = JSON.parse(Buffer.concat([...parts, chunk.subarray(0, end)]).toString('utf8'));
+            parts = [];
+            const entry = waiting.get(id);
+            waiting.delete(id);
+            error ? entry?.failed(new Error(error.message)) : entry?.done(result);
+        }
+        parts.push(chunk);
     });
     const send = (method, params = {}) => new Promise((done, failed) => {
+        if (isClosed) {
+            failed(new Error('the browser closed'));
+            return;
+        }
         waiting.set(++last, { done, failed });
-        socket.send(JSON.stringify({ id: last, method, params }));
+        asks.write(JSON.stringify({ id: last, method, params, sessionId }) + '\0');
     });
+    let target;
+    for (let i = 0; i < 100 && !target; i++) {
+        target = (await send('Target.getTargets')).targetInfos.find(x => x.type === 'page');
+        target ?? await new Promise(done => setTimeout(done, 100));
+    }
+    if (!target) {
+        throw new Error('the browser has no page');
+    }
+    ({ sessionId } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true }));
     const ask = async expression => {
         const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(async () => { ${expression} })()`, awaitPromise: true, returnByValue: true });
         if (exceptionDetails) {
@@ -85,7 +112,7 @@ async function open(at) {
         const known = n => Object.hasOwn(data.default.exercises, n);
         const workout = { ...code.readCode(family.code, known).workout, name: ui.say(family.name) };
         window.maker = { workout, spoken, tv, parts: clock.timeline(workout, n => data.default.exercises[n].side === 'halfway') };`);
-    return { send, ask, close: () => { socket.close(); child.kill(); } };
+    return { send, ask, close: () => { browsers.delete(child); child.kill(); } };
 }
 
 const first = await open(0);

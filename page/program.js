@@ -68,7 +68,8 @@ export function writeProgram(program) {
     }
     workouts.forEach(w => putWorkout(packed, w));
     packed.put(0, 1); // nothing more
-    return `2.${packed.text()}z`; // a letter at the end, because a message may leave a dash out of the link
+    const code = `2.${packed.text()}z`; // a letter at the end, because a message may leave a dash out of the link
+    return code.length <= MAX.length ? code : null; // a longer one can't be read, so whoever keeps it would lose the program
 }
 
 /** A program from the workouts of a week, one after the other. The same workout twice is written once. */
@@ -128,9 +129,14 @@ export function mark({ at, done }, one, isDone) {
     return { at, done: now };
 }
 
-/** Finds the programs in pasted text, links or codes, and adds those that aren't there, from their start. */
+/** How many programs pasted text can bring the list to, for the same reason as in mine.js. */
+export const MOST_PROGRAMS = 50;
+
+/** Finds the programs in pasted text, links or codes, and adds those that aren't there, from their start. Those that had no room are counted in left. */
 export function bringPrograms(all, text) {
     const found = [...new Set(text.split(/\s+/).map(word => tidy(word.slice(word.lastIndexOf('#') + 1))).filter(code => readProgram(code, () => true).result === 'ok'))];
-    const added = found.filter(code => !all.some(p => p.code === code)).map(code => ({ code, at: 0, done: [] }));
-    return { all: [...added, ...all], found: found.length, added: added.length };
+    const kept = new Set(all.map(p => p.code));
+    const missing = found.filter(code => !kept.has(code));
+    const added = missing.slice(0, Math.max(0, MOST_PROGRAMS - all.length)).map(code => ({ code, at: 0, done: [] }));
+    return { all: [...added, ...all], found: found.length, added: added.length, left: missing.length - added.length };
 }

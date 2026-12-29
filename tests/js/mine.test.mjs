@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { readCode, renew, tidyName, writeCode } from '../../page/code.js';
-import { add, bringBack, parse } from '../../page/mine.js';
+import { add, bringBack, MOST, parse } from '../../page/mine.js';
 
 const read = code => readCode(code, () => true).workout;
 const nameIn = code => read(code).name;
@@ -47,8 +47,15 @@ test('saving never changes an older workout, and the same name gets a number', (
 
 test('workouts come back from pasted text, once each', () => {
     const text = `שלום\nhttps://example.org/workouts/#${A}\n${B}. https://example.org/#nothing ${OLD}`;
-    assert.deepEqual(bringBack([B], text), { codes: [A, B], found: 2, added: 1 });
-    assert.deepEqual(bringBack([B], 'x'), { codes: [B], found: 0, added: 0 });
+    assert.deepEqual(bringBack([B], text), { codes: [A, B], found: 2, added: 1, left: 0 });
+    assert.deepEqual(bringBack([B], 'x'), { codes: [B], found: 0, added: 0, left: 0 });
+});
+
+test('pasted text adds only up to a limit, and takes nothing away', () => {
+    const many = Array.from({ length: MOST + 20 }, (_, i) => writeCode({ ...read(A), amount: 5 + i }));
+    const first = bringBack([B], many.join('\n'));
+    assert.deepEqual([first.codes.length, first.codes.at(-1), first.found, first.added, first.left], [MOST, B, MOST + 20, MOST - 1, 21]);
+    assert.deepEqual(bringBack(many, B), { codes: many, found: 1, added: 0, left: 1 });
 });
 
 test('broken storage is an empty list and never an error', () => {

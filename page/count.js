@@ -34,12 +34,20 @@ export function countOnce(what) {
     }
 }
 
-/** The address with #uncounted leaves this browser out, and with #counted takes it back in. Which of them it was, if it was one. */
+/**
+ * The address with #uncounted leaves this browser out. #counted changes nothing, because anyone can send a link: it opens the help page,
+ * where the person takes the mark off. The text to show, if there is one.
+ */
 export function choice() {
-    const chosen = { '#uncounted': 'uncounted', '#counted': 'counted' }[location.hash] ?? null;
-    if (chosen) {
-        leaveOut(chosen === 'uncounted');
-        history.replaceState(null, '', location.pathname + location.search);
+    const address = location.pathname + location.search;
+    if (location.hash === '#uncounted') {
+        leaveOut(true);
+        history.replaceState(null, '', address);
+        return 'uncounted';
     }
-    return chosen;
+    if (location.hash === '#counted') {
+        history.replaceState(null, '', address + '#help');
+        return isUncounted() ? 'countAgain' : null;
+    }
+    return null;
 }
