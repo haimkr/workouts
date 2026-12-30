@@ -6,6 +6,7 @@ import { begin, beginning, hintAt, minutes, next, place, place as momentOf, time
 import { builder } from './build-page.js';
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
+import { isFound, readFound, writeFound } from './found.js';
 import { readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
@@ -145,6 +146,11 @@ function show() {
     }
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
+    }
+    if (isFound(code)) { // someone sent what was found; from here on it is the ordinary list
+        openFound(code);
+        code = 'ready';
+        history.replaceState(null, '', '#ready');
     }
     const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
@@ -319,6 +325,17 @@ function helpPage() {
             el('label', { class: 'choice' }, leave, el('span', {}, t('helpUncounted'))),
             el('p', { class: 'small muted' }, t('helpUncountedSign'), ' ', icon('uncounted'))),
         el('section', { class: 'card' }, el('p', {}, t('helpWrong')), reportLink(true)));
+}
+
+/** The ready workouts with the filters of a link that was sent. */
+function openFound(code) {
+    const found = readFound(code, {
+        goal: [AEROBIC, ...Object.keys(data.goals)], length: Object.keys(LENGTHS), level: LEVELS.map(String), sport: data.ready.flatMap(r => r.sports), standing: ['yes'],
+        gear: ['None', ...data.ready.flatMap(r => needsOf(readyWorkout(r)))],
+    });
+    Object.assign(filters, found.filters);
+    gearShown.clear();
+    found.gear.forEach(kind => gearShown.add(kind));
 }
 
 /** The ready workouts with this filter alone. */
@@ -879,12 +896,16 @@ function readyWorkouts() {
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); show(); } }, t('clear'));
+    const sendFound = el('button', {
+        type: 'button', class: 'wide', onclick: () => sendLink(sendFound, { title: t('readyList'), text: t('sendFoundText'), url: `${location.origin}${location.pathname}#${writeFound(filters, gearShown)}` }),
+    }, icon('share'), t('sendFound'));
     const refresh = () => {
         const chosen = written(all.filter(fits), filters.text, x => [x.ready.name, [...x.tags, ['', { he: `${x.time} דקות`, en: `${x.time} minutes` }]]],
             ({ ready }) => readyWorkout(ready).steps);
         found.replaceChildren(...byGoal(chosen));
         count.textContent = chosen.length === 0 ? t(filters.text.trim() ? 'searchNone' : gearShown.size > 0 ? 'foundNoneGear' : 'foundNone') : chosen.length === 1 ? t('foundOne') : t('foundMany', chosen.length);
         clear.hidden = Object.values(filters).every(f => !f.trim()) && gearShown.size === 0;
+        sendFound.hidden = clear.hidden || chosen.length === 0;
         putFold();
     };
     /** Under the name of its goal, when both goals are in sight. */
@@ -942,7 +963,8 @@ function readyWorkouts() {
             standingOnly(filters, refresh)),
         gear.tags,
         el('div', { class: 'found' }, count, clear, fold),
-        found);
+        found,
+        sendFound);
 }
 
 // ---- family workouts, on a television ----

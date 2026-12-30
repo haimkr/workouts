@@ -169,7 +169,8 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     let figure = figureOf(movement);
     const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made, body.fibre), marks = gl.createBuffer(), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
     const all = [soft, ...solids.concat(gift?.wreath(who).map(([look, g]) => ['head', look, g]) ?? []).map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
-        mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1])))];
+        mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1]))),
+        mesh('wall', 'floor', new Float32Array([-30, 0, 0, 30, 0, 0, 30, 128, 0, -30, 128, 0]), new Float32Array([0, 1, 2, 3].flatMap(() => [0, 0, -1])), new Uint16Array([0, 1, 2, 0, 2, 3]))]; // for a hand that leans on it
 
     gl.bindVertexArray(soft.vao); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferData(gl.ARRAY_BUFFER, 4 * body.count, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, body.place, gl.STATIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
@@ -203,7 +204,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
                 for (const m of all) {
-                    if (shade && m.bone === 'floor') continue;
+                    if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !(figure.bones.wall?.o[2] > eye[2]))) continue; // from behind it the wall would hide the person
                     const { o, x, y, z } = figure.bones[m.bone] ?? STILL;
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);
                     gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);

@@ -63,7 +63,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [6, 14, 15, 21, 22, 44, 62, 124, 156, 159], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [4, 6, 7, 8, 9, 10, 11, 14, 15, 21, 22, 23, 40, 41, 42, 44, 62, 74, 124, 156, 159], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
 let given = null; // the figure of a link with a greeting, until the person chooses one
 const figureNow = () => (given ?? load('figure')) === 'woman' ? 'woman' : 'man';

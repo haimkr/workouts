@@ -259,6 +259,8 @@ public static class PageTexts
         ["foundNoneGear"] = new("There is no workout for which this alone is enough. You can mark more equipment.", "אין אימון שמספיק לו רק זה. אפשר לסמן עוד ציוד."),
         ["foundNone"] = new("No workout fits all the choices.", "אין אימון שמתאים לכל הבחירות."),
         ["foundOne"] = new("1 workout", "אימון אחד"),
+        ["sendFound"] = new("Send a link to these workouts", "לשלוח קישור לאימונים האלה"),
+        ["sendFoundText"] = new("Workouts I found for you:", "אימונים שמצאתי בשבילך:"),
         ["foundMany"] = new("{0} workouts", "{0} אימונים"),
         ["install"] = new("App", "אפליקציה"),
         ["installTitle"] = new("The page as an app", "הדף כאפליקציה"),

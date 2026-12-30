@@ -16,9 +16,10 @@ const hipsOf = shoulders => 8 - 0.4 * (14 - shoulders), wideOf = shoulders => sh
  * and pitch lifts the heel (degrees); knee and elbow are where they point. hand is the wrist, fingers the way they point and palm the way from the palm to the back
  * of a left hand (both only when the hand doesn't simply go on from the arm). side is across the arm, for one that goes out to the side; turn turns the chest to the right (degrees).
  */
-export function person({ shoulders, middle, chest, head, look, leg, arm, floor, turn = 0 }) {
+export function person({ shoulders, middle, chest, head, look, leg, arm, floor, wall, turn = 0 }) {
     const X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], up = unit(sub(chest, middle)), bones = { torso: frame(middle, up, X), head: frame(head ?? add(chest, up, 17.3), look ?? up, [Math.cos(rad(turn / 2)), 0, -Math.sin(rad(turn / 2))]) };
     if (floor) bones.floor = floor;
+    if (wall) bones.wall = { o: [0, 0, wall], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
         const { ball, out = 0, pitch = 0, knee } = leg(s), [o, p] = [rad(out) * s, rad(pitch)], toes = [Math.sin(o) * Math.cos(p), -Math.sin(p), Math.cos(o) * Math.cos(p)], side = [Math.cos(o), 0, -Math.sin(o)], top = cross(toes, side);
         const turned = q => add(add([q[0] * side[0], q[0] * side[1], q[0] * side[2]], top, q[1]), toes, q[2]), from = turned(SOLE[1]), low = Math.min(...SOLE.map(q => turned(q)[1]));
@@ -155,9 +156,115 @@ function highKnees(u, shoulders = 14) {
     });
 }
 
+/** Where the ball of a foot is whose ankle is here, as person() wants it: also for a foot in the air whose toes point down or up. */
+const below = (ankle, pitch) => { const [c, d] = [Math.cos(rad(pitch)), Math.sin(rad(pitch))]; return [ankle[0], ankle[1] + Math.min(...SOLE.map(q => q[1] * c - q[2] * d)), ankle[2] + 9 * c - 7 * d]; };
+const onHips = (middle, shoulders) => s => ({ hand: add(middle, [0.97 * shoulders * s, 10, 1]), elbow: [s, 0, -0.8], fingers: unit([-0.25 * s, -0.25, 1]) });
+
+/** From standing on two feet (0) to the left one alone, the other foot behind it (Drawing.cs, OneLegInSpace). */
+function oneLegStand(t, shoulders = 14) {
+    const middle = [5 * t, 70 - 0.8 * t, 0], chest = add(middle, [0, 1, 0], TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]),
+        leg: s => s > 0 ? { ball: [9 * wide, 0, 9], out: 5, knee: [0.05, 0, 1] } : { ball: [-9 * wide, 24 * t, lerp(9, -9, t)], out: 5 * (1 - t), pitch: 22 * t, knee: [-0.05, 0, 1] },
+        arm: onHips(middle, shoulders),
+    });
+}
+
+/** Onto the toes, a hand on the wall for balance (Drawing.cs, HeelRaiseBoth). */
+function heelRaise(t, shoulders = 14) {
+    const pitch = 34 * t, ankle = sub([0, 0, 9], below([0, 0, 0], pitch)), middle = [0, ankle[1] + 63.3, lerp(0, 5, t)], chest = add(middle, unit([0, 1, 0.03]), TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.8]), look: [0, 1, 0], wall: 35.5,
+        leg: s => ({ ball: [8 * wide * s, 0, 9], out: 4, pitch, knee: [0.05 * s, 0, 1] }),
+        arm: s => s < 0 ? { hand: [-shoulders - 1, 104, 32.6], elbow: [-0.5, -1, 0], fingers: [0, 1, 0.02], palm: [1, 0, 0], side: [1, 0, 0] } : onHips(middle, shoulders)(s),
+    });
+}
+
+/** The arms hang from the shoulders, beside the shorts when the body is straight. */
+const hanging = (chest, shoulders, t) => s => { const out = lerp(8, 1, smooth(0.05, 0.6, t)); return { hand: add(chest, [(shoulders + out) * s, -Math.sqrt(39.4 ** 2 - out * out), 0]), elbow: [0.4 * s, 0, -1] }; };
+
+/** The hips go back and the straight body leans ahead, the knees almost still (Drawing.cs, HipHingeTwo). */
+function hinge(t, shoulders = 14) {
+    const lean = rad(lerp(2, 68, t)), up = [0, Math.cos(lean), Math.sin(lean)], middle = [0, lerp(70, 65.5, t), lerp(0, -20, t)], chest = add(middle, up, TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.8 * t, 0.8]), look: unit(add(up, [0, 0.12 * t, 0])),
+        leg: s => ({ ball: [9 * wide * s, 0, 9], out: 5, knee: [0.05 * s, 0, 1] }), arm: hanging(chest, shoulders, t),
+    });
+}
+
+/** The same on the left leg, and the other goes back in one line with the back (Drawing.cs, HipHinge). */
+function hingeOne(t, shoulders = 14) {
+    const degrees = lerp(2, 76, t), lean = rad(degrees), up = [0, Math.cos(lean), Math.sin(lean)], middle = [4.5, lerp(69.5, 65, t), lerp(-2, -9, t)], chest = add(middle, up, TORSO), wide = wideOf(shoulders), back = rad(degrees + 3);
+    return person({
+        shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.8 * t, 0.8]), look: unit(add(up, [0, 0.12 * t, 0])),
+        leg: s => s > 0 ? { ball: [9 * wide, 0, 9], out: 3, knee: [0.05, 0, 1] }
+            : { ball: below(add(middle, [-hipsOf(shoulders), -62 * Math.cos(back), -62 * Math.sin(back)]), degrees), pitch: degrees, knee: [0, -Math.sin(lean), Math.cos(lean)] },
+        arm: hanging(chest, shoulders, t),
+    });
+}
+
+/** One foot ahead and one behind on its toes, and the body goes straight down between them (Drawing.cs, SplitSquat). */
+function splitSquat(t, shoulders = 14) {
+    const middle = [0, lerp(61, 35.5, t), lerp(-5, -7, t)], chest = add(middle, unit([0, 1, 0.05]), TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.8]), look: [0, 1, 0],
+        leg: s => s > 0 ? { ball: [9 * wide, 0, 35], out: 3, knee: [0.05, 0, 1] } : { ball: [-9 * wide, 0, -41], pitch: 52, knee: [-0.05, 0, 1] },
+        arm: onHips(middle, shoulders),
+    });
+}
+
+/** Low and fast from the ankles: 0 is the landing, on the front of the feet, and 1 the top (Drawing.cs, Hop). */
+function hop(t, shoulders = 14) {
+    const air = 11 * Math.max(0, (t - 0.45) / 0.55), pitch = lerp(10, 40, t), ankle = air + 9 - below([0, 0, 0], pitch)[1] - 9, middle = [0, ankle + lerp(57.5, 63.4, t), 0], chest = add(middle, unit([0, 1, 0.07]), TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.8]), look: [0, 1, 0],
+        leg: s => ({ ball: [8 * wide * s, air, 8], out: 5, pitch, knee: [0.08 * s, 0, 1] }),
+        arm: s => ({ hand: add(middle, [(shoulders + 2.5) * s, lerp(15, 18, t), 16]), elbow: [0.45 * s, 0, -1] }),
+    });
+}
+
+/** On the back with bent knees: the pelvis goes up until the shoulders, the pelvis and the knees are in one line (Drawing.cs, Bridge and SingleLegBridge). */
+const bridge = isOne => (t, shoulders = 14) => {
+    const chest = [0, 11.1, -38], high = lerp(11, 27, t), middle = [0, high, chest[2] + Math.sqrt(TORSO * TORSO - (high - chest[1]) ** 2)], wide = wideOf(shoulders), ahead = [0, 1, 0.3], ball = s => [8.5 * wide * s, 0, 52];
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 0.6, -17.3]), look: unit([0, 0.1, -1]), floor: MAT,
+        leg: s => {
+            if (!isOne || s > 0) return { ball: ball(s), knee: ahead };
+            const hip = add(middle, [hipsOf(shoulders), 0, 0]), foot = add(ball(1), [0, 7, -9]), way = sub(joint(hip, foot, THIGH, SHIN, ahead), hip), rise = Math.atan2(way[1], way[2]), pitch = -62 - rise * 180 / Math.PI;
+            return { ball: below(add(middle, [-hipsOf(shoulders), 63.4 * Math.sin(rise), 63.4 * Math.cos(rise)]), pitch), pitch, knee: [0, 1, -0.5] };
+        },
+        arm: s => ({ hand: [(shoulders + 7) * s, 3, chest[2] + 37.5], elbow: [s, -0.2, 0], fingers: [0.05 * s, 0, 1], palm: [0, s, 0] }),
+    });
+};
+
+/** On the left side, the head on the lower arm and the upper hand on the floor. legs gives the knee and the ankle of each side from its hip. */
+const onSide = (from, legs) => (t, shoulders = 14) => {
+    const down = [0, -1, 0], middle = [0, 16.2, from], chest = [0, 18.6, from + 39.9], up = unit(sub(chest, middle)), torso = frame(middle, up, down), bones = { floor: MAT, torso, head: frame(add(chest, [-0.5, -1, 17.3]), unit([0, -0.06, 1]), down) }, feet = {};
+    for (const [n, s] of [['L', 1], ['R', -1]]) {
+        const hip = add(middle, torso.x, hipsOf(shoulders) * s), [knee, ankle] = legs(s, t, hip, feet), hinge = unit(cross(sub(hip, ankle), sub(knee, add(hip, ankle).map(v => v / 2)))); feet[n] = ankle;
+        const across = Math.abs(hinge[1]) > 0.3 ? hinge : down, shin = frame(knee, sub(knee, ankle), across);
+        bones['thigh' + n] = frame(hip, sub(hip, knee), across); bones['shin' + n] = shin; bones['foot' + n] = { ...shin, o: ankle };
+        const shoulder = add(chest, torso.x, shoulders * s), hand = s > 0 ? add(shoulder, [-7, -0.4, 38]) : [-21, 2.8, chest[2] - 8], elbow = joint(shoulder, hand, ARM, FORE, s > 0 ? [-1, 0, 0] : [-0.5, 0.5, -1]), palm = [0, s, 0];
+        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), down); bones['fore' + n] = frame(elbow, sub(elbow, hand), down); bones['hand' + n] = s > 0 ? frame(hand, sub(elbow, hand), palm) : frame(hand, unit([0.5, 0, -1]), palm);
+    }
+    return bones;
+};
+/** The upper leg, straight, goes up (Drawing.cs, SideLegRaise). */
+const legRaise = onSide(-3, (s, t, hip) => {
+    if (s > 0) { const knee = add(hip, unit([-0.62, -0.05, -1]), THIGH); return [knee, add(knee, unit([0.62, -0.02, -1]), SHIN)]; }
+    const a = rad(lerp(-9, 33, t)), way = [0, Math.sin(a), -Math.cos(a)]; return [add(hip, way, THIGH), add(hip, way, THIGH + SHIN)];
+});
+/** The feet stay together and the upper knee opens: it turns about the line from the hip to the ankle (Drawing.cs, Clamshell). */
+const clamshell = onSide(-14, (s, t, hip, feet) => {
+    if (s > 0) { const knee = add(hip, unit([-0.8, -0.04, -0.62]), THIGH); return [knee, add(knee, unit([0.72, -0.02, -0.7]), SHIN)]; }
+    const ankle = add(feet.L, [0, 9, 0]), a = rad(lerp(-2, 52, t)); return [joint(hip, ankle, THIGH, SHIN, [-Math.cos(a), Math.sin(a), 0]), ankle];
+});
+
 const ease = x => x * x * (3 - 2 * x);
 /** Slowly down, a moment, up, a moment: seconds, from and to, as the phases in Drawing.cs. */
 const LOWER = [[2.6, 0, 1], [0.5, 1, 1], [1.3, 1, 0], [0.5, 0, 0]];
+/** Up, a moment, slowly down, a moment. */
+const RAISE = [[1.4, 0, 1], [1, 1, 1], [3, 1, 0], [0.4, 0, 0]];
 /** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
 const HOLD = [[2.4, 0, 1]];
 
@@ -167,13 +274,24 @@ const HOLD = [[2.4, 0, 1]];
  * than a person who stands, and front where the front of the body looks when it isn't ahead.
  */
 export const MOVES = {
+    4: { pose: hop, clock: [[0.2, 0, 1], [0.08, 1, 1], [0.2, 1, 0], [0.1, 0, 0]], best: [-52, 6], sway: 22, middle: 70, near: 0.92 },
     6: { pose: squat, clock: LOWER, best: [-52, 9], sway: 26 },
+    7: { pose: splitSquat, clock: LOWER, best: [-62, 9], sway: 24 },
+    8: { pose: hingeOne, clock: LOWER, best: [-74, 10], sway: 20 },
+    9: { pose: bridge(false), clock: RAISE, best: [-72, 11], sway: 20, middle: 18, near: 1.5 },
+    10: { pose: legRaise, clock: RAISE, best: [-70, 14], sway: 20, middle: 24, near: 1.4, front: -90 },
+    11: { pose: clamshell, clock: [[1.4, 0, 1], [1, 1, 1], [2.2, 1, 0], [0.4, 0, 0]], best: [-66, 18], sway: 20, middle: 18, near: 1.5, front: -90 },
     14: { pose: prone(false), clock: HOLD, isHeld: true, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
     15: { pose: sideways(false), clock: HOLD, isHeld: true, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
     21: { pose: prone(true), clock: HOLD, isHeld: true, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
     22: { pose: sideways(true), clock: HOLD, isHeld: true, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
+    23: { pose: (t, shoulders) => sideways(false)(1 - 1.05 * t, shoulders), clock: LOWER, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
+    40: { pose: heelRaise, clock: RAISE, best: [-118, 8], sway: 16 },
+    41: { pose: hinge, clock: LOWER, best: [-70, 9], sway: 22 },
+    42: { pose: bridge(true), clock: RAISE, best: [-66, 12], sway: 20, middle: 24, near: 1.4 },
     44: { pose: lunge, clock: [[1.7, 0.5, 1], [0.3, 1, 1], [1.3, 1, 0.5], [1.7, 0.5, 0], [0.3, 0, 0], [1.3, 0, 0.5]], best: [-62, 9], sway: 24 },
     62: { pose: pushUp, clock: LOWER, best: [-46, 3], sway: 20, middle: 26, near: 1.35 },
+    74: { pose: oneLegStand, clock: HOLD, isHeld: true, best: [-48, 8], sway: 24 },
     124: { pose: highKnees, clock: [[0.4, 0, 1], [0.4, 1, 0]], best: [-58, 7], sway: 22 },
     156: { pose: stepJack, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.7, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.7, 0, 0.5]], best: [-14, 7], sway: 20 },
     159: { pose: standingCross, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.6, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.6, 0, 0.5]], best: [-26, 7], sway: 22 },
