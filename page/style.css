@@ -195,6 +195,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 .drawing { max-width: 22rem; margin: 0 auto; }
 .still { flex: none; display: block; width: 6rem; padding: .3rem; border-radius: 14px; }
 .still .ex-art { max-height: 4.6rem; }
+.still { position: relative; }
+.still.is-moving { overflow: hidden; padding: 0; }
+.is-moving > :not(.picture) { position: absolute; inset: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem); max-height: none; }
+.picture { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; transform: translateY(-50%); background-repeat: no-repeat; opacity: 0; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+.has-picture .picture { opacity: 1; }
+.has-picture > :not(.picture) { visibility: hidden; }
 .hero-top { margin-bottom: 0; padding-bottom: 0; border-end-start-radius: 0; border-end-end-radius: 0; }
 .hero-top .stages { margin: 0; }
 .hero { margin-top: 0; padding-top: .4rem; border-start-start-radius: 0; border-start-end-radius: 0; }

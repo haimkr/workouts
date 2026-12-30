@@ -171,6 +171,10 @@ public enum ExerciseId
     BearCrawl = 160,
     CrabWalk = 161,
     LizardCrawl = 162,
+    BoardBalance = 163,
+    BoardQuarterTurn = 164,
+    BoardHalfTurn = 165,
+    BoardSpin = 166,
 }
 
 public enum ExerciseGroup
@@ -212,6 +216,8 @@ public enum Equipment
     Bench,
     /// <summary>A closed one, with a few books or bottles in it.</summary>
     Backpack,
+    /// <summary>A small curved board for one foot, that turns on a smooth floor.</summary>
+    SpinBoard,
 }
 
 public enum SideRule

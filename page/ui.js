@@ -1,5 +1,6 @@
 // What the pages share: texts, elements, an exercise, and what is kept in this browser.
 import data from './data.js';
+import { choosePictures, movingPicture } from './moving.js';
 import { countedAt } from './order.js';
 
 // ---- what is kept in this browser (other pages may share the same storage, so the keys have a prefix) ----
@@ -63,7 +64,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [4, 6, 7, 8, 9, 10, 11, 14, 15, 21, 22, 23, 40, 41, 42, 44, 62, 74, 124, 156, 159], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [4, 6, 7, 8, 9, 10, 11, 14, 15, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 49, 62, 74, 124, 156, 159, 163, 164, 165, 166], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
 let given = null; // the figure of a link with a greeting, until the person chooses one
 const figureNow = () => (given ?? load('figure')) === 'woman' ? 'woman' : 'man';
@@ -139,6 +140,7 @@ const figureButtons = () => ['man', 'woman'].map(name => el('button', {
     type: 'button', class: 'figure', 'data-figure': name, 'aria-pressed': String(name === figureNow()), onclick: () => {
         given = null;
         save('figure', name);
+        choosePictures(name);
         document.querySelectorAll('[data-figure]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.figure === name)));
         import('./deep3d.js').then(figure => figure.choose(name)).then(() => [...document.querySelectorAll('[data-deep]')].reverse().forEach(deepen), () => {}); // first the one that is on top
     },
@@ -154,6 +156,8 @@ export function still(number) {
     if (svg.viewBox.baseVal.width > 200) {
         svg.setAttribute('viewBox', '0 -30 200 192'); // the second figure is outside it: two are too small here
     }
+    choosePictures(figureNow());
+    viewNow() !== 'flat' && movingPicture(box, number);
     return box;
 }
 

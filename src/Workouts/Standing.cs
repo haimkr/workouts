@@ -14,6 +14,7 @@ public static class Standing
         ExerciseId.DumbbellCurl, ExerciseId.SideRaise, ExerciseId.BackpackRow, ExerciseId.BackpackPress, ExerciseId.BackpackCurl, ExerciseId.ArrowOnToes, ExerciseId.CrawlArms,
         ExerciseId.MarchInPlace, ExerciseId.JogInPlace, ExerciseId.ButtKicks, ExerciseId.HighKnees, ExerciseId.SkipInPlace, ExerciseId.JumpingJack, ExerciseId.StepJack, ExerciseId.SplitJack, ExerciseId.CrossJack,
         ExerciseId.StandingCross, ExerciseId.Hops, ExerciseId.JumpRope, ExerciseId.RopeBeside, ExerciseId.RopeRun, ExerciseId.RopeFrontBack, ExerciseId.RopeHighKnees, ExerciseId.RopeOneLeg,
+        ExerciseId.BoardBalance, ExerciseId.BoardQuarterTurn, ExerciseId.BoardHalfTurn, ExerciseId.BoardSpin,
     ];
 
     public static bool Is(ExerciseId exercise) => OnTheFeet.Contains(exercise);

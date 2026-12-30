@@ -10,7 +10,7 @@ root=$(pwd -W 2>/dev/null || pwd)
 export MSYS_NO_PATHCONV=1
 dotnet_image="${DOTNET_IMAGE:-mcr.microsoft.com/dotnet/sdk:10.0}"
 node_image="${NODE_IMAGE:-node:24}"
-copy='mkdir /work && tar -C /src --exclude=bin --exclude=obj --exclude=.git --exclude=dist -cf - . | tar -C /work -xf - && cd /work'
+copy='mkdir /work && tar -C /src --exclude=bin --exclude=obj --exclude=.git --exclude=dist --exclude=dist-music -cf - . | tar -C /work -xf - && cd /work'
 
 in_dotnet() { docker run --rm --pull=never -v "$root:/src:ro" -v workouts-nuget:/root/.nuget/packages "$@"; }
 

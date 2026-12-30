@@ -1,4 +1,5 @@
 * text=auto
 *.mp3 binary
+*.webp binary
 *.sh text eol=lf
 .githooks/* text eol=lf

@@ -79,12 +79,16 @@ const HERE = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const toWorld = (f, p) => add(add(add(f.o, f.x, p[0]), f.y, p[1]), f.z, p[2]), inBone = (f, p) => { const d = sub(p, f.o); return [dot(d, f.x), dot(d, f.y), dot(d, f.z)]; };
 
 // 18 numbers for each shape where it is now. A cone: 0, a, b - a, 1 / length squared, ra, rb - ra. An egg: 1, middle, three axes divided by their radii, the radii. The one before the last is k.
+/** The back bends in three parts: the pelvis (torso), the waist and the chest. Each shape goes with the part at its height, and a movement without them has a straight back. */
+const partAt = y => y < 8 ? 'torso' : y < 20 ? 'waist' : 'chest';
+export const spine = shapes => { for (const s of shapes) if (s.bone === 'torso') { s.bone = partAt(s.a[1]); if (s.b) s.to = partAt(s.b[1]); } return shapes; };
+const frameOf = (bones, name) => bones[name] ?? bones.torso;
 const SIZE = 18, K = 3.2, KEYS = 15;
 function place(shapes, bones, out = new Float64Array(shapes.length * SIZE)) {
     shapes.forEach((s, i) => {
-        const f = s.bone ? bones[s.bone] : HERE, a = toWorld(f, s.a); let n = i * SIZE;
+        const f = s.bone ? frameOf(bones, s.bone) : HERE, a = toWorld(f, s.a); let n = i * SIZE;
         if (s.r) { out[n++] = 1; for (const v of [a, f.x.map(v => v / s.r[0]), f.y.map(v => v / s.r[1]), f.z.map(v => v / s.r[2]), s.r]) for (const x of v) out[n++] = x; }
-        else { const d = sub(toWorld(f, s.b), a); for (const x of [0, ...a, ...d, 1 / dot(d, d), s.ra, s.rb - s.ra]) out[n++] = x; }
+        else { const d = sub(toWorld(s.to ? frameOf(bones, s.to) : f, s.b), a); for (const x of [0, ...a, ...d, 1 / dot(d, d), s.ra, s.rb - s.ra]) out[n++] = x; }
         out[i * SIZE + 16] = s.k ?? K;
     });
     return out;
@@ -110,7 +114,7 @@ const join = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; retu
 function surface(shapes, bones, k, cell, min, max, change) {
     const [nx, ny, nz] = min.map((m, i) => Math.ceil((max[i] - m) / cell) + 1), layer = nx * ny, values = new Float32Array(layer * nz).fill(1e3), S = place(shapes, bones), margin = k + 2 * cell + 1;
     shapes.forEach((s, q) => {
-        const f = s.bone ? bones[s.bone] : HERE, a = toWorld(f, s.a), b = s.b ? toWorld(f, s.b) : a, soft = s.k ?? k;
+        const f = s.bone ? frameOf(bones, s.bone) : HERE, a = toWorld(f, s.a), b = s.b ? toWorld(s.to ? frameOf(bones, s.to) : f, s.b) : a, soft = s.k ?? k;
         const [lo, hi] = [-1, 1].map(side => min.map((m, i) => { const r = s.r ? Math.hypot(f.x[i] * s.r[0], f.y[i] * s.r[1], f.z[i] * s.r[2]) : Math.max(s.ra, s.rb), end = side < 0 ? Math.min(a[i], b[i]) - r - margin : Math.max(a[i], b[i]) + r + margin; return clamp(Math.round((end - m) / cell), 0, [nx, ny, nz][i] - 1); }));
         for (let c = lo[2]; c <= hi[2]; c++) for (let j = lo[1]; j <= hi[1]; j++) for (let i = lo[0], n = i + nx * (j + ny * c); i <= hi[0]; i++, n++) { const d = distance(S, q * SIZE, min[0] + i * cell, min[1] + j * cell, min[2] + c * cell); values[n] = s.cut ? -join(-values[n], d, soft) : join(values[n], d, soft); }
     });
@@ -194,7 +198,7 @@ const REGIONS = {
 export class Body {
     constructor(who = MAN) {
         this.who = who;
-        const BODY = who.body, rest = this.neck(squat(0, who.shoulders, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
+        const BODY = spine(who.body), rest = this.neck(squat(0, who.shoulders, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
         const names = this.names = [...new Set(BODY.map(p => p.bone))], S = place(BODY, rest), ds = new Float64Array(BODY.length), owner = BODY.map(b => names.indexOf(b.bone)), nears = [], pulls = [];
         this.index = index; this.where = []; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.place = new Float32Array(4 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
         for (let i = 0; i < count; i++) {
@@ -204,16 +208,16 @@ export class Body {
                 if (d < 11) { const far = 14 * smooth(4, 11, d) + (BODY[j].bone.startsWith('thigh') ? 14 * (1 - free) : 0); if (far < 14) nears.push(j * SIZE, far); }
             }
             const w = least.map((d, j) => (names[j].startsWith('thigh') ? free : 1) * Math.exp(-0.9 * d)), sum = w.reduce((a, b) => a + b);
-            w.forEach((x, j) => { if (x / sum > 0.01) pulls.push(j, x / sum, ...inBone(rest[names[j]], p)); });
+            w.forEach((x, j) => { if (x / sum > 0.01) pulls.push(j, x / sum, ...inBone(frameOf(rest, names[j]), p)); });
             this.nearAt[i + 1] = nears.length; this.pullAt[i + 1] = pulls.length;
             const side = p[0] > 0 ? 'L' : 'R', thigh = inBone(rest['thigh' + side], p);
             const wide = Math.abs(torso[0]), shirt = shirtAt(who.shirt, torso), shorts = who.shorts(torso, thigh, inBone(rest['shin' + side], p));
             this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(-0.2, 1.6, shirt) + smooth(0, 0.9, shorts) * who.cloth(thigh);
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
-            const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, ''), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
+            const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, '').replace(/waist|chest/, 'torso'), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
             this.where.push({ t: torso, a: arm, f: fore, l: thigh, c: inBone(rest['shin' + side], p), wide, of, s: p[0] > 0 ? 1 : -1 });
             // Where it is on the standing body, and how much it is in the fold of the armpit.
-            this.place.set([...torso, smooth(2.8, 0, Math.abs(least[names.indexOf('arm' + side)] - least[names.indexOf('torso')])) * smooth(-2.5, -6, arm[1])], 4 * i);
+            this.place.set([...torso, smooth(2.8, 0, Math.abs(least[names.indexOf('arm' + side)] - Math.min(...['torso', 'waist', 'chest'].map(n => least[names.indexOf(n)])))) * smooth(-2.5, -6, arm[1])], 4 * i);
             // Across and along the fibres of the muscle, and how far to the side in the belly.
             this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : of === 'arm' || of === 'fore' ? [Math.atan2(arm[0], arm[2]) * 3.4, (of === 'arm' ? arm : fore)[1], 0] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
             // For the muscles that are marked: in the shirt how far ahead the point is, and elsewhere the front of the thigh above 0 and the buttocks below it.
@@ -225,14 +229,14 @@ export class Body {
     marks(names) { const regions = names.map(n => REGIONS[n]).filter(r => r); return Float32Array.from(this.where, at => Math.min(1, regions.reduce((most, r) => Math.max(most, r(at)), 0))); }
 
     neck(bones) {
-        const at = p => inBone(bones.torso, toWorld(bones.head, p));
+        const at = p => inBone(frameOf(bones, 'chest'), toWorld(bones.head, p));
         this.who.neck.b = at([0, -4, -0.6]); this.who.throat.forEach((m, i) => { m.b = at([i ? -3.4 : 3.4, -3.6, -1.6]); });
         return bones;
     }
 
     /** The points and the normals in this pose: pulled by the bones, and then moved to the surface of the shapes. */
     fit(bones) {
-        const { nears, nearAt, pulls, pullAt, thick, count } = this, S = place(this.who.body, this.neck(bones), this.S), F = this.names.map(n => { const f = bones[n]; return [...f.o, ...f.x, ...f.y, ...f.z]; }), at = new Float32Array(3 * count), normals = new Float32Array(3 * count);
+        const { nears, nearAt, pulls, pullAt, thick, count } = this, S = place(this.who.body, this.neck(bones), this.S), F = this.names.map(n => { const f = frameOf(bones, n); return [...f.o, ...f.x, ...f.y, ...f.z]; }), at = new Float32Array(3 * count), normals = new Float32Array(3 * count);
         for (let i = 0; i < count; i++) {
             let x = 0, y = 0, z = 0, X = 0, Y = 0, Z = 0;
             for (let q = pullAt[i]; q < pullAt[i + 1]; q += 5) {

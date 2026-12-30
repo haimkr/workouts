@@ -51,7 +51,7 @@ public static class Muscles
         ExerciseId.BallLegCurl => ([BodyPart.ThighBack], [BodyPart.Buttocks]),
         ExerciseId.SideLegRaise or ExerciseId.PelvicDrop => ([BodyPart.HipSide], []),
         ExerciseId.Clamshell or ExerciseId.BandSideWalk => ([BodyPart.HipSide], [BodyPart.Buttocks]),
-        ExerciseId.SingleLegStand or ExerciseId.DiscBalance => ([BodyPart.HipSide], [BodyPart.Calves]),
+        ExerciseId.SingleLegStand or ExerciseId.DiscBalance or ExerciseId.BoardBalance or ExerciseId.BoardQuarterTurn or ExerciseId.BoardHalfTurn or ExerciseId.BoardSpin => ([BodyPart.HipSide], [BodyPart.Calves]),
         ExerciseId.Plank or ExerciseId.KneePlank or ExerciseId.BallPlank or ExerciseId.DiscPlank => ([BodyPart.Belly], [BodyPart.Sides, BodyPart.Shoulders]),
         ExerciseId.SidePlank or ExerciseId.KneeSidePlank or ExerciseId.SidePlankDip => ([BodyPart.Sides], [BodyPart.HipSide, BodyPart.Shoulders]),
         ExerciseId.BirdDog => ([BodyPart.LowerBack, BodyPart.Buttocks], [BodyPart.Belly, BodyPart.Shoulders]),

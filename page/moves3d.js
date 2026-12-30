@@ -10,22 +10,38 @@ export const SOLE = [[0, -7, -6], [0, -7, 9], [-0.5, -6.1, 15.8]];
 /** The hips from the middle, and how wide the feet are against the man's: narrower shoulders have both nearer, the hips less so. */
 const hipsOf = shoulders => 8 - 0.4 * (14 - shoulders), wideOf = shoulders => shoulders / 14;
 
+const inWorld = (f, p) => add(add(add(f.o, f.x, p[0]), f.y, p[1]), f.z, p[2]);
+/** The frame f turned about a point of its own: ahead, to the left side, and round to the left (degrees). */
+function turned(f, about, ahead, side = 0, round = 0) {
+    const mix = (a, b, d) => [add(a.map(v => v * Math.cos(rad(d))), b, Math.sin(rad(d))), add(b.map(v => v * Math.cos(rad(d))), a, -Math.sin(rad(d)))], at = inWorld(f, about);
+    let { x, y, z } = f; [y, z] = mix(y, z, ahead); [y, x] = mix(y, x, side); [z, x] = mix(z, x, round);
+    return { o: sub(at, add(add(x.map(v => v * about[0]), y, about[1]), z, about[2])), x, y, z };
+}
+const LOW = [0, 9, -3], HIGH = [0, 21, -3]; // where the back bends
+/** A back that bends from the pelvis up: half of it at the waist and half at the chest. */
+const curled = (torso, ahead, side, round) => { const waist = turned(torso, LOW, ahead / 2, side / 2, round / 2); return { torso, waist, chest: turned(waist, HIGH, ahead / 2, side / 2, round / 2) }; };
+/** The same when the chest stays and the pelvis comes to it. */
+const tucked = (chest, ahead) => { const waist = turned(chest, HIGH, -ahead / 2); return { chest, waist, torso: turned(waist, LOW, -ahead / 2) }; };
+
 /**
- * A person from a few points. shoulders is how far they are from the middle: a movement gets it from the figure. middle is between the hips and chest between the shoulders; head and look are where the head is and its way up.
+ * A person from a few points. shoulders is how far they are from the middle: a movement gets it from the figure. middle is between the hips and chest between the shoulders; head and look are where the head is and its way up (and headX its left). A back that bends comes as spine, in place of middle and chest.
  * leg(s) and arm(s) give each side (1 left, -1 right): ball is under the ball of the foot and its y is how high the shoe is over the floor, out turns the toes outward
  * and pitch lifts the heel (degrees); knee and elbow are where they point. hand is the wrist, fingers the way they point and palm the way from the palm to the back
  * of a left hand (both only when the hand doesn't simply go on from the arm). side is across the arm, for one that goes out to the side; turn turns the chest to the right (degrees).
  */
-export function person({ shoulders, middle, chest, head, look, leg, arm, floor, wall, turn = 0 }) {
-    const X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], up = unit(sub(chest, middle)), bones = { torso: frame(middle, up, X), head: frame(head ?? add(chest, up, 17.3), look ?? up, [Math.cos(rad(turn / 2)), 0, -Math.sin(rad(turn / 2))]) };
+export function person({ shoulders, middle, chest, head, look, leg, arm, floor, wall, spine, headX, turn = 0 }) {
+    if (spine) [middle, chest] = [spine.torso.o, inWorld(spine.chest, [0, TORSO, 0])];
+    const X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], up = unit(sub(chest, middle)), bones = { torso: frame(middle, up, X), head: frame(head ?? add(chest, up, 17.3), look ?? up, headX ?? [Math.cos(rad(turn / 2)), 0, -Math.sin(rad(turn / 2))]) };
+    if (spine) Object.assign(bones, spine);
+    const [pelvis, across_] = spine ? [spine.torso.x, spine.chest.x] : [X, X];
     if (floor) bones.floor = floor;
     if (wall) bones.wall = { o: [0, 0, wall], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
         const { ball, out = 0, pitch = 0, knee } = leg(s), [o, p] = [rad(out) * s, rad(pitch)], toes = [Math.sin(o) * Math.cos(p), -Math.sin(p), Math.cos(o) * Math.cos(p)], side = [Math.cos(o), 0, -Math.sin(o)], top = cross(toes, side);
-        const turned = q => add(add([q[0] * side[0], q[0] * side[1], q[0] * side[2]], top, q[1]), toes, q[2]), from = turned(SOLE[1]), low = Math.min(...SOLE.map(q => turned(q)[1]));
-        const hip = add(middle, X, hipsOf(shoulders) * s), ankle = [ball[0] - from[0], ball[1] - low, ball[2] - from[2]], k = joint(hip, ankle, THIGH, SHIN, knee), hinge = unit(cross(sub(hip, ankle), knee));
+        const placed = q => add(add([q[0] * side[0], q[0] * side[1], q[0] * side[2]], top, q[1]), toes, q[2]), from = placed(SOLE[1]), low = Math.min(...SOLE.map(q => placed(q)[1]));
+        const hip = add(middle, pelvis, hipsOf(shoulders) * s), ankle = [ball[0] - from[0], ball[1] - low, ball[2] - from[2]], k = joint(hip, ankle, THIGH, SHIN, knee), hinge = unit(cross(sub(hip, ankle), knee));
         bones['thigh' + n] = frame(hip, sub(hip, k), hinge); bones['shin' + n] = frame(k, sub(k, ankle), hinge); bones['foot' + n] = { o: ankle, x: side, y: top, z: toes };
-        const { hand, elbow, fingers, palm, side: across = X } = arm(s), shoulder = add(chest, X, shoulders * s), e = joint(shoulder, hand, ARM, FORE, elbow);
+        const { hand, elbow, fingers, palm, side: across = across_ } = arm(s), shoulder = add(chest, across_, shoulders * s), e = joint(shoulder, hand, ARM, FORE, elbow);
         bones['arm' + n] = frame(shoulder, sub(shoulder, e), across); bones['fore' + n] = frame(e, sub(e, hand), across); bones['hand' + n] = frame(hand, fingers ? [-fingers[0], -fingers[1], -fingers[2]] : sub(e, hand), palm ?? across);
     }
     return bones;
@@ -170,6 +186,25 @@ function oneLegStand(t, shoulders = 14) {
     });
 }
 
+/** All the bones (but not the floor) moved by so much, and then turned to the left about the line that stands on the middle of the floor. */
+const round = (bones, by, degrees) => {
+    const [c, s] = [Math.cos(rad(degrees)), Math.sin(rad(degrees))], on = ([x, y, z]) => [x * c + z * s, y, z * c - x * s];
+    return Object.fromEntries(Object.entries(bones).map(([n, f]) => [n, n === 'floor' ? f : { o: on(add(f.o, by)), x: on(f.x), y: on(f.y), z: on(f.z) }]));
+};
+/** One foot on a spin board, whose middle is the middle of the floor. The arms are open, or closed before the chest. */
+function onBoard(shoulders, { lift = 1, degrees = 0, closed = 0, isOnHips = false }) {
+    const out = 9 * wideOf(shoulders), middle = [5, 69.4, 0], chest = add(middle, [0, 1, 0], TORSO), hips = onHips(middle, shoulders);
+    const bones = person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]),
+        leg: s => s > 0 ? { ball: [out, 0, 9], knee: [0.05, 0, 1] } : { ball: [-out, 24 * lift, lerp(9, -9, lift)], pitch: 22 * lift, knee: [-0.05, 0, 1] },
+        arm: s => isOnHips ? hips(s) : { hand: add(chest, [lerp(shoulders + 26, 4.5, closed) * s, lerp(-24, -11, closed), lerp(8, 18, closed)]), elbow: [0.7 * s, -0.7, -0.3] },
+    });
+    return round({ ...bones, board: { o: [out, -2.6, 3], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] } }, [-out, 2.6, -3], degrees);
+}
+const boardStand = (t, shoulders) => onBoard(shoulders, { lift: t, isOnHips: true });
+/** So many degrees round on the board; the arms come nearer in the turn, and open to stop it. */
+const boardTurn = (degrees, closed) => Object.assign((t, shoulders = 14) => onBoard(shoulders, { degrees: degrees * t, closed: closed * Math.sin(Math.PI * t) }), { keys: 37 });
+
 /** Onto the toes, a hand on the wall for balance (Drawing.cs, HeelRaiseBoth). */
 function heelRaise(t, shoulders = 14) {
     const pitch = 34 * t, ankle = sub([0, 0, 9], below([0, 0, 0], pitch)), middle = [0, ankle[1] + 63.3, lerp(0, 5, t)], chest = add(middle, unit([0, 1, 0.03]), TORSO), wide = wideOf(shoulders);
@@ -260,9 +295,97 @@ const clamshell = onSide(-14, (s, t, hip, feet) => {
     const ankle = add(feet.L, [0, 9, 0]), a = rad(lerp(-2, 52, t)); return [joint(hip, ankle, THIGH, SHIN, [-Math.cos(a), Math.sin(a), 0]), ankle];
 });
 
+// ---- on the back ----
+
+/** Lying on the back: the pelvis is here and the head behind it. */
+const LYING = { o: [0, 11, 2], x: [1, 0, 0], y: [0, 0, -1], z: [0, 1, 0] };
+/** An ankle this far ahead and up from the hip, and the toes: 0 ahead, 90 up. */
+const footAt = (hip, ahead, up, toes, x = 0) => ({ ball: below(add(hip, [x, up, ahead]), -toes), pitch: -toes, knee: [0, 1, -0.4] });
+/** A straight leg so many degrees over the floor. */
+const straight = (hip, s, degrees) => { const a = rad(degrees); return footAt(hip, 63.4 * Math.cos(a), 63.4 * Math.sin(a), 62 + degrees, -1.5 * s); };
+const STANDING = s => ({ ball: [8.5 * s, 0, 49], knee: [0, 1, 0.3] }), inAir = hip => footAt(hip, 32, 32, 58);
+/**
+ * bend is how far the chest curls up, tuck how far the pelvis does, side and round the other two turns of the chest (degrees). leg(s, hip) is as in person(),
+ * and arm(s, shoulder, spine, head) too; without it the fingers are beside the ears.
+ */
+function onBack(shoulders, { bend = 0, tuck = 0, side = 0, round = 0, leg, arm = atEars }) {
+    const spine = tuck ? tucked(LYING, tuck) : curled(LYING, bend, side, round), { chest } = spine, look = turned(chest, [0, 0, 0], bend * 0.2 - 3).y, top = inWorld(chest, [0, TORSO, 0]), head = frame(add(top, look, 17.3), look, chest.x);
+    return person({
+        shoulders, spine, head: head.o, look, floor: MAT, headX: chest.x,
+        leg: s => leg(s, add(spine.torso.o, spine.torso.x, hipsOf(shoulders) * s)), arm: s => arm(s, add(top, chest.x, shoulders * s), spine, head),
+    });
+}
+const atEars = (s, shoulder, { chest }, head) => ({ hand: inWorld(head, [11.5 * s, -8, 1]), elbow: add(chest.x.map(v => v * s), chest.z, 0.25), fingers: unit(add(add(head.y, head.x, -0.12 * s), head.z, -0.25)), palm: head.x });
+/** Straight or almost, to a point: as far as the arm reaches. */
+const toward = (shoulder, to, long = 39.4) => add(shoulder, unit(sub(to, shoulder)), long);
+const beside = (s, shoulder) => { const hand = [shoulder[0] + 6 * s, 3, 0]; hand[2] = shoulder[2] + Math.sqrt(39 ** 2 - 36 - (shoulder[1] - 3) ** 2); return { hand, elbow: [s, -0.2, 0], fingers: [0.05 * s, 0, 1], palm: [0, s, 0] }; };
+/** 1 for the side that moves at the end of its half, and 0 for the other one: u goes from the right side (0) through the middle to the left one (1). */
+const part = (u, s) => Math.max(0, s * (2 * u - 1)), sided = pose => Object.assign(pose, { keys: 29 });
+
+const crunch = legs => (t, shoulders = 14) => onBack(shoulders, { bend: 38 * t, leg: legs });
+const obliqueCrunch = sided((u, shoulders = 14) => { const t = 2 * u - 1; return onBack(shoulders, { bend: 34 * Math.abs(t), round: 30 * t, leg: STANDING }); });
+const heelReach = sided((u, shoulders = 14) => onBack(shoulders, {
+    bend: 26, side: 20 * (2 * u - 1), leg: s => ({ ball: [9 * s, 0, 42], knee: [0, 1, 0.3] }),
+    arm: (s, shoulder) => ({ hand: toward(shoulder, [16 * s, 7, 34], lerp(33, 39.4, (1 + s * (2 * u - 1)) / 2)), elbow: [s, 0.2, -0.2] }),
+}));
+const bicycle = sided((u, shoulders = 14) => onBack(shoulders, {
+    bend: 34, round: -28 * (2 * u - 1), leg: (s, hip) => { const out = (1 + s * (2 * u - 1)) / 2; return footAt(hip, lerp(18, 60, out), lerp(34, 17, out), lerp(50, 60, out)); },
+}));
+const reverseCrunch = (t, shoulders = 14) => onBack(shoulders, { tuck: 42 * t, leg: (s, hip) => footAt(hip, lerp(32, 2, t), lerp(32, 38, t), lerp(58, 75, t)), arm: beside });
+const kneeTuck = (t, shoulders = 14) => onBack(shoulders, { leg: (s, hip) => footAt(hip, lerp(50, 20, t), lerp(5, 33, t), lerp(8, 48, t)), arm: beside });
+const legLower = (t, shoulders = 14) => onBack(shoulders, { leg: (s, hip) => straight(hip, s, lerp(84, 16, t)), arm: beside });
+const oneLegLower = sided((u, shoulders = 14) => onBack(shoulders, { leg: (s, hip) => straight(hip, s, lerp(84, 14, part(u, s))), arm: beside }));
+const scissors = sided((u, shoulders = 14) => onBack(shoulders, { leg: (s, hip) => straight(hip, s, 27 + 17 * s * (2 * u - 1)), arm: beside }));
+const deadBug = sided((u, shoulders = 14) => onBack(shoulders, {
+    leg: (s, hip) => { const k = part(u, s); return footAt(hip, lerp(32, 63, k), lerp(32, 7, k), lerp(58, 70, k)); },
+    arm: (s, shoulder) => { const a = rad(lerp(-3, 80, part(u, -s))), way = [0.04 * s, Math.cos(a), -Math.sin(a)]; return { hand: add(shoulder, unit(way), 39.4), elbow: [s, 0, 0.2] }; },
+}));
+const heelTap = sided((u, shoulders = 14) => onBack(shoulders, {
+    leg: (s, hip) => { const k = part(u, s), a = rad(52 * k), b = rad(lerp(90, 134, k)); return footAt(hip, 32 * (Math.sin(a) + Math.sin(b)), 32 * (Math.cos(a) + Math.cos(b)), lerp(58, 14, k)); }, arm: beside,
+}));
+const hollowHold = (t, shoulders = 14) => onBack(shoulders, {
+    bend: 28 * t, leg: (s, hip) => straight(hip, s, lerp(-1.5, 22, t)), arm: (s, shoulder) => ({ hand: toward(shoulder, add(shoulder, [3 * s, lerp(-4, 5, t), 38])), elbow: [s, 0, 0], palm: [0, s, 0] }),
+});
+const toeReach = (t, shoulders = 14) => onBack(shoulders, { bend: 40 * t, leg: (s, hip) => straight(hip, s, 84), arm: (s, shoulder) => ({ hand: add(shoulder, unit([-0.1 * s, lerp(37, 30, t), lerp(12, 25, t)]), 39.4), elbow: [s, 0, -0.2] }) });
+/** The hands are under the lower back, one leg is bent and the other straight. */
+const curlUp = (t, shoulders = 14) => onBack(shoulders, {
+    bend: 22 * t, leg: (s, hip) => s > 0 ? STANDING(s) : straight(hip, s, -1.5), arm: s => ({ hand: [15 * s, 2.8, -9], elbow: [s, 0, -0.3], fingers: unit([-s, 0, 0.15]), palm: [0, s, 0] }),
+});
+
+/** Sitting and leaning back, the hands together before the chest that turns to both sides (Drawing.cs, TwistInSpace). */
+const seatedTwist = sided((u, shoulders = 14) => {
+    const a = rad(24), spine = curled({ o: [0, 10.5, -22], x: [1, 0, 0], y: [0, Math.cos(a), -Math.sin(a)], z: [0, Math.sin(a), Math.cos(a)] }, 6, 0, 44 * (2 * u - 1)), { chest } = spine, up = unit([0, 1, -0.1]), top = inWorld(chest, [0, TORSO, 0]);
+    return person({
+        shoulders, spine, floor: MAT, head: add(top, up, 17.3), look: up, headX: unit(add([1, 0, 0], chest.x)),
+        leg: s => ({ ball: below([9 * s, 8.8, 30], -14), pitch: -14, knee: [0.12 * s, 1, 0.3] }),
+        arm: s => ({ hand: inWorld(chest, [2.6 * s, 29, 19]), elbow: add(chest.x.map(v => v * s), chest.y, -0.7), fingers: unit(add(chest.z, chest.y, 0.25)), palm: chest.x }),
+    });
+});
+
+/** On the hands, one knee to the chest and back, and then the other (Drawing.cs, MountainClimber). */
+const mountainClimber = sided((u, shoulders = 14) => {
+    const k = Math.abs(2 * u - 1), base = pushUp(0, shoulders), chest = add(base.torso.o, base.torso.y, TORSO), middle = reach(chest, base.torso.o[1] + 4 + 3 * Math.sin(Math.PI * k), TORSO, -1), up = unit(sub(chest, middle));
+    return person({
+        shoulders, middle, chest, head: add(add(chest, up, 17), [0, 1, 0]), look: unit(add(up, [0, 0.14, 0])), floor: MAT,
+        leg: s => {
+            const l = part(u, s), hip = add(middle, [hipsOf(shoulders) * s, 0, 0]), back = [7 * wideOf(shoulders) * s, 16.8, -65], ankle = add(mix(back, add(hip, [0, -13, 1]), l), [0, 1, 0], 9 * Math.sin(Math.PI * l));
+            return { ball: below(ankle, lerp(76, 50, l)), pitch: lerp(76, 50, l), knee: mix([0, -1, 0.1], [0, -0.5, 1], l) };
+        },
+        arm: s => ({ hand: [15 * s * wideOf(shoulders), 2.6, chest[2] - 1], elbow: [0.6 * s, 0, -1], fingers: unit([-0.05 * s, 0, 1]), palm: [0, s, 0] }),
+    });
+});
+
 const ease = x => x * x * (3 - 2 * x);
 /** Slowly down, a moment, up, a moment: seconds, from and to, as the phases in Drawing.cs. */
 const LOWER = [[2.6, 0, 1], [0.5, 1, 1], [1.3, 1, 0], [0.5, 0, 0]];
+const CRUNCH = [[1, 0, 1], [0.3, 1, 1], [1.5, 1, 0], [0.2, 0, 0]];
+/** From the middle to one side and back, and then to the other one. */
+const eachSide = (go, stay, back) => [[go, 0.5, 1], [stay, 1, 1], [back, 1, 0.5], [go, 0.5, 0], [stay, 0, 0], [back, 0, 0.5]];
+/** From one side to the other, without a stop in the middle. */
+const across = (go, stay) => [[stay / 2, 1, 1], [go, 1, 0], [stay, 0, 0], [go, 0, 1], [stay / 2, 1, 1]];
+/** Round, a stop, and back the other way. */
+const turns = seconds => [[seconds, 0, 1], [1.2, 1, 1], [seconds, 1, 0], [1.2, 0, 0]];
+const FLAT = { best: [-70, 12], sway: 20, middle: 20, near: 1.45 };
 /** Up, a moment, slowly down, a moment. */
 const RAISE = [[1.4, 0, 1], [1, 1, 1], [3, 1, 0], [0.4, 0, 0]];
 /** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
@@ -286,15 +409,36 @@ export const MOVES = {
     21: { pose: prone(true), clock: HOLD, isHeld: true, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
     22: { pose: sideways(true), clock: HOLD, isHeld: true, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
     23: { pose: (t, shoulders) => sideways(false)(1 - 1.05 * t, shoulders), clock: LOWER, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
+    24: { pose: heelTap, clock: eachSide(1.6, 0.2, 1.2), ...FLAT },
+    25: { pose: curlUp, clock: RAISE, ...FLAT },
+    26: { pose: deadBug, clock: eachSide(1.8, 0.5, 1.5), ...FLAT },
+    27: { pose: legLower, clock: LOWER, ...FLAT, middle: 32, near: 1.3 },
+    28: { pose: hollowHold, clock: HOLD, isHeld: true, ...FLAT },
+    29: { pose: mountainClimber, clock: eachSide(0.5, 0.1, 0.5), best: [-68, 9], sway: 20, middle: 26, near: 1.35 },
+    31: { pose: crunch(STANDING), clock: CRUNCH, ...FLAT },
+    32: { pose: crunch((s, hip) => inAir(hip)), clock: CRUNCH, ...FLAT },
+    33: { pose: obliqueCrunch, clock: eachSide(1.1, 0.4, 1.5), ...FLAT, best: [-48, 20] },
+    34: { pose: heelReach, clock: eachSide(0.8, 0.3, 0.8), ...FLAT, best: [-44, 34] },
+    35: { pose: bicycle, clock: across(1.3, 0.4), ...FLAT, best: [-54, 18] },
+    36: { pose: kneeTuck, clock: [[1.2, 0, 1], [0.4, 1, 1], [1.8, 1, 0], [0.2, 0, 0]], ...FLAT },
+    37: { pose: reverseCrunch, clock: [[1.2, 0, 1], [0.5, 1, 1], [1.8, 1, 0], [0.3, 0, 0]], ...FLAT },
+    38: { pose: oneLegLower, clock: eachSide(1.8, 0.3, 1.3), ...FLAT, middle: 32, near: 1.3 },
+    39: { pose: scissors, clock: across(1.1, 0.2), ...FLAT },
     40: { pose: heelRaise, clock: RAISE, best: [-118, 8], sway: 16 },
     41: { pose: hinge, clock: LOWER, best: [-70, 9], sway: 22 },
     42: { pose: bridge(true), clock: RAISE, best: [-66, 12], sway: 20, middle: 24, near: 1.4 },
     44: { pose: lunge, clock: [[1.7, 0.5, 1], [0.3, 1, 1], [1.3, 1, 0.5], [1.7, 0.5, 0], [0.3, 0, 0], [1.3, 0, 0.5]], best: [-62, 9], sway: 24 },
+    45: { pose: seatedTwist, clock: across(1.4, 0.4), best: [-46, 12], sway: 22, middle: 34, near: 1.35 },
+    49: { pose: toeReach, clock: CRUNCH, ...FLAT, middle: 32, near: 1.3 },
     62: { pose: pushUp, clock: LOWER, best: [-46, 3], sway: 20, middle: 26, near: 1.35 },
     74: { pose: oneLegStand, clock: HOLD, isHeld: true, best: [-48, 8], sway: 24 },
     124: { pose: highKnees, clock: [[0.4, 0, 1], [0.4, 1, 0]], best: [-58, 7], sway: 22 },
     156: { pose: stepJack, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.7, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.7, 0, 0.5]], best: [-14, 7], sway: 20 },
     159: { pose: standingCross, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.6, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.6, 0, 0.5]], best: [-26, 7], sway: 22 },
+    163: { pose: boardStand, clock: HOLD, isHeld: true, best: [-42, 9], sway: 24 },
+    164: { pose: boardTurn(90, 0.35), clock: turns(0.7), best: [45, 9], sway: 14 },
+    165: { pose: boardTurn(180, 0.6), clock: turns(1), best: [50, 9], sway: 14 },
+    166: { pose: boardTurn(360, 1), clock: turns(1.6), best: [30, 9], sway: 14 },
 };
 
 /** Where a movement is after so many seconds. */

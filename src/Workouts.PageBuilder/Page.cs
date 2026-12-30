@@ -28,6 +28,12 @@ public static class Page
         videos.ForEach(video => videoHash.AppendData(File.ReadAllBytes(video)));
         var videoFolder = "f-" + Convert.ToHexStringLower(videoHash.GetHashAndReset())[..10];
         files.Add("videos.js", $"export const folder = \"{videoFolder}\";\nexport default " + JsonSerializer.Serialize(videos.Select(Path.GetFileNameWithoutExtension)) + ";\n");
+        // The small pictures of the figure in three dimensions (tools/pictures), in a folder with a name made of what is in them.
+        var strips = Directory.Exists(Path.Combine(source, "strip")) ? Directory.GetFiles(Path.Combine(source, "strip"), "*.webp").Order(StringComparer.Ordinal).ToList() : [];
+        using var stripHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        strips.ForEach(strip => stripHash.AppendData(File.ReadAllBytes(strip)));
+        var stripFolder = "p-" + Convert.ToHexStringLower(stripHash.GetHashAndReset())[..10];
+        files.Add("strips.js", $"export const folder = \"{stripFolder}\";\nexport default " + JsonSerializer.Serialize(strips.Select(Path.GetFileNameWithoutExtension)) + ";\n");
         files.Add("sounds.js", "export default " + JsonSerializer.Serialize(addresses) + ";\n");
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -59,6 +65,10 @@ public static class Page
         {
             File.Copy(video, Path.Combine(Directory.CreateDirectory(Path.Combine(output, videoFolder)).FullName, Path.GetFileName(video)));
         }
+        foreach (var strip in strips)
+        {
+            File.Copy(strip, Path.Combine(Directory.CreateDirectory(Path.Combine(output, stripFolder)).FullName, Path.GetFileName(strip)));
+        }
         // The day is only here and not in what the version is made of, so the same page has the same version on any day.
         File.WriteAllText(Path.Combine(output, "index.html"), WithVersion("index.html").Replace("{built}", DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm'Z'", CultureInfo.InvariantCulture), StringComparison.Ordinal));
         // These keep their address: an installed page asks for them again by name.
@@ -66,7 +76,7 @@ public static class Page
         {
             File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
         }
-        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal).Replace("{pictures}", stripFolder, StringComparison.Ordinal));
         return version;
 
         string WithVersion(string name) => Read(name).Replace("{version}", "v-" + version, StringComparison.Ordinal);

@@ -803,6 +803,7 @@ function exercisesPage() {
     const numbers = Object.keys(data.exercises).map(Number).filter(n => !data.exercises[n].notRecommended)
         .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
     const sports = ['run', 'skate', 'swim'].map(sport => [tag('sport-' + sport), new Set(data.ready.filter(r => r.sports.includes(sport)).flatMap(r => readyWorkout(r).steps.map(s => s.exercise)))]);
+    numbers.filter(n => data.exercises[n].needs.includes('spinboard')).forEach(n => sports[1][1].add(n)); // made for skaters, though no ready workout asks for the board
     const all = numbers.map(n => [n, data.exercises[n]]).map(([n, e]) => ({
         n, e, tags: [['', data.groups[e.group]], tag('level' + e.level), ...sports.filter(([, used]) => used.has(n)).map(([one]) => one), ...e.main.map(p => tag('part-' + p)), ...(e.isStanding ? [tag('sport-standing')] : []), ...tagsOf(e.needs)],
     }));

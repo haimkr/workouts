@@ -349,11 +349,21 @@ public static partial class Drawing
         var isEven = isFront && first.HasArmsInFront;
         var far = isEven ? 1 : Farther;
         void FarArm() => ArmOf(b => b.ShoulderF ?? b.Shoulder, b => b.ElbowF, b => b.HandF, b => b.PalmF, far, isEven);
+        void BoardUnder()
+        {
+            if (first.Board is not null)
+            {
+                Stripe("#3b8fc4", 5, b => b.Board!);
+                Stripe("#2c3338", 2.4, b => [.. b.Board!.Select(p => p + new P(0, -2))]);
+            }
+        }
+
         void FarLeg() => Leg(b => b.HipF ?? b.Hip, b => b.KneeF, b => b.FootF, far, legs != Legs.Near);
         if (!isEven)
         {
             FarArm();
             FarLeg();
+            BoardUnder();
         }
         s.Append(between);
         if (first.IsHandUnder)

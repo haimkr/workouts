@@ -23,6 +23,7 @@ public static class PageTexts
         MoveWord.HeelsUp => new("Heels up", "עקבים לישבן"),
         MoveWord.Close => new("Together", "סוגרים"),
         MoveWord.Cross => new("Cross", "מצליבים"),
+        MoveWord.Turn => new("Turn", "מסתובבים"),
         MoveWord.ChangeLegs => new("Change legs", "מחליפים רגליים"),
         _ => throw new ArgumentOutOfRangeException(nameof(word), word, null),
     };
@@ -114,6 +115,7 @@ public static class PageTexts
         ["needs-chair"] = new("Chair", "כיסא"),
         ["needs-roller"] = new("Release roller", "גליל שחרור"),
         ["needs-backpack"] = new("Backpack", "תיק גב"),
+        ["needs-spinboard"] = new("Spin board", "לוח סיבובים"),
         ["needs-pullupbar"] = new("Pull-up bar", "מוט מתח"),
         ["needs-parallelbars"] = new("Parallel bars", "מקבילים"),
         ["needs-bench"] = new("Bench", "ספסל"),

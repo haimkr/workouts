@@ -2594,6 +2594,73 @@ public static class Exercises
             MakeEasier = new("Higher above the floor, or a bear walk.", "גבוה יותר מעל הרצפה, או הליכת דוב."),
             MakeHarder = new("Closer to the floor, with longer steps.", "קרוב יותר לרצפה, בצעדים ארוכים יותר."),
         },
+        new(ExerciseId.BoardBalance, ExerciseGroup.Legs, 2, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, IsHeld = true, Needs = [Equipment.SpinBoard], Easier = ExerciseId.SingleLegStand, Harder = ExerciseId.BoardQuarterTurn,
+            Name = new("One leg stand on a spin board", "עמידה על רגל אחת על לוח סיבובים"),
+            Why = new("Practises standing still on something that wants to turn, before the turns themselves.", "מתרגל לעמוד יציב על משטח שרוצה להסתובב, לפני הסיבובים עצמם."),
+            Who = new("Those who stand on one leg on the floor with ease. Needs a spin board, on a smooth and clear floor, in shoes, beside a wall.", "למי שעומדים בקלות על רגל אחת על הרצפה. צריך לוח סיבובים, על רצפה חלקה ופנויה, בנעליים, ליד קיר."),
+            How =
+            [
+                new("Put the board beside a wall, with its curved side down, and one foot along the middle of it.", "להניח את הלוח ליד קיר, הצד הקמור למטה, וכף רגל אחת לאורך האמצע שלו."),
+                new("Lift the other foot, with a soft knee in the standing leg.", "להרים את הרגל השנייה, כשהברך של הרגל העומדת רכה."),
+                new("Stand tall and don't let the board turn.", "לעמוד זקוף, ולא לתת ללוח להסתובב."),
+            ],
+            Watch = new("The knee goes in the direction of the toes, and doesn't fall inward.", "הברך בכיוון האצבעות, ולא נופלת פנימה."),
+            MakeEasier = new("A hand on the wall.", "יד על הקיר."),
+            MakeHarder = new("Turn the head slowly from side to side.", "לסובב לאט את הראש מצד לצד."),
+        },
+        new(ExerciseId.BoardQuarterTurn, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Needs = [Equipment.SpinBoard], Easier = ExerciseId.BoardBalance, Harder = ExerciseId.BoardHalfTurn,
+            Name = new("Quarter turns on a spin board", "רבע סיבוב על לוח סיבובים"),
+            Why = new("Practises starting a turn and stopping it on one leg.", "מתרגל להתחיל סיבוב ולעצור אותו על רגל אחת."),
+            Who = new("Those who stand steadily on the board. On a smooth and clear floor, in shoes, beside a wall.", "למי שעומדים יציב על הלוח. על רצפה חלקה ופנויה, בנעליים, ליד קיר."),
+            How =
+            [
+                new("Stand on one leg on the board, with the arms open.", "לעמוד על רגל אחת על הלוח, ידיים פתוחות."),
+                new("Turn a quarter of a circle, the whole body as one piece.", "להסתובב רבע סיבוב, כל הגוף כיחידה אחת."),
+                new("Stop for a moment without putting the other foot down.", "לעצור לרגע בלי להוריד את הרגל השנייה."),
+                new("Turn back to where you began.", "להסתובב חזרה למקום שהתחלתם בו."),
+            ],
+            Watch = new("The foot, the knee and the pelvis turn together. The knee alone doesn't twist.", "כף הרגל, הברך והאגן מסתובבים יחד. הברך לא מתפתלת לבדה."),
+            MakeEasier = new("A smaller turn, with a finger on the wall.", "סיבוב קטן יותר, עם אצבע על הקיר."),
+            MakeHarder = new("Stop for 3 seconds each time.", "לעצור 3 שניות בכל פעם."),
+        },
+        new(ExerciseId.BoardHalfTurn, ExerciseGroup.Legs, 3, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Needs = [Equipment.SpinBoard], Easier = ExerciseId.BoardQuarterTurn, Harder = ExerciseId.BoardSpin,
+            Name = new("Half turns on a spin board", "חצי סיבוב על לוח סיבובים"),
+            Why = new("Practises a turn from facing ahead to facing back, as skaters do, and a clean stop after it.", "מתרגל מעבר מפנים קדימה לפנים אחורה, כמו בהחלקה, ועצירה נקייה אחריו."),
+            Who = new("Those who stop well after a quarter turn. On a smooth and clear floor, in shoes, beside a wall.", "למי שעוצרים היטב אחרי רבע סיבוב. על רצפה חלקה ופנויה, בנעליים, ליד קיר."),
+            How =
+            [
+                new("Stand on one leg on the board, with the arms open.", "לעמוד על רגל אחת על הלוח, ידיים פתוחות."),
+                new("Bring the arms a little nearer, and turn half a circle.", "לקרב מעט את הידיים, ולהסתובב חצי סיבוב."),
+                new("Open the arms to stop, and stand for a moment.", "לפתוח את הידיים כדי לעצור, ולעמוד לרגע."),
+                new("Turn back the other way.", "להסתובב חזרה לכיוון השני."),
+            ],
+            Watch = new("Look first to where you turn. If you become dizzy, stop.", "מבט קודם אל המקום שמסתובבים אליו. אם מתחילה סחרחורת, עוצרים."),
+            MakeEasier = new("Quarter turns.", "רבעי סיבוב."),
+            MakeHarder = new("Stop with a deeper bend in the knee.", "לעצור עם ברך כפופה יותר."),
+        },
+        new(ExerciseId.BoardSpin, ExerciseGroup.Legs, 4, SideRule.Halfway)
+        {
+            Sets = 2, Amount = 30, IsTime = true, Needs = [Equipment.SpinBoard], Easier = ExerciseId.BoardHalfTurn,
+            Name = new("A full spin on a spin board", "סיבוב שלם על לוח סיבובים"),
+            Why = new("Practises a spin on one leg around a straight and steady line, as in spins on skates.", "מתרגל סיבוב על רגל אחת סביב ציר ישר ויציב, כמו בסיבובים על גלגיליות."),
+            Who = new("Those who stop well after half a turn. On a smooth and clear floor, in shoes, beside a wall but far enough to turn freely.", "למי שעוצרים היטב אחרי חצי סיבוב. על רצפה חלקה ופנויה, בנעליים, ליד קיר אבל במרחק שמאפשר להסתובב."),
+            How =
+            [
+                new("Stand on one leg on the board, tall, with the arms open.", "לעמוד על רגל אחת על הלוח, זקוף, ידיים פתוחות."),
+                new("Bring the hands to the chest, and turn a whole circle.", "לאסוף את הידיים לחזה, ולהסתובב סיבוב שלם."),
+                new("Open the arms to slow down, and stop.", "לפתוח את הידיים כדי להאט, ולעצור."),
+                new("Rest a moment, and turn the other way.", "לנוח רגע, ולהסתובב לכיוון השני."),
+            ],
+            Watch = new("Stay tall over the standing foot. If you become dizzy, stop and hold on to something.", "להישאר זקוף מעל הרגל העומדת. אם מתחילה סחרחורת, עוצרים ונשענים על משהו."),
+            MakeEasier = new("Half turns.", "חצאי סיבוב."),
+            MakeHarder = new("Two circles in a row.", "שני סיבובים ברצף."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

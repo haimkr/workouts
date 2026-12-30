@@ -3,6 +3,7 @@ const VERSION = '{version}';
 const PREFIX = 'workouts-'; // other pages at this address may keep things too
 const CACHE = PREFIX + VERSION;
 const SOUNDS = PREFIX + 'sounds'; // each has an address made of its content, so they stay when the page changes
+const PICTURES = '{pictures}'; // a folder whose name changes with what is in it; each picture is kept from its first use
 const FILES = ['./', ...{files}.map(name => `${VERSION}/${name}`)];
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -13,7 +14,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
     await tidySounds().catch(error => console.warn(error)); // the page works without it too
-    const old = (await caches.keys()).filter(name => name.startsWith(PREFIX) && name !== CACHE && name !== SOUNDS);
+    const old = (await caches.keys()).filter(name => name.startsWith(PREFIX) && name !== CACHE && name !== SOUNDS && name !== PREFIX + PICTURES);
     await Promise.all(old.map(name => caches.delete(name)));
     await self.clients.claim();
 })()));
@@ -31,6 +32,8 @@ self.addEventListener('fetch', event => {
         event.respondWith(fetch(request.url, { cache: 'no-cache' }).catch(async () => await caches.match('./') ?? Response.error()));
     } else if (request.url.includes(`/${VERSION}/`)) {
         event.respondWith(kept(event, CACHE));
+    } else if (request.url.includes(`/${PICTURES}/`)) {
+        event.respondWith(kept(event, PREFIX + PICTURES));
     } else if (request.url.startsWith(self.registration.scope + 'sounds/')) {
         event.respondWith(kept(event, SOUNDS));
     }

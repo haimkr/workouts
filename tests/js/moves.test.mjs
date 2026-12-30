@@ -38,7 +38,7 @@ for (const body of bodies) for (const [exercise, move] of Object.entries(MOVES))
         for (const t of steps(20)) {
             const b = pose(t);
             for (const n of ['L', 'R']) for (const along of [0, -4, -8]) {
-                const d = sub(world(b['hand' + n], [0, along, 0]), b.torso.o), [x, y, z] = [dot(d, b.torso.x), dot(d, b.torso.y), dot(d, b.torso.z)];
+                const d = sub(world(b['hand' + n], [0, along, 0]), (b.chest ?? b.torso).o), at = b.chest ?? b.torso, [x, y, z] = [dot(d, at.x), dot(d, at.y), dot(d, at.z)];
                 assert.ok(y < 0 || y > 40 || Math.hypot(x / 12 * 14 / body.who.shoulders, z / 7) > 1, `hand ${n} at ${t}: ${[x, y, z].map(v => v.toFixed(1))}`);
             }
         }

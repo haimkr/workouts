@@ -25,6 +25,7 @@ public enum MoveWord
     Close,
     Cross,
     ChangeLegs,
+    Turn,
 }
 
 /// <summary>
@@ -75,6 +76,8 @@ public static partial class Drawing
         public P[]? Weight { get; init; }
         public P[]? WeightF { get; init; }
         public P[]? Band { get; init; }
+        /// <summary>A spin board under the foot, from end to end.</summary>
+        public P[]? Board { get; init; }
         /// <summary>A backpack, from its handle to its bottom.</summary>
         public P[]? Bag { get; init; }
         /// <summary>Held between two open hands, and not by its handle.</summary>
@@ -352,8 +355,9 @@ public static partial class Drawing
     }
 
     /// <summary>A foot in space, by the ball of it: the pitch lifts the heel, and the toes stay on the floor.</summary>
-    private static (Space Ankle, Foot Foot) FootInSpace(Space ball, double toesOut, double pitch)
+    private static (Space Ankle, Foot Foot) FootInSpace(Space ball, double toesOut, double pitch, double round = 0)
     {
+        P Seen(Space p) => Drawing.Seen(Round(p, round));
         var ahead = new Space(Math.Cos(Rad(toesOut)), 0, Math.Sin(Rad(toesOut)));
         var (cos, sin) = (Math.Cos(Rad(pitch)), Math.Sin(Rad(pitch)));
         var up = new Space(0, 1, 0);
@@ -364,16 +368,17 @@ public static partial class Drawing
 
     /// <summary>
     /// A person in space. The chest may turn over the pelvis (degrees, to the right when positive), and with it the shoulders.
-    /// Each side gives its foot, where its knee points, its hand, and where its elbow points.
+    /// Each side gives its foot, where its knee points, its hand, and where its elbow points. Round turns all of the person, to the right.
     /// </summary>
-    private static Body InSpace(Space middle, Space chest, Space head, double turn, Func<int, (Space Ball, double Out, double Pitch, Space Knee)> leg, Func<int, (Space Hand, Space Elbow)> arm)
+    private static Body InSpace(Space middle, Space chest, Space head, double turn, Func<int, (Space Ball, double Out, double Pitch, Space Knee)> leg, Func<int, (Space Hand, Space Elbow)> arm, double round = 0)
     {
+        P Seen(Space p) => Drawing.Seen(Round(p, round));
         var right = new Space(-Math.Sin(Rad(turn)), 0, Math.Cos(Rad(turn)));
         (P Hip, P Knee, Foot Foot, P Shoulder, P Elbow, P Hand) Half(int side)
         {
             var hip = middle + new Space(0, 0, 8 * side);
             var (ball, toesOut, pitch, kneeWay) = leg(side);
-            var (ankle, foot) = FootInSpace(ball, toesOut * side, pitch);
+            var (ankle, foot) = FootInSpace(ball, toesOut * side, pitch, round);
             var shoulder = chest + (right * (14 * side));
             var (hand, elbowWay) = arm(side);
             return (Seen(hip), Seen(Joint(hip, ankle, Thigh, Shin, kneeWay)), foot, Seen(shoulder), Seen(Joint(shoulder, hand, Arm, Fore, elbowWay)), Seen(hand));
@@ -486,6 +491,38 @@ public static partial class Drawing
             side => side > 0 ? (new Space(9.5, 2 + height, 5), 5, 0, new Space(1, 0, 0.05))
                 : (new Space(Lerp(9.5, 20, t), 2 + height + Lerp(0, 23, t), -8), 5, Lerp(0, 12, t), new Space(1, 0, -0.05)),
             side => HandOnHip(middle, side)) with { IsOnProp = height > 0 };
+    }
+
+    /// <summary>Turned around the line that stands on 0, 0.</summary>
+    private static Space Round(Space p, double degrees) =>
+        new((p.Ahead * Math.Cos(Rad(degrees))) - (p.Right * Math.Sin(Rad(degrees))), p.High, (p.Ahead * Math.Sin(Rad(degrees))) + (p.Right * Math.Cos(Rad(degrees))));
+
+    /// <summary>
+    /// On one leg on a spin board, whose middle is at 0, 0. A flat figure has one side of a face, so it turns only as far as that side is seen,
+    /// and an arrow on the floor tells how far the person does.
+    /// </summary>
+    private static Body OnBoard(double lift, double round, double closed = 0, bool isOnHips = false)
+    {
+        const double High = 3;
+        var middle = new Space(-3, 72 + High, -8);
+        var chest = Above(middle, 1);
+        return InSpace(middle, chest, HeadOver(chest, 1), 0,
+            side => side > 0 ? (new Space(5, 2 + High, 0), 0, 0, new Space(1, 0, 0.05)) : (new Space(Lerp(5, -8, lift), 2 + Lerp(0, 27, lift), -15), 5, Lerp(0, 25, lift), new Space(1, 0, -0.05)),
+            side => isOnHips ? HandOnHip(middle, side) : (chest + new Space(Lerp(8, 17, closed), Lerp(-20, -13, closed), Lerp(44, 5, closed) * side), new Space(-0.6, -0.5, 0.6 * side)), round)
+            with { IsOnProp = true, Board = [Seen(Round(new Space(-15, 2, 0), round)), Seen(Round(new Space(15, 2, 0), round))] };
+    }
+
+    private static Body BoardTurn(double t) => OnBoard(1, Lerp(-50, 40, t), 0.7 * Math.Sin(Math.PI * t));
+
+    /// <summary>On the floor around the board, over so many degrees.</summary>
+    private static string TurnArrow(double degrees)
+    {
+        P At(double angle, double far = 34) => Seen(Round(new Space(far, 0, 0), angle));
+        var from = -20.0;
+        var points = Enumerable.Range(0, 25).Select(i => At(from + (degrees * i / 24))).ToList();
+        string Text(P p) => $"{N(p.X)} {N(p.Y)}";
+        var end = from + degrees;
+        return ShadowInSpace(0, 24) + $"<path fill=\"none\" stroke=\"{Works}\" stroke-width=\"2\" d=\"M{string.Join('L', points.Select(Text))}M{Text(At(end - 14, 40))}L{Text(At(end))}L{Text(At(end - 14, 28))}\"/>";
     }
 
     /// <summary>Sitting and leaning back a little: the chest turns to one side and to the other, and the hands go with it.</summary>
@@ -2033,6 +2070,8 @@ public static partial class Drawing
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
     private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(6, 1, 1, MoveWord.Hold)];
     private static Phase[] HoldAfter(double seconds, MoveWord word) => [new(seconds, 0, 1, word), new(6, 1, 1, MoveWord.Hold)];
+    /// <summary>Round, a stop, and back the other way.</summary>
+    private static Phase[] RoundAndBack(double seconds) => [new(seconds, 0, 1, MoveWord.Turn), new(1.2, 1, 1), new(seconds, 1, 0, MoveWord.Turn), new(1.2, 0, 0)];
     private static readonly Phase[] LowerAndRise = [new(2.6, 0, 1, MoveWord.DownSlowly), new(0.5, 1, 1), new(1.3, 1, 0, MoveWord.Up), new(0.5, 0, 0)];
 
     /// <summary>Slowly down, and quickly back up with the help of the feet.</summary>
@@ -2201,6 +2240,10 @@ public static partial class Drawing
         ExerciseId.SupportedPistol => new(SupportedPistol, LowerAndRise, Legs.Near, PostAhead),
         ExerciseId.DumbbellRowBoth => new(DumbbellRowBoth, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
         ExerciseId.SideRaise => new(SideRaise, [new(1.3, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.BoardBalance => new(t => OnBoard(t, 0, 0, true), Hold, Legs.Near, FloorLine + ShadowInSpace(0, 24)),
+        ExerciseId.BoardQuarterTurn => new(BoardTurn, RoundAndBack(0.7), Legs.Near, FloorLine + TurnArrow(90)),
+        ExerciseId.BoardHalfTurn => new(BoardTurn, RoundAndBack(1), Legs.Near, FloorLine + TurnArrow(180)),
+        ExerciseId.BoardSpin => new(BoardTurn, RoundAndBack(1.5), Legs.Near, FloorLine + TurnArrow(330)),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Legs.Near, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
