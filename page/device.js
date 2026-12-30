@@ -93,3 +93,41 @@ export async function keepScreenOn(isOn) {
         // Not offered here: the screen may turn off, as always.
     }
 }
+
+let turn = 0; // what is said now; a newer one silences it
+let talking = [];
+export function hush() {
+    turn++;
+    talking.forEach(sound => { try { sound.stop(); } catch { /* it is over */ } });
+    talking = [];
+}
+const said = new Map(); // the recordings that were asked for, decoded
+const recording = (name, bringFile) => {
+    said.has(name) || said.set(name, bringFile(name, true).then(bytes => audio.decodeAudioData(bytes)).catch(error => { said.delete(name); console.warn(error); return null; }));
+    return said.get(name);
+};
+/** Brings recordings before they are needed. */
+export const bring = (names, bringFile) => audio && names.forEach(name => recording(name, bringFile));
+
+/** Says these one after the other: a name of a recording, or [name, from, seconds] for a part of one. What doesn't come is left out. */
+export async function speak(words, bringFile) {
+    if (audio?.state !== 'running') {
+        return;
+    }
+    hush();
+    const mine = turn, sounds = await Promise.all(words.map(w => recording(Array.isArray(w) ? w[0] : w, bringFile)));
+    if (mine !== turn || audio.state !== 'running') {
+        return;
+    }
+    let at = audio.currentTime + 0.02;
+    sounds.forEach((buffer, i) => {
+        if (buffer) {
+            const [, from, long] = Array.isArray(words[i]) ? words[i] : [null, 0, buffer.duration], sound = audio.createBufferSource();
+            sound.buffer = buffer;
+            sound.connect(audio.destination);
+            sound.start(at, from, long);
+            talking.push(sound);
+            at += long + 0.15;
+        }
+    });
+}

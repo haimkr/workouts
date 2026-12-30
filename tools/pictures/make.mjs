@@ -16,7 +16,7 @@ async function draw(name, port) {
     for (let i = 0; i < 60 && !pages; i++) pages = await fetch(`http://127.0.0.1:${port}/json`).then(r => r.json(), () => wait(250));
     const socket = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl), answers = new Map(); let id = 0;
     await new Promise(done => { socket.onopen = done; });
-    socket.onmessage = e => { const m = JSON.parse(e.data); answers.get(m.id)?.(m.result); };
+    socket.onmessage = e => { const m = JSON.parse(e.data); const done = answers.get(m.id); if (typeof done === 'function') done(m.result); };
     const send = (method, params) => new Promise(done => { answers.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
     const run = async text => { const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(async () => { ${text} })()`, awaitPromise: true, returnByValue: true }); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text); return result.value; };
 

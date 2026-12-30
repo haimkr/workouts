@@ -4,6 +4,7 @@ import { body, PARTS } from './body.js';
 import { changeExercises, readCode, renew, tidy, writeCode } from './code.js';
 import { begin, beginning, hintAt, minutes, next, place, place as momentOf, timeline, view } from './clock.js';
 import { builder } from './build-page.js';
+import { challengeCards, challengePage, idOf, isCounting, nextInChallenge, pauseCounting, stopCounting } from './challenge-page.js';
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { listOf, readFound, writeFound } from './found.js';
@@ -155,7 +156,7 @@ function show() {
     }
     const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
-    const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
+    const challenge = idOf(code), page = challenge ? () => challengePage(challenge, { note, segments, care, sendLink, show, finish }) : Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
     app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help')]));
     if (sample && !document.querySelector('.sample')) {
@@ -180,6 +181,14 @@ const header = () => el('header', {},
             show();
         },
     }, language === 'he' ? 'English' : 'עברית'));
+
+/** After a workout of a challenge, back at its page. */
+function finish(text, isDone = false) {
+    [message, doneMessage] = [text, isDone ? text : null];
+    announce('');
+    show();
+    scrollTo(0, 0);
+}
 
 let pointAt = null; // what a tip shows, once its page is open
 let tipShift = 0; // how many more tips were asked for since the page was opened
@@ -259,6 +268,7 @@ function newsPage() {
                 el('h2', {}, say(title)), el('p', {}, say(text)),
                 el('div', { class: 'buttons' }, ready ? link('#' + writeCode(readyWorkout(ready)), t('newsWorkout')) : null,
                     page === 'standing' ? link('#ready', t('newsStanding'), onlyStanding) : null,
+                    page === 'challenge' ? link('#challenge', t('newsChallenge')) : null,
                     exercise ? link('#' + writeCode(workoutOf(exercise)), t('newsExercise')) : null));
         }),
         el('section', { class: 'card' }, reportLink(true)));
@@ -359,7 +369,7 @@ function onlyStanding() {
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
 const menu = code => el('nav', { 'aria-label': t('menu') }, ...[['', 'menuToday', 'today'], ['ready', 'listWorkouts', 'ready'], ['new', 'menuMake', 'make'], ['mine', 'menuMine', 'mine']].map(([page, text, picture]) =>
-    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : isBuilding(code) ? 'new' : ['exercises', 'family', 'programs', 'newprogram'].includes(code) ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
+    el('a', { href: '#' + (page === 'new' && building ? 'edit.' + building : page), 'aria-current': page === (isEditing(code) ? 'new' : isBuilding(code) ? 'new' : ['exercises', 'family', 'programs', 'newprogram', 'challenge', 'challenge.plank'].includes(code) ? 'ready' : code) ? 'page' : null }, icon(picture), el('span', {}, t(text)))));
 
 /** One of a few, all of them in sight. */
 const segments = (name, label, options, value, change) => el('div', { class: 'segments', role: 'radiogroup', 'aria-label': label },
@@ -707,6 +717,7 @@ function daily() {
             heading(t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
             el('p', {}, t('welcomeHelp'))),
         nextInProgram(),
+        nextInChallenge(),
         segments('goal', t('goal'), goals(), goal, v => save('goal', goal = v)),
         hasLevels ? segments('level', t('level'), levels(), level, v => save('level5', level = v)) : null,
         ...hero(all.length > 1 ? stepper(at, all.length) : t('today'), workout, say(all[place].about), orders(all[place]), warmChoice(workout)),
@@ -1338,6 +1349,7 @@ function programsPage() {
         return { ...p, program, needs, tags: [['', data.goals[p.goal]], tag('level' + p.level), ...sportsOf(p.goal).map(s => tag('sport-' + s)), ...tagsOf(needs)] };
     });
     const between = el('div', { class: 'between' }, buildLink(), el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')), myPrograms());
+    const challenges = el('section', { class: 'challenges' }, el('h2', {}, t('challenges')), ...challengeCards());
     const sendFound = foundLink('programs', shownPrograms, t('programs'));
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
@@ -1352,7 +1364,7 @@ function programsPage() {
         count.textContent = chosen.length === 0 ? t(shownPrograms.text.trim() ? 'searchNone' : 'programsNone') : chosen.length === 1 ? t('programsOne') : t('programsMany', chosen.length);
         clear.hidden = !shownPrograms.goal && !shownPrograms.text.trim() && gearShown.size === 0;
         sendFound.hidden = clear.hidden || chosen.length === 0;
-        between.hidden = !!shownPrograms.text.trim(); // so what is found is right under the search
+        between.hidden = challenges.hidden = !!shownPrograms.text.trim(); // so what is found is right under the search
     };
     const gear = gearFilter([...new Set(all.flatMap(p => p.needs))], refresh);
     refresh();
@@ -1361,6 +1373,7 @@ function programsPage() {
         lists('programs'),
         el('section', { class: 'intro' }, heading(t('programs'))),
         tagSearch(shownPrograms, all, refresh, 'searchPrograms'),
+        challenges,
         between,
         el('section', {}, el('h2', {}, t('programsReady')), el('p', {}, t('programsGrow')),
             el('div', { class: 'pills' }, pill(shownPrograms, 'goal', t('goal'), goals().filter(([g]) => data.programs.some(p => p.goal === g)), refresh), gear.button),
@@ -2004,7 +2017,7 @@ function player(parts, workout, track = null) {
 /** A new version loads at once when nothing is lost by it; else when the person goes to another page. */
 async function update(isForced = false) {
     await lookForUpdate(isForced);
-    const isBusy = running || message || building || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-preparing');
+    const isBusy = running || isCounting() || message || building || isEditing(tidy(location.hash)) || document.querySelector('.actions .is-preparing');
     if (!isBusy && !document.hidden) {
         loadUpdate();
     }
@@ -2026,7 +2039,7 @@ document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         stopSample();
         send('pause'); // a locked phone makes no sound, so the clock waits for a tap
-    } else if (!running && new Date().toDateString() !== shownDay) {
+    } else if (!running && !isCounting() && new Date().toDateString() !== shownDay) {
         shift = 0;
         show();
         countOpened(); // another day in a page that stayed open
@@ -2045,6 +2058,13 @@ document.addEventListener('click', e => {
 }, true);
 
 addEventListener('hashchange', () => {
+    if (isCounting()) {
+        pauseCounting();
+        if (!confirm(t('leave'))) {
+            return;
+        }
+        stopCounting();
+    }
     const chosen = !running && choice();
     keptMessage = chosen ? t(chosen) : keptMessage;
     if (running) {

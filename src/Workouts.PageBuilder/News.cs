@@ -5,7 +5,7 @@ namespace Workouts.PageBuilder;
 /// </summary>
 /// <param name="Id">Goes up by one and never changes: the browser keeps the last one that was seen.</param>
 /// <param name="Workout">The English name of a ready workout to open.</param>
-/// <param name="Page">A page of the site to open; "standing" is the ready workouts with that filter on.</param>
+/// <param name="Page">A page of the site to open; "standing" is the ready workouts with that filter on, and "challenge" the push-up challenge.</param>
 /// <param name="Exercise">An exercise to open alone, by its number.</param>
 public sealed record NewsItem(int Id, DateOnly Day, Text Title, Text About, string? Workout = null, string? Page = null, ExerciseId? Exercise = null);
 
@@ -14,6 +14,9 @@ public static class News
     /// <summary>The newest first.</summary>
     public static IReadOnlyList<NewsItem> All { get; } =
     [
+        new(4, new(2026, 12, 30), new("New: a push-up challenge and a plank challenge", "חדש: אתגר שכיבות סמיכה ואתגר פלאנק"),
+            new("How many do you do at once? A short test, three workouts a week that fit the result, and a new test every two weeks. Repetitions are counted, the back gets work with a band or without one, and at the end there is a next challenge. All their exercises are in three dimensions, and seven of them are new there.", "כמה אתם עושים ברצף? מבחן קצר, שלושה אימונים בשבוע לפי התוצאה, ומבחן חדש כל שבועיים. סופרים חזרות, הגב עובד עם גומייה או בלעדיה, ובסוף מחכה האתגר הבא. כל התרגילים שלהם בתלת־\u2060ממד, ושבעה מהם חדשים שם."),
+            Page: "challenge"),
         new(3, new(2026, 12, 30), new("You asked: belly and aerobic without a mat", "ביקשתם: בטן ואירובי בלי מזרן"),
             new("There is a new workout, all of it standing: the knee crosses to the elbow, and quick steps between. Every workout that is done without lying down now has the tag \"All standing\", and a button in the list shows only those.", "יש אימון חדש, כולו בעמידה: ברך למרפק הנגדי, ותנועה מהירה ביניהן. לכל אימון בלי שכיבה יש עכשיו תגית \"הכול בעמידה\", וכפתור ברשימה מראה רק אותם."),
             Workout: "Belly and aerobic, standing", Page: "standing"),

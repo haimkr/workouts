@@ -31,7 +31,7 @@ public class PageTests
         {
             Assert.All(new[] { n.Title.En, n.Title.He, n.About.En, n.About.He }, Assert.NotEmpty);
             Assert.True(n.Workout is null || ReadyWorkouts.All.Any(w => w.Name.En == n.Workout), n.Workout);
-            Assert.True(n.Page is null or "standing", n.Page);
+            Assert.True(n.Page is null or "standing" or "challenge", n.Page);
         });
     }
 
