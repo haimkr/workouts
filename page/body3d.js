@@ -23,7 +23,11 @@ const BODY = [
     ]; }),
 ];
 // The left hand, hanging: the palm is to the body (x below 0), the thumb is ahead. Each finger has three parts and bends a little more in each.
-const HAND = [egg('', [0, -4.2, 0], [1.4, 4.9, 3]), cone('', [0, -7.4, -2.2], [0, -7.7, 2.2], 0.95, 1, 1), egg('', [-0.5, -3.6, 1.8], [1.15, 2.7, 1.5], 1), cone('', [0, 2, 0], [0, -2, 0], 2.1, 1.9, 1.6),
+const PALM = [egg('', [0, -4.2, 0], [1.4, 4.9, 3]), cone('', [0, -7.4, -2.2], [0, -7.7, 2.2], 0.95, 1, 1), egg('', [-0.5, -3.6, 1.8], [1.15, 2.7, 1.5], 1), cone('', [0, 2, 0], [0, -2, 0], 2.1, 1.9, 1.6)];
+/** The same hand round a bar that lies along z, 2.3 before the palm and 6.6 from the wrist. */
+const FIST = [...PALM, ...[-2.4, -0.82, 0.8, 2.4].flatMap((z, i) => [[0, -7.6], [-1.5, -9.6], [-3.9, -8.9], [-4.3, -6.7], [-3.3, -5.3]].map(([x, y]) => [x, y, z * 1.02]).flatMap((p, q, all) => q ? [cone('', all[q - 1], p, [0.76, 0.86, 0.88, 0.8][i], [0.74, 0.84, 0.86, 0.78][i], q > 1 ? 0.12 : 0.4)] : [])),
+    cone('', [-0.5, -2.6, 2.3], [-2.3, -4.1, 4.1], 1.1, 0.95, 0.9), cone('', [-2.3, -4.1, 4.1], [-4.5, -6.3, 3.6], 0.92, 0.72, 0.15)];
+const HAND = [...PALM,
     ...[[-2.4, 5.4, 0.74], [-0.82, 6.7, 0.84], [0.8, 7.3, 0.88], [2.4, 6.5, 0.86]].flatMap(([z, long, r], i) => { let p = [0, -7.6 - (i === 0 ? -0.4 : 0), z], bend = 6 + 3 * (3 - i);
         return [0.46, 0.3, 0.24].map((part, q) => { const from = p; bend += [0, 14, 12][q]; p = add(p, [-Math.sin(rad(bend)), -Math.cos(rad(bend)), z * 0.012], long * part); return cone('', from, p, r * (1 - 0.1 * q), r * (0.9 - 0.1 * q), q ? 0.12 : 0.4); }); }),
     cone('', [-0.5, -2.6, 2.3], [-1.1, -5.6, 4.2], 1.1, 0.92, 0.9), cone('', [-1.1, -5.6, 4.2], [-1.7, -8, 4.7], 0.9, 0.68, 0.15)];
@@ -161,7 +165,7 @@ const mirrored = g => ({ points: g.points.map((v, i) => i % 3 ? v : -v), normals
 
 /** The parts that don't bend: bone, look and shape. */
 export function parts(who = MAN) {
-    const { head: HEAD, hairAt, hairThick } = who, hand = sized(solid(HAND, 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand), shoe = [
+    const { head: HEAD, hairAt, hairThick } = who, [hand, fist] = [HAND, FIST].map(h => sized(solid(h, 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand)), shoe = [
         ['shoe', solid(SHOE, 1.6, 0.4, [-5, -7.5, -7.5], [5, 3.5, 17], (d, x, y, z) => Math.max(d, -6 - y, y - 1.1 - 0.9 * smooth(-1, -4, z) - 1.2 * smooth(1, 3, z)))],
         ['sole', solid(SOLE, 1.5, 0.35, [-5.5, -8, -8], [5.5, -3.5, 17.5], (d, x, y, z) => Math.max(d, -7 + 0.9 * smooth(10.5, 16.5, z) - y, y + 5.1 - 0.7 * smooth(4, -4, z) - 0.6 * smooth(11, 16, z)))],
         ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]].map(([look, g]) => [look, sized(g, who.foot)]);
@@ -171,7 +175,7 @@ export function parts(who = MAN) {
     return [['shinL', 'sock', cuff], ['shinR', 'sock', cuff], ['head', 'face', face], ['head', 'skin', solid(LIDS, 0.01, 0.13, [-4.3, -1.3, 4.8], [4.3, 2, 7.1], almond(who.open))], ['head', 'eye', solid(EYES, 0.01, 0.2, [-4.2, -1.2, 4.2], [4.2, 1.9, 7])],
         ['head', 'hair', solid(HEAD, 2, 0.28, [-9, -7, -11.5], [9, 15, 11], (d, x, y, z) => locks(d - hairThick(x, y, z), x, y, z))], ['head', 'skin', ear], ['head', 'skin', mirrored(ear)],
         ['head', 'lash', solid(lashes(who.lash, who.open), 0.05, 0.09, [-4.2, 0, 4.8], [4.2, 1.3, 6.9])], ['head', 'mouth', solid(lips(who), 0.12, 0.1, [-3.2, -6.9, 4], [3.2, -3.6, 8.6])],
-        ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]]), ...who.more()];
+        ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ['fistL', 'skin', fist], ['fistR', 'skin', mirrored(fist)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]]), ...who.more()];
 }
 
 /**

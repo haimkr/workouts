@@ -64,7 +64,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [4, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 49, 60, 61, 62, 63, 64, 65, 66, 67, 74, 94, 115, 121, 122, 123, 124, 125, 126, 128, 130, 155, 156, 159, 163, 164, 165, 166], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 52, 53, 54, 55, 60, 61, 62, 63, 64, 65, 66, 67, 71, 72, 73, 74, 84, 94, 112, 115, 121, 122, 123, 124, 125, 126, 128, 130, 137, 138, 155, 156, 159, 163, 164, 165, 166], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
 let given = null; // the figure of a link with a greeting, until the person chooses one
 const figureNow = () => (given ?? load('figure')) === 'woman' ? 'woman' : 'man';
