@@ -14,18 +14,18 @@ const hipsOf = shoulders => 8 - 0.4 * (14 - shoulders), wideOf = shoulders => sh
  * A person from a few points. shoulders is how far they are from the middle: a movement gets it from the figure. middle is between the hips and chest between the shoulders; head and look are where the head is and its way up.
  * leg(s) and arm(s) give each side (1 left, -1 right): ball is under the ball of the foot and its y is how high the shoe is over the floor, out turns the toes outward
  * and pitch lifts the heel (degrees); knee and elbow are where they point. hand is the wrist, fingers the way they point and palm the way from the palm to the back
- * of a left hand (both only when the hand doesn't simply go on from the arm).
+ * of a left hand (both only when the hand doesn't simply go on from the arm). side is across the arm, for one that goes out to the side; turn turns the chest to the right (degrees).
  */
-export function person({ shoulders, middle, chest, head, look, leg, arm, floor }) {
-    const X = [1, 0, 0], up = unit(sub(chest, middle)), bones = { torso: frame(middle, up, X), head: frame(head ?? add(chest, up, 17.3), look ?? up, X) };
+export function person({ shoulders, middle, chest, head, look, leg, arm, floor, turn = 0 }) {
+    const X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], up = unit(sub(chest, middle)), bones = { torso: frame(middle, up, X), head: frame(head ?? add(chest, up, 17.3), look ?? up, [Math.cos(rad(turn / 2)), 0, -Math.sin(rad(turn / 2))]) };
     if (floor) bones.floor = floor;
     for (const [n, s] of [['L', 1], ['R', -1]]) {
         const { ball, out = 0, pitch = 0, knee } = leg(s), [o, p] = [rad(out) * s, rad(pitch)], toes = [Math.sin(o) * Math.cos(p), -Math.sin(p), Math.cos(o) * Math.cos(p)], side = [Math.cos(o), 0, -Math.sin(o)], top = cross(toes, side);
         const turned = q => add(add([q[0] * side[0], q[0] * side[1], q[0] * side[2]], top, q[1]), toes, q[2]), from = turned(SOLE[1]), low = Math.min(...SOLE.map(q => turned(q)[1]));
         const hip = add(middle, X, hipsOf(shoulders) * s), ankle = [ball[0] - from[0], ball[1] - low, ball[2] - from[2]], k = joint(hip, ankle, THIGH, SHIN, knee), hinge = unit(cross(sub(hip, ankle), knee));
         bones['thigh' + n] = frame(hip, sub(hip, k), hinge); bones['shin' + n] = frame(k, sub(k, ankle), hinge); bones['foot' + n] = { o: ankle, x: side, y: top, z: toes };
-        const { hand, elbow, fingers, palm } = arm(s), shoulder = add(chest, X, shoulders * s), e = joint(shoulder, hand, ARM, FORE, elbow);
-        bones['arm' + n] = frame(shoulder, sub(shoulder, e), X); bones['fore' + n] = frame(e, sub(e, hand), X); bones['hand' + n] = frame(hand, fingers ? [-fingers[0], -fingers[1], -fingers[2]] : sub(e, hand), palm ?? X);
+        const { hand, elbow, fingers, palm, side: across = X } = arm(s), shoulder = add(chest, X, shoulders * s), e = joint(shoulder, hand, ARM, FORE, elbow);
+        bones['arm' + n] = frame(shoulder, sub(shoulder, e), across); bones['fore' + n] = frame(e, sub(e, hand), across); bones['hand' + n] = frame(hand, fingers ? [-fingers[0], -fingers[1], -fingers[2]] : sub(e, hand), palm ?? across);
     }
     return bones;
 }
@@ -104,6 +104,57 @@ function pushUp(t, shoulders = 14) {
     });
 }
 
+/** The ball of a foot whose ankle is here, for a foot in the air that points ahead. */
+const under = (ankle, pitch) => [ankle[0], ankle[1] - 7 * Math.cos(rad(pitch)) - 9 * Math.sin(rad(pitch)), ankle[2] + 9 * Math.cos(rad(pitch)) - 7 * Math.sin(rad(pitch))];
+const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+
+/** A step to the side with both arms up, and back: 0 is the right foot out, a half is standing and 1 the left foot out (Drawing.cs, StepJack). */
+function stepJack(u, shoulders = 14) {
+    const t = 2 * u - 1, open = Math.abs(t), wide = wideOf(shoulders), middle = [12 * t, 70 - 5 * open, 0], chest = add(middle, [0, 1, 0], TORSO);
+    const upper = rad(lerp(166, 22, open)), fore = rad(lerp(172, 6, open)), way = (a, s) => [s * Math.sin(a), Math.cos(a), 0];
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.2]),
+        leg: s => { const k = Math.max(0, s * t); return { ball: [(8 * wide + 28 * k) * s, 5 * Math.sin(Math.PI * k), 9], out: 8, knee: [0.15 * s, 0, 1] }; },
+        arm: s => {
+            const across = [-Math.cos(fore), s * Math.sin(fore), 0], hand = add(add(add(chest, [shoulders * s, 0, 0]), way(upper, s), ARM), way(fore, s), FORE);
+            return { hand, elbow: [0.3 * s, 0, -1], side: across, palm: mix(across, [0, 0, -s], 0.8 * open) }; // the palms turn to the front on the way up
+        },
+    });
+}
+stepJack.keys = 29;
+
+/** One knee up across, and the opposite elbow down to it: 0 is the right knee, a half is standing and 1 the left knee (Drawing.cs, StandingCross). */
+function standingCross(u, shoulders = 14) {
+    const t = 2 * u - 1, k = Math.abs(t), turn = 24 * t, lean = rad(20 * k), middle = [-4 * t, 70 - k, -3 * k], up = [0.05 * t, Math.cos(lean), Math.sin(lean)], chest = add(middle, unit(up), TORSO), wide = wideOf(shoulders);
+    const T = frame(middle, unit(up), [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))]), inChest = p => add(add(add(chest, T.x, p[0]), T.y, p[1]), T.z, p[2]);
+    return person({
+        shoulders, middle, chest, turn, head: add(chest, [0.6 * t, 17.3 * Math.cos(1.2 * lean), 17.3 * Math.sin(1.2 * lean) + 1.2]), look: [0, Math.cos(1.2 * lean), Math.sin(1.2 * lean)],
+        leg: s => {
+            const l = Math.max(0, s * t), hip = add(middle, T.x, hipsOf(shoulders) * s), pitch = 18 * l;
+            return { ball: mix([9 * wide * s, 0, 9], under(add(hip, [-9 * s, -21, 24]), 18), l), out: 6 * (1 - l), pitch, knee: [-0.35 * s * l, 0.4 * l, 1] };
+        },
+        arm: s => { // the hands are before the chin; the elbow of the other side comes down and across
+            const l = Math.max(0, -s * t), bent = mix([0.1 * s, -0.6, 0.75], [-0.5 * s, -0.72, 0.5], l), elbow = add([shoulders * s, 0, 0], unit(bent), ARM), hand = add(elbow, unit(sub(mix([6.5 * s, 2.5, 19], [4 * s, 3, 18], l), elbow)), FORE), half = add([shoulders * s, 0, 0], hand).map(v => v / 2);
+            const from = inChest([0, 0, 0]), way = inChest(sub(elbow, half));
+            return { hand: inChest(hand), elbow: sub(way, from), side: T.x };
+        },
+    });
+}
+standingCross.keys = 29;
+
+/** Running in place: 0 is the right knee up and 1 the left one, and between them both feet are in the air (Drawing.cs, RunInPlace). */
+function highKnees(u, shoulders = 14) {
+    const lean = rad(4), middle = [0, 68 + 16 * u * (1 - u), 0], chest = add(middle, [0, Math.cos(lean), Math.sin(lean)], TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.8]), look: [0, 1, 0],
+        leg: s => { const l = (s > 0 ? u : 1 - u) ** 1.6, hip = add(middle, [hipsOf(shoulders) * s, 0, 0]); return { ball: mix([8 * wide * s, 0, 7], under(add(hip, [0, -25, 27]), 15), l), pitch: lerp(14, 15, l), knee: [0.05 * s, 0.2, 1] }; },
+        arm: s => { // each arm goes ahead with the other leg
+            const a = rad(lerp(30, -46, s > 0 ? u : 1 - u)), b = a + rad(92), shoulder = add(chest, [shoulders * s, 0, 0]), elbow = add(shoulder, unit([0.14 * s, -Math.cos(a), Math.sin(a)]), ARM), hand = add(elbow, unit([-0.06 * s, -Math.cos(b), Math.sin(b)]), FORE);
+            return { hand, elbow: sub(elbow, add(shoulder, hand).map(v => v / 2)) };
+        },
+    });
+}
+
 const ease = x => x * x * (3 - 2 * x);
 /** Slowly down, a moment, up, a moment: seconds, from and to, as the phases in Drawing.cs. */
 const LOWER = [[2.6, 0, 1], [0.5, 1, 1], [1.3, 1, 0], [0.5, 0, 0]];
@@ -123,6 +174,9 @@ export const MOVES = {
     22: { pose: sideways(true), clock: HOLD, isHeld: true, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
     44: { pose: lunge, clock: [[1.7, 0.5, 1], [0.3, 1, 1], [1.3, 1, 0.5], [1.7, 0.5, 0], [0.3, 0, 0], [1.3, 0, 0.5]], best: [-62, 9], sway: 24 },
     62: { pose: pushUp, clock: LOWER, best: [-46, 3], sway: 20, middle: 26, near: 1.35 },
+    124: { pose: highKnees, clock: [[0.4, 0, 1], [0.4, 1, 0]], best: [-58, 7], sway: 22 },
+    156: { pose: stepJack, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.7, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.7, 0, 0.5]], best: [-14, 7], sway: 20 },
+    159: { pose: standingCross, clock: [[0.7, 0.5, 1], [0.15, 1, 1], [0.6, 1, 0.5], [0.7, 0.5, 0], [0.15, 0, 0], [0.6, 0, 0.5]], best: [-26, 7], sway: 22 },
 };
 
 /** Where a movement is after so many seconds. */

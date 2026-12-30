@@ -2,7 +2,7 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (161 exercises, the next free number is 163), 136 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (161 exercises, the next free number is 163), 137 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
 - **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does the count down from eight after "Eight more" sound good (its 8, 7 and 6 are cut from the count up). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
@@ -107,3 +107,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | The woman: less depth in the buttocks, seen mostly when she stands. |
 | 2026-12-30 | The woman has a bun instead of a ponytail, which swung in an unnatural way; her hair is lighter, with strands combed to the bun. |
 | 2026-12-30 | Both figures have an angle in the jaw, under the ear, and the neck begins behind it: from the side the face was a triangle. |
+| 2026-12-30 | A bell with the news and answers to what was asked in the form, a tag and a button for what is done only standing, and a new workout, "Belly and aerobic, standing", with its three exercises in three dimensions. Fixed: a thin line on the back of the figure when the belly is marked. |

@@ -71,8 +71,8 @@ void main() {
         base = mix(mix(base, ${paint('shorts')}, b), ${paint('shirt')}, a);
         base *= 1. - .22 * (b * (1. - smoothstep(.7, 1.1, vMade.y)) + a * (1. - smoothstep(.5, .9, top)));
         float z = vMade.z, h = 3.5 - vMade.y, low = 1. - smoothstep(-1.6, -.5, top), side = abs(vFibre.x), out1 = abs(vFibre.z);
-        // The belly is an oval and not a square: at its edges it is less high. The same for its sides.
-        float belly = glow.z * (1. - smoothstep(.72, 1., oval((h - 14.) / 11.5, side / 15.5))), flank = glow.w * (1. - smoothstep(.6, 1., oval((h - 14.) / 10.5, (z - 1.) / 5.5)));
+        // The belly is an oval and not a square: at its edges it is less high. The same for its sides. Not behind, where the angle around the body jumps from one end to the other.
+        float belly = glow.z * smoothstep(-3.5, -2., z) * (1. - smoothstep(.72, 1., oval((h - 14.) / 11.5, side / 15.5))), flank = glow.w * (1. - smoothstep(.6, 1., oval((h - 14.) / 10.5, (z - 1.) / 5.5)));
         // Straight in the middle of the belly, and from the ribs down to the middle at its sides, on both sides alike.
         float slant = fibres(vec2(side - vFibre.y, side + vFibre.y) * .7), straight = fibres(vFibre.xy), line = max(1. - smoothstep(.1, .6, out1), max(1. - smoothstep(.1, .5, abs(h - 13.7)), 1. - smoothstep(.1, .5, abs(h - 18.3)))) * (1. - smoothstep(4.4, 5.2, out1));
         float way = a > .5 ? mix(straight, slant, smoothstep(4.6, 5.8, out1)) : straight;

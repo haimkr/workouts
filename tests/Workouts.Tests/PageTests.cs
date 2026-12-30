@@ -22,6 +22,19 @@ public class PageTests
     [Fact]
     public void All_the_equipment_has_a_name() => Assert.All(Enum.GetValues<Equipment>(), e => Assert.Contains("needs-" + e.ToString().ToLowerInvariant(), PageTexts.Texts.Keys));
 
+    /// <summary>The browser keeps the number of the last one it saw, so a number that doesn't go up would hide the news.</summary>
+    [Fact]
+    public void The_news_is_numbered_and_leads_to_what_there_is()
+    {
+        Assert.Equal(Enumerable.Range(1, News.All.Count).Reverse(), News.All.Select(n => n.Id));
+        Assert.All(News.All, n =>
+        {
+            Assert.All(new[] { n.Title.En, n.Title.He, n.About.En, n.About.He }, Assert.NotEmpty);
+            Assert.True(n.Workout is null || ReadyWorkouts.All.Any(w => w.Name.En == n.Workout), n.Workout);
+            Assert.True(n.Page is null or "standing", n.Page);
+        });
+    }
+
     [Fact]
     public void Every_word_of_a_drawing_has_a_text() => Assert.All(Enum.GetValues<MoveWord>(), w => Assert.NotEmpty(PageTexts.Of(w).He));
 

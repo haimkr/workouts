@@ -63,7 +63,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [6, 14, 15, 21, 22, 44, 62], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [6, 14, 15, 21, 22, 44, 62, 124, 156, 159], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
 const figureNow = () => load('figure') === 'woman' ? 'woman' : 'man';
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
@@ -162,6 +162,7 @@ const ICONS = {
     body: '<circle cx="12" cy="5" r="2.3"/><path d="M6.5 10.5h11M12 9.5v5M12 14.5l-3 6M12 14.5l3 6"/>',
     paper: '<path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h6"/>',
     write: '<path d="M5 5h14v10.5h-7.5L7.5 19.5v-4H5zM8.5 8.8h7M8.5 11.8h4.5"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.1-1.5 2.2M12 17.2v.1"/>',
     uncounted: '<path d="M4 7l3.5-2.5v15M12 8a4 4 0 1 1 7.2 2.6L12 19.5h8.5"/><path class="cross" d="M1.5 3.5l21 17M22.5 3.5l-21 17"/>',
     skip: '<path d="M6 6.5v11l8.5-5.5zM18 6.5v11"/>',

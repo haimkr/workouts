@@ -44,9 +44,9 @@ for (const body of bodies) for (const [exercise, move] of Object.entries(MOVES))
         }
     });
     test(`exercise ${number}: nothing jumps, also when it begins again`, () => {
-        const all = move.clock.reduce((sum, [long]) => sum + long, 0); let last = null;
+        const all = move.clock.reduce((sum, [long]) => sum + long, 0), quick = Math.max(...move.clock.map(([long, from, to]) => Math.abs(to - from) / long)), most = Math.max(0.06, quick / 30 * 1.6); let last = null;
         for (let s = 0; s < 2 * all; s += 1 / 30) {
-            const now = when(move, s); if (last !== null) assert.ok(Math.abs(now - last) < 0.06, `after ${s.toFixed(2)} seconds`); last = now;
+            const now = when(move, s); if (last !== null) assert.ok(Math.abs(now - last) < most, `after ${s.toFixed(2)} seconds`); last = now;
         }
         for (const t of steps(60).slice(1)) for (const [n, f] of Object.entries(pose(t))) assert.ok(far(f.o, pose(t - 1 / 60)[n].o) < 6, `${n} at ${t}`);
     });

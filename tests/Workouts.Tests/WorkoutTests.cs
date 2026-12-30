@@ -110,6 +110,16 @@ public class WorkoutTests
         Assert.True(ReadyWorkouts.All.Select(w => w.Level).Distinct().Count() == 5);
     }
 
+    /// <summary>The tag promises that nobody lies down or needs a mat.</summary>
+    [Fact]
+    public void What_is_done_standing_begins_on_the_feet()
+    {
+        Assert.All(Exercises.All.Where(e => Standing.Is(e.Id)), e => Assert.DoesNotMatch(@"^(Lie|Sit|Kneel|On your|On hands|Hands on the floor|On the)\b", e.How[0].En));
+        Assert.All(new[] { "All of it standing", "A break from sitting", "Belly and aerobic, standing" }, name => Assert.True(Standing.Is(ReadyWorkouts.All.Single(w => w.Name.En == name).Workout), name));
+        Assert.All(new[] { ExerciseId.Plank, ExerciseId.Crunch, ExerciseId.Bridge, ExerciseId.PushUp, ExerciseId.MountainClimber, ExerciseId.SitToStand }, id => Assert.False(Standing.Is(id)));
+        Assert.True(ReadyWorkouts.All.Single(w => w.Name.En == "Belly and aerobic, standing").IsAerobic);
+    }
+
     [Fact]
     public void Every_ready_workout_keeps_to_its_level_and_its_name_fits_a_link()
     {

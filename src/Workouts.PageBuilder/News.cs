@@ -1,0 +1,27 @@
+namespace Workouts.PageBuilder;
+
+/// <summary>
+/// One piece of news behind the bell. Also the only way to answer a request, because the form asks for no name and no address.
+/// </summary>
+/// <param name="Id">Goes up by one and never changes: the browser keeps the last one that was seen.</param>
+/// <param name="Workout">The English name of a ready workout to open.</param>
+/// <param name="Page">A page of the site to open; "standing" is the ready workouts with that filter on.</param>
+/// <param name="Exercise">An exercise to open alone, by its number.</param>
+public sealed record NewsItem(int Id, DateOnly Day, Text Title, Text About, string? Workout = null, string? Page = null, ExerciseId? Exercise = null);
+
+public static class News
+{
+    /// <summary>The newest first.</summary>
+    public static IReadOnlyList<NewsItem> All { get; } =
+    [
+        new(3, new(2026, 12, 30), new("You asked: belly and aerobic without a mat", "ביקשתם: בטן ואירובי בלי מזרן"),
+            new("There is a new workout, all of it standing: the knee crosses to the elbow, and quick steps between. Every workout that is done without lying down now has the tag \"All standing\", and a button in the list shows only those.", "יש אימון חדש, כולו בעמידה: ברך למרפק הנגדי, ותנועה מהירה ביניהן. לכל אימון בלי שכיבה יש עכשיו תגית \"הכול בעמידה\", וכפתור ברשימה מראה רק אותם."),
+            Workout: "Belly and aerobic, standing", Page: "standing"),
+        new(2, new(2026, 12, 30), new("Some exercises are now in three dimensions", "חלק מהתרגילים עכשיו בתלת־\u2060ממד"),
+            new("Ten for now: the squat, the lunge, the push-up, four planks, and all of the new standing workout. Turn the figure with a finger, bring it nearer with two, or open it on the whole screen.", "בינתיים עשרה: הסקוואט, המכרע, שכיבת הסמיכה, ארבעה פלאנקים, וכל האימון החדש בעמידה. מסובבים את הדמות באצבע, מקרבים בשתיים, או פותחים במסך מלא."),
+            Exercise: ExerciseId.Squat),
+        new(1, new(2026, 12, 30), new("A man or a woman: choose who shows it", "גבר או אישה: בוחרים מי מדגים"),
+            new("The exercises in three dimensions have a woman too. The choice is behind the gear in the corner of the picture, and holds for all of them.", "בתרגילים בתלת־\u2060ממד יש גם דמות של אישה. הבחירה נמצאת בגלגל השיניים שבפינת התמונה, וחלה על כולם."),
+            Exercise: ExerciseId.ReverseLunge),
+    ];
+}

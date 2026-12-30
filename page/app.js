@@ -137,7 +137,7 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, help: helpPage, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
     const page = Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
@@ -150,6 +150,7 @@ function show() {
 const header = () => el('header', {},
     el('a', { href: '#', class: 'brand' }, t('title'), isUncounted() ? el('span', { class: 'uncounted', role: 'img', 'aria-label': t('uncounted'), title: t('uncounted') }, icon('uncounted')) : null, el('small', { class: 'muted' }, versionText())),
     installButton(),
+    newsLink(),
     reportLink(),
     el('a', { class: 'report', href: '#help', 'aria-label': t('help'), title: t('help') }, icon('help')),
     el('button', {
@@ -159,6 +160,34 @@ const header = () => el('header', {},
             show();
         },
     }, language === 'he' ? 'English' : 'עברית'));
+
+/** The last piece of news that was seen in this browser. */
+const newsSeen = () => Number(load('news')) || 0;
+const hasNews = () => data.news[0].id > newsSeen();
+const newsLink = () => el('a', { class: `report${hasNews() ? ' has-news' : ''}`, href: '#news', 'aria-label': t(hasNews() ? 'newsUnread' : 'news'), title: t('news') }, icon('bell'));
+
+/** What is new, and answers to what was asked in the form. Opening it takes the dot off the bell. */
+function newsPage() {
+    const seen = newsSeen();
+    if (hasNews()) {
+        save('news', data.news[0].id);
+        queueMicrotask(() => document.querySelector('.has-news')?.replaceWith(newsLink())); // the header of this page is already made
+    }
+    const day = text => new Date(text + 'T12:00').toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'long' });
+    const link = (href, text, onclick) => el('a', { class: 'button', href, onclick }, text);
+    return el('main', {},
+        el('section', { class: 'intro' }, el('h1', {}, t('news')), el('p', {}, t('newsAbout'))),
+        ...data.news.map(({ id, day: on, title, about: text, workout, page, exercise }) => {
+            const ready = workout && data.ready.find(r => r.name.en === workout);
+            return el('article', { class: 'card news' },
+                el('p', { class: 'small muted' }, day(on), id > seen ? el('span', { class: 'tag is-warm' }, t('newsNew')) : null),
+                el('h2', {}, say(title)), el('p', {}, say(text)),
+                el('div', { class: 'buttons' }, ready ? link('#' + writeCode(readyWorkout(ready)), t('newsWorkout')) : null,
+                    page === 'standing' ? link('#ready', t('newsStanding'), () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); filters.standing = 'yes'; }) : null,
+                    exercise ? link('#' + writeCode(workoutOf(exercise)), t('newsExercise')) : null));
+        }),
+        el('section', { class: 'card' }, reportLink(true)));
+}
 
 /** A form of Google in the language of the page, in its own tab. The place in it is only what the page itself wrote, never a name that a person gave. */
 const FORMS = { he: '1FAIpQLScj7MmuQCHNuXJ1_48BJflb69e8_XZHOgsSbrpd4eYndN2kAA', en: '1FAIpQLSd_0VY-GuvyeG-D2vVyvD7eBmFkoGZggMs32YHLVDOWtghl2A' };
@@ -583,11 +612,28 @@ function daily() {
 }
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
-const filters = { goal: '', length: '', level: '', sport: '', text: '' };
+const filters = { goal: '', length: '', level: '', sport: '', standing: '', text: '' };
 const gearShown = new Set(); // the equipment that was marked, or only 'None'
 
 /** Whether the marked equipment is enough. What needs nothing always fits, so with everything marked everything is shown, and with 'None' only what needs nothing. */
 const hasGear = needs => gearShown.size === 0 || needs.every(n => gearShown.has(n));
+
+/** On or off: only what is done standing, for who has no mat. */
+function standingOnly(chosen, refresh) {
+    const button = el('button', {
+        type: 'button', class: 'standing', onclick: () => {
+            chosen.standing = chosen.standing ? '' : 'yes';
+            put();
+            refresh();
+        },
+    }, t('standingOnly'));
+    const put = () => {
+        button.setAttribute('aria-pressed', String(!!chosen.standing));
+        button.classList.toggle('is-on', !!chosen.standing);
+    };
+    put();
+    return button;
+}
 
 /** The button of the equipment in a row of filters, and its tags that open under the row. */
 function gearFilter(kinds, refresh) {
@@ -637,7 +683,7 @@ const pill = (chosen, name, title, options, refresh) => el('select', {
 const lists = code => el('div', { class: 'segments' }, ...[['ready', 'listWorkouts'], ['programs', 'programs'], ['exercises', 'exercises']].map(([page, text]) =>
     el('a', { href: '#' + page, 'aria-current': page === code ? 'page' : null }, t(text))));
 
-const shownExercises = { group: '', level: '', text: '', part: '' };
+const shownExercises = { group: '', level: '', text: '', part: '', standing: '' };
 let isBodyOpen = false;
 
 function exercisesPage() {
@@ -645,10 +691,10 @@ function exercisesPage() {
         .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
-    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '', part: '' }); gearShown.clear(); show(); } }, t('clear'));
+    const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '', part: '', standing: '' }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
         const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || (shownExercises.group === 'warm' ? e.warm.length > 0 : e.group === shownExercises.group))
-            && (!shownExercises.level || String(e.level) === shownExercises.level) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
+            && (!shownExercises.level || String(e.level) === shownExercises.level) && (!shownExercises.standing || e.isStanding) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
         // By the group, or when a part of the body was chosen first those where it works the most.
         const { part } = shownExercises;
         const parts = part ? [['main', 'partMain'], ['also', 'partAlso']].map(([key, title]) => [([, e]) => e[key].includes(part), t(title, t('part-' + part))])
@@ -659,7 +705,7 @@ function exercisesPage() {
         }));
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
         putBody(chosen.length);
-        clear.hidden = !part && !shownExercises.group && !shownExercises.level && !shownExercises.text.trim() && gearShown.size === 0;
+        clear.hidden = !part && !shownExercises.group && !shownExercises.level && !shownExercises.standing && !shownExercises.text.trim() && gearShown.size === 0;
     };
     const bodyCard = el('section', { class: 'card body-card', id: 'body' });
     const bodyButton = el('button', {
@@ -696,6 +742,7 @@ function exercisesPage() {
             pill(shownExercises, 'group', t('group'), [['warm', t('warm')], ...Object.entries(data.groups).map(([g, name]) => [g, say(name)])], refresh),
             pill(shownExercises, 'level', t('level'), levels(), refresh),
             gear.button),
+        el('div', { class: 'pills' }, standingOnly(shownExercises, refresh)),
         gear.tags,
         el('div', { class: 'found' }, count, clear),
         found);
@@ -742,6 +789,7 @@ function readyWorkouts() {
     const fits = ({ ready, needs, time }) => (!filters.goal || (filters.goal === AEROBIC ? ready.sports.includes(AEROBIC) : ready.goal === filters.goal))
         && (!filters.level || String(ready.level) === filters.level)
         && (!filters.sport || ready.sports.includes(filters.sport))
+        && (!filters.standing || ready.sports.includes('standing'))
         && (!filters.length || (time >= LENGTHS[filters.length][0] && time <= LENGTHS[filters.length][1]))
         && hasGear(needs);
     const found = el('div');
@@ -805,8 +853,9 @@ function readyWorkouts() {
         el('div', { class: 'pills by-two' },
             pill(filters, 'length', t('length'), Object.keys(LENGTHS).map(l => [l, t('length' + l)]), refresh),
             pill(filters, 'level', t('level'), levels(), refresh),
-            pill(filters, 'sport', t('sport'), [...new Set(data.ready.flatMap(r => r.sports))].filter(s => s !== AEROBIC).map(s => [s, t('sport-' + s)]), refresh),
-            gear.button),
+            pill(filters, 'sport', t('sport'), [...new Set(data.ready.flatMap(r => r.sports))].filter(s => s !== AEROBIC && s !== 'standing').map(s => [s, t('sport-' + s)]), refresh),
+            gear.button,
+            standingOnly(filters, refresh)),
         gear.tags,
         el('div', { class: 'found' }, count, clear, fold),
         found);

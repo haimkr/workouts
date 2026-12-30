@@ -141,6 +141,8 @@ public static class ReadyWorkouts
             ExerciseId.HighKnees, ExerciseId.SkipInPlace, ExerciseId.ButtKicks, new(ExerciseId.MountainClimber, Rest: 20)) with { Sports = [Sport.Run] },
         Of(WorkoutGoal.Beat, new("Coordination without jumps", "תיאום תנועות בלי קפיצות"), new("Arms and legs that move together, quietly and standing all the time.", "ידיים ורגליים שזזות יחד, בשקט וכל הזמן בעמידה."), 20, 10, 3,
             ExerciseId.StepJack, ExerciseId.MarchInPlace, ExerciseId.StandingCross, new(ExerciseId.HeelRaiseBoth, Rest: 20)),
+        Of(WorkoutGoal.Beat, new("Belly and aerobic, standing", "בטן ואירובי בעמידה"), new("The knee crosses to the elbow, and quick steps between. No mat and no lying down.", "ברך למרפק הנגדי, ותנועה מהירה ביניהן. בלי מזרן ובלי לשכב."), 30, 10, 3,
+            ExerciseId.StandingCross, ExerciseId.StepJack, ExerciseId.StandingCross, new(ExerciseId.HighKnees, Rest: 20)),
         Of(WorkoutGoal.Beat, new("Jacks on the beat", "פיסוקים על הקצב"), new("Feet apart, ahead and back, and crossed. The body moves and the head has to keep up.", "פיסוק, קדימה ואחורה, והצלבה. הגוף זז, והראש צריך להדביק את הקצב."), 20, 10, 4,
             ExerciseId.JumpingJack, ExerciseId.SplitJack, ExerciseId.StandingCross, new(ExerciseId.CrossJack, Rest: 20)),
         Of(WorkoutGoal.Beat, new("Quick feet", "רגליים מהירות"), new("Half a minute each time: jumps in every direction, and quick knees.", "חצי דקה בכל פעם: קפיצות לכל הכיוונים, וברכיים מהירות."), 30, 10, 3,

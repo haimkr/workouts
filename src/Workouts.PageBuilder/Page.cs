@@ -87,13 +87,14 @@ public static class Page
     /// <summary>All the exercises, texts and drawings, and the ready workouts as codes, so the page doesn't work them out again.</summary>
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
-        Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Sports = w.Sports.Select(s => s.ToString().ToLowerInvariant()).Concat(w.IsAerobic ? ["aerobic"] : []), Code = WorkoutCode.Write(w.Workout) }),
+        Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Sports = w.Sports.Select(s => s.ToString().ToLowerInvariant()).Concat(w.IsAerobic ? ["aerobic"] : []).Concat(Standing.Is(w.Workout) ? ["standing"] : []), Code = WorkoutCode.Write(w.Workout) }),
+        News = News.All.Select(n => new { n.Id, Day = n.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), n.Title, n.About, n.Workout, n.Page, Exercise = (int?)n.Exercise }),
         Family = FamilyWorkouts.All.Select(w => new { w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
         Programs = ReadyPrograms.All.Select(p => new { Goal = p.Goal.ToString().ToLowerInvariant(), Level = (int)p.Level, p.Name, p.About, Code = new { En = ProgramCode.Write(p.En), He = ProgramCode.Write(p.He) } }),
         Goals = Enum.GetValues<WorkoutGoal>().ToDictionary(g => g.ToString().ToLowerInvariant(), PageTexts.Of),
         Exercises = Exercises.All.ToDictionary(e => (int)e.Id, e => new
         {
-            Group = e.Group.ToString(), e.Level, e.Sets, e.Seconds, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), e.Name, e.Why, e.Who, e.How, e.Watch, Feet = Footwear.Advice(e.Id), e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Main = Parts(Muscles.Of(e.Id).Main), Also = Parts(Muscles.Of(e.Id).Also), Warm = WarmUps.Of(e.Id).Select(w => w.ToString().ToLowerInvariant()), Svg = Drawing.Svg(e.Id),
+            Group = e.Group.ToString(), e.Level, e.Sets, e.Seconds, Side = e.Side.ToString().ToLowerInvariant(), e.IsHeld, Needs = e.Needs.Select(n => n.ToString().ToLowerInvariant()), IsStanding = Standing.Is(e.Id), e.Name, e.Why, e.Who, e.How, e.Watch, Feet = Footwear.Advice(e.Id), e.MakeEasier, e.MakeHarder, e.Revision, e.Changed, e.NotRecommended, ReplacedBy = (int?)e.ReplacedBy, Main = Parts(Muscles.Of(e.Id).Main), Also = Parts(Muscles.Of(e.Id).Also), Warm = WarmUps.Of(e.Id).Select(w => w.ToString().ToLowerInvariant()), Svg = Drawing.Svg(e.Id),
         }),
         Moves = Enum.GetValues<MoveWord>().ToDictionary(w => w.ToString(), PageTexts.Of),
         Groups = Enum.GetValues<ExerciseGroup>().ToDictionary(g => g.ToString(), PageTexts.Of),

@@ -42,13 +42,18 @@ main > section > p:last-child a { display: inline-block; padding: .6rem 0; font-
 
 /* ---- the top and the menu ---- */
 header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; min-height: 3rem; margin: 0 -1rem .5rem; padding: 0 1rem; background: var(--bg); }
-.report { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--muted); }
+.report { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.75rem; color: var(--muted); }
+.has-news { position: relative; color: var(--accent); }
+.has-news::after { content: ""; position: absolute; top: .55rem; inset-inline-end: .35rem; width: .65rem; height: .65rem; border-radius: 50%; background: #d8402f; border: 2px solid var(--bg); }
+.news h2 { margin: .25rem 0; }
+.news .tag { margin-inline-start: .5rem; }
 header .plain { flex: none; padding-inline: .25rem; }
 .brand { margin-inline-end: auto; color: inherit; font-weight: 700; font-size: 1.15rem; text-decoration: none; padding: .25rem 0; line-height: 1.25; }
 .uncounted { display: inline-block; margin-inline-start: .35rem; vertical-align: middle; }
 :is(.uncounted, .question) .icon svg { width: 1.45rem; height: 1.45rem; vertical-align: middle; }
 .icon .cross { stroke: var(--warm); stroke-width: 1.6; }
 .brand small { display: block; white-space: nowrap; font-size: .7rem; font-weight: 400; }
+@media (max-width: 24.5rem) { .brand small { white-space: normal; } header .report { width: 2.25rem; } }
 nav { position: fixed; inset: auto 0 0; z-index: 2; display: flex; justify-content: center; background: var(--card); box-shadow: 0 -1px 0 var(--line); padding: 0 .5rem env(safe-area-inset-bottom); }
 nav a { flex: 1; max-width: 13rem; min-height: 3.9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: .82rem; font-weight: 600; }
 nav .icon { width: 3.5rem; border-radius: 999px; padding: .1rem 0; text-align: center; }
@@ -121,7 +126,9 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .pills button { flex: 1; min-width: 0; border-radius: 999px; min-height: 2.75rem; padding-inline: .5rem; white-space: nowrap; }
 @media (max-width: 22rem) { .pills { flex-wrap: wrap; } .pills button { flex-basis: 100%; } }
 .pills.by-two { display: grid; grid-template-columns: 1fr 1fr; }
-.pills button::after { content: " ▾"; }
+.pills button:not(.standing)::after { content: " ▾"; }
+.pills.by-two .standing { grid-column: 1 / -1; }
+.pills .standing.is-on::before { content: "✓ "; }
 .pills .is-on, #gear-tags .is-on { background: var(--face-main); box-shadow: var(--raised-main); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .pills option { background: var(--card); color: var(--fg); }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .75rem 0; }
