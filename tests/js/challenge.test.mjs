@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addDone, addTest, advice, begin, CHALLENGES, IN_BLOCK, isTestNext, linesOf, minutesOf, nextGoal, parse, stepsOf } from '../../page/challenge.js';
+import { addDone, addTest, advice, backTo, begin, CHALLENGES, firstOther, IN_BLOCK, isTestNext, linesOf, minutesOf, nextGoal, parse, stepsOf, withoutTest } from '../../page/challenge.js';
 
 const tested = (id, count, more = {}) => addTest({ ...begin(id), ...more }, count, '2026-12-30');
 
@@ -59,4 +59,24 @@ test('what is said after a test', () => {
     assert.equal(advice('plank', tested('plank', 60)), 'goal');
     assert.equal(nextGoal('push', 20), 40);
     assert.equal(nextGoal('push', 80), null);
+});
+
+test('one challenge at a time is only a suggestion', () => {
+    const push = tested('push', 12), plank = tested('plank', 30);
+    assert.equal(firstOther('plank', null, null), 'begin');
+    assert.equal(firstOther('push', null, null), null);
+    assert.equal(firstOther('plank', null, push), 'finish');
+    assert.equal(firstOther('push', null, plank), 'finish');
+    assert.equal(firstOther('plank', null, tested('push', 20)), null, 'the goal was reached');
+    assert.equal(firstOther('plank', plank, null), null);
+});
+
+test('a mark and a test can be undone', () => {
+    const first = tested('push', 30), two = addDone(addDone(first, 50, '2026-12-31'), 40, '2027-01-02');
+    assert.deepEqual(backTo(two, 1), addDone(first, 50, '2026-12-31'));
+    assert.deepEqual(backTo(two, 0), first);
+    assert.deepEqual(backTo(two, 5), two, 'not ahead');
+    assert.deepEqual(withoutTest(first), begin('push'));
+    assert.deepEqual(withoutTest(two), two, 'there are workouts after it');
+    assert.equal(withoutTest(addTest({ ...two, at: 6 }, 35, '2027-01-14')).at, 6, 'the test comes next again');
 });

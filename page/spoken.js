@@ -34,6 +34,16 @@ export const CALM = 'calm';
 const BIRTHDAY = 'birthday';
 /** What a person can choose from. */
 export const SONGS = Object.keys(MUSIC).filter(name => name !== CALM && name !== BIRTHDAY);
+/** These in another order each time, those that the phone has first. */
+export const shuffled = async names => {
+    const here = new Set();
+    try {
+        await Promise.all(names.map(async name => await caches.match(file(name)) && here.add(name)));
+    } catch { /* no caches here */ }
+    return keptFirst(mixed(names, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name), () => false);
+};
+/** Whether there is a recording with this name. */
+export const isRecorded = name => list.includes(name);
 export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const PIECE = 10 * RATE;

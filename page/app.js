@@ -156,7 +156,7 @@ function show() {
     }
     const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
-    const challenge = idOf(code), page = challenge ? () => challengePage(challenge, { note, segments, care, sendLink, show, finish }) : Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
+    const challenge = idOf(code), page = challenge ? () => challengePage(challenge, { note, segments, care, sendLink, songs: () => SONGS.filter(name => !silent.has(name)), show, finish }) : Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
     app.replaceChildren(header(), menu(code), page(), ...(isEditor || isBuilding(code) ? [] : [footer(code !== 'help')]));
     if (sample && !document.querySelector('.sample')) {

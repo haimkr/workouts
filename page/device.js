@@ -94,6 +94,56 @@ export async function keepScreenOn(isOn) {
     }
 }
 
+const MUSIC = 0.45, UNDER = 0.16; // how loud, alone and under a voice
+let songs = null; // {player, gain, stop}
+/** Songs one after the other, until stop(). Call it inside a tap. order is a promise of the names, and changed is told which one is heard. */
+export function playSongs(order, bringFile, changed) {
+    songs?.stop();
+    if (!audio) {
+        return null;
+    }
+    const player = new Audio(), gain = audio.createGain();
+    let names = [], at = -1, url = null, isOver = false, wanted = true, missed = 0;
+    gain.gain.value = MUSIC;
+    audio.createMediaElementSource(player).connect(gain).connect(audio.destination);
+    const go = async () => {
+        const mine = ++at, name = names[mine % names.length];
+        try {
+            const bytes = await bringFile(name);
+            if (isOver || mine !== at) {
+                return;
+            }
+            url && URL.revokeObjectURL(url);
+            player.src = url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+            wanted && await player.play();
+            missed = 0;
+            changed(name);
+        } catch (error) {
+            console.warn(error);
+            !isOver && mine === at && ++missed < Math.min(4, names.length) && go(); // a song that doesn't come is left out
+        }
+    };
+    player.onended = go;
+    player.play().catch(() => { }); // nothing yet, but the tap allows it to play later
+    order.then(all => { names = all; !isOver && names.length > 0 && go(); });
+    songs = {
+        gain, next: () => names.length > 0 && go(),
+        pause() { wanted = false; player.pause(); },
+        resume() { wanted = true; player.src && player.play().catch(() => { }); },
+        stop() { isOver = true; player.pause(); gain.disconnect(); url && URL.revokeObjectURL(url); songs = null; },
+    };
+    return songs;
+}
+/** The music goes down for so many seconds, and comes back. */
+function under(from, until) {
+    const level = songs?.gain.gain;
+    if (level) {
+        level.cancelScheduledValues(audio.currentTime);
+        level.setTargetAtTime(UNDER, from, 0.05);
+        level.setTargetAtTime(MUSIC, until, 0.25);
+    }
+}
+
 let turn = 0; // what is said now; a newer one silences it
 let talking = [];
 export function hush() {
@@ -119,7 +169,8 @@ export async function speak(words, bringFile) {
     if (mine !== turn || audio.state !== 'running') {
         return;
     }
-    let at = audio.currentTime + 0.02;
+    const start = audio.currentTime + 0.02;
+    let at = start;
     sounds.forEach((buffer, i) => {
         if (buffer) {
             const [, from, long] = Array.isArray(words[i]) ? words[i] : [null, 0, buffer.duration], sound = audio.createBufferSource();
@@ -130,4 +181,5 @@ export async function speak(words, bringFile) {
             at += long + 0.15;
         }
     });
+    at > start && under(start, at - 0.15);
 }

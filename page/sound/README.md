@@ -40,4 +40,4 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 
 "Happy Birthday" is an old melody that belongs to nobody. The music is made by arithmetic (`tools/music/make.mjs`), and it sings with words that were spoken with Google Cloud Text-to-Speech.
 
-The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song, and neither are the bells, made by arithmetic: [bell-start.mp3](bell-start.mp3) and [bell-end.mp3](bell-end.mp3), nor the shout of the start, [lets-go.mp3](lets-go.mp3), made with the same service.
+The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song, and neither are the bells, made by arithmetic: [bell-start.mp3](bell-start.mp3) and [bell-end.mp3](bell-end.mp3), nor the shout of the start, [lets-go.mp3](lets-go.mp3), made with the same service. The numbers of the challenges, 1 to 100 and 1.5 seconds each, are made in the same way: [count-he.mp3](count-he.mp3) and [count-en.mp3](count-en.mp3).

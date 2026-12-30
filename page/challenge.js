@@ -42,6 +42,17 @@ export const isTestNext = state => !lastTest(state) || lastTest(state).count ===
 export const addTest = (state, count, day) => ({ ...state, at: 0, tests: [...state.tests, { day, kind: state.kind, count }].slice(-KEPT) });
 export const addDone = (state, total, day) => ({ ...state, at: Math.min(IN_BLOCK, state.at + 1), done: [...state.done, { day, total }].slice(-KEPT) });
 
+/** Back to a workout that was marked as done, as if it and those after it weren't. */
+export const backTo = (state, at) => at >= state.at ? state : { ...state, at, done: state.done.slice(0, Math.max(0, state.done.length - (state.at - at))) };
+/** Without the last test, as long as no workout was done after it. */
+export function withoutTest(state) {
+    if (state.at > 0 || state.tests.length === 0) {
+        return state;
+    }
+    const tests = state.tests.slice(0, -1);
+    return { ...state, tests, at: tests.some(x => x.kind === state.kind) ? IN_BLOCK : 0 };
+}
+
 /**
  * What to say after a test: 'goal' when it was reached with the hardest kind, 'harder' or 'easier' when another kind suits more, or null.
  * An easier kind has its own end: it leads to the next one, and not to the goal.
@@ -90,6 +101,15 @@ export function stepsOf(id, state) {
     return day === 0 ? [...pairs(2, 0.5 + 0.05 * more, SHORT, bridge), main(0.5 + 0.05 * more, SHORT), ...(more ? [main(0.4, SHORT)] : []), main(0.4, 0)]
         : day === 1 ? [main(0.45, SHORT), ...sides, { exercise: kind === 14 ? 63 : 26, amount: 10 + 4 * more, unit: 'r', rest: SHORT }, ...sides, { ...bridge, unit: 'r', rest: 0 }]
             : [...pairs(2 + more, 0.65 + 0.05 * more, REST, bridge), open];
+}
+
+/** How long a spoken number may be, and up to which there are recordings: they lie one after the other in one file, sound/count-he.mp3 and count-en.mp3. */
+export const SLOT = 1.5, SPOKEN = 100;
+/** Another challenge that was begun and isn't at its goal yet: better to finish it first. Or 'push' for who begins with the plank. */
+export function firstOther(id, state, other) {
+    const isOn = s => !!s && s.tests.length > 0;
+    const isReached = isOn(other) && advice(otherOf(id), other) === 'goal';
+    return isReached || isOn(state) && !isOn(other) ? null : isOn(other) ? 'finish' : id === 'plank' ? 'begin' : null;
 }
 
 /** The seconds of one repetition when they are counted out loud. */
