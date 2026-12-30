@@ -65,7 +65,8 @@ export function drawing(number, isStill) {
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
 const IN_3D = [6, 14, 15, 21, 22, 44, 62, 124, 156, 159], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
-const figureNow = () => load('figure') === 'woman' ? 'woman' : 'man';
+let given = null; // the figure of a link with a greeting, until the person chooses one
+const figureNow = () => (given ?? load('figure')) === 'woman' ? 'woman' : 'man';
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
 
 /** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready the place is empty, so one doesn't turn into the other; where it doesn't work, or takes too long, the flat one is seen. */
@@ -83,8 +84,13 @@ export function moving(number, isStill) {
 }
 
 let greeting = null;
-/** What is written on the shirts of the figures, for a link with a greeting. */
-export const greet = words => { greeting = words; };
+/** What is written on the shirts of the figures, for a link with a greeting, and which figure shows it, when the link says so. */
+export function greet(words, figure = null) {
+    if (String(words) !== String(greeting)) {
+        given = figure; // the page may be drawn again after another one was chosen
+    }
+    greeting = words;
+}
 
 async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
@@ -131,6 +137,7 @@ function marksButton() {
 /** The man or the woman, one choice for all the exercises. */
 const figureButtons = () => ['man', 'woman'].map(name => el('button', {
     type: 'button', class: 'figure', 'data-figure': name, 'aria-pressed': String(name === figureNow()), onclick: () => {
+        given = null;
         save('figure', name);
         document.querySelectorAll('[data-figure]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.figure === name)));
         import('./deep3d.js').then(figure => figure.choose(name)).then(() => [...document.querySelectorAll('[data-deep]')].reverse().forEach(deepen), () => {}); // first the one that is on top

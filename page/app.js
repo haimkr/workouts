@@ -127,7 +127,9 @@ const isBuilding = code => /^build(\.|$)/.test(code);
 const isEditing = code => code === 'new' || code.startsWith('edit.');
 
 let gift = null; // {name, code}: a workout that was sent with a greeting
-const greeted = code => gift ? writeGift(gift.name, code) : code;
+/** The count is the point of a routine, and the song that of a greeting. */
+const isVoiceFirst = workout => isBeat(workout) || !!gift;
+const greeted = code => gift ? writeGift(gift.name, code, gift.isWoman) : code;
 
 function show() {
     document.documentElement.lang = language;
@@ -135,7 +137,7 @@ function show() {
     shownDay = new Date().toDateString();
     const asked = tidy(location.hash);
     gift = readGift(asked);
-    greet(gift && wordsFor(gift.name));
+    greet(gift && wordsFor(gift.name), gift?.isWoman ? 'woman' : null);
     let code = gift ? gift.code : asked;
     if (code.startsWith('1.') && renew(code) !== code) {
         code = renew(code); // an old link: the address becomes the short one, which is also what is sent on
@@ -537,7 +539,7 @@ function hero(label, workout, about, ...more) {
     return [
         el('section', { class: 'card hero-top' }, stage(workout)),
         parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start') },
-            el('button', { type: 'button', class: button && isBeat(workout) ? null : 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
+            el('button', { type: 'button', class: button && isVoiceFirst(workout) ? null : 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
         words(label, workout, about),
         card,
         chosen.length ? el('section', { class: 'card' }, ...chosen) : null,
@@ -1650,7 +1652,7 @@ function speaker(workout, parts) {
             }
         },
     }, icon('sound'), t('speakerStart'));
-    isBeat(workout) && button.classList.add('main'); // the count is the point of it
+    isVoiceFirst(workout) && button.classList.add('main');
     const card = el('section', { class: 'card speaker' },
         el('details', { class: 'songs', open: isMusicOpen, ontoggle: e => isMusicOpen = e.currentTarget.open },
             el('summary', {}, el('strong', {}, t('music')), ' ', el('span', { class: 'muted' }, t('musicChosen', songsFor(workout).filter(name => isHeard(workout, name)).length, songsFor(workout).length))),
