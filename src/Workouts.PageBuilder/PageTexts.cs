@@ -302,6 +302,7 @@ public static class PageTexts
         ["tipHide"] = new("Don't show tips", "לא להציג טיפים"),
         ["tipHidden"] = new("The tips are hidden. They are all in the help, under \"Tips\".", "הטיפים הוסתרו. כולם נמצאים בעזרה, תחת \"טיפים\"."),
         ["tipDaily"] = new("Show a tip on the page of today", "להציג טיפ בעמוד \"היום\""),
+        ["giftAbout"] = new("A birthday workout. Start it with a voice for the song, and look at the shirt.", "אימון יום הולדת. להתחיל עם ליווי קולי בשביל השיר, ולהסתכל על החולצה."),
         ["news"] = new("What's new", "מה חדש"),
         ["newsUnread"] = new("What's new: there is something you haven't seen", "מה חדש: יש משהו שעוד לא ראיתם"),
         ["newsAbout"] = new("New things in the site, and answers to what you asked for. The form has no name in it, so this is where we answer.", "דברים חדשים באתר, ותשובות למה שביקשתם. הטופס בלי שם, ולכן כאן אנחנו עונים."),

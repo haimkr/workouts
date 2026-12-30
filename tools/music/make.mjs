@@ -1,7 +1,7 @@
-// Makes the music for the workouts from nothing but arithmetic: no samples and no melodies of others, so there is no license to check.
+// Makes the music for the workouts from nothing but arithmetic: no samples and no melodies of others, so there is no license to check. (The melody of birthday is "Happy Birthday", which belongs to nobody; what is around it is ours.)
 // Every tune is a loop: what still sounds at its end is added to its beginning, so it can repeat without a gap.
-//   node make.mjs <folder>     writes one WAV for each tune
-import { mkdirSync, writeFileSync } from 'node:fs';
+//   node make.mjs <folder> [tune] [words]     writes one WAV for each tune; words is a folder with the spoken words that birthday sings
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RATE = 44100;
@@ -119,6 +119,35 @@ class Tune {
         this.add(at, 1.4, volume, t => Math.sin(2 * Math.PI * f * t + 1.4 * Math.exp(-t * 5) * Math.sin(4 * Math.PI * f * t)) * Math.exp(-t * 3.2) * Math.min(1, t / 0.003), { echo: 0.35, ducked: true, ...options });
     }
 
+    /** Sings a spoken word on these notes, as a robot does: what the mouth does comes from the word, and the pitch from the notes. Each note is [beat, note, beats]. */
+    sing(at, notes, word, volume) {
+        const seconds = (notes.at(-1)[0] + notes.at(-1)[2] - notes[0][0]) * this.beat * 0.96, count = Math.round(seconds * RATE), begin = notes[0][0];
+        const tones = new Float64Array(count), air = new Float64Array(count);
+        for (const [b, note, beats] of notes) {
+            const from = Math.round((b - begin) * this.beat * RATE), size = Math.min(count - from, Math.round(beats * this.beat * RATE));
+            for (const [detune, loud] of [[-0.07, 1], [0.07, 1], [-12, 0.7]]) {
+                const f = hz(note + detune);
+                for (let h = 1; h * f < 8500; h++) {
+                    const turn = this.random() * 6.28;
+                    for (let i = 0; i < size; i++) {
+                        tones[from + i] += loud * Math.sin(2 * Math.PI * f * h * i / RATE + turn) * Math.min(1, i / 300, (size - i) / 300);
+                    }
+                }
+            }
+        }
+        for (let i = 0; i < count; i++) air[i] = (this.random() * 2 - 1) * 9;
+        const out = new Float64Array(count);
+        for (const { f, q, heights } of word) {
+            const [a, b] = [band(band(tones, f, q, RATE), f, q, RATE), f > 3000 ? band(band(air, f, q, RATE), f, q, RATE) : null];
+            for (let i = 0; i < count; i++) {
+                const place = i / count * (heights.length - 1), j = Math.floor(place), height = heights[j] + (place - j) * ((heights[j + 1] ?? 0) - heights[j]);
+                out[i] += (a[i] + (b ? b[i] : 0)) * height;
+            }
+        }
+        const top = out.reduce((most, s) => Math.max(most, Math.abs(s)), 0);
+        this.add(at + begin, seconds, volume / top, x => (out[Math.round(x * RATE)] ?? 0) * Math.min(1, (seconds - x) / 0.03), { echo: 0.18 });
+    }
+
     finish() {
         // An echo on three eighths, left and right in turn. Twice round the loop, so the end reaches the beginning.
         const gap = Math.round(0.75 * this.beat * RATE);
@@ -149,6 +178,27 @@ class Tune {
         }
         return wav;
     }
+}
+
+/** One band of a sound, of so many samples a second. */
+function band(sound, f, q, rate) {
+    const w = 2 * Math.PI * f / rate, a = Math.sin(w) / (2 * q), out = new Float64Array(sound.length);
+    let [x1, x2, y1, y2] = [0, 0, 0, 0];
+    for (let i = 0; i < sound.length; i++) {
+        const y = (a * (sound[i] - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2) / (1 + a);
+        [x2, x1, y2, y1, out[i]] = [x1, sound[i], y1, y, y];
+    }
+    return out;
+}
+
+/** How loud each band of a spoken word is, every five milliseconds: a WAV of one channel, 24,000 samples a second. */
+function wordOf(path) {
+    const file = readFileSync(path), from = file.indexOf('data') + 8, all = Float64Array.from({ length: (file.length - from) >> 1 }, (_, i) => file.readInt16LE(from + 2 * i) / 32768);
+    const isLoud = s => Math.abs(s) > 0.02, sound = all.slice(all.findIndex(isLoud), all.findLastIndex(isLoud) + 1), COUNT = 30, STEP = 120;
+    return Array.from({ length: COUNT }, (_, i) => {
+        const f = 130 * (7800 / 130) ** (i / (COUNT - 1)), q = 5.5, one = band(band(sound, f, q, 24000), f, q, 24000);
+        return { f, q, heights: Array.from({ length: Math.ceil(one.length / STEP) }, (_, j) => Math.sqrt(one.slice(Math.max(0, j * STEP - 90), j * STEP + 210).reduce((sum, s) => sum + s * s, 0) / 300)) };
+    });
 }
 
 const each = (count, step, action) => {
@@ -290,10 +340,57 @@ function gym() {
     return t;
 }
 
+/** "Happy Birthday" to dance to, for a workout that was sent with a greeting: two bars that build up, and the melody five times. Its three beats became four. */
+function birthday() {
+    const t = new Tune(140, 42, 63);
+    const C = [48, 55, 60, 64], F = [53, 57, 60, 65], G = [43, 55, 59, 62];
+    const chords = [C, G, G, C, C, F, C, C]; // one for each bar, and in the seventh the second half is of the dominant
+    const melody = [[-1, 67, 0.5], [-0.5, 67, 0.5], [0, 69, 1], [1, 67, 1], [2, 72, 2], [4, 71, 2.5], [7, 67, 0.5], [7.5, 67, 0.5], [8, 69, 1], [9, 67, 1], [10, 74, 2], [12, 72, 2.5],
+        [15, 67, 0.5], [15.5, 67, 0.5], [16, 79, 1], [17, 76, 1], [18, 72, 2], [20, 71, 1], [21, 69, 1.8], [23, 77, 0.5], [23.5, 77, 0.5], [24, 76, 1], [25, 72, 1], [26, 74, 2], [28, 72, 2.5]];
+    const words = process.argv[4] && Object.fromEntries(['happy', 'birth', 'day', 'to', 'you', 'dear', 'friend'].map(w => [w, wordOf(join(process.argv[4], w + '.wav'))]));
+    /** Which notes of the melody each word has. */
+    const line = (from, last) => [['happy', from, 2], ['birth', from + 2, 1], ['day', from + 3, 1], ...last.map(([w, i, count = 1]) => [w, from + i, count])];
+    const lyrics = [...line(0, [['to', 4], ['you', 5]]), ...line(6, [['to', 4], ['you', 5]]), ...line(12, [['dear', 4], ['friend', 5, 2]]), ...line(19, [['to', 4], ['you', 5]])];
+    each(8, 0.5, b => t.clap(b, 0.12 + b * 0.03));
+    each(8, 1, b => t.kick(b, 0.9));
+    for (const [b, note] of [[0, 72], [1, 76], [2, 79], [3, 84], [4, 79], [5, 83], [6, 86]]) t.bell(b, note, 0.12);
+    for (let part = 0; part < 5; part++) {
+        const start = 8 + part * 32, isBreak = part === 2, isFull = part === 1 || part >= 3;
+        for (let bar = 0; bar < 8; bar++) {
+            const at = start + bar * 4, isLast = bar === 7;
+            for (const [from, chord] of bar === 6 ? [[0, C], [2, G]] : [[0, chords[bar]], [2, chords[bar]]]) {
+                t.pad(at + from, 2, chord, 0.03);
+                if (!isBreak) each(2, 0.5, b => t.bass(at + from + b, 0.4, chord[0] - (chord[0] > 50 ? 24 : 12) + (b % 1 ? 12 : 0), 0.3));
+                const up = [1, 2, 3, 2, 3, 2, 1, 2];
+                if (part > 0) each(2, 0.25, (b, i) => t.saw(at + from + b, 0.2, chord[up[i]] + 12, 0.045, { bright: 6, fade: 10, pan: i % 2 ? 0.45 : -0.45, echo: 0.25, ducked: true }));
+            }
+            if (!isBreak) {
+                each(4, 1, b => t.kick(at + b, 0.95));
+                each(4, 1, b => t.hat(at + b + 0.5, 0.15, isFull));
+            }
+            t.clap(at + 1, 0.34); t.clap(at + 3, 0.34);
+            if (isFull) each(4, 0.25, (b, i) => t.shaker(at + b, i % 4 === 2 ? 0.02 : 0.05));
+            if (isLast) each(2, 0.25, b => t.clap(at + 2 + b, 0.12 + b * 0.13));
+        }
+        words && lyrics.forEach(([w, i, count]) => t.sing(start, melody.slice(i, i + count).map(([b, note, long]) => [b, note, long]), words[w], isFull ? 0.62 : 0.55));
+        const quiet = words ? 0.4 : 1; // the voice leads
+        for (const [b, note, long] of melody) {
+            if (isFull) {
+                for (const detune of [-0.08, 0, 0.08]) t.saw(start + b, long * 0.92, note, 0.1 * quiet, { bright: 9, fade: 1.6, detune, pan: detune * 6, echo: 0.25 });
+                t.bell(start + b, note + 12, 0.08 * quiet);
+            } else {
+                t.bell(start + b, note + 12, 0.26 * quiet, { ducked: false });
+                t.bell(start + b, note, 0.2 * quiet, { ducked: false });
+            }
+        }
+    }
+    return t;
+}
+
 const folder = process.argv[2];
 const only = process.argv[3];
 mkdirSync(folder, { recursive: true });
-for (const [name, make] of Object.entries({ steady, calm, drive, gym })) {
+for (const [name, make] of Object.entries({ steady, calm, drive, gym, birthday })) {
     if (only && only !== name) continue;
     writeFileSync(join(folder, `${name}.wav`), make().finish());
     console.log(name);

@@ -45,6 +45,9 @@ header { position: sticky; top: 0; z-index: 3; display: flex; align-items: cente
 .report { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.75rem; color: var(--muted); }
 .has-news { position: relative; color: var(--accent); }
 .has-news::after { content: ""; position: absolute; top: .55rem; inset-inline-end: .35rem; width: .65rem; height: .65rem; border-radius: 50%; background: #d8402f; border: 2px solid var(--bg); }
+.greeting { text-align: center; border: 2px solid #e8648c; }
+.greeting h1 { margin: 0; }
+.greeting p { margin: .25rem 0 0; }
 .tip { display: flex; align-items: flex-start; gap: .6rem; }
 .tip > div { flex: 1; }
 .tip p { margin: 0 0 .5rem; }

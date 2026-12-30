@@ -82,10 +82,15 @@ export function moving(number, isStill) {
     return box;
 }
 
+let greeting = null;
+/** What is written on the shirts of the figures, for a link with a greeting. */
+export const greet = words => { greeting = words; };
+
 async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
     try {
         const figure = await import('./deep3d.js');
+        await figure.greet(greeting);
         await figure.choose(figureNow());
         figure.look(viewNow());
         figure.mark(hasMarks());

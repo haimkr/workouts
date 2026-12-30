@@ -19,7 +19,7 @@ const MUSIC = {
     song: ['Electric Light', 150, 'club'], 'song-7': ['Night Current', 140, 'trance'], 'song-5': ['Glass Hearts', 150, 'club'], 'song-10': ['Power Push', 150, 'power'],
     'song-8': ['Open Road', 155, 'trance'], 'song-9': ['Steady Centre', 124, 'steady'], 'song-13': ['Rise Again Louder', 134, 'power'], 'song-6': ['Underground', 128, 'club'],
     'song-2': ['Weekend In', 140, 'party'], 'song-11': ['Run and Climb', 150, 'power'], 'song-3': ['Summer Stay', 128, 'party'], 'song-12': ['Iron Hours', 128, 'power'],
-    'song-4': ['Lost Here', 160, 'party'], drive: ['Drive', 140, 'steady'], calm: ['Long Exhale', 60, 'calm'],
+    'song-4': ['Lost Here', 160, 'party'], drive: ['Drive', 140, 'steady'], calm: ['Long Exhale', 60, 'calm'], birthday: ['Happy Birthday', 140, 'party'],
 };
 /** One woman alone leads these, and she sounds alike in all of them, so they come less often. */
 const ONE_SINGER = ['song', 'song-3', 'song-5', 'song-7', 'song-8', 'song-9', 'song-10', 'song-13'];
@@ -30,8 +30,10 @@ export const genreOf = name => MUSIC[name][2];
 export const NOT_FOR_HARD = ['song-25'];
 /** The slow one, only for a workout of stretching and rolling. */
 export const CALM = 'calm';
+/** The first song of a workout that was sent with a greeting, and only there. */
+const BIRTHDAY = 'birthday';
 /** What a person can choose from. */
-export const SONGS = Object.keys(MUSIC).filter(name => name !== CALM);
+export const SONGS = Object.keys(MUSIC).filter(name => name !== CALM && name !== BIRTHDAY);
 export const titleOf = name => MUSIC[name][0];
 const MAX_SECONDS = 60 * 60; // an hour is about 230 MB, and more is too much for a phone
 const PIECE = 10 * RATE;
@@ -199,11 +201,13 @@ const SHOUT = ['lets-go', 0.62];
  * @param {string[]} chosen some of SONGS; each time in another order.
  * @param {boolean} hasBells whether bells are heard at the start and at the end of each exercise, instead of soft tones.
  * @param {function('bring'|'mix', number): void} progress what is done now, and how much of all of it is done, from 0 to 1.
+ * @param {boolean} isGift it was sent with a greeting: it opens with other words, and with the song of birthdays.
  * @returns {Promise<{sound: Blob, parts: object[], songAt: function(number): string?, nextSong: function(number): Promise<{sound: Blob, use: function(): void}>}>} */
-export async function makeTrack(workout, parts, chosen, hasBells, progress = () => { }) {
+export async function makeTrack(workout, parts, chosen, hasBells, progress = () => { }, isGift = false) {
     const here = await keptSongs(chosen);
     const turns = keptFirst(mixed(chosen, genreOf, name => ONE_SINGER.includes(name)), name => here.has(name), name => stocking.has(name));
-    const opening = openingOf(workout);
+    isGift && turns.unshift(BIRTHDAY);
+    const opening = isGift ? 'open-birthday' : openingOf(workout);
     const wanted = new Set([opening, 'side', 'end', 'ten', 'half', 'starting', 'go', 'again', 'done', 'done-set', 'done-exercise', 'keep-1', 'keep-2', 'keep-3',
         ...[...new Set([...workout.steps.map(s => s.rest), 25, 30, 35, 40, 45, 50])].flatMap(rest => [`done-set-${rest}`, `done-exercise-${rest}`]), ...workout.steps.flatMap(s => [`again-${s.rest}`, `${s.exercise}`, `${s.exercise}-how`, `${s.exercise}-tip`, `for-${s.amount}`, `each-${Math.floor(s.amount / 2)}`])]);
     isBeat(workout) && ['rest', ...workout.steps.map(s => `rest-${s.rest}`), 'round-1', 'round-2', 'round-last'].forEach(name => wanted.add(name));

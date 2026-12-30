@@ -21,6 +21,22 @@ export async function choose(name) {
     const next = name === 'woman' ? (await import('./woman3d.js')).WOMAN : MAN;
     if (next === who) return;
     who = next;
+    leave();
+}
+
+let gift = null; // {words, wreath}
+/** The figures have these lines on the shirt and flowers on the head, or nothing. */
+export async function greet(words) {
+    const isSame = () => String(words ?? '') === String(gift?.words ?? '');
+    if (isSame()) return;
+    const made = words && { words, wreath: (await import('./wreath3d.js')).wreath };
+    if (isSame()) return;
+    gift = made;
+    leave();
+}
+
+/** Every figure goes, and another one is made in its place. */
+function leave() {
     for (const { canvas, close } of stages.splice(0)) {
         canvas.parentElement?.classList.add('is-changing'); // its place is empty until the other one is there, and not the flat drawing
         canvas.parentElement?.classList.remove('is-deep');
@@ -37,7 +53,7 @@ const ends = pose => [0, 0.25, 0.5, 0.75, 1].flatMap(t => {
 });
 
 function stage(number) {
-    const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].pose, null, who), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].pose, null, who, gift), calm = matchMedia('(prefers-reduced-motion: reduce)');
     const self = { canvas, svg: null, isHeld: false, turnedAt: -Infinity, closer: 1, moved: [0, 0, 0], isFull: false };
     const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
     let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0, body = [], share = 0.9, word = null, tall = 0;
@@ -121,7 +137,7 @@ function stage(number) {
         if (!self.svg.animationsPaused()) swing += step * 1000; // whoever stops the movement wants to look at one place
         if (!from && now - self.turnedAt > (self.isFull ? Infinity : REST)) {
             const { best, sway, front = 0 } = move, side = chosen === 'above' && move.near ? [-90 - front, 62] : VIEWS[chosen]; // a long body is seen across
-            const [round, high] = side ? [side[0] + front, side[1]] : [best[0] + (calm.matches ? 0 : sway * Math.sin(swing / SWAY * 2 * Math.PI)), best[1]];
+            const [round, high] = side ? [side[0] + front, side[1]] : [best[0] * (gift && !move.near ? 0.45 : 1) + (calm.matches ? 0 : sway * Math.sin(swing / SWAY * 2 * Math.PI)), best[1]];
             const part = calm.matches ? 1 : 1 - Math.exp(-4 * step), way = ((round - scene.round) % 360 + 540) % 360 - 180;
             scene.round += way * part;
             scene.high += (high - scene.high) * part;

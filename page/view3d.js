@@ -14,7 +14,7 @@ void main() {
 /** The colours and the shirt of a figure are written into the text. */
 const fragment = (look, shirt, knot) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
+in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; uniform sampler2D print; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
     vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : kind == 6 || kind == 8 ? .26 : .37, d = nh * nh * (a - 1.) + 1.;
     float g = .5 / (nl * sqrt(a + (1. - a) * nv * nv) + nv * sqrt(a + (1. - a) * nl * nl) + 1e-4);
@@ -91,6 +91,8 @@ void main() {
         float fold = vPlace.w * bare; // the armpit: darker and a little redder, with creases
         base *= mix(vec3(1.), vec3(.66, .52, .47), .8 * fold); n = bump(n, .16 * fold * noise(vec2(vPlace.y * 1.3 + abs(vPlace.x) * .6, vPlace.z * .3)));
         base = mix(base, muscle, .92 * max(marked * vMark, max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))))); // not at the neckline, where the shirt meets the skin
+        vec2 word = vec2(vPlace.x * (vPlace.z > 0. ? 1. : -1.), 29. - vPlace.y) / vec2(${number(shirt[3] * 1.5)}, ${number(shirt[3] * 0.75)}) + .5; // a greeting, on the chest and on the back
+        if (all(greaterThan(word, vec2(0.))) && all(lessThan(word, vec2(1.)))) base = mix(base, vec3(.93, .88, .78), a * .96 * texture(print, word).a);
         n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vPlace.x * .2 + vPlace.y * .22, vPlace.y * .42 + vPlace.z * .1))); // folds at the waist
     }
     if (kind == 2) {
@@ -133,14 +135,23 @@ void main() {
 const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += b[4 * i + k] * a[4 * k + j]; return r; };
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], floor: [SHARED.floor, 0] });
+const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], petalPink: [0xe8648c, 0], petalWhite: [0xf6efe6, 0], petalYellow: [0xf4b63c, 0], heart: [0xc9781e, 0], leaf: [0x4f8a45, 0], floor: [SHARED.floor, 0] });
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+
+/** The lines of a greeting as large as they fit, to be put on the shirt. */
+function printed(lines) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), size = Math.min(230, ...lines.map(line => { g.font = '800 100px Arial, sans-serif'; return 80000 / g.measureText(line).width; }));
+    [c.width, c.height] = [1024, 512];
+    g.font = `800 ${size}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = /[\u05D0-\u05EA]/.test(lines[0]) ? 'rtl' : 'ltr';
+    lines.forEach((line, i) => g.fillText(line, 512, 256 + (i - (lines.length - 1) / 2) * size * 1.02));
+    return c;
+}
 
 /** Worked out once for each figure, also when it is seen in two places. */
 const people = new Map();
 
-/** Without a background, what is behind the canvas is seen. */
-export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MAN) {
+/** Without a background, what is behind the canvas is seen. A gift is the lines on the shirt and the wreath on the head. */
+export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MAN, gift = null) {
     const gl = canvas.getContext('webgl2', { antialias: true }); if (!gl) throw new Error('WebGL 2');
     if (!people.has(who)) people.set(who, { figures: new Map() });
     const made = people.get(who), { figures } = made, COLOURS = colours(LOOKS[who.name]);
@@ -157,7 +168,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     const body = made.body ??= new Body(who), solids = made.parts ??= parts(who), figureOf = m => { if (!figures.has(m)) figures.set(m, new Figure(m, body)); return figures.get(m); };
     let figure = figureOf(movement);
     const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made, body.fibre), marks = gl.createBuffer(), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
-    const all = [soft, ...solids.map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
+    const all = [soft, ...solids.concat(gift?.wreath(who).map(([look, g]) => ['head', look, g]) ?? []).map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
         mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1])))];
 
     gl.bindVertexArray(soft.vao); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferData(gl.ARRAY_BUFFER, 4 * body.count, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
@@ -167,6 +178,9 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
     gl.uniformMatrix4fv(at.sun, false, times([1 / 90, 0, 0, 0, 0, 1 / 100, 0, 0, 0, 0, -2 / 390, 0, 0, -0.1, -410 / 390, 1], lookAt([-60, 210, 90], [0, 50, 0])));
     gl.enable(gl.DEPTH_TEST);
+    gl.uniform1i(u('print'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    if (gift) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, printed(gift.words)); gl.generateMipmap(gl.TEXTURE_2D); } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gift ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.activeTexture(gl.TEXTURE0);
     const self = {
         /** How bright the marked muscles are, from 0 to 1. */
         lit: 1, fine: [0, 0, 0, 0],

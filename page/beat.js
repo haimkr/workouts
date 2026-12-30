@@ -14,6 +14,7 @@ export const isBeat = workout => workout.kind === 'b';
  * In the other songs the drum couldn't be told from what comes between the beats, so they aren't offered here.
  */
 export const BEATS = {
+    birthday: [140, 0],
     'song-5': [150, 0.4], 'song-24': [133, 0.4], 'song-26': [140, 0.24], 'song-15': [145, 0.2], 'song-16': [150, 0.18], 'song-17': [138, 0.04], 'song-27': [150, 0.36], 'song-28': [142, 0], 'song-29': [155, 0.03], 'song-30': [150, 0.04],
     'song-18': [132, 0.72], 'song-21': [140, 0.06], song: [150, 0.12], 'song-7': [140, 0.2], 'song-4': [160, 0.16], 'song-25': [150, 0], 'song-13': [134, 0.1],
     'song-3': [128, 0.06], 'song-6': [128, 0.03], 'song-14': [126, 0.08], 'song-9': [124, 0.22], drive: [140, 0],

@@ -36,5 +36,8 @@ Made with AI, as the [README](../../README.md) says. A tap on a file opens it on
 | Dog Race | [song-28.mp3](song-28.mp3) | 142 | trance |
 | Off the Leash | [song-29.mp3](song-29.mp3) | 155 | trance |
 | Talking Dogs | [song-30.mp3](song-30.mp3) | 150 | trance |
+| Happy Birthday | [birthday.mp3](birthday.mp3) | 140 | party, only in a workout with a greeting |
+
+"Happy Birthday" is an old melody that belongs to nobody. The music is made by arithmetic (`tools/music/make.mjs`), and it sings with words that were spoken with Google Cloud Text-to-Speech.
 
 The count of the routines, spoken in English and made with Google Cloud Text-to-Speech, is in [beat.mp3](beat.mp3). It is not a song, and neither are the bells, made by arithmetic: [bell-start.mp3](bell-start.mp3) and [bell-end.mp3](bell-end.mp3), nor the shout of the start, [lets-go.mp3](lets-go.mp3), made with the same service.

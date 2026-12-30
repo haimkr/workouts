@@ -6,6 +6,7 @@ import { begin, beginning, hintAt, minutes, next, place, place as momentOf, time
 import { builder } from './build-page.js';
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
+import { readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
@@ -24,7 +25,7 @@ import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat, momentAt } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, MOST, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, explained, lookButton, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, greet, icon, language, load, explained, lookButton, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -96,7 +97,7 @@ function orders(ready, before = warm) {
     const chosen = change => value => {
         change(value);
         if (tidy(location.hash) !== '') {
-            history.replaceState(null, '', '#' + writeCode(readyWorkout(ready, order, times, seconds, before))); // the address is the workout in sight
+            history.replaceState(null, '', '#' + greeted(writeCode(readyWorkout(ready, order, times, seconds, before)))); // the address is the workout in sight
         }
     };
     return el('div', { class: 'orders' },
@@ -116,7 +117,7 @@ function warmChoice(workout) {
             save('warm', warm = kind);
             const code = tidy(location.hash);
             if (code !== '' && !isProgram(code)) {
-                history.replaceState(null, '', '#' + writeCode(withWarm(workout, kind, data.exercises))); // the address is the workout in sight
+                history.replaceState(null, '', '#' + greeted(writeCode(withWarm(workout, kind, data.exercises)))); // the address is the workout in sight
             }
         }),
         el('p', { class: 'small muted' }, t('warmHelp')));
@@ -125,14 +126,20 @@ function warmChoice(workout) {
 const isBuilding = code => /^build(\.|$)/.test(code);
 const isEditing = code => code === 'new' || code.startsWith('edit.');
 
+let gift = null; // {name, code}: a workout that was sent with a greeting
+const greeted = code => gift ? writeGift(gift.name, code) : code;
+
 function show() {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
     shownDay = new Date().toDateString();
-    let code = tidy(location.hash);
+    const asked = tidy(location.hash);
+    gift = readGift(asked);
+    greet(gift && wordsFor(gift.name));
+    let code = gift ? gift.code : asked;
     if (code.startsWith('1.') && renew(code) !== code) {
         code = renew(code); // an old link: the address becomes the short one, which is also what is sent on
-        history.replaceState(null, '', '#' + code);
+        history.replaceState(null, '', '#' + greeted(code));
     }
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
@@ -550,7 +557,7 @@ function sharing(what, name, text, url, hasWords) {
     }, icon('share'), hasWords ? t(what) : null);
     return button;
 }
-const share = (workout, hasWords) => sharing(isOne(workout) ? 'sendExercise' : 'sendWorkout', workout.name ?? t('defaultName'), shared(workout), () => linkOf(writeCode(workout)), hasWords);
+const share = (workout, hasWords) => sharing(isOne(workout) ? 'sendExercise' : 'sendWorkout', workout.name ?? t('defaultName'), shared(workout), () => linkOf(greeted(writeCode(workout))), hasWords);
 
 /** The workout as a PDF, to keep, to send or to print. What draws it is loaded only when somebody asks. */
 const onPaper = workout => el('button', { type: 'button', class: 'send to-paper', onclick: event => openPaper(workout, event.currentTarget) }, icon('paper'), t('pdf'));
@@ -991,6 +998,7 @@ function sent(code) {
     const ready = readyOf(code);
     return el('main', {},
         note(),
+        gift ? el('section', { class: 'card greeting' }, el('h1', {}, wordsFor(gift.name).join(' ') + '!'), el('p', {}, t('giftAbout'))) : null,
         updates(workout.steps, how => changeExercises(code, how)),
         ...hero(!isMine && ready && numberOf(ready) ? t('beatNumber', numberOf(ready)) : t(isMine ? 'menuMine' : ready ? 'readyOne' : new Set(workout.steps.map(s => s.exercise)).size === 1 ? 'oneExercise' : 'sent'), workout, isMine || ready || new Set(workout.steps.map(s => s.exercise)).size === 1 ? null : t('sentBy'),
             isMine ? null : el('button', { type: 'button', class: 'plain wide', onclick: () => keep(workout) }, t('save')),
@@ -1621,7 +1629,7 @@ function speaker(workout, parts) {
                 bar.value = done;
             };
             try {
-                const made = await makeTrack(workout, parts, songsHeard(workout), !isCalm(workout), progress);
+                const made = await makeTrack(workout, parts, songsHeard(workout), !isCalm(workout), progress, !!gift);
                 if (isWanted()) {
                     startTrack(workout, made, audio);
                 }

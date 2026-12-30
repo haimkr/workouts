@@ -109,3 +109,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | Both figures have an angle in the jaw, under the ear, and the neck begins behind it: from the side the face was a triangle. |
 | 2026-12-30 | A bell with the news and answers to what was asked in the form, a tag and a button for what is done only standing, and a new workout, "Belly and aerobic, standing", with its three exercises in three dimensions. Fixed: a thin line on the back of the figure when the belly is marked. |
 | 2026-12-30 | A card with a tip on the page of today, another one each day, that leads to its place; and the gear of the figure is also on the picture of a workout, not only in the explanation. |
+| 2026-12-30 | A link with a greeting: a name on the shirt of the figure and a wreath of flowers on its head, around any workout. With a voice it opens as a birthday workout, and "Happy Birthday" is the first song. |
