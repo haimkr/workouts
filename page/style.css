@@ -316,6 +316,9 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
 }
 .views { margin: .25rem 0 .75rem; }
 .views button { flex: 1 1 5.5rem; }
+.marks { flex-basis: 100% !important; }
+.marks[aria-pressed=true]::before { content: '✓ '; }
+.marks:disabled { opacity: .5; }
 .views button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 .to-full { position: absolute; right: .25rem; bottom: .25rem; z-index: 1; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; color: inherit; }
 .full3d { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: .5rem 1rem 1rem; border: 0; background: #e0ecef; color: #18262b; }

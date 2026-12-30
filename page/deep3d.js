@@ -18,16 +18,19 @@ const VIEWS = { front: [0, 6], side: [-90, 5], back: [180, 8], above: [-35, 62] 
 const SWAY = 16000, REST = 4000; // milliseconds: once to and fro, and how long a figure that was turned by hand stays so
 
 const stages = [];
-let chosen = 'smart';
+let chosen = 'smart', isMarked = true;
 
 /** From where the figures are seen from now on: smart, or one of the views. */
 export const look = name => { chosen = name; stages.forEach(s => { s.turnedAt = -Infinity; [s.closer, s.lift] = [1, 0]; }); };
+
+/** Marks the working muscles, or not, in all the figures. */
+export const mark = isOn => { isMarked = isOn; };
 
 function stage(number) {
     const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].movement, null), calm = matchMedia('(prefers-reduced-motion: reduce)');
     const self = { canvas, svg: null, isHeld: false, turnedAt: -Infinity, closer: 1, lift: 0, isFull: false };
     const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
-    let swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0;
+    let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0;
     const drop = e => { fingers.delete(e.pointerId); from = null; };
     const nearer = by => { self.closer = Math.max(0.8, Math.min(3.5, self.closer * by)); };
     canvas.setAttribute('aria-hidden', 'true');
@@ -61,7 +64,6 @@ function stage(number) {
         if (move === MOVES[number]) return;
         move = MOVES[number];
         scene.take(move.movement);
-        scene.glow = move.marks;
         [scene.round, scene.high] = move.best;
         was = null;
     };
@@ -77,6 +79,8 @@ function stage(number) {
         if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) scene.size(width, height, ratio);
         scene.zoom = Math.min(1, width / height / 0.72 / (move.near ? 2 : 1)) * (move.near ?? 1) * self.closer;
         scene.target = [0, (move.middle ?? 66) + self.lift, 0];
+        lit = calm.matches ? Number(isMarked) : lit + (isMarked - lit) * (1 - Math.exp(-8 * step));
+        scene.glow = move.marks.map(m => m * lit);
         scene.prepare();
         if (!self.svg.animationsPaused()) swing += step * 1000; // whoever stops the movement wants to look at one place
         if (!from && now - self.turnedAt > (self.isFull ? Infinity : REST)) {

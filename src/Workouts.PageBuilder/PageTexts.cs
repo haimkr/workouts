@@ -337,6 +337,7 @@ public static class PageTexts
         ["view3d-side"] = new("Side", "מהצד"),
         ["view3d-back"] = new("Back", "מאחור"),
         ["view3d-above"] = new("Above", "מלמעלה"),
+        ["view3dMuscles"] = new("Muscles marked", "סימון השרירים"),
         ["view3d-flat"] = new("Flat drawing", "ציור שטוח"),
         ["whyWho"] = new("Why and for whom", "למה ולמי"),
         ["change"] = new("Easier or harder", "קל או קשה יותר"),
