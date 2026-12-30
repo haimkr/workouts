@@ -67,15 +67,15 @@ export function squat(t, shoulders = 14, rest = false) {
 const reach = (from, y, far, way) => [0, y, from[2] + way * Math.sqrt(far * far - (y - from[1]) ** 2)];
 
 /** On the forearms, the face to the floor and the head ahead: from a low pelvis (0) to one line (1). On the toes, or on the knees. */
-const prone = onKnees => (t, shoulders = 14) => {
-    const X = [1, 0, 0], held = onKnees ? [0, 5.2, -26] : [0, 16.2, -66], line = lerp(held[1], 24, (onKnees ? THIGH : THIGH + SHIN) / (TORSO + (onKnees ? THIGH : THIGH + SHIN)));
-    const middle = reach(held, lerp(line - (onKnees ? 2.4 : 8), line, t), onKnees ? THIGH : THIGH + SHIN - 0.1, 1), chest = reach(middle, 24, TORSO, 1), up = unit(sub(chest, middle));
+const prone = (onKnees, over = 0) => (t, shoulders = 14) => {
+    const X = [1, 0, 0], held = onKnees ? [0, 5.2, -26] : [0, 16.2, -66], line = lerp(held[1], 24 + over, (onKnees ? THIGH : THIGH + SHIN) / (TORSO + (onKnees ? THIGH : THIGH + SHIN)));
+    const middle = reach(held, lerp(line - (onKnees ? 2.4 : 8), line, t), onKnees ? THIGH : THIGH + SHIN - 0.1, 1), chest = reach(middle, 24 + over, TORSO, 1), up = unit(sub(chest, middle));
     const ahead = unit(add(up, [0, 0.12, 0])), bones = { floor: MAT, torso: frame(middle, up, X), head: frame(add(add(chest, up, 17), [0, 1, 0]), ahead, X) };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
         const at = (p, x) => [x * s, p[1], p[2]], wide = wideOf(shoulders), hip = at(middle, hipsOf(shoulders)), knee = onKnees ? at(held, 8.5 * wide) : at(add(middle, sub(held, middle), 0.5), 7.6 * wide), ankle = onKnees ? [8 * wide * s, 9, held[2] - 31.7] : at(held, 7 * wide);
         const tilt = rad(onKnees ? 72 : -14), toes = [0, -Math.cos(tilt), -Math.sin(tilt)]; // on the toes the heel is up; on the knees the foot lies on its upper side
         bones['thigh' + n] = frame(hip, sub(hip, knee), X); bones['shin' + n] = frame(knee, sub(knee, ankle), X); bones['foot' + n] = { o: ankle, x: X, y: cross(toes, X), z: toes };
-        const shoulder = at(chest, shoulders), elbow = [shoulders * s, 3.8, 0], hand = [(shoulders - 2.5) * s, 2.6, 0]; elbow[2] = chest[2] + 0.5; hand[2] = elbow[2] + 19.8;
+        const shoulder = at(chest, shoulders), elbow = [shoulders * s, 3.8 + over, 0], hand = [(shoulders - 2.5) * s, 2.6 + over, 0]; elbow[2] = chest[2] + 0.5; hand[2] = elbow[2] + 19.8;
         bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), X); bones['fore' + n] = frame(elbow, sub(elbow, hand), X); bones['hand' + n] = frame(hand, [0, 0, -1], [0, s, 0]);
     }
     return bones;
@@ -743,6 +743,111 @@ function pelvicDrop(t, shoulders = 14) {
     }), wall: { o: [39, 0, 4], x: [0, 0, 1], y: [0, 1.3, 0], z: [1, 0, 0] }, step: block([1, 37], [-20, 24], STEP) };
 }
 
+// ---- with a chair ----
+
+const SEAT = 36;
+/** A chair whose seat is between these two (ahead), its back at the first of them; x is its middle, to the left side. */
+const chair = (back, front, x = 0) => {
+    const way = Math.sign(front - back), at = (x0, x1, z0, z1, low, high) => ({ ...block([x + x0, x + x1], [Math.min(z0, z1), Math.max(z0, z1)], high - low), o: [x + (x0 + x1) / 2, low, (z0 + z1) / 2] });
+    const [near, far] = [front - 3 * way, back + 3 * way];
+    return { chair1: at(-19, 19, back, front, SEAT - 4, SEAT), chair2: at(-19, 19, back, far, SEAT + 16, 80), chair3: at(-19, -15.5, back, far, 0, 80), chair4: at(15.5, 19, back, far, 0, 80), chair5: at(-19, -15.5, near, front, 0, SEAT - 4), chair6: at(15.5, 19, near, front, 0, SEAT - 4) };
+};
+/** The heel lies on something this high, the toes up. */
+const heelOn = (x, high, z, knee = [0, 1, 0.2]) => ({ ball: below([x, high + 8.2, z], -70), pitch: -70, knee });
+/** From the shoulders on the floor, a pelvis this high. */
+const LAID = [0, 11.1, -38], pelvisAt = high => [0, high, LAID[2] + Math.sqrt(TORSO * TORSO - (high - LAID[1]) ** 2)];
+const laid = (shoulders, middle, leg) => person({
+    shoulders, middle, chest: LAID, head: add(LAID, [0, 0.6, -17.3]), look: unit([0, 0.1, -1]), floor: MAT, leg,
+    arm: s => ({ hand: [(shoulders + 7) * s, 3, LAID[2] + 37.5], elbow: [s, -0.2, 0], fingers: [0.05 * s, 0, 1], palm: [0, s, 0] }),
+});
+
+/** A straight back that leans ahead, the right hand on a chair and a dumbbell in the left one (Drawing.cs, DumbbellRow). */
+function oneArmRow(t, shoulders = 14) {
+    const lean = rad(72), up = [0, Math.cos(lean), Math.sin(lean)], middle = [0, 62.5, -20], chest = add(middle, up, TORSO), a = rad(lerp(-6, 102, t));
+    return { ...grasped(person({
+        shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.9, 0.6]), look: unit(add(up, [0, 0.14, 0])), leg: stood(shoulders),
+        arm: s => s > 0 ? { hand: add(add(add(chest, [shoulders, 0, 0]), unit([0.22, -Math.cos(a), -Math.sin(a)]), ARM), [0, -1, 0.05], FORE), elbow: [0.3, 0.2, -1] }
+            : { hand: [-shoulders - 1, SEAT + 2.8, 32], elbow: [-0.5, -0.2, -1], fingers: [0, 0, 1], palm: [0, -1, 0] },
+    }), ['L']), ...chair(64, 28, -14) };
+}
+
+/** The bridge with the heels on the seat, on both or on the left one (Drawing.cs, ChairBridge and ChairSingleBridge). */
+const chairBridge = isOne => (t, shoulders = 14) => {
+    const middle = pelvisAt(lerp(11, 32, t));
+    return { ...laid(shoulders, middle, s => isOne && s < 0 ? straight(add(middle, [-hipsOf(shoulders), 0, 0]), s, lerp(64, 78, t)) : heelOn(8 * wideOf(shoulders) * s, SEAT, 38)), ...chair(66, 30) };
+};
+/** The crunch with the calves on the seat. */
+const chairCrunch = (t, shoulders = 14) => ({ ...onBack(shoulders, { bend: 36 * t, leg: (s, hip) => heelOn(hip[0], SEAT, 37, [0, 1, -0.4]) }), ...chair(50, 14) });
+
+/** From the front of the seat up to standing, without the hands (Drawing.cs, SitToStandInSpace). */
+function sitToStand(t, shoulders = 14) {
+    const sit = 1 - t, lean = rad(2 + 4 * sit + 30 * Math.sin(Math.PI * sit)), up = [0, Math.cos(lean), Math.sin(lean)], middle = [0, lerp(70, 44, sit), lerp(0, -26, sit)], chest = add(middle, up, TORSO);
+    return { ...person({
+        shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.6, 0.8]), look: unit(add(up, [0, 0.4, 0])),
+        leg: s => ({ ball: [10 * wideOf(shoulders) * s, 0, 9.5], out: 8, knee: [0.18 * s, 0, 1] }),
+        arm: s => ({ hand: add(chest, [lerp(shoulders + 6, shoulders, smooth(0, 0.5, sit)) * s, lerp(-38, -12, sit), lerp(3, 35, sit)]), elbow: [0.4 * s, -0.6, -0.5] }),
+    }), ...chair(-52, -16) };
+}
+
+/** The top of the right foot on the seat behind, and down on the left leg (Drawing.cs, ChairSplitSquat). */
+function chairSplitSquat(t, shoulders = 14) {
+    const lean = rad(lerp(4, 12, t)), up = [0, Math.cos(lean), Math.sin(lean)], middle = [0, lerp(65, 41, t), lerp(0, -3, t)], chest = add(middle, up, TORSO), wide = wideOf(shoulders);
+    return { ...person({
+        shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.4, 0.8]), look: unit(add(up, [0, 0.4, 0])),
+        leg: s => s > 0 ? { ball: [9 * wide, 0, 28], out: 3, knee: [0.05, 0, 1] } : { ball: below([-9 * wide, SEAT + 9, -39], 162), pitch: 162, knee: [0, -1, 1] },
+        arm: onHips(middle, shoulders),
+    }), ...chair(-71, -35) };
+}
+
+/** The push-up with the toes on the seat (Drawing.cs, FeetUpPushUp). */
+function feetUpPushUp(t, shoulders = 14) {
+    const held = [0, SEAT + 16.8, -66], length = TORSO + THIGH + SHIN - 0.2, high = lerp(41.5, 20.5, t), chest = [0, high, held[2] + Math.sqrt(length * length - (high - held[1]) ** 2)], up = unit(sub(chest, held)), middle = add(chest, up, -TORSO);
+    return { ...person({
+        shoulders, middle, chest, head: add(add(chest, up, 17), [0, 1.5, 0]), look: unit(add(up, [0, 0.16, 0])), floor: MAT,
+        leg: s => ({ ball: [7 * wideOf(shoulders) * s, SEAT, -70.6], pitch: 76, knee: [0, -1, 0] }),
+        arm: s => ({ hand: [18 * s, 2.6, 37.5], elbow: [0.75 * s, 0.2, -0.8], fingers: unit([-0.05 * s, 0, 1]), palm: [0, s, 0] }),
+    }), ...chair(-95, -59) };
+}
+
+// ---- on a disc ----
+
+const DISC = 9, disc = (x, z, size) => ({ o: [x, DISC / 2, z], x: [size, 0, 0], y: [0, 0, -size], z: [0, 1, 0] });
+/** The left foot on the disc, the other one comes off the floor (Drawing.cs, OneLegInSpace). */
+function discStand(t, shoulders = 14) {
+    const wide = wideOf(shoulders), middle = [lerp(3, 6, t), 69.5 + DISC * t, 0], chest = add(middle, [0, 1, 0], TORSO);
+    return { ...person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]),
+        leg: s => s > 0 ? { ball: [9 * wide, DISC, 9], out: 5, knee: [0.05, 0, 1] } : { ball: [-11 * wide, (24 + DISC) * t, lerp(9, -9, t)], out: 5 * (1 - t), pitch: 22 * t, knee: [-0.05, 0, 1] },
+        arm: onHips(middle, shoulders),
+    }), disc: disc(9 * wide, 4, 18) };
+}
+/** A small squat with both feet on the disc. */
+const discSquat = (t, shoulders = 14) => ({ ...Object.fromEntries(Object.entries(squat(0.75 * t, shoulders)).map(([n, f]) => [n, { ...f, o: add(f.o, [0, DISC, 0]) }])), disc: disc(0, 3, 26) });
+const discBridge = (t, shoulders = 14) => ({ ...laid(shoulders, pelvisAt(lerp(11, 31, t)), s => ({ ball: [8 * wideOf(shoulders) * s, DISC, 50], knee: [0, 1, 0.3] })), disc: disc(0, 47, 20) });
+const discPlank = (t, shoulders = 14) => { const bones = prone(false, DISC)(t, shoulders); return { ...bones, disc: disc(0, bones.foreL.o[2] + 9, 23) }; };
+
+// ---- on a ball ----
+
+const BALL = 20, ball = z => ({ o: [0, BALL, z], x: [BALL, 0, 0], y: [0, BALL, 0], z: [0, 0, BALL] });
+/** The pelvis stays up and the heels roll the ball to it and back (Drawing.cs, BallLegCurl). */
+const ballCurl = (t, shoulders = 14) => { const z = lerp(56, 27, t); return { ...laid(shoulders, pelvisAt(lerp(26, 33, t)), s => heelOn(6.5 * wideOf(shoulders) * s, 2 * BALL - 1, z)), ball: ball(z + 2) }; };
+const ballBridge = (t, shoulders = 14) => ({ ...laid(shoulders, pelvisAt(lerp(11, 25, t)), s => heelOn(6.5 * wideOf(shoulders) * s, 2 * BALL - 2, 51)), ball: ball(45) });
+/** The lower back on the ball, and a small crunch from there (Drawing.cs, BallCrunch). */
+function ballCrunch(t, shoulders = 14) {
+    const bend = lerp(-16, 26, t), a = rad(4), spine = curled({ o: [0, 47.5, 12], x: [1, 0, 0], y: [0, Math.sin(a), -Math.cos(a)], z: [0, Math.cos(a), Math.sin(a)] }, bend, 0, 0), { chest } = spine, look = turned(chest, [0, 0, 0], bend * 0.2 - 3).y, top = inWorld(chest, [0, TORSO, 0]), head = frame(add(top, look, 17.3), look, chest.x);
+    return { ...person({
+        shoulders, spine, head: head.o, look, headX: chest.x, floor: MAT, leg: s => ({ ball: [13 * s, 0, 58], out: 6, knee: [0.1 * s, 1, 0.3] }), arm: s => atEars(s, null, spine, head),
+    }), ball: ball(-1) };
+}
+/** Kneeling with the forearms on the ball, until the shoulders, the pelvis and the knees are in one line (Drawing.cs, BallPlank). */
+function ballPlank(t, shoulders = 14) {
+    const held = [0, 5.5, -27.5], chest = [0, 59, lerp(16.5, 21, t)], middle = joint(held, chest, THIGH, TORSO, [0, 0.4, -1]), up = unit(sub(chest, middle)), wide = wideOf(shoulders), at = 26.5;
+    return { ...person({
+        shoulders, middle, chest, head: add(add(chest, up, 17), [0, 1, 0]), look: unit(add(up, [0, 0.1, 0])), floor: MAT, leg: s => kneeling(8 * wide * s, held[2]),
+        arm: s => ({ hand: [4.5 * s, 36.6, at + 13.5], elbow: [0.25 * s, -1, -0.4], fingers: unit([-0.1 * s, -0.55, 1]), palm: unit([0, s, 0.5 * s]) }),
+    }), ball: ball(at) };
+}
+
 const ease = x => x * x * (3 - 2 * x);
 /** Slowly down, a moment, up, a moment: seconds, from and to, as the phases in Drawing.cs. */
 const LOWER = [[2.6, 0, 1], [0.5, 1, 1], [1.3, 1, 0], [0.5, 0, 0]];
@@ -764,6 +869,7 @@ const FLAT = { best: [-70, 12], sway: 20, middle: 20, near: 1.45 };
 const RAISE = [[1.4, 0, 1], [1, 1, 1], [3, 1, 0], [0.4, 0, 0]];
 /** Up with a weight, a moment, slowly down. */
 const WEIGHTS = [[1.3, 0, 1], [0.5, 1, 1], [2.2, 1, 0], [0.4, 0, 0]], ON_STEP = { best: [-62, 9], sway: 22, middle: 74, near: 0.85 };
+const ON_SEAT = { best: [-64, 12], sway: 20, middle: 34, near: 1.15 };
 /** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
 const HOLD = [[2.4, 0, 1]];
 
@@ -818,10 +924,14 @@ export const MOVES = {
     46: { pose: gobletSquat, clock: LOWER, best: [-52, 9], sway: 26 },
     47: { pose: hingeWeights, clock: LOWER, best: [-70, 9], sway: 22 },
     49: { pose: toeReach, clock: CRUNCH, ...FLAT, middle: 32, near: 1.3 },
+    50: { pose: ballCurl, clock: [[1.5, 0, 1], [0.5, 1, 1], [2.2, 1, 0], [0.3, 0, 0]], ...FLAT, middle: 24, near: 1.3 },
+    51: { pose: ballCrunch, clock: [[1.3, 0, 1], [0.4, 1, 1], [2.1, 1, 0], [0.2, 0, 0]], best: [-66, 11], sway: 20, middle: 34, near: 1.25 },
     52: { pose: weightedBridge, clock: RAISE, best: [-62, 16], sway: 20, middle: 18, near: 1.5 },
     53: { pose: weightedHeelRaise, clock: RAISE, best: [118, 8], sway: 16 },
     54: { pose: weightedTwist, clock: across(1.7, 0.4), best: [-46, 12], sway: 22, middle: 34, near: 1.35 },
     55: { pose: weightedCrunch, clock: [[1.3, 0, 1], [0.4, 1, 1], [2.1, 1, 0], [0.2, 0, 0]], ...FLAT },
+    58: { pose: ballBridge, clock: RAISE, ...FLAT, middle: 24, near: 1.3 },
+    59: { pose: ballPlank, clock: HOLD, isHeld: true, best: [-66, 9], sway: 20, middle: 34, near: 1.25 },
     60: { pose: wallPushUp, clock: [[1.8, 0, 1], [0.4, 1, 1], [1.2, 1, 0], [0.4, 0, 0]], best: [-112, 8], sway: 16 },
     61: { pose: kneePushUp, clock: LOWER, best: [-56, 6], sway: 20, middle: 24, near: 1.45 },
     62: { pose: pushUp, clock: LOWER, best: [-46, 3], sway: 20, middle: 26, near: 1.35 },
@@ -830,10 +940,20 @@ export const MOVES = {
     65: { pose: pikePushUp, clock: LOWER, best: [-70, 7], sway: 20, middle: 32, near: 1.3 },
     66: { pose: bandPullApart, clock: PULL, best: [-24, 9], sway: 20 },
     67: { pose: bandRow, clock: PULL, best: [-62, 11], sway: 20, middle: 34, near: 1.3 },
+    70: { pose: oneArmRow, clock: WEIGHTS, best: [62, 11], sway: 20, middle: 50 },
     71: { pose: overheadPress, clock: WEIGHTS, best: [-22, 7], sway: 22, middle: 76, near: 0.86 },
     72: { pose: armCurl, clock: WEIGHTS, best: [-48, 8], sway: 24 },
     73: { pose: floorPress, clock: WEIGHTS, ...FLAT, best: [-56, 18], middle: 24, near: 1.35 },
     74: { pose: oneLegStand, clock: HOLD, isHeld: true, best: [-48, 8], sway: 24 },
+    75: { pose: discStand, clock: HOLD, isHeld: true, best: [-48, 8], sway: 24, middle: 68, near: 0.93 },
+    76: { pose: discSquat, clock: LOWER, best: [-52, 9], sway: 26, middle: 66, near: 0.95 },
+    77: { pose: discBridge, clock: RAISE, best: [-68, 11], sway: 20, middle: 20, near: 1.45 },
+    78: { pose: discPlank, clock: HOLD, isHeld: true, best: [-66, 13], sway: 22, middle: 20, near: 1.4 },
+    79: { pose: chairBridge(false), clock: RAISE, ...ON_SEAT },
+    80: { pose: chairCrunch, clock: CRUNCH, ...ON_SEAT },
+    81: { pose: chairBridge(true), clock: RAISE, ...ON_SEAT, middle: 40, near: 1.05 },
+    82: { pose: sitToStand, clock: RAISE, best: [-60, 9], sway: 22 },
+    83: { pose: chairSplitSquat, clock: LOWER, best: [-66, 9], sway: 20 },
     84: { pose: stepDown, clock: LOWER, ...ON_STEP },
     94: { pose: childPose, clock: HOLD, isHeld: true, ...ON_KNEES },
     112: { pose: stepUp(BENCH, 22), clock: RAISE, ...ON_STEP, middle: 80, near: 0.8 },
@@ -844,6 +964,7 @@ export const MOVES = {
     124: { pose: highKnees, clock: [[0.4, 0, 1], [0.4, 1, 0]], best: [-58, 7], sway: 22 },
     125: { pose: march(8), clock: steps(0.6), best: [-54, 7], sway: 22, middle: 70, near: 0.95 },
     126: { pose: narrowPushUp, clock: LOWER, best: [-46, 5], sway: 20, middle: 26, near: 1.35 },
+    127: { pose: feetUpPushUp, clock: LOWER, best: [-60, 9], sway: 20, middle: 34, near: 1.1 },
     128: { pose: plankUpDown, clock: [[1.8, 0, 0.5], [0.5, 0.5, 0.5], [1.8, 0.5, 1], [0.5, 1, 1], [1.8, 1, 0.5], [0.5, 0.5, 0.5], [1.8, 0.5, 0], [0.5, 0, 0]], best: [-52, 8], sway: 20, middle: 24, near: 1.35 },
     130: { pose: armRaise, clock: [[1.2, 0, 1], [0.5, 1, 1], [1.8, 1, 0], [0.3, 0, 0]], best: [-48, 20], sway: 20, middle: 16, near: 1.3 },
     137: { pose: rowBoth, clock: WEIGHTS, best: [-64, 10], sway: 22 },
