@@ -104,3 +104,6 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | A woman in three dimensions, and a choice between her and the man for all the exercises. Collarbones, a throat and a fold in the armpit. Fixed: the word under a plank covered the figure, and a close-up could not be moved to the feet or to the sides. |
 | 2026-12-30 | A gear in the corner of the picture instead of nine buttons under it: the figure, the muscles and the side. |
 | 2026-12-30 | The woman: a softer line from the waist to the hips, and her hips and feet nearer each other, by the width of her shoulders. |
+| 2026-12-30 | The woman: less depth in the buttocks, seen mostly when she stands. |
+| 2026-12-30 | The woman has a bun instead of a ponytail, which swung in an unnatural way; her hair is lighter, with strands combed to the bun. |
+| 2026-12-30 | Both figures have an angle in the jaw, under the ear, and the neck begins behind it: from the side the face was a triangle. |

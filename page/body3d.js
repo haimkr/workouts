@@ -6,7 +6,7 @@ import { squat } from './moves3d.js';
 
 // The shapes: a cone with round ends from a to b, or an egg (r is three numbers). Each belongs to a bone. k is how softly it joins the others: small for a muscle that is seen.
 export const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg = (bone, a, r, k) => ({ bone, a, r, k }), both = f => [f(1), f(-1)].flat();
-const NECK = cone('torso', [0, 37, -1.8], [0, 50, 0.6], 5, 4.25);
+const NECK = cone('torso', [0, 37, -1.8], [0, 51.6, -1.5], 5, 4.4);
 /** The two muscles from the collarbones to behind the ears. Like the neck, they end at the head, wherever it is. */
 const THROAT = both(s => [cone('torso', [1.5 * s, 40.4, 3.1], [3.3 * s, 50, -0.6], 0.85, 0.85, 1.3)]);
 const BODY = [
@@ -37,8 +37,8 @@ const CUFF = [cone('', [0, -32.4, 0], [0, -26, 0], 3.25, 3.25), cone('', [0, -27
 const laces = () => { const S = place(SHOE, null), top = (x, z) => { let y = 3; while (y > -6 && SHOE.reduce((d, q, i) => join(d, distance(S, i * SIZE, x, y, z), q.k ?? 1.6), 1e3) > 0) y -= 0.04; return [x, y + 0.08, z]; };
     return [2.9, 4.2, 5.5, 6.8].flatMap((z, i) => [-1, -0.33, 0.33].map(u => { const w = 1.7 + 0.1 * i, side = i % 2 ? 0.5 : -0.5; return cone('', top(u * w, z + side * u), top((u + 0.667) * w, z + side * (u + 0.667)), 0.27, 0.27); })); };
 const cut = s => ({ ...s, cut: true }), EYE = [2.55, 0.35, 5.15];
-const HEAD = [egg('', [0, 3, -1.2], [6.7, 7.8, 8.2]), egg('', [0, -4.6, 4.4], [3.1, 2.7, 2.6], 3), egg('', [0, -2.4, 1.4], [5.3, 7, 5.9]), egg('', [0, -7.7, 4.8], [2.3, 1.6, 1.9], 2.4), cone('', [0, 1.5, 6.4], [0, -2, 8], 0.6, 0.8, 1), egg('', [0, -2.15, 8.2], [0.92, 0.78, 0.92], 0.6),
-    ...both(s => [cone('', [3.85 * s, -4.4, 0], [1.3 * s, -7.7, 4.3], 1.6, 1.5, 3.2), egg('', [3.1 * s, -2.3, 3.8], [2.1, 2.1, 2.1], 3), cone('', [0.9 * s, 2.1, 6.35], [4.1 * s, 2.2, 4.7], 0.75, 0.7, 1.1), egg('', [1.08 * s, -2.6, 7.1], [0.6, 0.66, 0.95], 0.4),
+const HEAD = [egg('', [0, 3, -1.2], [6.7, 7.8, 8.2]), egg('', [0, -4.6, 4.4], [3.1, 2.7, 2.6], 3), egg('', [0, -1.6, 2.2], [5.2, 6, 5]), egg('', [0, -7.7, 4.8], [2.3, 1.6, 1.9], 2.4), cone('', [0, 1.5, 6.4], [0, -2, 8], 0.6, 0.8, 1), egg('', [0, -2.15, 8.2], [0.92, 0.78, 0.92], 0.6),
+    ...both(s => [cone('', [3.75 * s, -5.4, -0.1], [1.5 * s, -7.8, 4.4], 1.4, 1.5, 3), cone('', [4.4 * s, -1.4, -0.9], [3.75 * s, -5.4, -0.1], 1.3, 1.4, 3), egg('', [3.1 * s, -2.3, 3.8], [2.1, 2.1, 2.1], 3), cone('', [0.9 * s, 2.1, 6.35], [4.1 * s, 2.2, 4.7], 0.75, 0.7, 1.1), egg('', [1.08 * s, -2.6, 7.1], [0.6, 0.66, 0.95], 0.4),
         cut(egg('', [2.55 * s, 0.35, 7], [1.9, 1.05, 1.5], 1.2)), cut(egg('', [0.62 * s, -3.05, 7.85], [0.35, 0.55, 0.62], 0.15))]), cone('', [0, -2.85, 7], [0, -2.72, 8.3], 0.28, 0.3, 0.3)];
 /** How far inside the hair a point of the head is (below 0: skin). The line goes over the forehead, down a sideburn, round the ear and to the neck. */
 function hairAt(x, y, z) {

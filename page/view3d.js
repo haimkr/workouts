@@ -12,7 +12,7 @@ void main() {
     vSun = sun * vec4(p.xyz + normalize(vNormal) * .7, 1.); gl_Position = (shade ? sun : camera) * p;
 }`;
 /** The colours and the shirt of a figure are written into the text. */
-const fragment = (look, shirt) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
+const fragment = (look, shirt, knot) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
@@ -100,8 +100,11 @@ void main() {
     }
     if (kind == 5) base = mix(vec3(.05), base, smoothstep(-6.45, -6.35, vAt.y - .9 * smoothstep(10.5, 16.5, vAt.z)));
     vec2 way = abs(vAt.y) < 40. ? mix(vec2(vAt.z * 7., vAt.y * 1.6), vec2(vAt.x * 7., vAt.z * 1.2), smoothstep(6., 8.5, vAt.y)) : vec2(0.);
-    if (${look.sleek} && vAt.z > -10.4 && kind != 1) way = mix(vec2(vAt.y * 7., vAt.z * 1.2), way, smoothstep(6., 8.5, vAt.y));
-    if (kind == 7) { base *= (.82 + .36 * hairs(way)) * mix(.78, 1.16, hairs(way * vec2(2., .7))); n = bump(n, .07 * hairs(way * 1.3)); }
+    ${knot ? `if (kind != 1 && abs(vAt.y) < 40.) { // combed to the knot, round in it, and down in the locks beside the face
+        vec3 q = vAt - vec3(${knot.map(v => v.toFixed(2))}); float up = dot(q, vec3(0., .92, .39)), deep = dot(q, vec3(0., .39, -.92)), far = length(vec2(q.x, up)), turn = abs(atan(q.x, up));
+        way = kind == 7 && deep > -.9 && far < 4.4 ? vec2((far + .8 * deep) * 6., turn * 2.4) : mix(vec2(turn * 44. + q.x * .6, deep * .8), vec2(vAt.z * 7. + vAt.x * 3., vAt.y * .8), smoothstep(1.8, 2.6, vAt.z) * smoothstep(7.5, 5.5, vAt.y));
+    }` : ''}
+    if (kind == 7) { base *= (.82 + .36 * hairs(way)) * mix(.78, 1.16, hairs(way * vec2(2., .7))); n = bump(n, ${look.sleek ? '.11' : '.07'} * hairs(way * 1.3)); ${look.shine ? `base = mix(base, ${paint('shine')}, .45 * smoothstep(.45, .9, hairs(way * vec2(.8, .5) + 7.))); ` : ''}}
     if (kind == 8) base *= .95 + .1 * noise(vAt.yz * 1.3);
     if (kind == 6) { // redder where the blood is near, darker where little light comes, and pores from near
         float x = abs(vAt.x), y = vAt.y, z = vAt.z, red = exp(-(x - 3.7) * (x - 3.7) / 2.6 - (y + 2.) * (y + 2.) / 2.6) + .8 * exp(-x * x - (y + 2.1) * (y + 2.1)) * step(6., z);
@@ -142,7 +145,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     if (!people.has(who)) people.set(who, { figures: new Map() });
     const made = people.get(who), { figures } = made, COLOURS = colours(LOOKS[who.name]);
     const program = gl.createProgram();
-    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(LOOKS[who.name], who.shirt)]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(LOOKS[who.name], who.shirt, who.knot)]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
     gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || gl.getAttachedShaders(program).map(s => gl.getShaderInfoLog(s)).join());
     gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow', 'marked'].map(n => [n, u(n)]));
     const mesh = (bone, look, points, normals, index, made, fibre) => {
@@ -182,10 +185,6 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
             const f = self.zoom / Math.tan(13 * Math.PI / 180), near = 10, end = 1500;
             gl.uniformMatrix4fv(at.camera, false, times([f * canvas.height / canvas.width, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, 2 * end * near / (near - end), 0], lookAt(eye, target)));
             gl.uniform3fv(at.eye, eye); gl.uniform4fv(at.glow, self.fine.map(f => f * self.lit)); gl.uniform1f(at.marked, self.lit);
-            if (who.tie) { // a tail goes with the head and with the back, falls a little, and stays at its tie
-                const { head: H, torso: T } = figure.bones, y = unit(H.y.map((v, i) => v + T.y[i] + (i === 1 ? 0.9 : 0))), on = dot(y, H.x), x = unit(H.x.map((v, i) => v - on * y[i])), z = cross(x, y), [a, b, c] = who.tie;
-                figure.bones.mane = { o: H.o.map((o, i) => o + (H.x[i] - x[i]) * a + (H.y[i] - y[i]) * b + (H.z[i] - z[i]) * c), x, y, z };
-            }
             for (const shade of [1, 0]) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
