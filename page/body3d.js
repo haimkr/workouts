@@ -1,69 +1,8 @@
 // A person made of soft shapes, worked out here from a short list and not loaded. The surface is built once, standing with the arms away from the body,
 // and fitted to the shapes again in each pose, so that knees and hips stay full when they bend.
-// Coordinates: x to the person's left, y up, z ahead. The floor is y = 0. A movement is a function from 0..1 to the frames of the bones.
-const rad = d => d * Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]], sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const unit = a => { const l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const THIGH = 32, SHIN = 32, TORSO = 40, ARM = 20, FORE = 20;
-
-function joint(a, b, first, second, toward) {
-    const d = sub(b, a), length = clamp(Math.sqrt(dot(d, d)), 1, first + second), u = unit(d), along = (first * first - second * second + length * length) / (2 * length);
-    return add(add(a, u, along), unit(add(toward, u, -dot(toward, u))), Math.sqrt(Math.max(0, first * first - along * along)));
-}
-/** A frame whose y goes from the lower end of a bone to its upper end, and whose x stays as near as it can to the hinge. */
-function frame(o, up, hinge) { const y = unit(up), x = unit(add(hinge, y, -dot(hinge, y))); return { o, x, y, z: cross(x, y) }; }
-
-/** The same numbers as the squat of the drawing (Drawing.cs, SquatInSpace); rest is the pose the body is built in. */
-export function squat(t, rest = false) {
-    const lean = rad(rest ? 0 : lerp(2, 30, t)), middle = [0, lerp(70, 35, rest ? 0 : t), rest ? 0 : lerp(0, -15.5, t)], up = [0, Math.cos(lean), Math.sin(lean)], chest = add(middle, up, TORSO), X = [1, 0, 0];
-    const bones = { torso: frame(middle, up, X), head: frame(add(chest, [0, 17.3 * Math.cos(lean * 0.6), 17.3 * Math.sin(lean * 0.78) + 1.2]), [0, Math.cos(lean * 0.5), Math.sin(lean * 0.5)], X) };
-    for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const hip = add(middle, [8 * s, 0, 0]), ankle = [12 * s, 7, 0], ahead = [Math.sin(rad(18)) * s, 0, Math.cos(rad(18))]; // where the knee points, and the toes with it
-        const knee = joint(hip, ankle, THIGH, SHIN, ahead), hinge = cross([0, 1, 0], ahead);
-        bones['thigh' + n] = frame(hip, sub(hip, knee), hinge); bones['shin' + n] = frame(knee, sub(knee, ankle), hinge); bones['foot' + n] = frame(ankle, [0, 1, 0], hinge);
-        const shoulder = add(chest, [14 * s, 0, 0]), a = rad(lerp(5, 88, t)), out = lerp(8, 0, smooth(0.1, 0.7, t)), long = Math.sqrt(39.5 * 39.5 - out * out); // standing, the hands are beside the shorts and not in them
-        const hand = add(shoulder, rest ? [29 * s, -27, 0] : [out * s, -long * Math.cos(a), long * Math.sin(a)]);
-        const elbow = joint(shoulder, hand, ARM, FORE, [0.5 * s, -0.5, -0.5]);
-        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), X); bones['fore' + n] = frame(elbow, sub(elbow, hand), X); bones['hand' + n] = frame(hand, sub(elbow, hand), X);
-    }
-    return bones;
-}
-
-/** From a point that is held, a point at this height and this far away; way is 1 toward the head and -1 toward the feet. */
-const reach = (from, y, far, way) => [0, y, from[2] + way * Math.sqrt(far * far - (y - from[1]) ** 2)];
-const MAT = { o: [0, 0, 0], x: [0.62, 0, 0], y: [0, 1, 0], z: [0, 0, 1.55] };
-
-/** On the forearms, the face to the floor and the head ahead: from a low pelvis (0) to one line (1). On the toes, or on the knees. */
-const prone = onKnees => t => {
-    const X = [1, 0, 0], held = onKnees ? [0, 5.2, -26] : [0, 16.2, -66], line = lerp(held[1], 24, (onKnees ? THIGH : THIGH + SHIN) / (TORSO + (onKnees ? THIGH : THIGH + SHIN)));
-    const middle = reach(held, lerp(line - (onKnees ? 4.5 : 8), line, t), onKnees ? THIGH : THIGH + SHIN - 0.1, 1), chest = reach(middle, 24, TORSO, 1), up = unit(sub(chest, middle));
-    const ahead = unit(add(up, [0, 0.12, 0])), bones = { floor: MAT, torso: frame(middle, up, X), head: frame(add(add(chest, up, 17), [0, 1, 0]), ahead, X) };
-    for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const at = (p, x) => [x * s, p[1], p[2]], hip = at(middle, 8), knee = onKnees ? at(held, 8.5) : at(add(middle, sub(held, middle), 0.5), 7.6), ankle = onKnees ? [8 * s, 9, held[2] - 31.7] : at(held, 7);
-        const tilt = rad(onKnees ? 72 : -14), toes = [0, -Math.cos(tilt), -Math.sin(tilt)]; // on the toes the heel is up; on the knees the foot lies on its upper side
-        bones['thigh' + n] = frame(hip, sub(hip, knee), X); bones['shin' + n] = frame(knee, sub(knee, ankle), X); bones['foot' + n] = { o: ankle, x: X, y: cross(toes, X), z: toes };
-        const shoulder = at(chest, 14), elbow = [14 * s, 3.8, 0], hand = [11.5 * s, 2.6, 0]; elbow[2] = chest[2] + 0.5; hand[2] = elbow[2] + 19.8;
-        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), X); bones['fore' + n] = frame(elbow, sub(elbow, hand), X); bones['hand' + n] = frame(hand, [0, 0, -1], [0, s, 0]);
-    }
-    return bones;
-};
-
-/** On the left forearm, the other arm straight up: from a low pelvis (0) to one line (1). On the side of the foot, or on the knee. */
-const sideways = onKnees => t => {
-    const down = [0, -1, 0], long = onKnees ? THIGH : THIGH + SHIN, held = [0, onKnees ? 10 : 8.8, onKnees ? -26 : -64], line = lerp(held[1], 38, long / (TORSO + long));
-    const middle = reach(held, lerp(line - (onKnees ? 9 : 13), line, t), long - 0.4, 1), chest = reach(middle, 38, TORSO, 1), up = unit(sub(chest, middle)), torso = frame(middle, up, down);
-    const bones = { floor: MAT, torso, head: frame(add(chest, up, 17.5), unit(add(up, [0, 0.1, 0])), down) };
-    for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const hip = add(middle, torso.x, 8 * s), foot = [0, held[1] - 4.3 * s, held[2]], way = unit(sub(foot, hip)), knee = add(hip, way, THIGH), back = unit([0.8, 0.02, -0.6]);
-        const ankle = add(knee, onKnees ? back : way, SHIN), shin = frame(knee, sub(knee, ankle), down);
-        bones['thigh' + n] = frame(hip, sub(hip, knee), down); bones['shin' + n] = shin; bones['foot' + n] = { ...shin, o: ankle };
-        const shoulder = add(chest, torso.x, 14 * s), elbow = s > 0 ? [shoulder[0], 3.8, shoulder[2]] : add(shoulder, unit([0.03, 1, 0.05]), ARM), hand = s > 0 ? [elbow[0] - 19.8, 2.6, elbow[2] + 1] : add(elbow, unit([-0.05, 1, 0.05]), FORE), Z = [0, 0, s];
-        bones['arm' + n] = frame(shoulder, sub(shoulder, elbow), Z); bones['fore' + n] = frame(elbow, sub(elbow, hand), Z); bones['hand' + n] = frame(hand, sub(elbow, hand), s > 0 ? [0, 1, 0] : Z);
-    }
-    return bones;
-};
-export const plank = prone(false), kneePlank = prone(true), sidePlank = sideways(false), kneeSidePlank = sideways(true);
+// The looks are in look3d.js and the movements in moves3d.js. Coordinates: x to the person's left, y up, z ahead. The floor is y = 0. A movement is a function from 0..1 to the frames of the bones.
+import { add, clamp, cross, dot, frame, lerp, rad, smooth, sub, unit } from './space3d.js';
+import { squat } from './moves3d.js';
 
 // The shapes: a cone with round ends from a to b, or an egg (r is three numbers). Each belongs to a bone. k is how softly it joins the others: small for a muscle that is seen.
 const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg = (bone, a, r, k) => ({ bone, a, r, k }), both = f => [f(1), f(-1)].flat();
@@ -217,12 +156,32 @@ export function parts() {
         ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]])];
 }
 
+/**
+ * Where each muscle is, by the names of Muscles.cs: from 0 to 1 at a point of the standing body. at gives the point in the frames of the torso (t), the arm (a), the forearm (f),
+ * the thigh (l) and the shin (c) of its side, how far it is to the side (wide) and whose it is (of). The fronts of the thighs, the buttocks, the belly and its sides are drawn finer, in view3d.js.
+ */
+const oval = (a, b) => smooth(1.05, 0.7, Math.hypot(a, b));
+const REGIONS = {
+    chest: ({ t, wide, of }) => of === 'fore' ? 0 : smooth(0.5, 3, t[2]) * oval((wide - 5.8) / 6.6, (t[1] - 31.8) / 6),
+    shoulders: ({ a, of }) => of === 'arm' ? smooth(-10.5, -7, a[1]) : 0,
+    backarm: ({ a, of }) => of === 'arm' ? smooth(0.6, -1, a[2]) * smooth(-4, -7.5, a[1]) * smooth(-19.5, -16, a[1]) : 0,
+    frontarm: ({ a, of }) => of === 'arm' ? smooth(-0.4, 1.2, a[2]) * smooth(-5, -8.5, a[1]) * smooth(-18.5, -15.5, a[1]) : 0,
+    forearm: ({ f, of }) => of === 'fore' ? smooth(-1, -3, f[1]) * smooth(-14, -9, f[1]) : 0,
+    upperback: ({ t, wide, of }) => of === 'torso' ? smooth(-0.5, -3, t[2]) * smooth(17, 22, t[1]) * smooth(41, 37, t[1]) * smooth(14, 11, wide) : 0,
+    lowerback: ({ t, wide, of }) => of === 'torso' ? smooth(-1, -3.5, t[2]) * smooth(3.5, 6, t[1]) * smooth(18, 14, t[1]) * smooth(6.5, 4.5, wide) : 0,
+    thighback: ({ l, of }) => of === 'thigh' ? smooth(-0.5, -3, l[2]) * smooth(-9, -12, l[1]) * smooth(-29, -25, l[1]) : 0,
+    innerthigh: ({ l, of, s }) => of === 'thigh' ? smooth(-1.5, -4, l[0] * s) * smooth(-4, -7, l[1]) * smooth(-24, -19, l[1]) : 0,
+    hipside: ({ t, wide, of }) => of === 'torso' || of === 'thigh' ? smooth(8.5, 10.5, wide) * oval((t[1] + 0.5) / 7, (t[2] + 1) / 6) : 0,
+    hipfront: ({ t, wide }) => smooth(2, 4.5, t[2]) * oval((wide - 6.5) / 4.5, (t[1] + 2) / 5),
+    calves: ({ c, of }) => of === 'shin' ? smooth(-0.3, -2.2, c[2]) * smooth(-2, -5, c[1]) * smooth(-19, -14.5, c[1]) : 0,
+};
+
 /** The soft body: its points in rest and what each is made of. It is the same for every movement. */
 export class Body {
     constructor() {
         const rest = this.neck(squat(0, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
         const names = this.names = [...new Set(BODY.map(p => p.bone))], S = place(BODY, rest), ds = new Float64Array(BODY.length), owner = BODY.map(b => names.indexOf(b.bone)), nears = [], pulls = [];
-        this.index = index; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
+        this.index = index; this.where = []; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
         for (let i = 0; i < count; i++) {
             const p = [points[3 * i], points[3 * i + 1], points[3 * i + 2]], torso = inBone(rest.torso, p), free = smooth(6, 0, torso[1]), least = new Array(names.length).fill(1e3);
             for (let j = 0; j < BODY.length; j++) {
@@ -237,13 +196,18 @@ export class Body {
             const shirt = Math.min(torso[1] - 3.5, collar, hole, 14.6 - wide), shorts = Math.min(3.5 - torso[1], thigh[1] + 20);
             this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(0, 0.9, shirt) + smooth(0, 0.9, shorts) * lerp(0.7, 1.5, smooth(-6, -20, thigh[1]));
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
+            const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, ''), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
+            this.where.push({ t: torso, a: arm, f: fore, l: thigh, c: inBone(rest['shin' + side], p), wide, of, s: p[0] > 0 ? 1 : -1 });
             // Across and along the fibres of the muscle, and how far to the side in the belly.
-            this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
+            this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : of === 'arm' || of === 'fore' ? [Math.atan2(arm[0], arm[2]) * 3.4, (of === 'arm' ? arm : fore)[1], 0] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
             // For the muscles that are marked: in the shirt how far ahead the point is, and elsewhere the front of the thigh above 0 and the buttocks below it.
             this.made.set([shirt, shorts, shirt > -0.5 ? torso[2] : front - seat], 3 * i);
         }
         this.nears = new Float64Array(nears); this.pulls = new Float64Array(pulls); this.S = S;
     }
+    /** How much each point is of the muscles with these names. */
+    marks(names) { const regions = names.map(n => REGIONS[n]).filter(r => r); return Float32Array.from(this.where, at => Math.min(1, regions.reduce((most, r) => Math.max(most, r(at)), 0))); }
+
     neck(bones) {
         const at = p => inBone(bones.torso, toWorld(bones.head, p));
         NECK.b = at([0, -4, -0.6]); THROAT.forEach((m, i) => { m.b = at([i ? -3.4 : 3.4, -3.6, -1.6]); });
@@ -277,19 +241,13 @@ export class Body {
 
 /** A body in one movement. Each of its poses is worked out when it is first needed. */
 export class Figure {
-    constructor(movement, body = new Body()) { this.movement = movement; this.body = body; this.keys = []; this.points = new Float32Array(3 * body.count); this.normals = new Float32Array(3 * body.count); }
-    key(i) { return this.keys[i] ??= this.body.fit(this.movement(i / (KEYS - 1))); }
+    constructor(movement, body = new Body()) { this.movement = movement; this.count = movement.keys ?? KEYS; this.body = body; this.keys = []; this.points = new Float32Array(3 * body.count); this.normals = new Float32Array(3 * body.count); }
+    key(i) { return this.keys[i] ??= this.body.fit(this.movement(i / (this.count - 1))); }
     /** Works out one more pose; false when all are ready. */
-    prepare() { for (let i = 0; i < KEYS; i++) if (!this.keys[i]) { this.key(i); return true; } return false; }
+    prepare() { for (let i = 0; i < this.count; i++) if (!this.keys[i]) { this.key(i); return true; } return false; }
     pose(t) {
-        t = clamp(t, 0, 1); const s = t * (KEYS - 1), i = Math.min(KEYS - 2, Math.floor(s)), k = s - i, a = this.key(i), b = this.key(i + 1), { points, normals } = this;
+        t = clamp(t, 0, 1); const s = t * (this.count - 1), i = Math.min(this.count - 2, Math.floor(s)), k = s - i, a = this.key(i), b = this.key(i + 1), { points, normals } = this;
         for (let j = 0; j < points.length; j++) { points[j] = a.at[j] + (b.at[j] - a.at[j]) * k; normals[j] = a.normals[j] + (b.normals[j] - a.normals[j]) * k; }
         this.bones = this.movement(t);
     }
 }
-
-const ease = x => x * x * (3 - 2 * x);
-/** Where the movement is after so many seconds: down slowly, a moment, up, a moment (as in the drawing). */
-export function squatAt(seconds) { const s = seconds % 4.9; return s < 2.6 ? ease(s / 2.6) : s < 3.1 ? 1 : s < 4.4 ? 1 - ease((s - 3.1) / 1.3) : 0; }
-/** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
-export function holdAt(seconds) { return seconds < 2.4 ? ease(seconds / 2.4) : 1; }

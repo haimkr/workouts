@@ -100,3 +100,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | An exercise that is held is shown held: the figure goes up once and stays, and a flat drawing stays for six seconds. The flat drawing isn't seen any more before the figure appears. |
 | 2026-12-30 | The way to the full screen is in the corner of the picture, and a button shows the figure with the working muscles or without them. |
 | 2026-12-30 | A finer look for the figure: green eyes, skin with pores and shades, hair with more depth and folds in the shirt, all in the colouring and without more points. The orange specks at the neckline are gone. |
+| 2026-12-30 | A template for exercises in three dimensions: movements, looks and body are apart, the muscles come from the list by themselves, and a test checks every movement. The first two from it: the reverse lunge and the push-up. The lower arm of the side planks has its right length. |

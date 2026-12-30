@@ -1,18 +1,20 @@
 // Shows a figure with WebGL 2, without a library: one sun with a soft shadow, a light from behind, and light from the sky and the floor.
 import { Body, Figure, parts } from './body3d.js';
+import { LOOK, linear } from './look3d.js';
 
 // The colours in the shader are linear, three fractions each: many phones keep only 16 bits of a whole number there.
+const paint = name => `vec3(${linear(LOOK[name]).map(c => c.toFixed(4)).join()})`;
 const LIGHTS = `const vec3 SUN = normalize(vec3(-60., 160., 90.)), BACK = normalize(vec3(90., 90., -120.));`;
 const VERTEX = `#version 300 es
-layout(location=0) in vec3 at; layout(location=1) in vec3 normal; layout(location=2) in vec3 made; layout(location=3) in vec3 fibre;
-uniform mat4 bone, camera, sun; uniform bool shade; out vec3 vNormal, vMade, vAt, vWorld, vFibre; out vec4 vSun; ${LIGHTS}
+layout(location=0) in vec3 at; layout(location=1) in vec3 normal; layout(location=2) in vec3 made; layout(location=3) in vec3 fibre; layout(location=4) in float mark;
+uniform mat4 bone, camera, sun; uniform bool shade; out vec3 vNormal, vMade, vAt, vWorld, vFibre; out vec4 vSun; out float vMark; ${LIGHTS}
 void main() {
-    vec4 p = bone * vec4(at, 1.); vNormal = mat3(bone) * normal; vMade = made; vFibre = fibre; vAt = at; vWorld = p.xyz;
+    vec4 p = bone * vec4(at, 1.); vNormal = mat3(bone) * normal; vMade = made; vFibre = fibre; vMark = mark; vAt = at; vWorld = p.xyz;
     vSun = sun * vec4(p.xyz + normalize(vNormal) * .7, 1.); gl_Position = (shade ? sun : camera) * p;
 }`;
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun; uniform vec3 colour, eye; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
+in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
     vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : kind == 6 || kind == 8 ? .26 : .37, d = nh * nh * (a - 1.) + 1.;
     float g = .5 / (nl * sqrt(a + (1. - a) * nv * nv) + nv * sqrt(a + (1. - a) * nl * nl) + 1e-4);
@@ -52,7 +54,7 @@ void main() {
     vec3 base = colour, n = normalize(vNormal), v = normalize(eye - vWorld);
     if (kind == 1) {
         float e = fwidth(vMade.x) + .001, f = fwidth(vMade.y) + .001, a = smoothstep(-e, e, vMade.x), b = smoothstep(-f, f, vMade.y);
-        base = mix(mix(base, vec3(0.0782, 0.1384, 0.2270), b), vec3(0.0284, 0.2051, 0.3005), a);
+        base = mix(mix(base, ${paint('shorts')}, b), ${paint('shirt')}, a);
         base *= 1. - .22 * (b * (1. - smoothstep(.7, 1.1, vMade.y)) + a * (1. - smoothstep(.5, .9, vMade.x)));
         float z = vMade.z, h = 3.5 - vMade.y, low = 1. - smoothstep(-1.6, -.5, vMade.x), side = abs(vFibre.x), out1 = abs(vFibre.z);
         // The belly is an oval and not a square: at its edges it is less high. The same for its sides.
@@ -60,7 +62,7 @@ void main() {
         // Straight in the middle of the belly, and from the ribs down to the middle at its sides, on both sides alike.
         float slant = fibres(vec2(side - vFibre.y, side + vFibre.y) * .7), straight = fibres(vFibre.xy), line = max(1. - smoothstep(.1, .6, out1), max(1. - smoothstep(.1, .5, abs(h - 13.7)), 1. - smoothstep(.1, .5, abs(h - 18.3)))) * (1. - smoothstep(4.4, 5.2, out1));
         float way = a > .5 ? mix(straight, slant, smoothstep(4.6, 5.8, out1)) : straight;
-        vec3 muscle = mix(vec3(.86, .185, .011), vec3(1., .275, .018), way); if (a > .5) muscle = mix(muscle, vec3(1., .42, .12), .22 * line);
+        vec3 muscle = mix(${paint('muscleDark')}, ${paint('muscleLight')}, way); if (a > .5) muscle = mix(muscle, vec3(1., .42, .12), .22 * line);
         vec2 q = vec2(vFibre.x, vFibre.y + 31.6);
         float near = vMade.x < -20. && vMade.y < .2 ? 1. - smoothstep(6.5, 9., length(q)) : 0.;
         if (near > 0.) {
@@ -71,7 +73,7 @@ void main() {
             float cap = 1. - smoothstep(.2, 1.3, length(q / vec2(4.2, 4.4)));
             base = mix(base, base * vec3(1.02, .86, .80), near * cap * (.55 + .35 * noise(q * 1.7))); base *= 1. + near * .5 * min(k, 0.);
         }
-        base = mix(base, muscle, .92 * max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y)))); // not at the neckline, where the shirt meets the skin
+        base = mix(base, muscle, .92 * max(marked * vMark, max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))))); // not at the neckline, where the shirt meets the skin
         n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vFibre.x * .16 + vFibre.y * .22, vFibre.y * .42))); // folds at the waist
     }
     if (kind == 2) {
@@ -89,14 +91,14 @@ void main() {
         if (z > 0.) base *= (1. - .2 * exp(-(x - 2.3) * (x - 2.3) / 2. - (y - .6) * (y - .6))) * (1. - .13 * (1. - smoothstep(.05, .5, stroke(vec2(x, y), vec2(1.55, -2.7), vec2(2.8, -4.6))))) * (1. - .22 * exp(-x * x / 1.8 - (y + 6.55) * (y + 6.55) / .16));
         n = bump(n, .013 * (1. - smoothstep(.5, 1.4, fwidth(y) * 9.)) * noise(vec2(vAt.x * 7. + z * 5., y * 7.)));
     }
-    if (kind == 6) { float h = vMade.x + .5 * (hairs(way * 1.3) - .5); base = mix(base, vec3(0.4564, 0.2705, 0.0931) * (.82 + .36 * hairs(way)), smoothstep(-.12, .55, h) * mix(.62, 1., smoothstep(.3, 3.2, vMade.x))); }
+    if (kind == 6) { float h = vMade.x + .5 * (hairs(way * 1.3) - .5); base = mix(base, ${paint('hair')} * (.82 + .36 * hairs(way)), smoothstep(-.12, .55, h) * mix(.62, 1., smoothstep(.3, 3.2, vMade.x))); }
     if (kind == 6 && vAt.z > 0.) { // eyebrows and the inside of the nostrils, painted on the skin
         float x = abs(vAt.x), t = clamp((x - 1.2) / 3.4, 0., 1.), middle = 2.72 + .3 * sin(3.14159 * min(1., .05 + .75 * t)) - .2 * t * t, wide = mix(.4, .14, t * t) * smoothstep(-.02, .14, t + .03);
         float inside = 1. - smoothstep(wide * .55, wide + .06, abs(vAt.y - middle));
-        base = mix(base, vec3(0.2051, 0.1070, 0.0395), inside * .92 * mix(.62, 1., hairs(vec2(x * 6. - vAt.y * 5., vAt.y * 3.))) * smoothstep(1.05, 1.35, x) * (1. - smoothstep(4.4, 4.65, x)));
+        base = mix(base, ${paint('brows')}, inside * .92 * mix(.62, 1., hairs(vec2(x * 6. - vAt.y * 5., vAt.y * 3.))) * smoothstep(1.05, 1.35, x) * (1. - smoothstep(4.4, 4.65, x)));
         base = mix(base, vec3(.09, .025, .018), .9 * (1. - smoothstep(.75, 1.1, length(vec3((x - .62) / .34, (vAt.y + 2.95) / .5, (vAt.z - 7.85) / .68)))));
     }
-    if (kind == 4) { float r = length(vec2(abs(vAt.x) - 2.55, vAt.y - .33)); base = mix(vec3(.012), mix(vec3(.20, .23, .085), vec3(.72, .69, .66), smoothstep(.6, .68, r)), smoothstep(.27, .33, r)); }
+    if (kind == 4) { float r = length(vec2(abs(vAt.x) - 2.55, vAt.y - .33)); base = mix(vec3(.012), mix(${paint('iris')}, vec3(.72, .69, .66), smoothstep(.6, .68, r)), smoothstep(.27, .33, r)); }
     if (kind == 4) base *= .88 * (1. - .45 * smoothstep(.1, .5, vAt.y - .35)); // the shadow of the upper lid
     bool skin = kind == 6 || kind == 8 || kind == 1 && vMade.x < 0. && vMade.y < 0.;
     vec3 s = vSun.xyz * .5 + .5; float light = 0.;
@@ -110,8 +112,7 @@ void main() {
 const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += b[4 * i + k] * a[4 * k + j]; return r; };
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-const linear = h => [16, 8, 0].map(s => (((h >> s & 255) / 255 + 0.055) / 1.055) ** 2.4);
-const COLOURS = { skin: [0xd49c74, 8], face: [0xd49c74, 6], cloth: [0xd49c74, 1], shoe: [0xc8452f, 2], sole: [0xf3efe8, 5], sock: [0xf3efe8, 0], eye: [0xffffff, 4], hair: [0xb48e56, 7], lash: [0x46332b, 0], mouth: [0xc58468, 0], floor: [0xdcd6ca, 0] };
+const COLOURS = { skin: [LOOK.skin, 8], face: [LOOK.skin, 6], cloth: [LOOK.skin, 1], shoe: [LOOK.shoes, 2], sole: [LOOK.soles, 5], sock: [LOOK.socks, 0], eye: [0xffffff, 4], hair: [LOOK.hair, 7], lash: [LOOK.lashes, 0], mouth: [LOOK.mouth, 0], floor: [LOOK.floor, 0] };
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 /** Worked out once, also when the figure is seen in two places. */
@@ -123,7 +124,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
     const program = gl.createProgram();
     for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
     gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || gl.getAttachedShaders(program).map(s => gl.getShaderInfoLog(s)).join());
-    gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow'].map(n => [n, u(n)]));
+    gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow', 'marked'].map(n => [n, u(n)]));
     const mesh = (bone, look, points, normals, index, made, fibre) => {
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         const [p, n] = [points, normals, made, fibre].map((data, i) => { if (!data) return; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, bone || i >= 2 ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); return b; });
@@ -132,18 +133,22 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
     };
     const body = made.body ??= new Body(), solids = made.parts ??= parts(), figureOf = m => { if (!figures.has(m)) figures.set(m, new Figure(m, body)); return figures.get(m); };
     let figure = figureOf(movement);
-    const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made, body.fibre), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
+    const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made, body.fibre), marks = gl.createBuffer(), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
     const all = [soft, ...solids.map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
         mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1])))];
 
+    gl.bindVertexArray(soft.vao); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferData(gl.ARRAY_BUFFER, 4 * body.count, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
     const SHADOW = 2048, map = gl.createTexture(), frame = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, map); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
     for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
     gl.uniformMatrix4fv(at.sun, false, times([1 / 90, 0, 0, 0, 0, 1 / 100, 0, 0, 0, 0, -2 / 390, 0, 0, -0.1, -410 / 390, 1], lookAt([-60, 210, 90], [0, 50, 0])));
     gl.enable(gl.DEPTH_TEST);
     const self = {
-        /** The muscles that are marked, 0 or 1 each: the front of the thighs, the buttocks, the belly, its sides. */
-        glow: [1, 1, 0, 0], round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1,
+        /** How bright the marked muscles are, from 0 to 1. */
+        lit: 1, fine: [0, 0, 0, 0],
+        /** Marks these muscles, by the names of Muscles.cs. The first four are drawn finer, in the shader. */
+        mark(names) { self.fine = ['thighfront', 'buttocks', 'belly', 'sides'].map(n => Number(names.includes(n))); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferSubData(gl.ARRAY_BUFFER, 0, body.marks(names)); },
+        round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1,
         /** Another movement of the same body. */
         take(movement) { figure = figureOf(movement); },
         prepare() { figure.prepare(); },
@@ -153,7 +158,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
             const { far, target } = self, r = self.round * Math.PI / 180, h = self.high * Math.PI / 180, eye = [target[0] + far * Math.sin(r) * Math.cos(h), target[1] + far * Math.sin(h), target[2] + far * Math.cos(r) * Math.cos(h)];
             const f = self.zoom / Math.tan(13 * Math.PI / 180), near = 10, end = 1500;
             gl.uniformMatrix4fv(at.camera, false, times([f * canvas.height / canvas.width, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, 2 * end * near / (near - end), 0], lookAt(eye, target)));
-            gl.uniform3fv(at.eye, eye); gl.uniform4fv(at.glow, self.glow);
+            gl.uniform3fv(at.eye, eye); gl.uniform4fv(at.glow, self.fine.map(f => f * self.lit)); gl.uniform1f(at.marked, self.lit);
             for (const shade of [1, 0]) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);

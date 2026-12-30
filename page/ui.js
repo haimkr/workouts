@@ -63,7 +63,7 @@ export function drawing(number, isStill) {
 }
 
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
-const IN_3D = [6, 14, 15, 21, 22], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
+const IN_3D = [6, 14, 15, 21, 22, 44, 62], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
 
@@ -87,7 +87,7 @@ async function deepen(box) {
         const figure = await import('./deep3d.js');
         figure.look(viewNow());
         figure.mark(hasMarks());
-        box.isConnected && !box.classList.contains('is-deep') && viewNow() !== 'flat' && figure.deepen(box, Number(box.dataset.deep));
+        box.isConnected && !box.classList.contains('is-deep') && viewNow() !== 'flat' && figure.deepen(box, Number(box.dataset.deep), data.exercises[box.dataset.deep].main);
     } catch (error) {
         console.warn(error);
     }
