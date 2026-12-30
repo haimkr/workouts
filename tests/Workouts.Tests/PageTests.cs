@@ -36,6 +36,17 @@ public class PageTests
     }
 
     [Fact]
+    public void A_tip_leads_to_something_and_is_in_both_languages() => Assert.All(Tips.All, x =>
+    {
+        Assert.NotEmpty(x.About.En);
+        Assert.NotEmpty(x.About.He);
+        Assert.Contains(x.Page, new[] { "", "standing", "new", "build", "exercises" });
+        Assert.True(x.Page != "" || x.Spot is not null, x.About.En);
+        // a name of a class that nothing has would show nothing
+        Assert.All(Regex.Matches(x.Spot ?? "", @"\.([a-z-]+)").Select(m => m.Groups[1].Value), name => Assert.Contains(name, File.ReadAllText(Path.Combine(Root, "page", "app.js")) + File.ReadAllText(Path.Combine(Root, "page", "ui.js"))));
+    });
+
+    [Fact]
     public void Every_word_of_a_drawing_has_a_text() => Assert.All(Enum.GetValues<MoveWord>(), w => Assert.NotEmpty(PageTexts.Of(w).He));
 
     /// <summary>A changed text needs a new recording: change lines.json and record the line again.</summary>

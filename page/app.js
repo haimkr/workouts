@@ -110,7 +110,7 @@ function orders(ready, before = warm) {
 /** A warm-up before this workout, or none. The choice holds for all the ready workouts and the programs. */
 function warmChoice(workout) {
     const choices = choicesOf(workout, data.exercises);
-    return choices.length < 2 ? null : el('div', { class: 'orders' },
+    return choices.length < 2 ? null : el('div', { class: 'orders warm-choice' },
         el('p', { class: 'label' }, t('warmStart')),
         segments('warm', t('warmStart'), choices.map(kind => [kind, t('warm-' + kind)]), attachedOf(workout), kind => {
             save('warm', warm = kind);
@@ -145,6 +145,10 @@ function show() {
     if (sample && !document.querySelector('.sample')) {
         stopSample(); // a page without songs
     }
+    if (pointAt) {
+        requestAnimationFrame(point.bind(null, pointAt)); // after the page has scrolled to its place
+        pointAt = null;
+    }
 }
 
 const header = () => el('header', {},
@@ -160,6 +164,61 @@ const header = () => el('header', {},
             show();
         },
     }, language === 'he' ? 'English' : 'עברית'));
+
+let pointAt = null; // what a tip shows, once its page is open
+let tipShift = 0; // how many more tips were asked for since the page was opened
+
+/** Brings one thing to the middle of the screen and marks it for a moment. */
+function point(selector) {
+    const spot = document.querySelector(selector);
+    if (!spot) {
+        return;
+    }
+    spot.matches('details') && (spot.open = true);
+    (spot.querySelector('summary') ?? spot).scrollIntoView({ block: 'center' }); // what opens may be longer than the screen
+    (spot.matches('button, a') ? spot : spot.querySelector('summary, button, a'))?.focus({ preventScroll: true });
+    spot.classList.add('is-pointed');
+    setTimeout(() => spot.classList.remove('is-pointed'), 3500);
+}
+
+/** To the place a tip speaks of. */
+function showTip({ page, spot, exercise }) {
+    if (page === 'standing') {
+        onlyStanding();
+    }
+    const to = exercise ? writeCode(workoutOf(exercise)) : page === 'standing' ? 'ready' : page;
+    pointAt = spot;
+    if (tidy(location.hash) === to) {
+        show();
+    } else {
+        location.hash = '#' + to;
+    }
+}
+const tipButton = tip => el('button', { type: 'button', onclick: () => showTip(tip) }, t('tipShow'));
+
+/** One thing that the site can do, another one each day. What this page doesn't have now, like a warm-up before stretching, isn't offered. */
+function tipCard(page) {
+    if (load('tips') === 'off') {
+        return null;
+    }
+    const fitting = data.tips.filter(({ page: on, spot, exercise }) => on !== '' || exercise || page.querySelector(spot));
+    const about = el('p', { role: 'status' }), show = el('span');
+    const put = () => {
+        const tip = fitting[(placeInCycle(new Date(), fitting.length) + tipShift) % fitting.length];
+        about.replaceChildren(el('strong', {}, t('tip')), ' ', say(tip.about));
+        show.replaceChildren(tipButton(tip));
+    };
+    put();
+    const card = el('section', { class: 'card tip', 'aria-label': t('tips') }, icon('bulb'), el('div', {}, about,
+        el('div', { class: 'buttons' }, show, el('button', { type: 'button', class: 'plain', onclick: () => { tipShift++; put(); } }, t('tipNext')))),
+    el('button', {
+        type: 'button', class: 'plain close', 'aria-label': t('tipHide'), title: t('tipHide'), onclick: () => {
+            save('tips', 'off');
+            card.replaceWith(el('p', { class: 'message', role: 'status' }, t('tipHidden')));
+        },
+    }, icon('close')));
+    return card;
+}
 
 /** The last piece of news that was seen in this browser. */
 const newsSeen = () => Number(load('news')) || 0;
@@ -183,7 +242,7 @@ function newsPage() {
                 el('p', { class: 'small muted' }, day(on), id > seen ? el('span', { class: 'tag is-warm' }, t('newsNew')) : null),
                 el('h2', {}, say(title)), el('p', {}, say(text)),
                 el('div', { class: 'buttons' }, ready ? link('#' + writeCode(readyWorkout(ready)), t('newsWorkout')) : null,
-                    page === 'standing' ? link('#ready', t('newsStanding'), () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); filters.standing = 'yes'; }) : null,
+                    page === 'standing' ? link('#ready', t('newsStanding'), onlyStanding) : null,
                     exercise ? link('#' + writeCode(workoutOf(exercise)), t('newsExercise')) : null));
         }),
         el('section', { class: 'card' }, reportLink(true)));
@@ -242,6 +301,8 @@ function helpPage() {
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
         about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),
+        about(t('tips'), el('ul', { class: 'tips' }, ...data.tips.map(tip => el('li', {}, say(tip.about)))),
+            el('label', { class: 'choice' }, el('input', { type: 'checkbox', checked: load('tips') !== 'off', onchange: e => save('tips', e.target.checked ? 'on' : 'off') }), el('span', {}, t('tipDaily')))),
         about(t('helpTv'), ...says('tvAny')),
         about(t('helpInstall'), ...says('installHelp', 'installMenu', 'installIphone')),
         about(t('helpSafety'), ...says('safety', 'responsibility')),
@@ -249,6 +310,13 @@ function helpPage() {
             el('label', { class: 'choice' }, leave, el('span', {}, t('helpUncounted'))),
             el('p', { class: 'small muted' }, t('helpUncountedSign'), ' ', icon('uncounted'))),
         el('section', { class: 'card' }, el('p', {}, t('helpWrong')), reportLink(true)));
+}
+
+/** The ready workouts with this filter alone. */
+function onlyStanding() {
+    Object.keys(filters).forEach(f => { filters[f] = ''; });
+    gearShown.clear();
+    filters.standing = 'yes';
 }
 
 let building = null; // the code of a new workout that isn't saved yet: the menu goes back to it
@@ -369,7 +437,7 @@ function openSheet(numbers, at, closed) {
  */
 function stage(workout) {
     const numbers = [...new Set(workout.steps.map(s => s.exercise))];
-    let at = 0;
+    let at = 0, gear = null; // the gear is there only for a figure in three dimensions
     const picture = el('button', {
         type: 'button', class: 'stage', onclick: () => {
             const wasMoving = pause.getAttribute('aria-pressed') === 'false';
@@ -397,6 +465,9 @@ function stage(workout) {
         picture.replaceChildren(moving(numbers[at], false), el('span', { class: 'on-stage' }, placeOf(numbers, at), el('span', { class: 'open' }, t('how'))));
         picture.setAttribute('aria-label', t('explain', name));
         pause.setAttribute('aria-label', t('stage', name));
+        gear?.remove();
+        gear = lookButton(numbers[at]);
+        gear && pause.after(gear);
         setPaused(false);
     };
     const go = by => {
@@ -404,8 +475,9 @@ function stage(workout) {
         put();
         announce(placeOf(numbers, at));
     };
+    const box = el('div', { class: 'stages' }, picture, pause, ...turns(numbers.length, go));
     put();
-    return el('div', { class: 'stages' }, picture, pause, ...turns(numbers.length, go));
+    return box;
 }
 
 /** What is most important to know, always in sight above the start; the rest opens. */
@@ -481,7 +553,7 @@ function sharing(what, name, text, url, hasWords) {
 const share = (workout, hasWords) => sharing(isOne(workout) ? 'sendExercise' : 'sendWorkout', workout.name ?? t('defaultName'), shared(workout), () => linkOf(writeCode(workout)), hasWords);
 
 /** The workout as a PDF, to keep, to send or to print. What draws it is loaded only when somebody asks. */
-const onPaper = workout => el('button', { type: 'button', class: 'send', onclick: event => openPaper(workout, event.currentTarget) }, icon('paper'), t('pdf'));
+const onPaper = workout => el('button', { type: 'button', class: 'send to-paper', onclick: event => openPaper(workout, event.currentTarget) }, icon('paper'), t('pdf'));
 
 async function openPaper(workout, button) {
     const title = workout.name ?? t('defaultName');
@@ -591,7 +663,7 @@ function daily() {
     const workout = readyWorkout(all[place]);
     const other = data.ready.filter(r => r.goal !== goal && String(r.level) === level && needsOf(readyWorkout(r)).length === 0);
     const hour = new Date().getHours();
-    return el('main', {},
+    const page = el('main', {},
         note(),
         el('section', { class: 'intro' },
             heading(t(hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'noon' : 'evening')),
@@ -609,6 +681,9 @@ function daily() {
             el('p', {}, el('a', { href: '#ready' }, t('allReady')))),
         familyLink(),
         installRow());
+    const tip = tipCard(page);
+    tip && page.querySelector('.hero').after(tip);
+    return page;
 }
 
 const LENGTHS = { 1: [0, 7], 2: [8, 12], 3: [13, 17], 4: [18, 999] };
@@ -709,7 +784,7 @@ function exercisesPage() {
     };
     const bodyCard = el('section', { class: 'card body-card', id: 'body' });
     const bodyButton = el('button', {
-        type: 'button', class: 'wide', 'aria-controls': 'body', onclick: () => {
+        type: 'button', class: 'to-body wide', 'aria-controls': 'body', onclick: () => {
             isBodyOpen = !isBodyOpen;
             putBody(null);
         },

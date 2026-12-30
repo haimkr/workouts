@@ -45,6 +45,13 @@ header { position: sticky; top: 0; z-index: 3; display: flex; align-items: cente
 .report { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.75rem; color: var(--muted); }
 .has-news { position: relative; color: var(--accent); }
 .has-news::after { content: ""; position: absolute; top: .55rem; inset-inline-end: .35rem; width: .65rem; height: .65rem; border-radius: 50%; background: #d8402f; border: 2px solid var(--bg); }
+.tip { display: flex; align-items: flex-start; gap: .6rem; }
+.tip > div { flex: 1; }
+.tip p { margin: 0 0 .5rem; }
+.tip .buttons { margin: 0; align-items: center; }
+.tip > .icon svg { width: 1.9rem; height: 1.9rem; fill: #ffd23f; stroke: #a87400; stroke-width: 1.6; }
+.tip .close { flex: none; width: 2.75rem; min-height: 2.75rem; margin: -.6rem; margin-inline-start: 0; padding: 0; color: var(--muted); }
+.is-pointed { outline: 3px solid var(--warm); outline-offset: 3px; border-radius: 12px; }
 .news h2 { margin: .25rem 0; }
 .news .tag { margin-inline-start: .5rem; }
 header .plain { flex: none; padding-inline: .25rem; }
@@ -168,6 +175,7 @@ fieldset.gear { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0
 .stage .drawing { max-width: 20rem; }
 .stage .ex-art { max-height: clamp(9.5rem, 100dvh - 34rem, 15rem); } /* as large as leaves the name and the facts in sight */
 .stages .pause { position: absolute; top: 0; inset-inline-end: 0; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; background: none; border-color: transparent; color: #18262bb3; }
+.stages .to-look.is-corner { top: 0; bottom: auto; left: auto; right: auto !important; inset-inline-start: 0; color: #18262bb3; }
 .on-stage .open { display: block; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
 .sheet { width: min(36rem, 100%); max-width: none; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--card); color: var(--fg); }
 .sheet::backdrop { background: #0c1518a6; }

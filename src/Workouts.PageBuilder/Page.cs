@@ -88,6 +88,7 @@ public static class Page
     public static string Data() => "export default " + JsonSerializer.Serialize(new
     {
         Ready = ReadyWorkouts.All.Select(w => new { Goal = w.Goal.ToString().ToLowerInvariant(), Level = (int)w.Level, w.Name, w.About, Sports = w.Sports.Select(s => s.ToString().ToLowerInvariant()).Concat(w.IsAerobic ? ["aerobic"] : []).Concat(Standing.Is(w.Workout) ? ["standing"] : []), Code = WorkoutCode.Write(w.Workout) }),
+        Tips = Tips.All.Select(x => new { x.About, x.Page, x.Spot, Exercise = (int?)x.Exercise }),
         News = News.All.Select(n => new { n.Id, Day = n.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), n.Title, n.About, n.Workout, n.Page, Exercise = (int?)n.Exercise }),
         Family = FamilyWorkouts.All.Select(w => new { w.Name, w.About, Code = WorkoutCode.Write(w.Workout) }),
         Programs = ReadyPrograms.All.Select(p => new { Goal = p.Goal.ToString().ToLowerInvariant(), Level = (int)p.Level, p.Name, p.About, Code = new { En = ProgramCode.Write(p.En), He = ProgramCode.Write(p.He) } }),
