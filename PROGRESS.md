@@ -115,3 +115,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | Four new exercises on a spin board, for skaters: one-leg stand, quarter turns, half turns and a full spin, all in three dimensions (42 in all), and a spin board in the list of equipment. |
 | 2026-12-30 | Two challenges, push-ups at once and a plank, that count repetitions: a test, workouts made of its result in pairs with a pull or a bridge, a new test, and at the end the next challenge. Seven more exercises in three dimensions, two of them with a band. |
 | 2026-12-30 | In the challenges one number is one whole repetition on the screen, in the figure and in a voice that counts to 100 in both languages. Music, the two weeks at a glance, other days, marking by hand and undoing, and one challenge at a time as a suggestion. |
+| 2026-12-31 | Sixteen more exercises in three dimensions (65 of 165), so 58 of the 137 ready workouts are wholly in them, up from 37. |

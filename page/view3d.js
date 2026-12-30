@@ -200,6 +200,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     gl.uniform1i(u('print'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     if (gift) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, printed(gift.words)); gl.generateMipmap(gl.TEXTURE_2D); } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gift ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.activeTexture(gl.TEXTURE0);
+    const isBefore = (wall, eye) => !!wall && wall.z.reduce((sum, v, i) => sum + v * (eye[i] - wall.o[i]), 0) < 0;
     const self = {
         /** How bright the marked muscles are, from 0 to 1. */
         lit: 1, fine: [0, 0, 0, 0],
@@ -223,7 +224,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
                 for (const m of all) {
                     if (/^(board|band.)$/.test(m.bone) && !figure.bones[m.bone]) continue;
-                    if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !(figure.bones.wall?.o[2] > eye[2]))) continue; // from behind it the wall would hide the person
+                    if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !isBefore(figure.bones.wall, eye))) continue; // from behind it the wall would hide the person
                     const { o, x, y, z } = figure.bones[m.bone] ?? STILL;
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);
                     gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
