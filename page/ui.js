@@ -31,7 +31,7 @@ export function setLanguage(value) {
 export const say = (text, ...values) => text[language].replace(/\{(\d)\}/g, (_, i) => values[i]);
 export const t = (key, ...values) => say(data.texts[key], ...values);
 /** A field that filters while it is written in. */
-export function searchBox(text, change, what = 'search') {
+export function searchBox(text, change, what) {
     return el('label', { class: 'search' }, el('span', { class: 'only-heard' }, t(what)),
         el('input', { type: 'search', value: text, maxlength: 60, placeholder: t(what), autocomplete: 'off', enterkeyhint: 'search', oninput: e => change(e.target.value), onkeydown: e => e.key === 'Enter' && e.target.blur() }));
 }

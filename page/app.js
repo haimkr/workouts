@@ -6,7 +6,7 @@ import { begin, beginning, hintAt, minutes, next, place, place as momentOf, time
 import { builder } from './build-page.js';
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
-import { isFound, readFound, writeFound } from './found.js';
+import { listOf, readFound, writeFound } from './found.js';
 import { readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
@@ -147,10 +147,11 @@ function show() {
     if (!message && !isEditing(code) && loadUpdate()) {
         return;
     }
-    if (isFound(code)) { // someone sent what was found; from here on it is the ordinary list
-        openFound(code);
-        code = 'ready';
-        history.replaceState(null, '', '#ready');
+    const list = listOf(code);
+    if (list) { // someone sent what was found; from here on it is the ordinary list
+        openFound(list, code);
+        code = list;
+        history.replaceState(null, '', '#' + list);
     }
     const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
     const isEditor = isEditing(code);
@@ -327,15 +328,26 @@ function helpPage() {
         el('section', { class: 'card' }, el('p', {}, t('helpWrong')), reportLink(true)));
 }
 
-/** The ready workouts with the filters of a link that was sent. */
-function openFound(code) {
-    const found = readFound(code, {
-        goal: [AEROBIC, ...Object.keys(data.goals)], length: Object.keys(LENGTHS), level: LEVELS.map(String), sport: data.ready.flatMap(r => r.sports), standing: ['yes'],
-        gear: ['None', ...data.ready.flatMap(r => needsOf(readyWorkout(r)))],
-    });
-    Object.assign(filters, found.filters);
+/** A list with the filters of a link that was sent. */
+function openFound(list, code) {
+    const goal = Object.keys(data.goals), level = LEVELS.map(String), standing = ['yes'], gear = ['None', ...Object.values(data.exercises).flatMap(e => e.needs)];
+    const [shown, offered] = {
+        ready: [filters, { goal: [AEROBIC, ...goal], length: Object.keys(LENGTHS), level, sport: data.ready.flatMap(r => r.sports), standing }],
+        programs: [shownPrograms, { goal }],
+        exercises: [shownExercises, { group: ['warm', ...Object.keys(data.groups)], level, part: PARTS, standing }],
+    }[list];
+    const found = readFound(code, { ...offered, gear });
+    Object.assign(shown, found.filters);
     gearShown.clear();
     found.gear.forEach(kind => gearShown.add(kind));
+}
+
+/** Under a list that was searched or filtered: sends a link that opens the same. */
+function foundLink(list, shown, title) {
+    const button = el('button', {
+        type: 'button', class: 'wide', onclick: () => sendLink(button, { title, text: t('sendFoundText'), url: `${location.origin}${location.pathname}#${writeFound(list, shown, gearShown)}` }),
+    }, icon('share'), t('sendFound'));
+    return button;
 }
 
 /** The ready workouts with this filter alone. */
@@ -790,12 +802,18 @@ let isBodyOpen = false;
 function exercisesPage() {
     const numbers = Object.keys(data.exercises).map(Number).filter(n => !data.exercises[n].notRecommended)
         .sort((a, b) => data.exercises[a].level - data.exercises[b].level || a - b);
+    const sports = ['run', 'skate', 'swim'].map(sport => [tag('sport-' + sport), new Set(data.ready.filter(r => r.sports.includes(sport)).flatMap(r => readyWorkout(r).steps.map(s => s.exercise)))]);
+    const all = numbers.map(n => [n, data.exercises[n]]).map(([n, e]) => ({
+        n, e, tags: [['', data.groups[e.group]], tag('level' + e.level), ...sports.filter(([, used]) => used.has(n)).map(([one]) => one), ...e.main.map(p => tag('part-' + p)), ...(e.isStanding ? [tag('sport-standing')] : []), ...tagsOf(e.needs)],
+    }));
+    const isWritten = ({ n, e, tags }) => isNamed(n, e.name, shownExercises.text) || fitsTags(e.name, tags, shownExercises.text);
+    const sendFound = foundLink('exercises', shownExercises, t('exercises'));
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.assign(shownExercises, { group: '', level: '', text: '', part: '', standing: '' }); gearShown.clear(); show(); } }, t('clear'));
     const refresh = () => {
-        const chosen = numbers.map(n => [n, data.exercises[n]]).filter(([n, e]) => (!shownExercises.group || (shownExercises.group === 'warm' ? e.warm.length > 0 : e.group === shownExercises.group))
-            && (!shownExercises.level || String(e.level) === shownExercises.level) && (!shownExercises.standing || e.isStanding) && hasGear(e.needs) && isNamed(n, e.name, shownExercises.text) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
+        const chosen = all.filter(isWritten).map(({ n, e }) => [n, e]).filter(([, e]) => (!shownExercises.group || (shownExercises.group === 'warm' ? e.warm.length > 0 : e.group === shownExercises.group))
+            && (!shownExercises.level || String(e.level) === shownExercises.level) && (!shownExercises.standing || e.isStanding) && hasGear(e.needs) && (!shownExercises.part || [...e.main, ...e.also].includes(shownExercises.part)));
         // By the group, or when a part of the body was chosen first those where it works the most.
         const { part } = shownExercises;
         const parts = part ? [['main', 'partMain'], ['also', 'partAlso']].map(([key, title]) => [([, e]) => e[key].includes(part), t(title, t('part-' + part))])
@@ -807,6 +825,7 @@ function exercisesPage() {
         count.textContent = chosen.length === 0 ? t('exercisesNone') : chosen.length === 1 ? t('exercisesOne') : t('exercisesMany', chosen.length);
         putBody(chosen.length);
         clear.hidden = !part && !shownExercises.group && !shownExercises.level && !shownExercises.standing && !shownExercises.text.trim() && gearShown.size === 0;
+        sendFound.hidden = clear.hidden || chosen.length === 0;
     };
     const bodyCard = el('section', { class: 'card body-card', id: 'body' });
     const bodyButton = el('button', {
@@ -837,7 +856,7 @@ function exercisesPage() {
     return el('main', {},
         lists('exercises'),
         el('section', { class: 'intro' }, heading(t('exercises')), el('p', {}, t('exercisesHelp'))),
-        searchBox(shownExercises.text, text => { shownExercises.text = text; refresh(); }),
+        tagSearch(shownExercises, all, refresh, 'searchExercises'),
         bodyButton, bodyCard,
         el('div', { class: 'pills' },
             pill(shownExercises, 'group', t('group'), [['warm', t('warm')], ...Object.entries(data.groups).map(([g, name]) => [g, say(name)])], refresh),
@@ -846,7 +865,8 @@ function exercisesPage() {
         el('div', { class: 'pills' }, standingOnly(shownExercises, refresh)),
         gear.tags,
         el('div', { class: 'found' }, count, clear),
-        found);
+        found,
+        sendFound);
 }
 
 const FIRST = 4; // so many of each goal are in sight, and the others are a tap away
@@ -896,9 +916,7 @@ function readyWorkouts() {
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { Object.keys(filters).forEach(f => { filters[f] = ''; }); gearShown.clear(); show(); } }, t('clear'));
-    const sendFound = el('button', {
-        type: 'button', class: 'wide', onclick: () => sendLink(sendFound, { title: t('readyList'), text: t('sendFoundText'), url: `${location.origin}${location.pathname}#${writeFound(filters, gearShown)}` }),
-    }, icon('share'), t('sendFound'));
+    const sendFound = foundLink('ready', filters, t('readyList'));
     const refresh = () => {
         const chosen = written(all.filter(fits), filters.text, x => [x.ready.name, [...x.tags, ['', { he: `${x.time} דקות`, en: `${x.time} minutes` }]]],
             ({ ready }) => readyWorkout(ready).steps);
@@ -1309,12 +1327,17 @@ const buildLink = () => el('a', { class: 'button wide', href: '#build' }, icon('
 const shownPrograms = { goal: '', text: '' };
 const needsOfProgram = program => [...new Set(program.workouts.flatMap(needsOf))];
 
+/** The sports that all the ready workouts of this goal are for. */
+const sportsOf = goal => ['run', 'skate', 'swim'].filter(s => data.ready.some(r => r.goal === goal) && data.ready.every(r => r.goal !== goal || r.sports.includes(s)));
+
 function programsPage() {
     const all = data.programs.map(p => {
         const { program } = readProgram(p.code[language], isKnown);
         const needs = needsOfProgram(program);
-        return { ...p, program, needs, tags: [['', data.goals[p.goal]], tag('level' + p.level), ...tagsOf(needs)] };
+        return { ...p, program, needs, tags: [['', data.goals[p.goal]], tag('level' + p.level), ...sportsOf(p.goal).map(s => tag('sport-' + s)), ...tagsOf(needs)] };
     });
+    const between = el('div', { class: 'between' }, buildLink(), el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')), myPrograms());
+    const sendFound = foundLink('programs', shownPrograms, t('programs'));
     const found = el('div');
     const count = el('p', { class: 'facts', role: 'status' });
     const clear = el('button', { type: 'button', class: 'plain', onclick: () => { shownPrograms.goal = shownPrograms.text = ''; gearShown.clear(); show(); } }, t('clear'));
@@ -1327,6 +1350,8 @@ function programsPage() {
                 shareProgram(program))));
         count.textContent = chosen.length === 0 ? t(shownPrograms.text.trim() ? 'searchNone' : 'programsNone') : chosen.length === 1 ? t('programsOne') : t('programsMany', chosen.length);
         clear.hidden = !shownPrograms.goal && !shownPrograms.text.trim() && gearShown.size === 0;
+        sendFound.hidden = clear.hidden || chosen.length === 0;
+        between.hidden = !!shownPrograms.text.trim(); // so what is found is right under the search
     };
     const gear = gearFilter([...new Set(all.flatMap(p => p.needs))], refresh);
     refresh();
@@ -1334,15 +1359,14 @@ function programsPage() {
         note(),
         lists('programs'),
         el('section', { class: 'intro' }, heading(t('programs'))),
-        buildLink(),
-        el('a', { href: '#newprogram', class: 'button wide' }, t('programMake')),
-        myPrograms(),
+        tagSearch(shownPrograms, all, refresh, 'searchPrograms'),
+        between,
         el('section', {}, el('h2', {}, t('programsReady')), el('p', {}, t('programsGrow')),
-            tagSearch(shownPrograms, all, refresh, 'searchPrograms'),
             el('div', { class: 'pills' }, pill(shownPrograms, 'goal', t('goal'), goals().filter(([g]) => data.programs.some(p => p.goal === g)), refresh), gear.button),
             gear.tags,
             el('div', { class: 'found' }, count, clear),
             found,
+            sendFound,
             el('p', { class: 'small muted' }, t('programsJudgement'))));
 }
 
