@@ -7,6 +7,9 @@ const MAT = { o: [0, 0, 0], x: [0.62, 0, 0], y: [0, 1, 0], z: [0, 0, 1.55] };
 /** Points under the shoe, from the ankle: the heel, the ball of the foot and the toes. */
 export const SOLE = [[0, -7, -6], [0, -7, 9], [-0.5, -6.1, 15.8]];
 
+/** The hips from the middle, and how wide the feet are against the man's: narrower shoulders have both nearer, the hips less so. */
+const hipsOf = shoulders => 8 - 0.4 * (14 - shoulders), wideOf = shoulders => shoulders / 14;
+
 /**
  * A person from a few points. shoulders is how far they are from the middle: a movement gets it from the figure. middle is between the hips and chest between the shoulders; head and look are where the head is and its way up.
  * leg(s) and arm(s) give each side (1 left, -1 right): ball is under the ball of the foot and its y is how high the shoe is over the floor, out turns the toes outward
@@ -19,7 +22,7 @@ export function person({ shoulders, middle, chest, head, look, leg, arm, floor }
     for (const [n, s] of [['L', 1], ['R', -1]]) {
         const { ball, out = 0, pitch = 0, knee } = leg(s), [o, p] = [rad(out) * s, rad(pitch)], toes = [Math.sin(o) * Math.cos(p), -Math.sin(p), Math.cos(o) * Math.cos(p)], side = [Math.cos(o), 0, -Math.sin(o)], top = cross(toes, side);
         const turned = q => add(add([q[0] * side[0], q[0] * side[1], q[0] * side[2]], top, q[1]), toes, q[2]), from = turned(SOLE[1]), low = Math.min(...SOLE.map(q => turned(q)[1]));
-        const hip = add(middle, X, 8 * s), ankle = [ball[0] - from[0], ball[1] - low, ball[2] - from[2]], k = joint(hip, ankle, THIGH, SHIN, knee), hinge = unit(cross(sub(hip, ankle), knee));
+        const hip = add(middle, X, hipsOf(shoulders) * s), ankle = [ball[0] - from[0], ball[1] - low, ball[2] - from[2]], k = joint(hip, ankle, THIGH, SHIN, knee), hinge = unit(cross(sub(hip, ankle), knee));
         bones['thigh' + n] = frame(hip, sub(hip, k), hinge); bones['shin' + n] = frame(k, sub(k, ankle), hinge); bones['foot' + n] = { o: ankle, x: side, y: top, z: toes };
         const { hand, elbow, fingers, palm } = arm(s), shoulder = add(chest, X, shoulders * s), e = joint(shoulder, hand, ARM, FORE, elbow);
         bones['arm' + n] = frame(shoulder, sub(shoulder, e), X); bones['fore' + n] = frame(e, sub(e, hand), X); bones['hand' + n] = frame(hand, fingers ? [-fingers[0], -fingers[1], -fingers[2]] : sub(e, hand), palm ?? X);
@@ -32,7 +35,7 @@ export function squat(t, shoulders = 14, rest = false) {
     const lean = rad(rest ? 0 : lerp(2, 30, t)), middle = [0, lerp(70, 35, rest ? 0 : t), rest ? 0 : lerp(0, -15.5, t)], up = [0, Math.cos(lean), Math.sin(lean)], chest = add(middle, up, TORSO), X = [1, 0, 0];
     const bones = { torso: frame(middle, up, X), head: frame(add(chest, [0, 17.3 * Math.cos(lean * 0.6), 17.3 * Math.sin(lean * 0.78) + 1.2]), [0, Math.cos(lean * 0.5), Math.sin(lean * 0.5)], X) };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const hip = add(middle, [8 * s, 0, 0]), ankle = [12 * s, 7, 0], ahead = [Math.sin(rad(18)) * s, 0, Math.cos(rad(18))]; // where the knee points, and the toes with it
+        const hip = add(middle, [hipsOf(shoulders) * s, 0, 0]), ankle = [(rest ? 12 : 12 * wideOf(shoulders)) * s, 7, 0], ahead = [Math.sin(rad(18)) * s, 0, Math.cos(rad(18))]; // where the knee points, and the toes with it
         const knee = joint(hip, ankle, THIGH, SHIN, ahead), hinge = cross([0, 1, 0], ahead);
         bones['thigh' + n] = frame(hip, sub(hip, knee), hinge); bones['shin' + n] = frame(knee, sub(knee, ankle), hinge); bones['foot' + n] = frame(ankle, [0, 1, 0], hinge);
         const shoulder = add(chest, [shoulders * s, 0, 0]), a = rad(lerp(5, 88, t)), out = lerp(8, 0, smooth(0.1, 0.7, t)), long = Math.sqrt(39.5 * 39.5 - out * out); // standing, the hands are beside the shorts and not in them
@@ -52,7 +55,7 @@ const prone = onKnees => (t, shoulders = 14) => {
     const middle = reach(held, lerp(line - (onKnees ? 2.4 : 8), line, t), onKnees ? THIGH : THIGH + SHIN - 0.1, 1), chest = reach(middle, 24, TORSO, 1), up = unit(sub(chest, middle));
     const ahead = unit(add(up, [0, 0.12, 0])), bones = { floor: MAT, torso: frame(middle, up, X), head: frame(add(add(chest, up, 17), [0, 1, 0]), ahead, X) };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const at = (p, x) => [x * s, p[1], p[2]], hip = at(middle, 8), knee = onKnees ? at(held, 8.5) : at(add(middle, sub(held, middle), 0.5), 7.6), ankle = onKnees ? [8 * s, 9, held[2] - 31.7] : at(held, 7);
+        const at = (p, x) => [x * s, p[1], p[2]], wide = wideOf(shoulders), hip = at(middle, hipsOf(shoulders)), knee = onKnees ? at(held, 8.5 * wide) : at(add(middle, sub(held, middle), 0.5), 7.6 * wide), ankle = onKnees ? [8 * wide * s, 9, held[2] - 31.7] : at(held, 7 * wide);
         const tilt = rad(onKnees ? 72 : -14), toes = [0, -Math.cos(tilt), -Math.sin(tilt)]; // on the toes the heel is up; on the knees the foot lies on its upper side
         bones['thigh' + n] = frame(hip, sub(hip, knee), X); bones['shin' + n] = frame(knee, sub(knee, ankle), X); bones['foot' + n] = { o: ankle, x: X, y: cross(toes, X), z: toes };
         const shoulder = at(chest, shoulders), elbow = [shoulders * s, 3.8, 0], hand = [(shoulders - 2.5) * s, 2.6, 0]; elbow[2] = chest[2] + 0.5; hand[2] = elbow[2] + 19.8;
@@ -71,7 +74,7 @@ const sideways = onKnees => (t, shoulders = 14) => {
     }
     const bones = { floor: MAT, torso, head: frame(add(chest, up, 17.5), unit(add(up, [0, 0.1, 0])), down) };
     for (const [n, s] of [['L', 1], ['R', -1]]) {
-        const hip = add(middle, torso.x, 8 * s), foot = [0, held[1] - 4.3 * s, held[2]], way = unit(sub(foot, hip)), knee = add(hip, way, THIGH), back = unit([0.8, 0.02, -0.6]);
+        const hip = add(middle, torso.x, hipsOf(shoulders) * s), foot = [0, held[1] - 4.3 * s, held[2]], way = unit(sub(foot, hip)), knee = add(hip, way, THIGH), back = unit([0.8, 0.02, -0.6]);
         const ankle = add(knee, onKnees ? back : way, SHIN), shin = frame(knee, sub(knee, ankle), down);
         bones['thigh' + n] = frame(hip, sub(hip, knee), down); bones['shin' + n] = shin; bones['foot' + n] = { ...shin, o: ankle };
         const shoulder = add(chest, torso.x, shoulders * s), elbow = s > 0 ? [shoulder[0], 3.8, shoulder[2]] : add(shoulder, unit([0.03, 1, 0.05]), ARM), hand = s > 0 ? [elbow[0] - 19.8, 2.6, elbow[2] + 1] : add(elbow, unit([-0.05, 1, 0.05]), FORE), Z = [0, 0, s];
@@ -85,7 +88,7 @@ function lunge(u, shoulders = 14) {
     const t = 2 * u - 1, down = Math.abs(t), middle = [0, lerp(70, 36, down), lerp(0, -28, down)], chest = add(middle, [0, Math.cos(rad(3)), Math.sin(rad(3))], TORSO);
     return person({
         shoulders, middle, chest, head: add(chest, [0, 17.3, 1.8]), look: [0, 1, 0],
-        leg: s => { const k = Math.max(0, s * t); return { ball: [9 * s, 6 * Math.sin(Math.PI * k), lerp(9, -62, k)], out: 4, pitch: 52 * k, knee: [0.05 * s, 0, 1] }; },
+        leg: s => { const k = Math.max(0, s * t); return { ball: [9 * wideOf(shoulders) * s, 6 * Math.sin(Math.PI * k), lerp(9, -62, k)], out: 4, pitch: 52 * k, knee: [0.05 * s, 0, 1] }; },
         arm: s => ({ hand: add(middle, [0.97 * shoulders * s, 10, 1]), elbow: [s, 0, -0.8], fingers: unit([-0.25 * s, -0.25, 1]) }),
     });
 }
@@ -96,7 +99,7 @@ function pushUp(t, shoulders = 14) {
     const held = [0, 16.8, -66], length = TORSO + THIGH + SHIN - 0.2, high = lerp(41.5, 18.5, t), chest = [0, high, held[2] + Math.sqrt(length * length - (high - held[1]) ** 2)], up = unit(sub(chest, held)), middle = add(chest, up, -TORSO);
     return person({
         shoulders, middle, chest, head: add(add(chest, up, 17), [0, 1, 0]), look: unit(add(up, [0, 0.14, 0])), floor: MAT,
-        leg: s => ({ ball: [7 * s, 0, -70.6], pitch: 76, knee: [0, -1, 0] }),
+        leg: s => ({ ball: [7 * wideOf(shoulders) * s, 0, -70.6], pitch: 76, knee: [0, -1, 0] }),
         arm: s => ({ hand: [18 * s, 2.6, 38.5], elbow: [0.75 * s, 0.2, -0.8], fingers: unit([-0.05 * s, 0, 1]), palm: [0, s, 0] }),
     });
 }

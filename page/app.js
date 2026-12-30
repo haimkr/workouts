@@ -24,7 +24,7 @@ import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat, momentAt } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, MOST, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, explained, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, explained, lookButton, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -1804,7 +1804,7 @@ function player(parts, workout, track = null) {
             const exercise = data.exercises[v.exercise];
             picture.replaceChildren(moving(v.exercise, exercise.isHeld && v.part === 'work'));
             if (v.exercise !== shownExercise) {
-                details.replaceChildren(el('summary', {}, t('how')), about(exercise));
+                details.replaceChildren(...[el('summary', {}, t('how')), lookButton(v.exercise, true), about(exercise)].filter(x => x));
             }
         }
         if (state.index !== shownIndex || v.side !== shownSide) {

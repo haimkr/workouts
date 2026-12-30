@@ -314,14 +314,19 @@ input[type="text"], textarea { font: inherit; width: 100%; min-height: 3rem; pad
   .actions button { flex: none; width: 100%; }
   .actions p { flex: none; }
 }
-.views { margin: .25rem 0 .75rem; }
-.views button { flex: 1 1 5.5rem; }
-.marks { flex-basis: 100% !important; }
+.look { max-height: 62dvh; }
+.look::backdrop { background: #0c151826; } /* the figure over it shows what was chosen */
+.look p { margin: .5rem 0 .3rem; }
+.look .sheet-top { padding: .2rem 0; }
+.look .buttons { gap: .4rem; }
+.look .buttons button { min-height: 2.75rem; padding: .3rem .4rem; line-height: 1.2; flex: 1 1 5.5rem; }
 .marks[aria-pressed=true]::before { content: '✓ '; }
-.buttons .figure { flex: 1 1 40% !important; }
 :is(.marks, .figure):disabled { opacity: .5; }
-.views button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
-.to-full { position: absolute; right: .25rem; bottom: .25rem; z-index: 1; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; color: inherit; }
+.look .buttons button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.to-look:not(.is-corner) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.to-look svg { width: 1.5rem; height: 1.5rem; }
+.to-look.is-corner { left: .25rem; right: auto !important; }
+:is(.to-full, .to-look.is-corner) { position: absolute; right: .25rem; bottom: .25rem; z-index: 1; width: 2.75rem; min-height: 2.75rem; padding: 0; display: grid; place-items: center; color: inherit; }
 .full3d { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: .5rem 1rem 1rem; border: 0; background: #e0ecef; color: #18262b; }
 .full3d[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
 .full3d .sheet-top { background: none; }

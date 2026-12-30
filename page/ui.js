@@ -99,7 +99,7 @@ async function deepen(box) {
 function chooseView(name) {
     save('view', name);
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
-    document.querySelectorAll('.views :is(.marks, .figure)').forEach(b => { b.disabled = name === 'flat'; });
+    document.querySelectorAll('.look :is(.marks, .figure)').forEach(b => { b.disabled = name === 'flat'; });
     for (const box of document.querySelectorAll('[data-deep]')) {
         if (name === 'flat') {
             box.classList.remove('is-deep');
@@ -157,6 +157,7 @@ const ICONS = {
     make: '<path d="M12 5v14M5 12h14"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
     full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    gear: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/><path d="M18.2 12L20.8 12M16.4 16.4L18.2 18.2M12 18.2L12 20.8M7.6 16.4L5.8 18.2M5.8 12L3.2 12M7.6 7.6L5.8 5.8M12 5.8L12 3.2M16.4 7.6L18.2 5.8"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     body: '<circle cx="12" cy="5" r="2.3"/><path d="M6.5 10.5h11M12 9.5v5M12 14.5l-3 6M12 14.5l3 6"/>',
     paper: '<path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 15.5h6"/>',
@@ -253,35 +254,48 @@ function openFull(number) {
             box.remove();
         },
     }, el('div', { class: 'sheet-top' }, el('h2', {}, nameOf(number)), el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
-        picture, el('p', { class: 'small' }, t('view3dFullHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS.filter(v => v !== 'flat')), pause, marksButton(), ...figureButtons()));
+        picture, el('p', { class: 'small' }, t('view3dFullHint')), el('div', { class: 'buttons' }, pause, lookButton(number, true)));
     document.body.append(box);
     addEventListener('hashchange', close);
     box.showModal();
     picture.append(moving(number, false));
 }
 
-/** The drawing over an explanation. A figure in three dimensions has the way to the whole screen in its corner. */
+/** The drawing over an explanation. A figure in three dimensions has the way to the whole screen in one corner and the gear in the other. */
 export function explained(number) {
     const box = moving(number, false);
-    if (IN_3D.includes(number)) box.append(el('button', { type: 'button', class: 'plain to-full', 'aria-label': t('view3dFull'), title: t('view3dFull'), onclick: () => openFull(number) }, icon('full')));
+    if (IN_3D.includes(number)) box.append(lookButton(number), el('button', { type: 'button', class: 'plain to-full', 'aria-label': t('view3dFull'), title: t('view3dFull'), onclick: () => openFull(number) }, icon('full')));
     return box;
 }
 
-/** The ways to see an exercise that has a figure in three dimensions. */
-function views(exercise) {
-    const number = IN_3D.find(n => data.exercises[n] === exercise);
-    if (!number) return null;
-    const more = [marksButton(), ...figureButtons()];
+/** How the figure is seen: the man or the woman, the muscles and the side. It is low on the screen, so that the figure over it shows each choice at once. */
+function openLook() {
+    const close = () => box.close(), more = [marksButton(), ...figureButtons()];
     more.forEach(b => { b.disabled = viewNow() === 'flat'; }); // that drawing has one figure, and always the marks
-    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS), ...more));
+    const [marks, ...figures] = more;
+    const box = el('dialog', {
+        class: 'sheet look', 'aria-labelledby': 'look-title', onclick: e => e.target === box && close(), onclose: () => {
+            removeEventListener('hashchange', close);
+            box.remove();
+        },
+    }, el('div', { class: 'sheet-inside' },
+        el('div', { class: 'sheet-top' }, el('h2', { id: 'look-title' }, t('look3d')), el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
+        el('div', { class: 'buttons' }, ...figures, marks), el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS)), el('p', { class: 'small' }, t('look3dForAll'))));
+    document.body.append(box);
+    addEventListener('hashchange', close);
+    box.showModal();
 }
+
+/** The gear that opens it, for an exercise that has a figure in three dimensions: alone in the corner of a picture, or with words. */
+export const lookButton = (number, hasWords = false) => IN_3D.includes(number)
+    ? el('button', { type: 'button', class: hasWords ? 'to-look' : 'plain to-look is-corner', 'aria-label': t('look3d'), title: t('look3d'), onclick: openLook }, icon('gear'), hasWords ? t('look3d') : null) : null;
 
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */
 export function about(exercise) {
     const id = `about-${++tabs}`;
     const line = (key, text) => text ? el('p', {}, el('strong', {}, t(key)), ' ', say(text)) : null;
     const parts = [
-        ['how', views(exercise), el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), line('feet', exercise.feet), muscles(exercise)],
+        ['how', el('ol', {}, ...exercise.how.map(step => el('li', {}, say(step)))), line('watch', exercise.watch), line('feet', exercise.feet), muscles(exercise)],
         ['whyWho', line('why', exercise.why), line('who', exercise.who)],
         ['change', line('easier', exercise.makeEasier), line('harder', exercise.makeHarder)],
     ];

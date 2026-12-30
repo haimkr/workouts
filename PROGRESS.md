@@ -102,3 +102,5 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-30 | A finer look for the figure: green eyes, skin with pores and shades, hair with more depth and folds in the shirt, all in the colouring and without more points. The orange specks at the neckline are gone. |
 | 2026-12-30 | A template for exercises in three dimensions: movements, looks and body are apart, the muscles come from the list by themselves, and a test checks every movement. The first two from it: the reverse lunge and the push-up. The lower arm of the side planks has its right length. |
 | 2026-12-30 | A woman in three dimensions, and a choice between her and the man for all the exercises. Collarbones, a throat and a fold in the armpit. Fixed: the word under a plank covered the figure, and a close-up could not be moved to the feet or to the sides. |
+| 2026-12-30 | A gear in the corner of the picture instead of nine buttons under it: the figure, the muscles and the side. |
+| 2026-12-30 | The woman: a softer line from the waist to the hips, and her hips and feet nearer each other, by the width of her shoulders. |
