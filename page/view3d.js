@@ -14,7 +14,7 @@ const FRAGMENT = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun; uniform vec3 colour, eye; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
-    vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : .37, d = nh * nh * (a - 1.) + 1.;
+    vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : kind == 6 || kind == 8 ? .26 : .37, d = nh * nh * (a - 1.) + 1.;
     float g = .5 / (nl * sqrt(a + (1. - a) * nv * nv) + nv * sqrt(a + (1. - a) * nl * nl) + 1e-4);
     return (base + a / (d * d) * g * (.04 + .96 * pow(1. - max(dot(v, h), 0.), 5.))) * nl;
 }
@@ -30,6 +30,8 @@ float knee(vec2 p) {
     float r = length(vec2(p.x / (3.9 + .16 * p.y), p.y / 4.1)), folds = sin((p.y + .12 * p.x * p.x + .5 * noise(p * .9)) * 4.6) * smoothstep(4., 5., p.y) * (1. - smoothstep(6.4, 7.6, p.y)) * (1. - smoothstep(2.2, 4., abs(p.x)));
     return .55 * (1. - smoothstep(.5, 1.3, r)) - .4 * exp(-dot(vec2(abs(p.x) - 2.7, p.y + 4.3), vec2(abs(p.x) - 2.7, p.y + 4.3)) / 2.6) + .035 * folds + .012 * (noise(p * 2.2) - .5) * (1. - smoothstep(.6, 1.3, r));
 }
+/** The normal of a surface that has this height over it, without more points. */
+vec3 bump(vec3 n, float h) { vec3 px = dFdx(vWorld), py = dFdy(vWorld), a = cross(py, n), b = cross(n, px); float d = dot(px, a); return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b) + 1e-9); }
 float stroke(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
 /** How far a point is from the letters Run@WD, which are 1.9 high and 10 long. */
 float arch(vec2 p) { vec2 q = p - vec2(.45, .8); return min(q.y > 0. ? abs(length(q) - .45) : 9., min(stroke(p, vec2(0), vec2(0, 1.25)), stroke(p, vec2(.9, .8), vec2(.9, 0)))); }
@@ -69,7 +71,8 @@ void main() {
             float cap = 1. - smoothstep(.2, 1.3, length(q / vec2(4.2, 4.4)));
             base = mix(base, base * vec3(1.02, .86, .80), near * cap * (.55 + .35 * noise(q * 1.7))); base *= 1. + near * .5 * min(k, 0.);
         }
-        base = mix(base, muscle, .92 * max(a * max(belly, flank), low * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))));
+        base = mix(base, muscle, .92 * max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y)))); // not at the neckline, where the shirt meets the skin
+        n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vFibre.x * .16 + vFibre.y * .22, vFibre.y * .42))); // folds at the waist
     }
     if (kind == 2) {
         base *= 1. - .3 * max(smoothstep(-.1, .1, -1.6 - .35 * vAt.y - vAt.z), smoothstep(-.1, .1, vAt.z - 11.2 + .12 * vAt.x * vAt.x));
@@ -78,18 +81,28 @@ void main() {
     }
     if (kind == 5) base = mix(vec3(.05), base, smoothstep(-6.45, -6.35, vAt.y - .9 * smoothstep(10.5, 16.5, vAt.z)));
     vec2 way = abs(vAt.y) < 40. ? mix(vec2(vAt.z * 7., vAt.y * 1.6), vec2(vAt.x * 7., vAt.z * 1.2), smoothstep(6., 8.5, vAt.y)) : vec2(0.);
-    if (kind == 7) base *= .82 + .36 * hairs(way);
+    if (kind == 7) { base *= (.82 + .36 * hairs(way)) * mix(.78, 1.16, hairs(way * vec2(2., .7))); n = bump(n, .07 * hairs(way * 1.3)); }
+    if (kind == 8) base *= .95 + .1 * noise(vAt.yz * 1.3);
+    if (kind == 6) { // redder where the blood is near, darker where little light comes, and pores from near
+        float x = abs(vAt.x), y = vAt.y, z = vAt.z, red = exp(-(x - 3.7) * (x - 3.7) / 2.6 - (y + 2.) * (y + 2.) / 2.6) + .8 * exp(-x * x - (y + 2.1) * (y + 2.1)) * step(6., z);
+        base *= mix(vec3(1.), vec3(1.05, .87, .84), .45 * red) * (.95 + .1 * noise(vAt.xy * .9 + z * .5));
+        if (z > 0.) base *= (1. - .2 * exp(-(x - 2.3) * (x - 2.3) / 2. - (y - .6) * (y - .6))) * (1. - .13 * (1. - smoothstep(.05, .5, stroke(vec2(x, y), vec2(1.55, -2.7), vec2(2.8, -4.6))))) * (1. - .22 * exp(-x * x / 1.8 - (y + 6.55) * (y + 6.55) / .16));
+        n = bump(n, .013 * (1. - smoothstep(.5, 1.4, fwidth(y) * 9.)) * noise(vec2(vAt.x * 7. + z * 5., y * 7.)));
+    }
     if (kind == 6) { float h = vMade.x + .5 * (hairs(way * 1.3) - .5); base = mix(base, vec3(0.4564, 0.2705, 0.0931) * (.82 + .36 * hairs(way)), smoothstep(-.12, .55, h) * mix(.62, 1., smoothstep(.3, 3.2, vMade.x))); }
     if (kind == 6 && vAt.z > 0.) { // eyebrows and the inside of the nostrils, painted on the skin
         float x = abs(vAt.x), t = clamp((x - 1.2) / 3.4, 0., 1.), middle = 2.72 + .3 * sin(3.14159 * min(1., .05 + .75 * t)) - .2 * t * t, wide = mix(.4, .14, t * t) * smoothstep(-.02, .14, t + .03);
         float inside = 1. - smoothstep(wide * .55, wide + .06, abs(vAt.y - middle));
-        base = mix(base, vec3(0.2051, 0.1070, 0.0395), inside * .88 * smoothstep(1.05, 1.35, x) * (1. - smoothstep(4.4, 4.65, x)));
+        base = mix(base, vec3(0.2051, 0.1070, 0.0395), inside * .92 * mix(.62, 1., hairs(vec2(x * 6. - vAt.y * 5., vAt.y * 3.))) * smoothstep(1.05, 1.35, x) * (1. - smoothstep(4.4, 4.65, x)));
         base = mix(base, vec3(.09, .025, .018), .9 * (1. - smoothstep(.75, 1.1, length(vec3((x - .62) / .34, (vAt.y + 2.95) / .5, (vAt.z - 7.85) / .68)))));
     }
-    if (kind == 4) { float r = length(vec2(abs(vAt.x) - 2.55, vAt.y - .33)); base = mix(vec3(.012), mix(vec3(.13, .06, .025), vec3(.72, .69, .66), smoothstep(.6, .68, r)), smoothstep(.27, .33, r)); }
+    if (kind == 4) { float r = length(vec2(abs(vAt.x) - 2.55, vAt.y - .33)); base = mix(vec3(.012), mix(vec3(.20, .23, .085), vec3(.72, .69, .66), smoothstep(.6, .68, r)), smoothstep(.27, .33, r)); }
+    if (kind == 4) base *= .88 * (1. - .45 * smoothstep(.1, .5, vAt.y - .35)); // the shadow of the upper lid
+    bool skin = kind == 6 || kind == 8 || kind == 1 && vMade.x < 0. && vMade.y < 0.;
     vec3 s = vSun.xyz * .5 + .5; float light = 0.;
     for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) light += texture(shadow, vec3(s.xy + vec2(i, j) * .0008, s.z - .0012));
     vec3 all = vec3(1.0000, 0.9047, 0.7758) * 2.3 * light / 25. * lit(base, n, v, SUN) + vec3(0.7379, 0.8796, 1.0000) * 1.1 * lit(base, n, v, BACK) + base * 2.1 * mix(vec3(0.5841, 0.5210, 0.4452), vec3(1.), n.y * .5 + .5);
+    if (skin) { float e = dot(n, SUN) - .08; all += base * vec3(.42, .11, .05) * exp(-e * e * 10.) * (.3 + .7 * light / 25.); } // light that goes through the skin
     all = clamp(all / 3.14159265, 0., 1.); seen = vec4(mix(12.92 * all, 1.055 * pow(all, vec3(1. / 2.4)) - .055, step(.0031308, all)), 1.);
 }`;
 
@@ -98,7 +111,7 @@ const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4;
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
 const linear = h => [16, 8, 0].map(s => (((h >> s & 255) / 255 + 0.055) / 1.055) ** 2.4);
-const COLOURS = { skin: [0xd49c74, 0], face: [0xd49c74, 6], cloth: [0xd49c74, 1], shoe: [0xc8452f, 2], sole: [0xf3efe8, 5], sock: [0xf3efe8, 0], eye: [0xffffff, 4], hair: [0xb48e56, 7], lash: [0x46332b, 0], mouth: [0xc58468, 0], floor: [0xdcd6ca, 0] };
+const COLOURS = { skin: [0xd49c74, 8], face: [0xd49c74, 6], cloth: [0xd49c74, 1], shoe: [0xc8452f, 2], sole: [0xf3efe8, 5], sock: [0xf3efe8, 0], eye: [0xffffff, 4], hair: [0xb48e56, 7], lash: [0x46332b, 0], mouth: [0xc58468, 0], floor: [0xdcd6ca, 0] };
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 /** Worked out once, also when the figure is seen in two places. */
