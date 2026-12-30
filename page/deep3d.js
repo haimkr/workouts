@@ -1,36 +1,73 @@
 // The figure in three dimensions, in the place of a flat drawing. It is loaded only when an exercise that has it is shown.
 // The flat drawing stays under it, unseen, and is its clock: whoever stops the drawing or moves it with a count does the same to the figure.
 import { view } from './view3d.js';
-import { MOVES, when } from './moves3d.js';
+import { MOVES, SOLE, when } from './moves3d.js';
+import { MAN } from './body3d.js';
 
 const VIEWS = { front: [0, 6], side: [-90, 5], back: [180, 8], above: [-35, 62] };
 const SWAY = 16000, REST = 4000; // milliseconds: once to and fro, and how long a figure that was turned by hand stays so
 
 const stages = [];
-let chosen = 'smart', isMarked = true;
+let chosen = 'smart', isMarked = true, who = MAN;
 
 /** From where the figures are seen from now on: smart, or one of the views. */
-export const look = name => { chosen = name; stages.forEach(s => { s.turnedAt = -Infinity; [s.closer, s.lift] = [1, 0]; }); };
+export const look = name => { chosen = name; stages.forEach(s => { s.turnedAt = -Infinity; [s.closer, s.moved] = [1, [0, 0, 0]]; }); };
 
 /** Marks the working muscles, or not, in all the figures. */
 export const mark = isOn => { isMarked = isOn; };
 
+/** Another figure from now on: man or woman. The shapes are loaded when they are first needed. */
+export async function choose(name) {
+    const next = name === 'woman' ? (await import('./woman3d.js')).WOMAN : MAN;
+    if (next === who) return;
+    who = next;
+    for (const { canvas, close } of stages.splice(0)) {
+        canvas.parentElement?.classList.add('is-changing'); // its place is empty until the other one is there, and not the flat drawing
+        canvas.parentElement?.classList.remove('is-deep');
+        canvas.remove();
+        close();
+    }
+}
+
+const HALF = 365 * Math.tan(13 * Math.PI / 180), EDGE = 8; // half of the height that is seen at the size 1, and the flesh round the ends of the bones
+/** The ends of the body all through a movement: what has to stay in the picture. */
+const ends = pose => [0, 0.25, 0.5, 0.75, 1].flatMap(t => {
+    const b = pose(t, who.shoulders), at = (f, p) => [0, 1, 2].map(i => f.o[i] + f.x[i] * p[0] + f.y[i] * p[1] + f.z[i] * p[2]);
+    return [at(b.head, [0, 6, 0]), b.torso.o, ...['L', 'R'].flatMap(n => [b['shin' + n].o, b['fore' + n].o, at(b['hand' + n], [0, -8, 0]), at(b['foot' + n], SOLE[0]), at(b['foot' + n], SOLE[1])])];
+});
+
 function stage(number) {
-    const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].pose, null), calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const self = { canvas, svg: null, isHeld: false, turnedAt: -Infinity, closer: 1, lift: 0, isFull: false };
+    const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].pose, null, who), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const self = { canvas, svg: null, isHeld: false, turnedAt: -Infinity, closer: 1, moved: [0, 0, 0], isFull: false };
     const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
-    let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0;
+    let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0, body = [], share = 0.9, word = null, tall = 0;
+    /** To the right and up in the picture, and toward the eye. */
+    const axes = () => { const r = scene.round * Math.PI / 180, h = scene.high * Math.PI / 180; return [[Math.cos(r), 0, -Math.sin(r)], [-Math.sin(h) * Math.sin(r), Math.cos(h), -Math.sin(h) * Math.cos(r)], [Math.cos(h) * Math.sin(r), Math.sin(h), Math.cos(h) * Math.cos(r)]]; };
+    /** The size and the middle at which the whole movement is in the picture from here, and no nearer than the movement wants. */
+    const whole = (shape, most) => {
+        const [across, up, eye] = axes(), middle = move.middle ?? 66, low = [1e3, 1e3], high = [-1e3, -1e3];
+        for (const [x, y, z] of body) {
+            const p = [x, y - middle, z], on = a => a[0] * p[0] + a[1] * p[1] + a[2] * p[2], k = 365 / (365 - on(eye));
+            [on(across) * k, on(up) * k].forEach((v, i) => { low[i] = Math.min(low[i], v - EDGE); high[i] = Math.max(high[i], v + EDGE); });
+        }
+        const zoom = Math.min(most, 2 * HALF / (high[1] - low[1]), 2 * HALF * shape / (high[0] - low[0])), half = [HALF * shape / zoom, HALF / zoom];
+        const [x, y] = half.map((h, i) => Math.max(high[i] - h, Math.min(low[i] + h, 0)));
+        return { zoom, middle: across.map((a, i) => a * x + up[i] * y + (i === 1 ? middle : 0)) };
+    };
     const drop = e => { fingers.delete(e.pointerId); from = null; };
     const nearer = by => { self.closer = Math.max(0.8, Math.min(3.5, self.closer * by)); };
     canvas.setAttribute('aria-hidden', 'true');
     canvas.onpointerdown = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); from = { x: e.clientX, y: e.clientY }; isDragged = false; };
     canvas.onpointermove = e => {
-        if (self.isFull && fingers.size === 2 && fingers.has(e.pointerId)) { // two fingers bring it nearer and move it up or down, and don't turn it
-            const before = apart(), y = fingers.get(e.pointerId).y;
+        if (self.isFull && fingers.size === 2 && fingers.has(e.pointerId)) { // two fingers bring it nearer and move it to every side, and don't turn it
+            const before = apart(), { x, y } = fingers.get(e.pointerId);
             fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-            const far = move.near ? 24 : 60; // so that the figure stays in sight
             nearer(apart() / before);
-            self.lift = Math.max(-1, Math.min(1, (self.lift + (e.clientY - y) / 2 * 168 / scene.zoom / canvas.clientHeight) / far)) * far;
+            const by = 2 * HALF / scene.zoom / canvas.clientHeight / 2, [across, up] = axes(); // each finger moves it half of the way
+            self.moved = self.moved.map((m, i) => { // up to the ends of the body, so that the figure stays in sight
+                const now = m + (up[i] * (e.clientY - y) - across[i] * (e.clientX - x)) * by, all = body.map(p => p[i] - (i === 1 ? move.middle ?? 66 : 0));
+                return Math.max(Math.min(...all), Math.min(Math.max(...all), now));
+            });
             [from, isDragged, self.turnedAt] = [null, true, performance.now()];
             return;
         }
@@ -48,10 +85,11 @@ function stage(number) {
     canvas.onpointerup = canvas.onpointercancel = drop;
     canvas.addEventListener('wheel', e => { if (self.isFull) { e.preventDefault(); nearer(Math.exp(-e.deltaY / 600)); } }, { passive: false });
     canvas.onclick = e => { if (isDragged) { e.stopPropagation(); e.preventDefault(); } }; // a tap on the drawing has a meaning of its own, and a turn isn't one
-    canvas.addEventListener('webglcontextlost', () => { stages.splice(stages.indexOf(self), 1); canvas.parentElement?.classList.remove('is-deep'); canvas.remove(); });
+    canvas.addEventListener('webglcontextlost', () => { if (!stages.includes(self)) return; stages.splice(stages.indexOf(self), 1); canvas.parentElement?.classList.remove('is-deep'); canvas.remove(); });
     self.take = (number, muscles) => {
         if (move === MOVES[number]) return;
         move = MOVES[number];
+        body = ends(move.pose);
         scene.take(move.pose);
         scene.mark(muscles);
         [scene.round, scene.high] = move.best;
@@ -67,8 +105,16 @@ function stage(number) {
         last = now;
         if (!width || !height || (document.querySelector('.large, .full3d') && !canvas.closest('.large, .full3d'))) return; // these cover the page
         if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) scene.size(width, height, ratio);
-        scene.zoom = Math.min(1, width / height / 0.72 / (move.near ? 2 : 1)) * (move.near ?? 1) * self.closer;
-        scene.target = [0, (move.middle ?? 66) + self.lift, 0];
+        const box = canvas.parentElement;
+        if (box.clientHeight !== tall || word?.ownerSVGElement !== self.svg) { // the picture ends where the word under it begins
+            [tall, word] = [box.clientHeight, self.svg.querySelector('.ex-word')];
+            const from = box.getBoundingClientRect(), to = word?.getBoundingClientRect();
+            share = to?.height ? Math.max(0.5, Math.min(1, (to.top - from.top) / from.height)) : 0.9;
+            canvas.style.height = `${100 * share}%`;
+        }
+        const seen = whole(width / height, Math.min(1, width / height / 0.72 / (move.near ? 2 : 1)) * (move.near ?? 1));
+        scene.zoom = seen.zoom * self.closer;
+        scene.target = seen.middle.map((m, i) => m + self.moved[i]);
         lit = calm.matches ? Number(isMarked) : lit + (isMarked - lit) * (1 - Math.exp(-8 * step));
         scene.lit = lit;
         scene.prepare();
@@ -90,6 +136,7 @@ function stage(number) {
         scene.pose(now3d + left);
         scene.draw();
     };
+    self.close = scene.close;
     self.start = () => { if (!self.isRunning) { self.isRunning = true; requestAnimationFrame(frame); } };
     stages.push(self);
     return self;
@@ -101,7 +148,7 @@ export function deepen(box, number, muscles) {
     free.canvas.classList.toggle('is-first', !used); // it appears softly once, and not at every part of a workout
     free.take(number, muscles);
     free.svg = box.querySelector('svg');
-    [free.closer, free.lift, free.isFull, free.turnedAt] = [1, 0, !!box.closest('.full3d'), -Infinity];
+    [free.closer, free.moved, free.isFull, free.turnedAt] = [1, [0, 0, 0], !!box.closest('.full3d'), -Infinity];
     free.isHeld = box.classList.contains('is-still');
     box.append(free.canvas);
     box.classList.add('is-deep');

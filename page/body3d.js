@@ -5,10 +5,10 @@ import { add, clamp, cross, dot, frame, lerp, rad, smooth, sub, unit } from './s
 import { squat } from './moves3d.js';
 
 // The shapes: a cone with round ends from a to b, or an egg (r is three numbers). Each belongs to a bone. k is how softly it joins the others: small for a muscle that is seen.
-const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg = (bone, a, r, k) => ({ bone, a, r, k }), both = f => [f(1), f(-1)].flat();
-const NECK = cone('torso', [0, 37, -1.8], [0, 50, 0.6], 5.3, 4.5);
+export const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg = (bone, a, r, k) => ({ bone, a, r, k }), both = f => [f(1), f(-1)].flat();
+const NECK = cone('torso', [0, 37, -1.8], [0, 50, 0.6], 5, 4.25);
 /** The two muscles from the collarbones to behind the ears. Like the neck, they end at the head, wherever it is. */
-const THROAT = both(s => [cone('torso', [1.6 * s, 39, 2.9], [3.3 * s, 50, -0.6], 0.9, 0.8, 2)]);
+const THROAT = both(s => [cone('torso', [1.5 * s, 40.4, 3.1], [3.3 * s, 50, -0.6], 0.85, 0.85, 1.3)]);
 const BODY = [
     egg('torso', [0, 26.5, 0], [12, 14, 7.6]), cone('torso', [-10, 35.8, -0.6], [10, 35.8, -0.6], 4.8, 4.8), egg('torso', [0, 13, 0.6], [10.4, 14, 6.9]), egg('torso', [0, 2, -0.6], [11.6, 8.5, 7.8]),
     ...both(s => [egg('torso', [9.6 * s, 26, -2], [4.2, 10.5, 5], 2.4), cone('torso', [2.9 * s, 8, -4.7], [3.4 * s, 28, -5.2], 2.4, 2.6, 1.8), egg('torso', [5.6 * s, 32, 3.9], [6.2, 5, 3.7], 2.4),
@@ -50,7 +50,7 @@ const hairThick = (x, y, z) => { const h = hairAt(x, y, z), top = smooth(3, 8, y
 /** The locks above the forehead: up, ahead and over to one side, each a little different, and one that fell down. */
 const LOCKS = [[-3.7, 0, 0], [-2.2, 0.7, 0.4], [-0.6, 1.1, 0.7], [1, 0.9, 0.6], [2.6, 0.3, 0.2]].flatMap(([x, up, out]) => { const a = [x - 0.3, 9.2 + up * 0.3, 2.6], m = [x + 0.3, 9.1 + up * 0.6, 4.7 + out * 0.5], e = [x + 1.1, 8.8 + up * 0.6, 5.9 + out * 0.5], t = [x + 1.8, 8 + up * 0.6, 6.3 + out * 0.5]; return [cone('', a, m, 1.35, 1.15, 1.6), cone('', m, e, 1.15, 0.8, 0.5), cone('', e, t, 0.8, 0.22, 0.3)]; })
     .concat([cone('', [-1.4, 8.6, 5.6], [-2.4, 7.3, 6.45], 0.7, 0.45, 0.6), cone('', [-2.4, 7.3, 6.45], [-2.9, 5.7, 6.45], 0.45, 0.12, 0.3)]);
-const LOCKS_AT = () => { const S = place(LOCKS, null); return (d, x, y, z) => { if (z > -1.5 && y > 4.5) LOCKS.forEach((q, i) => { d = join(d, distance(S, i * SIZE, x, y, z), q.k); }); return d; }; };
+const locksAt = LOCKS => { const S = place(LOCKS, null); return (d, x, y, z) => { if (z > -1.5) LOCKS.forEach((q, i) => { d = join(d, distance(S, i * SIZE, x, y, z), q.k); }); return d; }; };
 /** The left ear: a plate, a hollow, the rim round it, the inner fold, the small flap in front and the lobe. */
 const EAR = (() => {
     const at = (a, ry, rz, x) => { const y = ry * Math.sin(a), z = -1 - rz * Math.cos(a); return [x, y - 0.05, z - 0.16 * y]; }, arc = (from, to, n, f, r, k) => Array.from({ length: n }, (_, i) => cone('', f(lerp(from, to, i / n)), f(lerp(from, to, (i + 1) / n)), r, r, k));
@@ -59,9 +59,21 @@ const EAR = (() => {
 })();
 const EYES = both(s => [egg('', [EYE[0] * s, EYE[1], EYE[2]], [1.2, 1.2, 1.2])]), LIDS = both(s => [egg('', [EYE[0] * s, EYE[1], EYE[2]], [1.36, 1.36, 1.36])]);
 /** How high the edge of the upper (1) or the lower (-1) lid is; the outer corner is a little higher. */
-const lid = (x, side) => { const u = (x - EYE[0]) / 1.2; return EYE[1] - 0.08 + 0.08 * u + (side > 0 ? 0.5 : -0.4) * Math.max(0, 1 - u * u); };
+const lid = (x, side, open = 1) => { const u = (x - EYE[0]) / 1.2; return EYE[1] - 0.08 + 0.08 * u + (side > 0 ? 0.5 * open : -0.4) * Math.max(0, 1 - u * u); };
 /** The skin over the eye, open like an almond. */
-const almond = (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.min(lid(Math.abs(x), 1) - y, y - lid(Math.abs(x), -1))) : d; };
+const almond = open => (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.min(lid(Math.abs(x), 1, open) - y, y - lid(Math.abs(x), -1))) : d; };
+
+/**
+ * What makes one figure: the shoulders from the middle, the shapes of the body and the head (neck and throat are those that end at the head, wherever it is), the hair, the lips and the clothes.
+ * shirt: its lower edge, the height and the size of the neckline, the middle (x, y) and the size (x, y) of the armhole, and how far to the side it goes at the chest. shorts gives how far inside them a point is.
+ */
+export const MAN = {
+    name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, foot: 1, more: () => [],
+    upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
+    shirt: [3.5, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
+};
+/** How far inside the shirt a point of the standing body is. The same is in view3d.js, for a sharp edge. */
+const shirtAt = (S, [x, y, z]) => Math.min(y - S[0], Math.hypot(x, 0.8 * Math.min(0, y - S[1] + clamp(z, -3, 0)), (z - 1.6) * 0.2) - S[2], (Math.hypot((Math.abs(x) - S[3]) / S[5], (y - S[4]) / S[6]) - 1) * S[5], S[7] - Math.abs(x) + Math.max(0, 22 - y));
 
 const HERE = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const toWorld = (f, p) => add(add(add(f.o, f.x, p[0]), f.y, p[1]), f.z, p[2]), inBone = (f, p) => { const d = sub(p, f.o); return [dot(d, f.x), dot(d, f.y), dot(d, f.z)]; };
@@ -123,37 +135,39 @@ function surface(shapes, bones, k, cell, min, max, change) {
 }
 
 /** How far ahead the skin of the face is here, so that the lips lie on it. */
-function onFace(x, y, into) {
+function onFace(HEAD, x, y, into) {
     const S = place(HEAD, null), field = z => HEAD.reduce((d, s, q) => { const e = distance(S, q * SIZE, x, y, z), k = s.k ?? 2; return s.cut ? -join(-d, e, k) : join(d, e, k); }, 1e3);
     let z = 10; while (z > 0 && field(z) > 0) z -= 0.1; for (let i = 0, step = 0.05; i < 7; i++, step /= 2) z += field(z) > 0 ? -step : step; return [x, y, z - into];
 }
-const line = (s, points, ra, rb, into) => points.slice(1).map((p, i) => cone('', onFace(points[i][0] * s, points[i][1], into), onFace(p[0] * s, p[1], into), lerp(ra, rb, i / (points.length - 1)), lerp(ra, rb, (i + 1) / (points.length - 1))));
-const lips = () => both(s => [...line(s, [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], 0.32, 0.16, 0.08), ...line(s, [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], 0.4, 0.16, 0.14)]);
+const line = (head, s, points, ra, rb, into) => points.slice(1).map((p, i) => cone('', onFace(head, points[i][0] * s, points[i][1], into), onFace(head, p[0] * s, p[1], into), lerp(ra, rb, i / (points.length - 1)), lerp(ra, rb, (i + 1) / (points.length - 1))));
+const lips = who => both(s => [...line(who.head, s, who.upper, 0.32, 0.16, 0.08), ...line(who.head, s, who.lower, 0.4, 0.16, 0.14)]);
 const along = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 /** A dark line along the upper lid. */
-const lashes = () => both(s => { const p = along(8, t => { const x = EYE[0] + lerp(-1.12, 1.15, t), y = lid(x, 1), r = 1.33; return [x * s, y, EYE[2] + Math.sqrt(Math.max(0, r * r - (x - EYE[0]) ** 2 - (y - EYE[1]) ** 2))]; }); return p.slice(1).map((q, i) => cone('', p[i], q, 0.09, 0.09)); });
+const lashes = (thick, open) => both(s => { const p = along(8, t => { const x = EYE[0] + lerp(-1.12, 1.15, t), y = lid(x, 1, open), r = 1.33; return [x * s, y, EYE[2] + Math.sqrt(Math.max(0, r * r - (x - EYE[0]) ** 2 - (y - EYE[1]) ** 2))]; }); return p.slice(1).map((q, i) => cone('', p[i], q, thick, thick)); });
 
 /** A part that doesn't bend, in the frame of its bone. The normals are those of the triangles round each point. */
-function solid(shapes, k, cell, min, max, change) {
+export function solid(shapes, k, cell, min, max, change) {
     const { points, index } = surface(shapes, null, k, cell, min, max, change), normals = new Float32Array(points.length), at = i => points.subarray(3 * i, 3 * i + 3);
     for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]], n = cross(sub(at(b), at(a)), sub(at(c), at(a))); for (const p of [a, b, c]) for (let q = 0; q < 3; q++) normals[3 * p + q] += n[q]; }
     for (let i = 0; i < normals.length; i += 3) normals.set(unit(normals.subarray(i, i + 3)), i);
     return { points, normals, index };
 }
+const sized = (g, by) => by === 1 ? g : { ...g, points: g.points.map(v => v * by) };
 const mirrored = g => ({ points: g.points.map((v, i) => i % 3 ? v : -v), normals: g.normals.map((v, i) => i % 3 ? v : -v), index: g.index.slice().reverse() });
 
-export function parts() {
-    const hand = solid(HAND, 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), shoe = [
+/** The parts that don't bend: bone, look and shape. */
+export function parts(who = MAN) {
+    const { head: HEAD, hairAt, hairThick } = who, hand = sized(solid(HAND, 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand), shoe = [
         ['shoe', solid(SHOE, 1.6, 0.4, [-5, -7.5, -7.5], [5, 3.5, 17], (d, x, y, z) => Math.max(d, -6 - y, y - 1.1 - 0.9 * smooth(-1, -4, z) - 1.2 * smooth(1, 3, z)))],
         ['sole', solid(SOLE, 1.5, 0.35, [-5.5, -8, -8], [5.5, -3.5, 17.5], (d, x, y, z) => Math.max(d, -7 + 0.9 * smooth(10.5, 16.5, z) - y, y + 5.1 - 0.7 * smooth(4, -4, z) - 0.6 * smooth(11, 16, z)))],
-        ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]];
-    const locks = LOCKS_AT(), ear = solid(EAR, 0.3, 0.15, [5.4, -3.6, -3.4], [8, 3, 1.4]), face = solid(HEAD, 2, 0.28, [-9.5, -11.5, -11], [9.5, 12, 10.5]);
+        ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]].map(([look, g]) => [look, sized(g, who.foot)]);
+    const locks = locksAt(who.locks), ear = solid(EAR, 0.3, 0.15, [5.4, -3.6, -3.4], [8, 3, 1.4]), face = solid(HEAD, 2, 0.28, [-9.5, -11.5, -11], [9.5, 12, 10.5]);
     face.made = face.points.map((_, i, p) => i % 3 ? 0 : hairAt(p[i], p[i + 1], p[i + 2]));
     const cuff = solid(CUFF, 0.4, 0.3, [-4.5, -37, -4.5], [4.5, -25, 4.5], (d, x, y) => Math.max(d, y + 27.2));
-    return [['shinL', 'sock', cuff], ['shinR', 'sock', cuff], ['head', 'face', face], ['head', 'skin', solid(LIDS, 0.01, 0.13, [-4.3, -1.3, 4.8], [4.3, 2, 7.1], almond)], ['head', 'eye', solid(EYES, 0.01, 0.2, [-4.2, -1.2, 4.2], [4.2, 1.9, 7])],
+    return [['shinL', 'sock', cuff], ['shinR', 'sock', cuff], ['head', 'face', face], ['head', 'skin', solid(LIDS, 0.01, 0.13, [-4.3, -1.3, 4.8], [4.3, 2, 7.1], almond(who.open))], ['head', 'eye', solid(EYES, 0.01, 0.2, [-4.2, -1.2, 4.2], [4.2, 1.9, 7])],
         ['head', 'hair', solid(HEAD, 2, 0.28, [-9, -7, -11.5], [9, 15, 11], (d, x, y, z) => locks(d - hairThick(x, y, z), x, y, z))], ['head', 'skin', ear], ['head', 'skin', mirrored(ear)],
-        ['head', 'lash', solid(lashes(), 0.05, 0.09, [-4.2, 0, 4.8], [4.2, 1.3, 6.9])], ['head', 'mouth', solid(lips(), 0.12, 0.1, [-2.8, -6.6, 4.5], [2.8, -4.1, 8.4])],
-        ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]])];
+        ['head', 'lash', solid(lashes(who.lash, who.open), 0.05, 0.09, [-4.2, 0, 4.8], [4.2, 1.3, 6.9])], ['head', 'mouth', solid(lips(who), 0.12, 0.1, [-3.2, -6.9, 4], [3.2, -3.6, 8.6])],
+        ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]]), ...who.more()];
 }
 
 /**
@@ -178,10 +192,11 @@ const REGIONS = {
 
 /** The soft body: its points in rest and what each is made of. It is the same for every movement. */
 export class Body {
-    constructor() {
-        const rest = this.neck(squat(0, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
+    constructor(who = MAN) {
+        this.who = who;
+        const BODY = who.body, rest = this.neck(squat(0, who.shoulders, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
         const names = this.names = [...new Set(BODY.map(p => p.bone))], S = place(BODY, rest), ds = new Float64Array(BODY.length), owner = BODY.map(b => names.indexOf(b.bone)), nears = [], pulls = [];
-        this.index = index; this.where = []; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
+        this.index = index; this.where = []; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.place = new Float32Array(4 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
         for (let i = 0; i < count; i++) {
             const p = [points[3 * i], points[3 * i + 1], points[3 * i + 2]], torso = inBone(rest.torso, p), free = smooth(6, 0, torso[1]), least = new Array(names.length).fill(1e3);
             for (let j = 0; j < BODY.length; j++) {
@@ -191,13 +206,14 @@ export class Body {
             const w = least.map((d, j) => (names[j].startsWith('thigh') ? free : 1) * Math.exp(-0.9 * d)), sum = w.reduce((a, b) => a + b);
             w.forEach((x, j) => { if (x / sum > 0.01) pulls.push(j, x / sum, ...inBone(rest[names[j]], p)); });
             this.nearAt[i + 1] = nears.length; this.pullAt[i + 1] = pulls.length;
-            const side = p[0] > 0 ? 'L' : 'R', thigh = inBone(rest['thigh' + side], p), collar = Math.hypot(torso[0], Math.min(0, torso[1] - 44.2), torso[2] - 1.6) - 7.6;
-            const wide = Math.abs(torso[0]), hole = (Math.hypot((wide - 15) / 5.4, (torso[1] - 35) / 10.5) - 1) * 5.4;
-            const shirt = Math.min(torso[1] - 3.5, collar, hole, 14.6 - wide), shorts = Math.min(3.5 - torso[1], thigh[1] + 20);
-            this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(0, 0.9, shirt) + smooth(0, 0.9, shorts) * lerp(0.7, 1.5, smooth(-6, -20, thigh[1]));
+            const side = p[0] > 0 ? 'L' : 'R', thigh = inBone(rest['thigh' + side], p);
+            const wide = Math.abs(torso[0]), shirt = shirtAt(who.shirt, torso), shorts = who.shorts(torso, thigh, inBone(rest['shin' + side], p));
+            this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(-0.2, 1.6, shirt) + smooth(0, 0.9, shorts) * who.cloth(thigh);
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
             const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, ''), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
             this.where.push({ t: torso, a: arm, f: fore, l: thigh, c: inBone(rest['shin' + side], p), wide, of, s: p[0] > 0 ? 1 : -1 });
+            // Where it is on the standing body, and how much it is in the fold of the armpit.
+            this.place.set([...torso, smooth(2.8, 0, Math.abs(least[names.indexOf('arm' + side)] - least[names.indexOf('torso')])) * smooth(-2.5, -6, arm[1])], 4 * i);
             // Across and along the fibres of the muscle, and how far to the side in the belly.
             this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : of === 'arm' || of === 'fore' ? [Math.atan2(arm[0], arm[2]) * 3.4, (of === 'arm' ? arm : fore)[1], 0] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
             // For the muscles that are marked: in the shirt how far ahead the point is, and elsewhere the front of the thigh above 0 and the buttocks below it.
@@ -210,13 +226,13 @@ export class Body {
 
     neck(bones) {
         const at = p => inBone(bones.torso, toWorld(bones.head, p));
-        NECK.b = at([0, -4, -0.6]); THROAT.forEach((m, i) => { m.b = at([i ? -3.4 : 3.4, -3.6, -1.6]); });
+        this.who.neck.b = at([0, -4, -0.6]); this.who.throat.forEach((m, i) => { m.b = at([i ? -3.4 : 3.4, -3.6, -1.6]); });
         return bones;
     }
 
     /** The points and the normals in this pose: pulled by the bones, and then moved to the surface of the shapes. */
     fit(bones) {
-        const { nears, nearAt, pulls, pullAt, thick, count } = this, S = place(BODY, this.neck(bones), this.S), F = this.names.map(n => { const f = bones[n]; return [...f.o, ...f.x, ...f.y, ...f.z]; }), at = new Float32Array(3 * count), normals = new Float32Array(3 * count);
+        const { nears, nearAt, pulls, pullAt, thick, count } = this, S = place(this.who.body, this.neck(bones), this.S), F = this.names.map(n => { const f = bones[n]; return [...f.o, ...f.x, ...f.y, ...f.z]; }), at = new Float32Array(3 * count), normals = new Float32Array(3 * count);
         for (let i = 0; i < count; i++) {
             let x = 0, y = 0, z = 0, X = 0, Y = 0, Z = 0;
             for (let q = pullAt[i]; q < pullAt[i + 1]; q += 5) {
@@ -242,12 +258,12 @@ export class Body {
 /** A body in one movement. Each of its poses is worked out when it is first needed. */
 export class Figure {
     constructor(movement, body = new Body()) { this.movement = movement; this.count = movement.keys ?? KEYS; this.body = body; this.keys = []; this.points = new Float32Array(3 * body.count); this.normals = new Float32Array(3 * body.count); }
-    key(i) { return this.keys[i] ??= this.body.fit(this.movement(i / (this.count - 1))); }
+    key(i) { return this.keys[i] ??= this.body.fit(this.movement(i / (this.count - 1), this.body.who.shoulders)); }
     /** Works out one more pose; false when all are ready. */
     prepare() { for (let i = 0; i < this.count; i++) if (!this.keys[i]) { this.key(i); return true; } return false; }
     pose(t) {
         t = clamp(t, 0, 1); const s = t * (this.count - 1), i = Math.min(this.count - 2, Math.floor(s)), k = s - i, a = this.key(i), b = this.key(i + 1), { points, normals } = this;
         for (let j = 0; j < points.length; j++) { points[j] = a.at[j] + (b.at[j] - a.at[j]) * k; normals[j] = a.normals[j] + (b.normals[j] - a.normals[j]) * k; }
-        this.bones = this.movement(t);
+        this.bones = this.movement(t, this.body.who.shoulders);
     }
 }

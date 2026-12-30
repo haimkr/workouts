@@ -1,20 +1,20 @@
 // Shows a figure with WebGL 2, without a library: one sun with a soft shadow, a light from behind, and light from the sky and the floor.
-import { Body, Figure, parts } from './body3d.js';
-import { LOOK, linear } from './look3d.js';
+import { Body, Figure, MAN, parts } from './body3d.js';
+import { LOOKS, SHARED, linear } from './look3d.js';
 
 // The colours in the shader are linear, three fractions each: many phones keep only 16 bits of a whole number there.
-const paint = name => `vec3(${linear(LOOK[name]).map(c => c.toFixed(4)).join()})`;
 const LIGHTS = `const vec3 SUN = normalize(vec3(-60., 160., 90.)), BACK = normalize(vec3(90., 90., -120.));`;
 const VERTEX = `#version 300 es
-layout(location=0) in vec3 at; layout(location=1) in vec3 normal; layout(location=2) in vec3 made; layout(location=3) in vec3 fibre; layout(location=4) in float mark;
-uniform mat4 bone, camera, sun; uniform bool shade; out vec3 vNormal, vMade, vAt, vWorld, vFibre; out vec4 vSun; out float vMark; ${LIGHTS}
+layout(location=0) in vec3 at; layout(location=1) in vec3 normal; layout(location=2) in vec3 made; layout(location=3) in vec3 fibre; layout(location=4) in float mark; layout(location=5) in vec4 place;
+uniform mat4 bone, camera, sun; uniform bool shade; out vec3 vNormal, vMade, vAt, vWorld, vFibre; out vec4 vSun, vPlace; out float vMark; ${LIGHTS}
 void main() {
-    vec4 p = bone * vec4(at, 1.); vNormal = mat3(bone) * normal; vMade = made; vFibre = fibre; vMark = mark; vAt = at; vWorld = p.xyz;
+    vec4 p = bone * vec4(at, 1.); vNormal = mat3(bone) * normal; vMade = made; vFibre = fibre; vMark = mark; vPlace = place; vAt = at; vWorld = p.xyz;
     vSun = sun * vec4(p.xyz + normalize(vNormal) * .7, 1.); gl_Position = (shade ? sun : camera) * p;
 }`;
-const FRAGMENT = `#version 300 es
+/** The colours and the shirt of a figure are written into the text. */
+const fragment = (look, shirt) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
+in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
     vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : kind == 6 || kind == 8 ? .26 : .37, d = nh * nh * (a - 1.) + 1.;
     float g = .5 / (nl * sqrt(a + (1. - a) * nv * nv) + nv * sqrt(a + (1. - a) * nl * nl) + 1e-4);
@@ -34,6 +34,12 @@ float knee(vec2 p) {
 }
 /** The normal of a surface that has this height over it, without more points. */
 vec3 bump(vec3 n, float h) { vec3 px = dFdx(vWorld), py = dFdy(vWorld), a = cross(py, n), b = cross(n, px); float d = dot(px, a); return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b) + 1e-9); }
+/** The same from the slope of a height at q, a place on the skin: even also where the height changes quickly. */
+vec3 bend(vec3 n, vec2 slope, vec2 q) {
+    vec3 px = dFdx(vWorld), py = dFdy(vWorld); vec2 qx = dFdx(q), qy = dFdy(q); slope /= max(1., pow((length(qx) + length(qy)) / (length(px) + length(py) + 1e-6), 2.));
+    vec3 s1 = cross(py, n), s2 = cross(n, px); float area = dot(px, s1);
+    return normalize(n - (s1 * dot(slope, qx) + s2 * dot(slope, qy)) * sign(area) / max(abs(area), 1e-6));
+}
 float stroke(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
 /** How far a point is from the letters Run@WD, which are 1.9 high and 10 long. */
 float arch(vec2 p) { vec2 q = p - vec2(.45, .8); return min(q.y > 0. ? abs(length(q) - .45) : 9., min(stroke(p, vec2(0), vec2(0, 1.25)), stroke(p, vec2(.9, .8), vec2(.9, 0)))); }
@@ -49,14 +55,22 @@ float letters(vec2 p) {
     r = min(r, min(min(ring, abs(length(o) - .42)), min(stroke(o, vec2(.42, .42), vec2(.46, -.3)), stroke(o, vec2(.46, -.3), vec2(1.04, -.35)))));
     return min(r, min(stroke(d, vec2(1.25, .6), vec2(.7, 0)), stroke(d, vec2(.7, 0), vec2(0, 0))));
 }
+/** How far inside the shirt a point of the standing body is, as in body3d.js. */
+float shirtAt(vec3 p) { float w = abs(p.x); return min(min(p.y - ${S[0]}, length(vec3(p.x, .8 * min(0., p.y - ${S[1]} + clamp(p.z, -3., 0.)), (p.z - 1.6) * .2)) - ${S[2]}), min((length(vec2((w - ${S[3]}) / ${S[5]}, (p.y - ${S[4]}) / ${S[6]})) - 1.) * ${S[5]}, ${S[7]} - w + max(0., 22. - p.y))); }
+/** How high the skin of the throat is: the collarbones, the hollows over them and between them, the two muscles to the ears and the larynx. p is on the standing body, from the neckline up. */
+float throat(vec2 p) {
+    float x = abs(p.x), bone = stroke(vec2(x, p.y), vec2(1.5, 40.4), vec2(8.5, 42.2)), cord = stroke(vec2(x, p.y), vec2(1.2, 41.), vec2(3.6, 49.));
+    return .34 * exp(-bone * bone / .5) - .34 * exp(-(x - 4.6) * (x - 4.6) / 5. - (p.y - 43.) * (p.y - 43.) / 1.) - .5 * exp(-x * x / .8 - (p.y - 41.3) * (p.y - 41.3) / 1.2) + .26 * exp(-cord * cord / .35) + ${number(0.4 * look.apple)} * exp(-x * x / .9 - (p.y - 46.6) * (p.y - 46.6) / 1.5);
+}
 void main() {
+    float top = kind == 1 ? shirtAt(vPlace.xyz) : -1.;
     if (shade) { seen = vec4(1.); return; }
     vec3 base = colour, n = normalize(vNormal), v = normalize(eye - vWorld);
     if (kind == 1) {
-        float e = fwidth(vMade.x) + .001, f = fwidth(vMade.y) + .001, a = smoothstep(-e, e, vMade.x), b = smoothstep(-f, f, vMade.y);
+        float e = fwidth(top) + .001, f = fwidth(vMade.y) + .001, a = smoothstep(-e, e, top), b = smoothstep(-f, f, vMade.y);
         base = mix(mix(base, ${paint('shorts')}, b), ${paint('shirt')}, a);
-        base *= 1. - .22 * (b * (1. - smoothstep(.7, 1.1, vMade.y)) + a * (1. - smoothstep(.5, .9, vMade.x)));
-        float z = vMade.z, h = 3.5 - vMade.y, low = 1. - smoothstep(-1.6, -.5, vMade.x), side = abs(vFibre.x), out1 = abs(vFibre.z);
+        base *= 1. - .22 * (b * (1. - smoothstep(.7, 1.1, vMade.y)) + a * (1. - smoothstep(.5, .9, top)));
+        float z = vMade.z, h = 3.5 - vMade.y, low = 1. - smoothstep(-1.6, -.5, top), side = abs(vFibre.x), out1 = abs(vFibre.z);
         // The belly is an oval and not a square: at its edges it is less high. The same for its sides.
         float belly = glow.z * (1. - smoothstep(.72, 1., oval((h - 14.) / 11.5, side / 15.5))), flank = glow.w * (1. - smoothstep(.6, 1., oval((h - 14.) / 10.5, (z - 1.) / 5.5)));
         // Straight in the middle of the belly, and from the ribs down to the middle at its sides, on both sides alike.
@@ -64,17 +78,20 @@ void main() {
         float way = a > .5 ? mix(straight, slant, smoothstep(4.6, 5.8, out1)) : straight;
         vec3 muscle = mix(${paint('muscleDark')}, ${paint('muscleLight')}, way); if (a > .5) muscle = mix(muscle, vec3(1., .42, .12), .22 * line);
         vec2 q = vec2(vFibre.x, vFibre.y + 31.6);
-        float near = vMade.x < -20. && vMade.y < .2 ? 1. - smoothstep(6.5, 9., length(q)) : 0.;
+        float near = top < -20. && vMade.y < .2 ? 1. - smoothstep(6.5, 9., length(q)) : 0.;
         if (near > 0.) {
             // The skin is bent as if it had this height, and is a little redder on the kneecap and darker in the hollows.
             float k = knee(q), e = .12; vec2 slope = vec2(knee(q + vec2(e, 0.)) - k, knee(q + vec2(0., e)) - k) / e * near;
-            vec3 px = dFdx(vWorld), py = dFdy(vWorld); vec2 qx = dFdx(q), qy = dFdy(q); slope /= max(1., pow((length(qx) + length(qy)) / (length(px) + length(py) + 1e-6), 2.)); vec3 s1 = cross(py, n), s2 = cross(n, px); float area = dot(px, s1);
-            n = normalize(n - (s1 * dot(slope, qx) + s2 * dot(slope, qy)) * sign(area) / max(abs(area), 1e-6));
+            n = bend(n, slope, q);
             float cap = 1. - smoothstep(.2, 1.3, length(q / vec2(4.2, 4.4)));
             base = mix(base, base * vec3(1.02, .86, .80), near * cap * (.55 + .35 * noise(q * 1.7))); base *= 1. + near * .5 * min(k, 0.);
         }
+        float bare = (1. - a) * (1. - b), up = bare * smoothstep(35., 38., vPlace.y) * (1. - smoothstep(49., 52., vPlace.y)) * smoothstep(-.5, 1.5, vPlace.z) * (1. - smoothstep(9., 11., abs(vPlace.x)));
+        if (up > 0.) { vec2 q = vPlace.xy; float high = throat(q) * up, e = .1; n = bend(n, (vec2(throat(q + vec2(e, 0.)), throat(q + vec2(0., e))) * up - high) / e, q); base *= 1. + .45 * min(high, 0.); }
+        float fold = vPlace.w * bare; // the armpit: darker and a little redder, with creases
+        base *= mix(vec3(1.), vec3(.66, .52, .47), .8 * fold); n = bump(n, .16 * fold * noise(vec2(vPlace.y * 1.3 + abs(vPlace.x) * .6, vPlace.z * .3)));
         base = mix(base, muscle, .92 * max(marked * vMark, max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))))); // not at the neckline, where the shirt meets the skin
-        n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vFibre.x * .16 + vFibre.y * .22, vFibre.y * .42))); // folds at the waist
+        n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vPlace.x * .2 + vPlace.y * .22, vPlace.y * .42 + vPlace.z * .1))); // folds at the waist
     }
     if (kind == 2) {
         base *= 1. - .3 * max(smoothstep(-.1, .1, -1.6 - .35 * vAt.y - vAt.z), smoothstep(-.1, .1, vAt.z - 11.2 + .12 * vAt.x * vAt.x));
@@ -83,46 +100,49 @@ void main() {
     }
     if (kind == 5) base = mix(vec3(.05), base, smoothstep(-6.45, -6.35, vAt.y - .9 * smoothstep(10.5, 16.5, vAt.z)));
     vec2 way = abs(vAt.y) < 40. ? mix(vec2(vAt.z * 7., vAt.y * 1.6), vec2(vAt.x * 7., vAt.z * 1.2), smoothstep(6., 8.5, vAt.y)) : vec2(0.);
+    if (${look.sleek} && vAt.z > -10.4 && kind != 1) way = mix(vec2(vAt.y * 7., vAt.z * 1.2), way, smoothstep(6., 8.5, vAt.y));
     if (kind == 7) { base *= (.82 + .36 * hairs(way)) * mix(.78, 1.16, hairs(way * vec2(2., .7))); n = bump(n, .07 * hairs(way * 1.3)); }
     if (kind == 8) base *= .95 + .1 * noise(vAt.yz * 1.3);
     if (kind == 6) { // redder where the blood is near, darker where little light comes, and pores from near
         float x = abs(vAt.x), y = vAt.y, z = vAt.z, red = exp(-(x - 3.7) * (x - 3.7) / 2.6 - (y + 2.) * (y + 2.) / 2.6) + .8 * exp(-x * x - (y + 2.1) * (y + 2.1)) * step(6., z);
         base *= mix(vec3(1.), vec3(1.05, .87, .84), .45 * red) * (.95 + .1 * noise(vAt.xy * .9 + z * .5));
-        if (z > 0.) base *= (1. - .2 * exp(-(x - 2.3) * (x - 2.3) / 2. - (y - .6) * (y - .6))) * (1. - .13 * (1. - smoothstep(.05, .5, stroke(vec2(x, y), vec2(1.55, -2.7), vec2(2.8, -4.6))))) * (1. - .22 * exp(-x * x / 1.8 - (y + 6.55) * (y + 6.55) / .16));
+        if (z > 0.) base *= (1. - ${number(0.2 * look.lines)} * exp(-(x - 2.3) * (x - 2.3) / 2. - (y - .6) * (y - .6))) * (1. - ${number(0.13 * look.lines)} * (1. - smoothstep(.05, .5, stroke(vec2(x, y), vec2(1.55, -2.7), vec2(2.8, -4.6))))) * (1. - .22 * exp(-x * x / 1.8 - (y + 6.55) * (y + 6.55) / .16));
         n = bump(n, .013 * (1. - smoothstep(.5, 1.4, fwidth(y) * 9.)) * noise(vec2(vAt.x * 7. + z * 5., y * 7.)));
     }
     if (kind == 6) { float h = vMade.x + .5 * (hairs(way * 1.3) - .5); base = mix(base, ${paint('hair')} * (.82 + .36 * hairs(way)), smoothstep(-.12, .55, h) * mix(.62, 1., smoothstep(.3, 3.2, vMade.x))); }
     if (kind == 6 && vAt.z > 0.) { // eyebrows and the inside of the nostrils, painted on the skin
-        float x = abs(vAt.x), t = clamp((x - 1.2) / 3.4, 0., 1.), middle = 2.72 + .3 * sin(3.14159 * min(1., .05 + .75 * t)) - .2 * t * t, wide = mix(.4, .14, t * t) * smoothstep(-.02, .14, t + .03);
+        float x = abs(vAt.x), t = clamp((x - 1.2) / 3.4, 0., 1.), middle = 2.72 + ${number(look.arch)} * sin(3.14159 * min(1., .05 + .75 * t)) - .2 * t * t, wide = mix(${number(look.brow[0])}, ${number(look.brow[1])}, t * t) * smoothstep(-.02, .14, t + .03);
         float inside = 1. - smoothstep(wide * .55, wide + .06, abs(vAt.y - middle));
         base = mix(base, ${paint('brows')}, inside * .92 * mix(.62, 1., hairs(vec2(x * 6. - vAt.y * 5., vAt.y * 3.))) * smoothstep(1.05, 1.35, x) * (1. - smoothstep(4.4, 4.65, x)));
         base = mix(base, vec3(.09, .025, .018), .9 * (1. - smoothstep(.75, 1.1, length(vec3((x - .62) / .34, (vAt.y + 2.95) / .5, (vAt.z - 7.85) / .68)))));
     }
     if (kind == 4) { float r = length(vec2(abs(vAt.x) - 2.55, vAt.y - .33)); base = mix(vec3(.012), mix(${paint('iris')}, vec3(.72, .69, .66), smoothstep(.6, .68, r)), smoothstep(.27, .33, r)); }
     if (kind == 4) base *= .88 * (1. - .45 * smoothstep(.1, .5, vAt.y - .35)); // the shadow of the upper lid
-    bool skin = kind == 6 || kind == 8 || kind == 1 && vMade.x < 0. && vMade.y < 0.;
+    bool skin = kind == 6 || kind == 8 || kind == 1 && top < 0. && vMade.y < 0.;
     vec3 s = vSun.xyz * .5 + .5; float light = 0.;
     for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) light += texture(shadow, vec3(s.xy + vec2(i, j) * .0008, s.z - .0012));
     vec3 all = vec3(1.0000, 0.9047, 0.7758) * 2.3 * light / 25. * lit(base, n, v, SUN) + vec3(0.7379, 0.8796, 1.0000) * 1.1 * lit(base, n, v, BACK) + base * 2.1 * mix(vec3(0.5841, 0.5210, 0.4452), vec3(1.), n.y * .5 + .5);
     if (skin) { float e = dot(n, SUN) - .08; all += base * vec3(.42, .11, .05) * exp(-e * e * 10.) * (.3 + .7 * light / 25.); } // light that goes through the skin
     all = clamp(all / 3.14159265, 0., 1.); seen = vec4(mix(12.92 * all, 1.055 * pow(all, vec3(1. / 2.4)) - .055, step(.0031308, all)), 1.);
-}`;
+}`; };
 
 // Matrices, by columns.
 const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += b[4 * i + k] * a[4 * k + j]; return r; };
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-const COLOURS = { skin: [LOOK.skin, 8], face: [LOOK.skin, 6], cloth: [LOOK.skin, 1], shoe: [LOOK.shoes, 2], sole: [LOOK.soles, 5], sock: [LOOK.socks, 0], eye: [0xffffff, 4], hair: [LOOK.hair, 7], lash: [LOOK.lashes, 0], mouth: [LOOK.mouth, 0], floor: [LOOK.floor, 0] };
+const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], floor: [SHARED.floor, 0] });
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
-/** Worked out once, also when the figure is seen in two places. */
-const made = {}, figures = new Map();
+/** Worked out once for each figure, also when it is seen in two places. */
+const people = new Map();
 
 /** Without a background, what is behind the canvas is seen. */
-export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
+export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MAN) {
     const gl = canvas.getContext('webgl2', { antialias: true }); if (!gl) throw new Error('WebGL 2');
+    if (!people.has(who)) people.set(who, { figures: new Map() });
+    const made = people.get(who), { figures } = made, COLOURS = colours(LOOKS[who.name]);
     const program = gl.createProgram();
-    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(LOOKS[who.name], who.shirt)]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
     gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || gl.getAttachedShaders(program).map(s => gl.getShaderInfoLog(s)).join());
     gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow', 'marked'].map(n => [n, u(n)]));
     const mesh = (bone, look, points, normals, index, made, fibre) => {
@@ -131,13 +151,14 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
         return { bone, vao, p, n, count: index.length, colour: linear(COLOURS[look][0]), kind: COLOURS[look][1] };
     };
-    const body = made.body ??= new Body(), solids = made.parts ??= parts(), figureOf = m => { if (!figures.has(m)) figures.set(m, new Figure(m, body)); return figures.get(m); };
+    const body = made.body ??= new Body(who), solids = made.parts ??= parts(who), figureOf = m => { if (!figures.has(m)) figures.set(m, new Figure(m, body)); return figures.get(m); };
     let figure = figureOf(movement);
     const soft = mesh('', 'cloth', figure.points, figure.normals, body.index, body.made, body.fibre), marks = gl.createBuffer(), round = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
     const all = [soft, ...solids.map(([bone, look, g]) => mesh(bone, look, g.points, g.normals, g.index, g.made)),
         mesh('floor', 'floor', new Float32Array([0, 0, 0, ...round.flatMap(a => [62 * Math.sin(a), 0, 62 * Math.cos(a)])]), new Float32Array(round.concat(0).flatMap(() => [0, 1, 0])), new Uint16Array(round.flatMap((_, i) => [0, i + 1, (i + 1) % 72 + 1])))];
 
     gl.bindVertexArray(soft.vao); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferData(gl.ARRAY_BUFFER, 4 * body.count, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, body.place, gl.STATIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
     const SHADOW = 2048, map = gl.createTexture(), frame = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, map); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
     for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
@@ -152,6 +173,8 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
         /** Another movement of the same body. */
         take(movement) { figure = figureOf(movement); },
         prepare() { figure.prepare(); },
+        /** Gives the memory of the picture back. */
+        close() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
         pose(t) { figure.pose(t); for (const [b, d] of [[soft.p, figure.points], [soft.n, figure.normals]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); } },
         size(w, h, ratio) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); },
         draw() {
@@ -159,6 +182,10 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0]) {
             const f = self.zoom / Math.tan(13 * Math.PI / 180), near = 10, end = 1500;
             gl.uniformMatrix4fv(at.camera, false, times([f * canvas.height / canvas.width, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, 2 * end * near / (near - end), 0], lookAt(eye, target)));
             gl.uniform3fv(at.eye, eye); gl.uniform4fv(at.glow, self.fine.map(f => f * self.lit)); gl.uniform1f(at.marked, self.lit);
+            if (who.tie) { // a tail goes with the head and with the back, falls a little, and stays at its tie
+                const { head: H, torso: T } = figure.bones, y = unit(H.y.map((v, i) => v + T.y[i] + (i === 1 ? 0.9 : 0))), on = dot(y, H.x), x = unit(H.x.map((v, i) => v - on * y[i])), z = cross(x, y), [a, b, c] = who.tie;
+                figure.bones.mane = { o: H.o.map((o, i) => o + (H.x[i] - x[i]) * a + (H.y[i] - y[i]) * b + (H.z[i] - z[i]) * c), x, y, z };
+            }
             for (const shade of [1, 0]) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);

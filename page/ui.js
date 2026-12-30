@@ -65,6 +65,7 @@ export function drawing(number, isStill) {
 /** The exercises that have a figure in three dimensions (deep3d.js), and how it can be seen; the last one is the flat drawing. */
 const IN_3D = [6, 14, 15, 21, 22, 44, 62], VIEWS = ['smart', 'front', 'side', 'back', 'above', 'flat'];
 const hasMarks = () => load('muscles') !== 'no';
+const figureNow = () => load('figure') === 'woman' ? 'woman' : 'man';
 const viewNow = () => VIEWS.includes(load('view')) ? load('view') : VIEWS[0];
 
 /** A drawing on which one looks while training or learning: in three dimensions where there is such a figure. Until it is ready the place is empty, so one doesn't turn into the other; where it doesn't work, or takes too long, the flat one is seen. */
@@ -85,19 +86,20 @@ async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
     try {
         const figure = await import('./deep3d.js');
+        await figure.choose(figureNow());
         figure.look(viewNow());
         figure.mark(hasMarks());
         box.isConnected && !box.classList.contains('is-deep') && viewNow() !== 'flat' && figure.deepen(box, Number(box.dataset.deep), data.exercises[box.dataset.deep].main);
     } catch (error) {
         console.warn(error);
     }
-    box.classList.remove('is-waiting');
+    box.classList.remove('is-waiting', 'is-changing');
 }
 
 function chooseView(name) {
     save('view', name);
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
-    document.querySelectorAll('.views .marks').forEach(b => { b.disabled = name === 'flat'; });
+    document.querySelectorAll('.views :is(.marks, .figure)').forEach(b => { b.disabled = name === 'flat'; });
     for (const box of document.querySelectorAll('[data-deep]')) {
         if (name === 'flat') {
             box.classList.remove('is-deep');
@@ -120,6 +122,15 @@ function marksButton() {
         },
     }, t('view3dMuscles'));
 }
+
+/** The man or the woman, one choice for all the exercises. */
+const figureButtons = () => ['man', 'woman'].map(name => el('button', {
+    type: 'button', class: 'figure', 'data-figure': name, 'aria-pressed': String(name === figureNow()), onclick: () => {
+        save('figure', name);
+        document.querySelectorAll('[data-figure]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.figure === name)));
+        import('./deep3d.js').then(figure => figure.choose(name)).then(() => [...document.querySelectorAll('[data-deep]')].reverse().forEach(deepen), () => {}); // first the one that is on top
+    },
+}, t('view3d-' + name)));
 
 /** The still drawing alone, small, for a list. */
 export function still(number) {
@@ -242,7 +253,7 @@ function openFull(number) {
             box.remove();
         },
     }, el('div', { class: 'sheet-top' }, el('h2', {}, nameOf(number)), el('button', { type: 'button', class: 'plain', 'aria-label': t('close'), onclick: close }, icon('close'))),
-        picture, el('p', { class: 'small' }, t('view3dFullHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS.filter(v => v !== 'flat')), pause, marksButton()));
+        picture, el('p', { class: 'small' }, t('view3dFullHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS.filter(v => v !== 'flat')), pause, marksButton(), ...figureButtons()));
     document.body.append(box);
     addEventListener('hashchange', close);
     box.showModal();
@@ -260,9 +271,9 @@ export function explained(number) {
 function views(exercise) {
     const number = IN_3D.find(n => data.exercises[n] === exercise);
     if (!number) return null;
-    const marks = marksButton();
-    marks.disabled = viewNow() === 'flat'; // that drawing always has them
-    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS), marks));
+    const more = [marksButton(), ...figureButtons()];
+    more.forEach(b => { b.disabled = viewNow() === 'flat'; }); // that drawing has one figure, and always the marks
+    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS), ...more));
 }
 
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */

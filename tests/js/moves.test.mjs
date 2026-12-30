@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Body } from '../../page/body3d.js';
+import { Body, MAN } from '../../page/body3d.js';
 import { MOVES, SOLE, when } from '../../page/moves3d.js';
+import { WOMAN } from '../../page/woman3d.js';
 import { ARM, FORE, SHIN, THIGH, add, dot, sub } from '../../page/space3d.js';
 
-const body = new Body(), far = (a, b) => Math.sqrt(dot(sub(a, b), sub(a, b))), steps = n => Array.from({ length: n + 1 }, (_, i) => i / n);
+const bodies = [MAN, WOMAN].map(who => new Body(who)), far = (a, b) => Math.sqrt(dot(sub(a, b), sub(a, b))), steps = n => Array.from({ length: n + 1 }, (_, i) => i / n);
 const world = (f, p) => add(add(add(f.o, f.x, p[0]), f.y, p[1]), f.z, p[2]);
 
 test('the page offers the exercises that have a movement, and no others', () => {
@@ -13,10 +14,11 @@ test('the page offers the exercises that have a movement, and no others', () => 
     assert.deepEqual(listed, Object.keys(MOVES).map(Number));
 });
 
-for (const [number, move] of Object.entries(MOVES)) {
+for (const body of bodies) for (const [exercise, move] of Object.entries(MOVES)) {
+    const number = `${exercise} (${body.who.name})`, pose = t => move.pose(t, body.who.shoulders);
     test(`exercise ${number}: the limbs reach and keep their length`, () => {
         for (const t of steps(20)) {
-            const b = move.pose(t);
+            const b = pose(t);
             for (const n of ['L', 'R']) {
                 for (const [from, to, long] of [['thigh', 'shin', THIGH], ['shin', 'foot', SHIN], ['arm', 'fore', ARM], ['fore', 'hand', FORE]]) {
                     assert.ok(Math.abs(far(b[from + n].o, b[to + n].o) - long) < 0.75, `${from}${n} at ${t}: ${far(b[from + n].o, b[to + n].o).toFixed(2)} and not ${long}`);
@@ -26,7 +28,7 @@ for (const [number, move] of Object.entries(MOVES)) {
     });
     test(`exercise ${number}: nothing goes through the floor`, () => {
         for (const t of steps(4)) {
-            const bones = move.pose(t), { at } = body.fit(bones);
+            const bones = pose(t), { at } = body.fit(bones);
             let low = 99; for (let i = 1; i < at.length; i += 3) low = Math.min(low, at[i]);
             assert.ok(low > -1.5, `the body at ${t}: ${low.toFixed(2)}`);
             for (const n of ['L', 'R']) assert.ok(Math.min(...SOLE.map(p => world(bones['foot' + n], p)[1])) > -1.5, `foot ${n} at ${t}`);
@@ -34,10 +36,10 @@ for (const [number, move] of Object.entries(MOVES)) {
     });
     test(`exercise ${number}: the hands stay out of the body`, () => {
         for (const t of steps(20)) {
-            const b = move.pose(t);
+            const b = pose(t);
             for (const n of ['L', 'R']) for (const along of [0, -4, -8]) {
                 const d = sub(world(b['hand' + n], [0, along, 0]), b.torso.o), [x, y, z] = [dot(d, b.torso.x), dot(d, b.torso.y), dot(d, b.torso.z)];
-                assert.ok(y < 0 || y > 40 || Math.hypot(x / 12, z / 7) > 1, `hand ${n} at ${t}: ${[x, y, z].map(v => v.toFixed(1))}`);
+                assert.ok(y < 0 || y > 40 || Math.hypot(x / 12 * 14 / body.who.shoulders, z / 7) > 1, `hand ${n} at ${t}: ${[x, y, z].map(v => v.toFixed(1))}`);
             }
         }
     });
@@ -46,6 +48,6 @@ for (const [number, move] of Object.entries(MOVES)) {
         for (let s = 0; s < 2 * all; s += 1 / 30) {
             const now = when(move, s); if (last !== null) assert.ok(Math.abs(now - last) < 0.06, `after ${s.toFixed(2)} seconds`); last = now;
         }
-        for (const t of steps(60).slice(1)) for (const [n, f] of Object.entries(move.pose(t))) assert.ok(far(f.o, move.pose(t - 1 / 60)[n].o) < 6, `${n} at ${t}`);
+        for (const t of steps(60).slice(1)) for (const [n, f] of Object.entries(pose(t))) assert.ok(far(f.o, pose(t - 1 / 60)[n].o) < 6, `${n} at ${t}`);
     });
 }
