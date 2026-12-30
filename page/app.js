@@ -24,7 +24,7 @@ import videos, { folder as videoFolder } from './videos.js';
 import { BEATS, isBeat, momentAt } from './beat.js';
 import { bringFile, CALM, canSpeak, genreOf, GENRES, makeTrack, NOT_FOR_HARD, SONGS, stockSongs, titleOf } from './spoken.js';
 import { add, bringBack, MOST, parse } from './mine.js';
-import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
+import { about, announce, drawing, el, equipment, exerciseCard, icon, language, load, explained, moving, nameOf, needTags, openBox, putHint, save, say, searchBox, setLanguage, still, placeText, t } from './ui.js';
 
 const app = document.getElementById('app');
 const isKnown = number => Object.hasOwn(data.exercises, number);
@@ -308,7 +308,7 @@ function openSheet(numbers, at, closed) {
     const content = el('div', { class: 'exercise' });
     const put = () => {
         title.textContent = placeOf(numbers, at);
-        content.replaceChildren(...[moving(numbers[at], false), about(data.exercises[numbers[at]]), el('div', { class: 'buttons' }, ...[toWorkout(numbers[at]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null, reportLink(true, numbers[at])].filter(x => x))].filter(x => x));
+        content.replaceChildren(...[explained(numbers[at]), about(data.exercises[numbers[at]]), el('div', { class: 'buttons' }, ...[toWorkout(numbers[at]), numbers.length > 1 ? alone(numbers[at], t('doOnly')) : null, reportLink(true, numbers[at])].filter(x => x))].filter(x => x));
         sheet.scrollTop = 0;
     };
     const go = by => {

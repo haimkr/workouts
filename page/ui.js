@@ -234,11 +234,18 @@ function openFull(number) {
     picture.append(moving(number, false));
 }
 
+/** The drawing over an explanation. A figure in three dimensions has the way to the whole screen in its corner. */
+export function explained(number) {
+    const box = moving(number, false);
+    if (IN_3D.includes(number)) box.append(el('button', { type: 'button', class: 'plain to-full', 'aria-label': t('view3dFull'), title: t('view3dFull'), onclick: () => openFull(number) }, icon('full')));
+    return box;
+}
+
 /** The ways to see an exercise that has a figure in three dimensions. */
 function views(exercise) {
     const number = IN_3D.find(n => data.exercises[n] === exercise);
     if (!number) return null;
-    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS), el('button', { type: 'button', class: 'to-full', onclick: () => openFull(number) }, icon('full'), t('view3dFull'))));
+    return el('div', { class: 'views' }, el('p', { class: 'small muted' }, t('view3dHint')), el('div', { class: 'buttons' }, ...viewButtons(VIEWS)));
 }
 
 /** All about an exercise, in tabs: how to do it, why and for whom, easier or harder. */
@@ -307,7 +314,7 @@ export function exerciseCard(number, title, extra = '', more = null, mark = null
             card.querySelector('.drawing')?.remove();
             if (card.open) {
                 document.querySelector('.pause[aria-pressed="false"]')?.click(); // one moves at a time
-                card.querySelector('summary').after(moving(number, false));
+                card.querySelector('summary').after(explained(number));
             }
         },
     },
