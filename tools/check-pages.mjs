@@ -1,0 +1,69 @@
+// Opens every page of the built site (dist/) in a real browser without a window, in both languages, and fails when one has an error or doesn't open.
+// The other tests check parts of the code by themselves, and nothing there puts a page together. It needs no package: only Node and Chrome or Edge.
+//   node tools/check-pages.mjs        BROWSER=<path> for another browser
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), DIST = resolve(ROOT, 'dist'), wait = ms => new Promise(done => setTimeout(done, ms));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+// The names come from the page itself, so a new page is checked without a change here.
+const listed = /const pages = \{ '': daily,(.*?)\};/.exec(readFileSync(join(ROOT, 'page/app.js'), 'utf8'))?.[1];
+const names = [...(listed ?? '').matchAll(/(?:^|,)\s*(\w+)(?=\s*[:,]|\s*$)/g)].map(m => m[1]);
+if (!names.includes('new') || names.length < 8) throw new Error(`The list of pages in app.js was not understood: ${names}`);
+
+const server = createServer(async (request, response) => {
+    const path = decodeURIComponent(new URL(request.url, 'http://x').pathname), file = resolve(DIST, '.' + (path.endsWith('/') ? path + 'index.html' : path));
+    try {
+        if (!file.startsWith(DIST + sep)) throw new Error('outside');
+        const content = await readFile(file);
+        response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(content);
+    } catch { response.writeHead(404).end(); }
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const site = `http://127.0.0.1:${server.address().port}/`;
+
+const program = process.env.BROWSER ?? ['/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
+if (!program) throw new Error('No browser was found. Give its path in BROWSER.');
+const browser = spawn(program, ['--headless=new', '--mute-audio', '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'check-pages-'))}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const finish = code => { browser.kill(); process.exit(code); };
+setTimeout(() => { console.error('It took too long.'); finish(1); }, 150_000);
+const port = await new Promise((done, fail) => { let all = ''; browser.stderr.on('data', d => { all += d; const m = /ws:\/\/127\.0\.0\.1:(\d+)\//.exec(all); if (m) done(m[1]); }); browser.on('exit', () => fail(new Error('The browser closed: ' + all.slice(0, 500)))); });
+let target; for (let i = 0; i < 40 && !target; i++) { target = (await fetch(`http://127.0.0.1:${port}/json`).then(r => r.json())).find(p => p.type === 'page'); if (!target) await wait(250); }
+const socket = new WebSocket(target.webSocketDebuggerUrl), answers = new Map(); let id = 0, errors = [];
+await new Promise(done => { socket.onopen = done; });
+socket.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.id) answers.get(m.id)(m.result);
+    else if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).split('\n').slice(0, 3).join(' '));
+};
+const send = (method, params) => new Promise(done => { answers.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
+const run = async text => { const r = await send('Runtime.evaluate', { expression: `(async () => { ${text} })()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+/** What is written on the page, once it no longer changes. */
+const settled = `let last = '', same = 0; for (let i = 0; i < 40 && same < 3; i++) { await new Promise(r => setTimeout(r, 60)); const now = document.querySelector('main')?.innerText ?? ''; same = now && now === last ? same + 1 : 0; last = now; }`;
+
+await send('Page.enable'); await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+let bad = 0, checked = 0;
+const report = (what, problems) => { checked++; if (problems.length > 0) { bad++; console.error(`FAILED ${what}: ${problems.join(' | ')}`); } };
+for (const language of ['en', 'he']) {
+    errors = [];
+    await send('Page.navigate', { url: `${site}?${language}#uncounted` }); // a browser that is left out of the count of visits
+    for (let i = 0; i < 60 && !await run(`return !!document.querySelector('main')`).catch(() => false); i++) await wait(250);
+    await run(`if (document.documentElement.lang !== '${language}') [...document.querySelectorAll('button')].find(b => /^(English|עברית)$/.test(b.textContent.trim())).click(); ${settled}`);
+    const codes = await run(`const at = [...document.scripts].map(s => s.src).find(s => /\\/v-/.test(s)).replace(/[^/]*$/, ''), data = (await import(at + 'data.js')).default; return [data.ready[0].code, data.ready.find(w => w.goal === 'beat').code];`);
+    await run(`location.hash = ''; ${settled}`);
+    const home = await run(`return document.querySelector('main').innerText`);
+    report(`home (${language})`, errors);
+    for (const page of [...names, 'build', ...codes]) {
+        errors = [];
+        const [text, lang] = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [last, document.documentElement.lang];`);
+        report(`#${page} (${language})`, [...errors, ...(text === home ? ['it stayed on the home page'] : []), ...(lang !== language ? [`the language is ${lang}`] : []), ...(/\bundefined\b|\[object /.test(text) ? ['a text is missing'] : [])]);
+    }
+}
+console.log(bad ? `${bad} of ${checked} pages failed` : `${checked} pages opened, in both languages`);
+finish(bad ? 1 : 0);

@@ -123,3 +123,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-31 | The last sixty-eight exercises in three dimensions, with a rope, bars, a roller, a small ball, a backpack and a bottle, so all 165 exercises and all the ready workouts are in them. |
 | 2026-12-31 | "Happy New Year" on the shirts of the figures from December 31 to January 2, by itself. A birthday link keeps its own greeting. |
 | 2026-12-31 | More life in both figures: skin, cloth and hair reflect light differently, a level hem, hair combed from the crown, rounder jaws, eyes that blink, and a chest that breathes with the exercise. |
+| 2026-12-31 | The Build page opens again (its search box had lost its text). A check opens every page of the built site in a real browser, in both languages, before each publish: `node tools/check-pages.mjs` after building the page. |
