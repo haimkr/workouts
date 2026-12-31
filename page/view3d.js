@@ -135,7 +135,7 @@ void main() {
 const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += b[4 * i + k] * a[4 * k + j]; return r; };
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], petalPink: [0xe8648c, 0], petalWhite: [0xf6efe6, 0], petalYellow: [0xf4b63c, 0], heart: [0xc9781e, 0], leaf: [0x4f8a45, 0], board: [0x3b8fc4, 0], band: [0xd9583b, 0], pad: [0x2c3338, 0], bar: [0xb9c2c8, 0], step: [0x8fa9b5, 0], wood: [0xbf9463, 0], ball: [0x7f8fd0, 0], floor: [SHARED.floor, 0] });
+const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], petalPink: [0xe8648c, 0], petalWhite: [0xf6efe6, 0], petalYellow: [0xf4b63c, 0], heart: [0xc9781e, 0], leaf: [0x4f8a45, 0], board: [0x3b8fc4, 0], band: [0xd9583b, 0], pad: [0x2c3338, 0], bar: [0xb9c2c8, 0], step: [0x8fa9b5, 0], wood: [0xbf9463, 0], ball: [0x7f8fd0, 0], tennis: [0xc9d844, 0], roller: [0x3f9088, 0], rope: [0xd9583b, 0], pack: [0x3a6f94, 0], pocket: [0x2b5472, 0], bottle: [0x8cc6e4, 0], cap: [0x2f6fa8, 0], floor: [SHARED.floor, 0] });
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 /** A curved plate along z: from this height over the middle, so thick, and so wide and long to each side. */
@@ -156,9 +156,9 @@ function tube(thick) {
 }
 
 /** Something round along z, from the middle to both ends: pairs of how far and how thick, with a sharp edge at each. */
-function turnedOnLathe(profile) {
+function turnedOnLathe(profile, isOneEnded = false) {
     const points = [], normals = [], index = [], N = 20, ring = (z, r, n) => { for (let i = 0; i <= N; i++) { const a = 2 * Math.PI * i / N, [c, s] = [Math.cos(a), Math.sin(a)]; points.push(r * c, r * s, z); normals.push(n[0] * c, n[0] * s, n[1]); } };
-    const all = [...profile.map(([z, r]) => [-z, r]).reverse(), ...profile];
+    const all = isOneEnded ? profile : [...profile.map(([z, r]) => [-z, r]).reverse(), ...profile];
     for (let i = 1; i < all.length; i++) {
         const [[z0, r0], [z1, r1]] = [all[i - 1], all[i]], long = Math.hypot(z1 - z0, r1 - r0); if (long === 0) continue;
         const n = [(z1 - z0) / long, (r0 - r1) / long], k = points.length / 3; ring(z0, r0, n); ring(z1, r1, n);
@@ -172,6 +172,11 @@ function globe() {
     for (let i = 0; i <= M; i++) for (let q = 0; q <= N; q++) { const a = Math.PI * i / M, b = 2 * Math.PI * q / N; points.push(Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)); }
     for (let i = 0; i < M; i++) for (let q = 0; q < N; q++) { const k = i * (N + 1) + q; index.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); }
     return [new Float32Array(points), new Float32Array(points), new Uint16Array(index)];
+}
+/** A box with round sides, from -1 to 1: its bone gives the size. */
+function cushion() {
+    const [points, , index] = globe(), pow = (v, e) => Math.sign(v) * Math.abs(v) ** e;
+    return [points.map(v => pow(v, 0.5)), points.map(v => pow(v, 1.5)), index];
 }
 /** The soft bumps on a disc: rings of small domes on its upper side and one on its edge. The bone makes it about 20 times as wide, and the normals allow for that. */
 function bumps() {
@@ -229,7 +234,10 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
         mesh('wall', 'floor', new Float32Array([-30, 0, 0, 30, 0, 0, 30, 128, 0, -30, 128, 0]), new Float32Array([0, 1, 2, 3].flatMap(() => [0, 0, -1])), new Uint16Array([0, 1, 2, 0, 2, 3])), // for a hand that leans on it
         mesh('board', 'board', ...plate(0.05, 1.6, 4.8, 16)), mesh('board', 'pad', ...plate(1.5, 0.45, 4, 13.6)), ...['bandL', 'bandR', 'bandM'].map(n => mesh(n, 'band', ...tube(0.85))),
         ...['weightL', 'weightR', 'weightM'].flatMap(n => [mesh(n, 'bar', ...turnedOnLathe([[4.4, 1.05]])), mesh(n, 'pad', ...turnedOnLathe([[4.4, 1.05], [4.4, 3.4], [5, 4.1], [8.3, 4.1], [8.9, 3.4], [8.9, 0]]))]), mesh('step', 'step', ...box()), ...[1, 2, 3, 4, 5, 6].map(i => mesh('chair' + i, 'wood', ...box())),
-        mesh('ball', 'ball', ...globe()), mesh('disc', 'board', ...turnedOnLathe([[1.6, 1], [3, 0.97], [4.5, 0.8], [4.5, 0]])), mesh('disc', 'board', ...bumps())];
+        mesh('ball', 'ball', ...globe()), mesh('disc', 'board', ...turnedOnLathe([[1.6, 1], [3, 0.97], [4.5, 0.8], [4.5, 0]])), mesh('disc', 'board', ...bumps()),
+        ...Array.from({ length: 6 }, (_, i) => mesh('pole' + (i + 1), 'bar', ...tube(1))), ...Array.from({ length: 14 }, (_, i) => mesh('loop' + (i + 1), 'band', ...tube(0.85))), ...Array.from({ length: 20 }, (_, i) => mesh('rope' + (i + 1), 'rope', ...tube(0.55))),
+        mesh('tennis', 'tennis', ...globe()), mesh('roller', 'roller', ...turnedOnLathe([[0.96, 1], [1, 0.9], [1, 0]])), mesh('pack1', 'pack', ...cushion()), mesh('pack2', 'pocket', ...cushion()), mesh('pack3', 'pocket', ...cushion()),
+        mesh('bottle', 'bottle', ...turnedOnLathe([[0, 0], [0, 3], [0.6, 3.5], [13, 3.5], [17, 1.5], [18, 1.5]], true)), mesh('bottle', 'cap', ...turnedOnLathe([[18, 1.8], [20, 1.8], [20, 0]], true))];
 
     gl.bindVertexArray(soft.vao); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferData(gl.ARRAY_BUFFER, 4 * body.count, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, body.place, gl.STATIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
@@ -264,7 +272,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
                 for (const m of all) {
-                    if (/^(board|step|ball|disc|chair.|band.|weight.|fist.)$/.test(m.bone) && !figure.bones[m.bone] || m.bone.startsWith('hand') && figure.bones['fist' + m.bone.at(-1)]) continue;
+                    if (/^(board|step|ball|disc|tennis|roller|bottle|chair.|band.|weight.|fist.|pack.|pole.|loop..?|rope..?)$/.test(m.bone) && !figure.bones[m.bone] || m.bone.startsWith('hand') && figure.bones['fist' + m.bone.at(-1)]) continue;
                     if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !isBefore(figure.bones.wall, eye))) continue; // from behind it the wall would hide the person
                     const { o, x, y, z } = figure.bones[m.bone] ?? STILL;
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);

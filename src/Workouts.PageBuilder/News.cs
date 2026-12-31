@@ -14,6 +14,9 @@ public static class News
     /// <summary>The newest first.</summary>
     public static IReadOnlyList<NewsItem> All { get; } =
     [
+        new(5, new(2026, 12, 31), new("Every exercise is now in three dimensions", "כל התרגילים עכשיו בתלת־\u2060ממד"),
+            new("All 165 of them, the last 68 from today: with a jump rope, on a pull-up bar and on parallel bars, on a roller, with a small ball, with a backpack, and all the stretches. Turn the figure with a finger to see each one from every side.", "כל ה־165, ו־68 האחרונים מהיום: בחבל קפיצה, על מתח ועל מקבילים, על גליל, עם כדור קטן, עם תרמיל, וכל המתיחות. מסובבים את הדמות באצבע ורואים כל תרגיל מכל צד."),
+            Exercise: ExerciseId.PullUp),
         new(4, new(2026, 12, 30), new("New: a push-up challenge and a plank challenge", "חדש: אתגר שכיבות סמיכה ואתגר פלאנק"),
             new("How many do you do at once? A short test, three workouts a week that fit the result, and a new test every two weeks. Repetitions are counted, the back gets work with a band or without one, and at the end there is a next challenge. All their exercises are in three dimensions, and seven of them are new there.", "כמה אתם עושים ברצף? מבחן קצר, שלושה אימונים בשבוע לפי התוצאה, ומבחן חדש כל שבועיים. סופרים חזרות, הגב עובד עם גומייה או בלעדיה, ובסוף מחכה האתגר הבא. כל התרגילים שלהם בתלת־\u2060ממד, ושבעה מהם חדשים שם."),
             Page: "challenge"),

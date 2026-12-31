@@ -146,10 +146,13 @@ function stage(number) {
         const now3d = self.isHeld ? 1 : when(move, self.svg.getCurrentTime());
         if (move.isHeld) canvas.parentElement.dataset.hold = now3d < 1 ? 'Up' : 'Hold'; // the words of the drawing go round, and here there is one way up
         if (was === null) left = 0;
-        else if (Math.abs(now3d - was) > 0.15) left += was - now3d;
+        else {
+            const way = was - now3d, far = move.isRound ? way - Math.round(way) : way; // going round, the end is the beginning
+            if (Math.abs(far) > 0.15) left += far;
+        }
         was = now3d;
         left *= Math.exp(-6 * step);
-        scene.pose(now3d + left);
+        scene.pose(move.isRound ? (now3d + left + 2) % 1 : now3d + left);
         scene.draw();
     };
     self.close = scene.close;

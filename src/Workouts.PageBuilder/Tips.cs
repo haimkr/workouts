@@ -17,7 +17,7 @@ public static class Tips
         new(new("You can add a short warm-up before a workout, with jumps or without.", "אפשר להוסיף חימום קצר לפני האימון, עם קפיצות או בלי."), Spot: ".warm-choice"),
         new(new("You can send a workout to a friend. The whole workout is in the link.", "אפשר לשלוח אימון לחבר או לחברה. כל האימון נמצא בקישור."), Spot: ".hero .send"),
         new(new("No mat? There are workouts that are done only standing.", "אין מזרן? יש אימונים שכולם בעמידה."), "standing", ".standing"),
-        new(new("In exercises in three dimensions you can turn the figure with a finger, and choose a man or a woman behind the gear.", "בתרגילים בתלת־\u2060ממד אפשר לסובב את הדמות באצבע, ולבחור גבר או אישה בגלגל השיניים."), Spot: ".stages .to-look", Exercise: ExerciseId.Squat),
+        new(new("You can turn the figure with a finger to see the exercise from every side, and choose a man or a woman behind the gear.", "אפשר לסובב את הדמות באצבע ולראות את התרגיל מכל צד, ולבחור גבר או אישה בגלגל השיניים."), Spot: ".stages .to-look", Exercise: ExerciseId.Squat),
         new(new("You can tap a muscle on a drawing of the body, and see the exercises for it.", "אפשר ללחוץ על שריר בציור של הגוף, ולראות תרגילים בשבילו."), "exercises", ".to-body"),
         new(new("You can keep a workout as a PDF, to print or to send.", "אפשר לשמור אימון כקובץ PDF, להדפיס או לשלוח."), Spot: ".to-paper"),
         new(new("You can practise one exercise alone, with a clock and an explanation.", "אפשר לתרגל תרגיל אחד לבד, עם שעון והסבר."), "exercises", ".pick .alone"),

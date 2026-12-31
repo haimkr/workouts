@@ -46,8 +46,9 @@ for (const body of bodies) for (const [exercise, move] of Object.entries(MOVES))
     test(`exercise ${number}: nothing jumps, also when it begins again`, () => {
         const all = move.clock.reduce((sum, [long]) => sum + long, 0), quick = Math.max(...move.clock.map(([long, from, to]) => Math.abs(to - from) / long)), most = Math.max(0.06, quick / 30 * 1.6); let last = null;
         for (let s = 0; s < 2 * all; s += 1 / 30) {
-            const now = when(move, s); if (last !== null) assert.ok(Math.abs(now - last) < most, `after ${s.toFixed(2)} seconds`); last = now;
+            const now = when(move, s); if (last !== null) assert.ok(move.isRound && last - now > 0.9 || Math.abs(now - last) < most, `after ${s.toFixed(2)} seconds`); last = now;
         }
-        for (const t of steps(60).slice(1)) for (const [n, f] of Object.entries(pose(t))) assert.ok(far(f.o, pose(t - 1 / 60)[n].o) < 6, `${n} at ${t}`);
+        for (const t of steps(60).slice(1)) for (const [n, f] of Object.entries(pose(t))) assert.ok(far(f.o, pose(t - 1 / 60)[n].o) < (n.startsWith('rope') ? 24 : move.isRound ? 12 : 6), `${n} at ${t}`); // a rope is quick
+        if (move.isRound) for (const [n, f] of Object.entries(pose(1))) assert.ok(far(f.o, pose(0)[n].o) < 0.1, `${n} is not where it began`);
     });
 }
