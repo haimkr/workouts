@@ -14,7 +14,7 @@ const curve = (p, w, n, k) => {
 const NECK = cone('torso', [0, 37, -1.8], [0, 51.6, -1.5], 3.5, 3.3), THROAT = both(s => [cone('torso', [1.2 * s, 40, 1.8], [2.7 * s, 50, -0.6], 0.5, 0.5, 1.4)]);
 const BODY = [
     egg('torso', [0, 27, 0], [9.1, 13, 6.2]), cone('torso', [-7.6, 36, -0.6], [7.6, 36, -0.6], 3.4, 3.4), egg('torso', [0, 13.5, 0.3], [7.5, 12.5, 5.5]), egg('torso', [0, 6.5, -0.2], [9.7, 8, 6.4], 5), egg('torso', [0, -0.6, -0.6], [12.9, 10.4, 7.5], 5),
-    ...both(s => [egg('torso', [6.5 * s, 27, -1.5], [2.7, 8.5, 4], 2.4), cone('torso', [2.4 * s, 8, -3.7], [2.8 * s, 28, -4], 1.9, 2.1, 2), egg('torso', [4.3 * s, 28.6, 4.2], [4.7, 5, 5], 2.4),
+    ...both(s => [egg('torso', [6.5 * s, 27, -1.5], [2.7, 8.5, 4], 2.4), cone('torso', [2.4 * s, 8, -3.7], [2.8 * s, 28, -4], 1.9, 2.1, 2), egg('torso', [4.9 * s, 32, 2], [3.4, 5.6, 3.4], 3), egg('torso', [5 * s, 28, 3.7], [4.2, 4.7, 4.7], 1.7),
         ...[20.6, 16, 11.4].map(y => egg('torso', [2 * s, y, 3.9], [2, 2.4, 1.2], 2.8))]), NECK, ...THROAT,
     ...['L', 'R'].flatMap((n, i) => { const s = i ? -1 : 1; return [
         cone('torso', [1.5 * s, 42.8, -1.6], [9.2 * s, 38.4, -1], 2.4, 2.3), egg('torso', [6 * s, -2, -4.4], [6.5, 7.6, 6.6]),
@@ -43,7 +43,7 @@ const BUN = [egg('', round(0, 0, 0.3), [2.5, 2.5, 2.2]), ...Array.from({ length:
 
 export const WOMAN = {
     name: 'woman', shoulders: 11.2, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 0.9, foot: 0.94, knot: KNOT,
-    upper: [[0, -4.74], [0.55, -4.62], [1.35, -4.7], [2.3, -4.72]], lower: [[0, -5.74], [0.85, -5.64], [1.6, -5.3], [2.3, -4.76]], lash: 0.14, open: 1.2,
+    pec: [34.5, 4.8], upper: [[0, -4.74], [0.55, -4.62], [1.35, -4.7], [2.3, -4.72]], lower: [[0, -5.74], [0.85, -5.64], [1.6, -5.3], [2.3, -4.76]], lash: 0.14, open: 1.2,
     more: () => [['head', 'hair', solid(BUN, 0.3, 0.2, [-5, 1, -15], [5, 13, -5])], ['head', 'tie', solid(Array.from({ length: 16 }, (_, i) => cone('', round(i * Math.PI / 8, 2.75, -0.75), round((i + 1) * Math.PI / 8, 2.75, -0.75), 0.42, 0.42)), 0.3, 0.2, [-5, 1, -13], [5, 12, -5])]],
     shirt: [3.5, 44.8, 5.8, 12.8, 37.3, 3.8, 7.5, 11.4], shorts: (torso, thigh, shin) => Math.min(3.5 - torso[1], shin[1] + 27.5), cloth: () => 0.25,
 };

@@ -69,11 +69,11 @@ const almond = open => (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.mi
 
 /**
  * What makes one figure: the shoulders from the middle, the shapes of the body and the head (neck and throat are those that end at the head, wherever it is), the hair, the lips and the clothes.
- * shirt: its lower edge, the height and the size of the neckline, the middle (x, y) and the size (x, y) of the armhole, and how far to the side it goes at the chest. shorts gives how far inside them a point is.
+ * shirt: its lower edge, the height and the size of the neckline, the middle (x, y) and the size (x, y) of the armhole, and how far to the side it goes at the chest. pec is the height and the size of the marked muscle of the chest. shorts gives how far inside them a point is.
  */
 export const MAN = {
     name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, foot: 1, more: () => [],
-    upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
+    pec: [31.8, 6], upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
     shirt: [3.5, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
 };
 /** How far inside the shirt a point of the standing body is. The same is in view3d.js, for a sharp edge. */
@@ -184,7 +184,7 @@ export function parts(who = MAN) {
  */
 const oval = (a, b) => smooth(1.05, 0.7, Math.hypot(a, b));
 const REGIONS = {
-    chest: ({ t, wide, of }) => of === 'fore' ? 0 : smooth(0.5, 3, t[2]) * oval((wide - 5.8) / 6.6, (t[1] - 31.8) / 6),
+    chest: ({ t, wide, of }, { pec: [high, size] }) => of === 'fore' ? 0 : smooth(0.5, 3, t[2]) * oval((wide - 5.8) / 6.6, (t[1] - high) / size),
     shoulders: ({ a, of }) => of === 'arm' ? smooth(-10.5, -7, a[1]) : 0,
     backarm: ({ a, of }) => of === 'arm' ? smooth(0.6, -1, a[2]) * smooth(-4, -7.5, a[1]) * smooth(-19.5, -16, a[1]) : 0,
     frontarm: ({ a, of }) => of === 'arm' ? smooth(-0.4, 1.2, a[2]) * smooth(-5, -8.5, a[1]) * smooth(-18.5, -15.5, a[1]) : 0,
@@ -230,7 +230,7 @@ export class Body {
         this.nears = new Float64Array(nears); this.pulls = new Float64Array(pulls); this.S = S;
     }
     /** How much each point is of the muscles with these names. */
-    marks(names) { const regions = names.map(n => REGIONS[n]).filter(r => r); return Float32Array.from(this.where, at => Math.min(1, regions.reduce((most, r) => Math.max(most, r(at)), 0))); }
+    marks(names) { const regions = names.map(n => REGIONS[n]).filter(r => r); return Float32Array.from(this.where, at => Math.min(1, regions.reduce((most, r) => Math.max(most, r(at, this.who)), 0))); }
 
     neck(bones) {
         const at = p => inBone(frameOf(bones, 'chest'), toWorld(bones.head, p));

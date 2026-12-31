@@ -960,7 +960,7 @@ export const MOVES = {
     115: { pose: wallSlide, clock: between(2.2, 0.6, 0.4), best: [-116, 8], sway: 16, middle: 76, near: 0.95 },
     121: { pose: march(0), clock: steps(0.6), best: [-54, 7], sway: 22 },
     122: { pose: runBehind([0, -50, -16], 44), clock: steps(0.4), best: [-60, 7], sway: 22 },
-    123: { pose: runBehind([0, -19, -28], 118), clock: steps(0.4), best: [-68, 7], sway: 20 },
+    123: { pose: runBehind([0, -6, -21.5], 150), clock: steps(0.4), best: [-68, 7], sway: 20 },
     124: { pose: highKnees, clock: [[0.4, 0, 1], [0.4, 1, 0]], best: [-58, 7], sway: 22 },
     125: { pose: march(8), clock: steps(0.6), best: [-54, 7], sway: 22, middle: 70, near: 0.95 },
     126: { pose: narrowPushUp, clock: LOWER, best: [-46, 5], sway: 20, middle: 26, near: 1.35 },
