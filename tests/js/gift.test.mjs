@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isGiftName, readGift, wordsFor, writeGift } from '../../page/gift.js';
+import { isGiftName, newYear, readGift, wordsFor, writeGift } from '../../page/gift.js';
 
 test('a greeting is read as it was written', () => {
     for (const name of ['פלונית', 'אבי־נועם', 'Friend', 'Mary Ann']) {
@@ -21,4 +21,9 @@ test('only a short name of letters goes on the shirt', () => {
     for (const link of ['2.abcz', 'gift.', 'gift.!!.2.abcz', 'gift._w.2.abcz', 'gift-x.15A.2.abcz']) {
         assert.equal(readGift(link), null, link);
     }
+});
+
+test('the greeting of the new year comes and goes by itself', () => {
+    for (const day of [[2026, 11, 31], [2027, 0, 1], [2027, 0, 2, 23, 59]]) assert.deepEqual(newYear(new Date(...day)), ['Happy', 'New Year'], String(day));
+    for (const day of [[2026, 11, 30, 23, 59], [2027, 0, 3], [2027, 1, 1], [2027, 10, 31]]) assert.equal(newYear(new Date(...day)), null, String(day));
 });

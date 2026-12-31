@@ -84,20 +84,20 @@ export function moving(number, isStill) {
     return box;
 }
 
-let greeting = null;
-/** What is written on the shirts of the figures, for a link with a greeting, and which figure shows it, when the link says so. */
-export function greet(words, figure = null) {
+let greeting = null, hasFlowers = false;
+/** What is written on the shirts of the figures, which figure shows it, when a link says so, and whether it has flowers on the head. */
+export function greet(words, figure = null, flowers = false) {
     if (String(words) !== String(greeting)) {
         given = figure; // the page may be drawn again after another one was chosen
     }
-    greeting = words;
+    [greeting, hasFlowers] = [words, flowers];
 }
 
 async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
     try {
         const figure = await import('./deep3d.js');
-        await figure.greet(greeting);
+        await figure.greet(greeting, hasFlowers);
         await figure.choose(figureNow());
         figure.look(viewNow());
         figure.mark(hasMarks());

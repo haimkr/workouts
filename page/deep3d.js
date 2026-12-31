@@ -25,11 +25,11 @@ export async function choose(name) {
 }
 
 let gift = null; // {words, wreath}
-/** The figures have these lines on the shirt and flowers on the head, or nothing. */
-export async function greet(words) {
+/** The figures have these lines on the shirt, and flowers on the head if wanted, or nothing. */
+export async function greet(words, hasFlowers = true) {
     const isSame = () => String(words ?? '') === String(gift?.words ?? '');
     if (isSame()) return;
-    const made = words && { words, wreath: (await import('./wreath3d.js')).wreath };
+    const made = words && { words, wreath: hasFlowers ? (await import('./wreath3d.js')).wreath : () => [] };
     if (isSame()) return;
     gift = made;
     leave();
