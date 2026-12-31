@@ -3,6 +3,8 @@
 // The same steps are a tour for visitors, a test (quick: true) and the source of a video.
 //
 // A step: { id, say: { en, he }, chapter?, press? | point? | write?, now?, then?, opens?, shows?, check? }
+//   point     shows it without a press: a yellow frame around it until the next step (also around `then`)
+//   mark      false: only the hand goes there, without the frame. For a place that isn't what the sentence is about
 //   press, point, then, shows   a target: a CSS selector, or { text } = the words on a button, a link or a label: a key for options.words, or { en, he }
 //   write     { in: target, text }: fills in a field
 //   now       press while the sentence is said, and not when it ends
@@ -38,7 +40,10 @@ const STYLE = `${BAR}
 .bar,.panel{pointer-events:auto}
 .hand{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#0004;border:2px solid #fff;box-shadow:0 1px 5px #0008;box-sizing:border-box;z-index:2147483647;pointer-events:none;transition:transform .6s ease-in-out}
 .hand.is-down{animation:down .5s}
-@keyframes down{30%{box-shadow:0 0 0 14px #ff950088}}
+@keyframes down{45%{box-shadow:0 0 0 14px #ff950088}}
+.mark{position:fixed;left:0;top:0;box-sizing:border-box;border-radius:14px;background:#ffd6001c;box-shadow:0 0 0 4px #ffc800,0 0 0 5px #0007,0 0 18px 6px #ffc80099;pointer-events:none}
+.mark.is-large{background:none}
+.mark[hidden]{display:none}
 .bar{position:fixed;inset:auto 12px calc(12px + var(--room,0px));z-index:2147483647;max-width:640px;margin:auto;border-radius:14px}
 .bar.is-up{inset:12px 12px auto}
 .panel{position:fixed;inset:auto 12px calc(12px + var(--room,0px));max-width:520px;max-height:70vh;overflow:auto;margin:auto;padding:18px;border-radius:16px;background:#14242b;color:#fff;font:18px/1.4 system-ui,sans-serif;box-shadow:0 6px 30px #0008;box-sizing:border-box}
@@ -124,7 +129,20 @@ export async function play(steps, { language = 'en', files = '', words = key => 
 
     const hand = document.createElement('i');
     hand.className = 'hand'; hand.style.transform = `translate(${innerWidth / 2}px,${innerHeight * 0.7}px)`;
-    shadow.append(hand); host.popover = 'manual'; document.body.append(host);
+    // The yellow frame around what is shown and not pressed. It follows its target when the page scrolls or is drawn again.
+    const mark = document.createElement('div');
+    let marked = null;
+    mark.className = 'mark'; mark.hidden = true;
+    const follow = () => {
+        if (!isOn || !marked) { mark.hidden = true; return; }
+        if (!marked.e.isConnected) marked.e = target(marked.what) ?? marked.e;
+        const r = marked.e.getBoundingClientRect();
+        mark.hidden = r.width === 0; mark.classList.toggle('is-large', r.height > 120); // no colour over a picture
+        mark.style.transform = `translate(${r.left - 5}px,${r.top - 5}px)`; mark.style.width = `${r.width + 10}px`; mark.style.height = `${r.height + 10}px`;
+        requestAnimationFrame(follow);
+    };
+    const frame = (e, what) => { const isNew = !marked; marked = { e, what }; if (isNew) follow(); };
+    shadow.append(mark, hand); host.popover = 'manual'; document.body.append(host);
     if (dock) dock.place.replaceChildren(bar); else if (!bare) shadow.append(bar);
     // Above a dialog that the site opened. The button that is in use stays so.
     const lift = () => { const used = shadow.activeElement; if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); used?.focus({ preventScroll: true }); };
@@ -176,7 +194,8 @@ export async function play(steps, { language = 'en', files = '', words = key => 
         lift();
         let r = e.getBoundingClientRect();
         if (!isFast() && (r.top < 60 || r.bottom > innerHeight - room - (dock ? 20 : 120)) && r.height < innerHeight / 2) {
-            e.scrollIntoView({ block: 'center', behavior: 'smooth' }); await sleep(500);
+            e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            for (let i = 0, last = null; i < 15 && isHere(); i++) { await sleep(120); const now = e.getBoundingClientRect().top; if (now === last && i > 2) break; last = now; } // until the scrolling ended
             r = e.getBoundingClientRect();
         }
         if (!dock && !bare) { // the text moves to the top when it would cover the thing it speaks about
@@ -192,25 +211,30 @@ export async function play(steps, { language = 'en', files = '', words = key => 
     const run = async step => {
         if (step.days) goOn(step.days);
         text.textContent = said(step, language);
+        marked = null; mark.hidden = true;
         const spoken = speak(step), what = step.press ?? step.write?.in ?? step.point;
         if (what) {
             const e = await find(what);
             if (!isHere()) return;
             await goTo(e);
+            if (step.point && step.mark !== false && !step.press && !step.write && isHere()) frame(e, what);
+            const since = performance.now();
             if (!step.now) await spoken;
+            if (!isFast() && marked) await sleep(Math.max(0, 2200 - (performance.now() - since))); // time to see it, also when the sentence is short
             if (!isFast()) await gate();
             if (!isHere()) return;
             if (step.press || step.write) {
                 const page = document.querySelector(root), old = page?.innerHTML;
                 hand.classList.remove('is-down'); void hand.offsetWidth; hand.classList.add('is-down');
                 tell({ type: 'press', id: step.id });
+                if (!isFast()) { await sleep(250); if (!isHere()) return; } // the ring is seen on the button, and not on the screen that takes its place
                 hasActed = true; buttons();
                 if (step.write) fill(e, step.write.text[language] ?? step.write.text); else e.click();
                 if (step.opens && !(await until(() => (location.pathname + location.search + location.hash).endsWith(step.opens) && (document.querySelector(root) !== page || page?.innerHTML !== old))) && isHere()) throw new Error(`${step.opens} didn't open`);
             }
             if (step.shows) await find(step.shows);
             if (step.check && !(await until(checks[step.check] ?? (() => { throw new Error(`there is no check "${step.check}"`); }))) && isHere()) throw new Error(`the check "${step.check}" failed`);
-            if (step.then) { const next = await find(step.then); if (isHere()) await goTo(next); }
+            if (step.then) { const next = await find(step.then); if (isHere()) { await goTo(next); if (isHere()) frame(next, step.then); } }
         }
         await spoken;
         if (!isFast()) { await gate(); await sleep(350); }

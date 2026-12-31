@@ -76,6 +76,14 @@ public class PageTests
         Assert.All(titles, t => Assert.Contains($"| {t.Value} | [{t.Key}.mp3]({t.Key}.mp3) |", list));
     }
 
+    /// <summary>One exercise without a recording takes the voice, which is the main way to start, from every workout it is in.</summary>
+    [Fact]
+    public void Every_exercise_can_be_heard()
+    {
+        var sounds = Page.Sounds(Path.Combine(Root, "page"));
+        Assert.All(Exercises.All.Select(e => (int)e.Id), number => Assert.All(new[] { "he", "en" }, l => Assert.Contains($"{l}/{number}", sounds)));
+    }
+
     [Fact]
     public void Every_ready_workout_can_be_heard()
     {

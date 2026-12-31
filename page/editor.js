@@ -10,7 +10,7 @@ const ROUNDS = [1, 2, 3, 4, 5, 6, 8, 10];
 
 const empty = () => ({ kind: 'c', name: null, unit: 's', amount: 30, rest: 20, rounds: 1, steps: [] });
 
-export function editor({ workout, isNew, note, care, start, keep, share, minutesOf, onChange }) {
+export function editor({ workout, isNew, note, care, start, voice, keep, share, minutesOf, onChange }) {
     // In the draft a step without its own amount or rest has null, and follows the workout when that changes.
     const w = workout ?? empty();
     const draft = {
@@ -42,16 +42,22 @@ export function editor({ workout, isNew, note, care, start, keep, share, minutes
     const chosen = el('div');
     const summary = el('p', { role: 'status' });
     const buttons = {
-        start: el('button', { type: 'button', class: 'main', onclick: () => start(whole()) }, t('start')),
+        start: el('button', { type: 'button', onclick: () => start(whole()) }, t('bellsOnly')),
         save: el('button', { type: 'button', onclick: () => keep(whole()) }, t('save')),
     };
     const sharing = el('span', { class: 'only' });
+    const spoken = el('span', { class: 'only' }), said = el('div');
 
     function changed(focus) {
         const now = whole();
         const code = writeCode(now);
         const isTimed = now.steps.every(s => s.unit === 's');
         buttons.start.disabled = !code || !isTimed;
+        // Made again at each change, so a sound that is being prepared for what it was before doesn't start.
+        const withVoice = code && isTimed ? voice(now, () => changed()) : null;
+        spoken.replaceChildren(...(withVoice ? [withVoice.button] : []));
+        said.replaceChildren(...(withVoice ? [withVoice.status] : []));
+        buttons.start.classList.toggle('main', !withVoice);
         buttons.save.disabled = !code;
         sharing.replaceChildren(...(code ? [share(now)] : []));
         summary.textContent = now.steps.length === 0 ? t('chosenNone') : !code ? t('tooMuch') : !isTimed ? t('repetitions')
@@ -156,7 +162,7 @@ export function editor({ workout, isNew, note, care, start, keep, share, minutes
                 field(t('rounds'), select({ id: 'rounds' }, withCurrent(ROUNDS, draft.rounds).map(r => [String(r), String(r)]), String(draft.rounds), value => { draft.rounds = Number(value); changed(); })))),
         el('section', { class: 'card' },
             el('h2', {}, t('chosen')), chosen, summary, care,
-            el('div', { class: 'buttons' }, buttons.start, buttons.save, sharing, el('a', { href: '#mine', class: 'button' }, t('back')))),
+            el('div', { class: 'buttons' }, spoken, buttons.start, buttons.save, sharing, el('a', { href: '#mine', class: 'button' }, t('back'))), said),
         el('section', {},
             el('h2', {}, t('choose')),
             searchBox('', text => { written = text; pick(shownGroup); }, 'searchExercises'),

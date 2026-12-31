@@ -130,8 +130,6 @@ const isBuilding = code => /^build(\.|$)/.test(code);
 const isEditing = code => code === 'new' || code.startsWith('edit.');
 
 let gift = null; // {name, code}: a workout that was sent with a greeting
-/** The count is the point of a routine, and the song that of a greeting. */
-const isVoiceFirst = workout => isBeat(workout) || !!gift;
 const greeted = code => gift ? writeGift(gift.name, code, gift.isWoman) : code;
 
 function show() {
@@ -574,7 +572,7 @@ const words = (label, workout, about) => el('section', { class: 'card hero' },
     el('div', { class: 'buttons' }, share(workout, true), onPaper(workout), workout.program ? null : isOne(workout) ? toWorkout(workout.steps[0].exercise) : toProgram(workout)),
     care());
 
-/** A workout: its picture, the buttons that start it, alone or with a voice, and then the words and what can be chosen. The buttons are always in sight and the words aren't, so the name is above the buttons too. */
+/** A workout: its picture, the buttons that start it, with the voice or with bells only, and then the words and what can be chosen. The buttons are always in sight and the words aren't, so the name is above the buttons too. */
 function hero(label, workout, about, ...more) {
     const parts = isTimed(workout) ? timeline(workout, changesHalfway) : null;
     const chosen = more.filter(x => x);
@@ -583,7 +581,7 @@ function hero(label, workout, about, ...more) {
         el('section', { class: 'card hero-top' }, stage(workout)),
         parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start'), 'aria-describedby': 'starts' },
             el('p', { class: 'starts', id: 'starts' }, el('span', { class: 'muted' }, t('starts')), ' ', el('bdi', {}, workout.name ?? t('defaultName')), el('span', { class: 'muted' }, el('span', { class: 'dot' }, '· '), t('about', minutesOf(workout)))),
-            el('button', { type: 'button', class: button && isVoiceFirst(workout) ? null : 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
+            button, el('button', { type: 'button', class: button ? null : 'main', onclick: () => start(workout) }, t('bellsOnly')), status) : null,
         words(label, workout, about),
         card,
         chosen.length ? el('section', { class: 'card' }, ...chosen) : null,
@@ -1525,6 +1523,10 @@ function edit(code) {
     return editor({
         workout: code ? readCode(code, isKnown).workout : null, isNew,
         note: code === null ? el('div', {}, ...[note(), buildLink()].filter(x => x)) : note(), care: care(), start,
+        voice: (workout, back) => {
+            const parts = timeline(workout, changesHalfway);
+            return canSpeak(workout, parts) ? voiceButton(workout, parts, { back }) : null;
+        },
         keep: workout => {
             building = isNew ? null : building;
             keep(workout);
@@ -1651,40 +1653,20 @@ function openPlayer() {
     return audio;
 }
 
-/** A workout for a speaker: its button and what it says, and a card with the music. One tap makes the sound and starts it as soon as it is ready. */
-function speaker(workout, parts) {
-    if (load('voiceUsed')) { // only for those who train with it
-        setTimeout(() => stockSongs(songsHeard(workout), STOCK), 1500);
-    }
+/** The button that starts a workout with the voice, and what it says. One tap makes the sound and starts it as soon as it is ready. */
+function voiceButton(workout, parts, { choose = null, back = show } = {}) {
     const status = el('p', { class: 'small', role: 'status' });
-    const mark = (names, isWanted, place) => {
-        names.forEach(name => hear(workout, name, isWanted));
-        show(); // a sound that is ready has the songs from before
-        document.querySelector(`.speaker [value="${place}"]`).focus();
-    };
-    const box = (value, names, title) => {
-        const heard = names.filter(name => isHeard(workout, name)).length;
-        const input = el('input', { type: 'checkbox', value, checked: heard === names.length, onchange: e => mark(names, e.target.checked, value) });
-        input.indeterminate = heard > 0 && heard < names.length;
-        return el('label', {}, input, el('span', {}, title));
-    };
-    const choose = el('fieldset', { class: 'gear', 'aria-label': t('music') }, ...GENRES.map(genre => {
-        const names = songsFor(workout).filter(name => genreOf(name) === genre);
-        return names.length === 0 ? null : el('div', { class: 'genre', role: 'group', 'aria-label': t('genre-' + genre) },
-            el('div', { class: 'whole' }, box('genre-' + genre, names, t('genre-' + genre))),
-            ...names.map(name => el('div', { class: 'song' }, box(name, [name], el('bdi', {}, titleOf(name))), sampleButton(name))));
-    }).filter(x => x));
     const button = el('button', {
-        type: 'button', onclick: async () => {
+        type: 'button', class: 'main', onclick: async () => {
             const audio = openPlayer();
             keepScreenOn(true);
-            choose.disabled = true;
+            choose && (choose.disabled = true);
             save('voiceUsed', '1');
             const bar = el('progress', { max: 1, value: 0, 'aria-label': t('speakerWait') });
             const stage = el('span', {}, t('speakerWait'));
             const percent = el('span', { 'aria-hidden': 'true' });
             // Drawing the page again takes this button away, and then nothing starts.
-            const cancel = el('button', { type: 'button', class: 'is-preparing', onclick: () => { keepScreenOn(false); show(); } }, t('speakerCancel'));
+            const cancel = el('button', { type: 'button', class: 'is-preparing', onclick: () => { keepScreenOn(false); back(); } }, t('speakerCancel'));
             const isWanted = () => cancel.isConnected && !running;
             button.replaceWith(cancel);
             status.replaceChildren(stage, ' ', percent, bar, el('span', { class: 'muted' }, t('speakerSoon')));
@@ -1713,11 +1695,36 @@ function speaker(workout, parts) {
                 cancel.replaceWith(button);
                 status.textContent = t('speakerFailed');
             } finally {
-                choose.disabled = false;
+                choose && (choose.disabled = false);
             }
         },
     }, icon('sound'), t('speakerStart'));
-    isVoiceFirst(workout) && button.classList.add('main');
+    return { button, status };
+}
+
+/** A workout for a speaker: the button, and a card with the music. */
+function speaker(workout, parts) {
+    if (load('voiceUsed')) { // only for those who train with it
+        setTimeout(() => stockSongs(songsHeard(workout), STOCK), 1500);
+    }
+    const mark = (names, isWanted, place) => {
+        names.forEach(name => hear(workout, name, isWanted));
+        show(); // a sound that is ready has the songs from before
+        document.querySelector(`.speaker [value="${place}"]`).focus();
+    };
+    const box = (value, names, title) => {
+        const heard = names.filter(name => isHeard(workout, name)).length;
+        const input = el('input', { type: 'checkbox', value, checked: heard === names.length, onchange: e => mark(names, e.target.checked, value) });
+        input.indeterminate = heard > 0 && heard < names.length;
+        return el('label', {}, input, el('span', {}, title));
+    };
+    const choose = el('fieldset', { class: 'gear', 'aria-label': t('music') }, ...GENRES.map(genre => {
+        const names = songsFor(workout).filter(name => genreOf(name) === genre);
+        return names.length === 0 ? null : el('div', { class: 'genre', role: 'group', 'aria-label': t('genre-' + genre) },
+            el('div', { class: 'whole' }, box('genre-' + genre, names, t('genre-' + genre))),
+            ...names.map(name => el('div', { class: 'song' }, box(name, [name], el('bdi', {}, titleOf(name))), sampleButton(name))));
+    }).filter(x => x));
+    const { button, status } = voiceButton(workout, parts, { choose });
     const card = el('section', { class: 'card speaker' },
         el('details', { class: 'songs', open: isMusicOpen, ontoggle: e => isMusicOpen = e.currentTarget.open },
             el('summary', {}, el('strong', {}, t('music')), ' ', el('span', { class: 'muted' }, t('musicChosen', songsFor(workout).filter(name => isHeard(workout, name)).length, songsFor(workout).length))),

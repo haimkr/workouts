@@ -63,6 +63,12 @@ for (const language of ['en', 'he']) {
     errors = [];
     const starts = await run(`const now = () => [document.querySelector('.actions .starts bdi')?.textContent, document.querySelector('.hero h2').textContent], first = now(); [...document.querySelectorAll('main .segments')][0].querySelectorAll('button, input')[1].click(); { ${settled} } const second = now(); [...document.querySelectorAll('main .segments')][0].querySelectorAll('button, input')[0].click(); { ${settled} } return [first, second];`);
     report(`the name at the start buttons (${language})`, [...errors, ...(starts.some(([bar, title]) => !bar || bar !== title) || starts[0][0] === starts[1][0] ? [JSON.stringify(starts)] : [])]);
+    // The voice is the main way to start, and bells only the second: in a workout and while one is made.
+    for (const [page, place] of [[codes[0], '.actions button'], [codes[1], '.actions button'], ['edit.' + codes[0], '.card > .buttons:has(a[href="#mine"]) button']]) {
+        errors = [];
+        const shown = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [...document.querySelectorAll('main ${place}')].slice(0, 2).map(b => b.textContent.trim() + (b.classList.contains('main') ? '*' : ''));`);
+        report(`the start buttons of #${page} (${language})`, [...errors, ...(shown.join() === (language === 'en' ? 'Start with voice*,Bells only' : 'להתחיל עם קול*,רק עם צלצולים') ? [] : [shown.join()])]);
+    }
     for (const page of [...names, 'build', ...codes]) {
         errors = [];
         const [text, lang] = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [last, document.documentElement.lang];`);
