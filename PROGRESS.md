@@ -2,12 +2,12 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (161 exercises, the next free number is 163), 137 ready workouts, 15 programs, the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
-- **Not checked yet:** a real phone. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (165 exercises, the next free number is 167), all of them in three dimensions with a man and a woman, 137 ready workouts, 15 programs, two challenges (push-ups and plank), the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Not checked yet on a real phone:** the breath, the blink and the new hair of the figures (2026-12-31). The site is used on an Android phone; an iPhone was never tried. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does the count down from eight after "Eight more" sound good (its 8, 7 and 6 are cut from the count up). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
 - **Also to try on a real phone:** the warm-up before a workout, the PDF, "Build me a workout", and on an iPhone the spoken workout with a locked screen (issue 4).
-- **Ideas that wait for a decision:** a program of rhythm routines, a PDF of a whole program, songs in Hebrew and music from free playlists (issues 5, 6, 7, 9 and 10). None is begun.
+- **Ideas that wait for a decision:** a program of rhythm routines, a PDF of a whole program, songs in Hebrew and music from free playlists (issues 6, 9 and 10), the PDF with the figures in three dimensions (issue 12), a screen that makes greeting links, and whether a view that was turned should hold for all exercises. None is begun. Issues 5 and 7 (a woman, a figure in three dimensions) are built and can be closed.
 - **Waiting in GitHub:** two pull requests of Dependabot.
 - **Work goes on in the branch `flexibility`,** and a push of it to `main` publishes. Each publish needs a yes of its own.
 - **Revisions:** links have been sent to people since 2026-12-26, so the rule in DESIGN §5 holds: an exercise that changes in a way that matters gets a higher revision.
@@ -122,3 +122,4 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-31 | The run with heels to the buttocks brings the heel up near them. The woman’s chest is two gentle shapes and not one, and the muscle of the chest is marked on her higher, above them. |
 | 2026-12-31 | The last sixty-eight exercises in three dimensions, with a rope, bars, a roller, a small ball, a backpack and a bottle, so all 165 exercises and all the ready workouts are in them. |
 | 2026-12-31 | "Happy New Year" on the shirts of the figures from December 31 to January 2, by itself. A birthday link keeps its own greeting. |
+| 2026-12-31 | More life in both figures: skin, cloth and hair reflect light differently, a level hem, hair combed from the crown, rounder jaws, eyes that blink, and a chest that breathes with the exercise. |

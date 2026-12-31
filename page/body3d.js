@@ -23,7 +23,8 @@ const BODY = [
     ]; }),
 ];
 // The left hand, hanging: the palm is to the body (x below 0), the thumb is ahead. Each finger has three parts and bends a little more in each.
-const PALM = [egg('', [0, -4.2, 0], [1.4, 4.9, 3]), cone('', [0, -7.4, -2.2], [0, -7.7, 2.2], 0.95, 1, 1), egg('', [-0.5, -3.6, 1.8], [1.15, 2.7, 1.5], 1), cone('', [0, 2, 0], [0, -2, 0], 2.1, 1.9, 1.6)];
+const WRIST = cone('', [0, 2, 0], [0, -2, 0], 2.1, 1.9, 1.6);
+const PALM = [egg('', [0, -4.2, 0], [1.4, 4.9, 3]), cone('', [0, -7.4, -2.2], [0, -7.7, 2.2], 0.95, 1, 1), egg('', [-0.5, -3.6, 1.8], [1.15, 2.7, 1.5], 1), WRIST];
 /** The same hand round a bar that lies along z, 2.3 before the palm and 6.6 from the wrist. */
 const FIST = [...PALM, ...[-2.4, -0.82, 0.8, 2.4].flatMap((z, i) => [[0, -7.6], [-1.5, -9.6], [-3.9, -8.9], [-4.3, -6.7], [-3.3, -5.3]].map(([x, y]) => [x, y, z * 1.02]).flatMap((p, q, all) => q ? [cone('', all[q - 1], p, [0.76, 0.86, 0.88, 0.8][i], [0.74, 0.84, 0.86, 0.78][i], q > 1 ? 0.12 : 0.4)] : [])),
     cone('', [-0.5, -2.6, 2.3], [-2.3, -4.1, 4.1], 1.1, 0.95, 0.9), cone('', [-2.3, -4.1, 4.1], [-4.5, -6.3, 3.6], 0.92, 0.72, 0.15)];
@@ -41,8 +42,8 @@ const CUFF = [cone('', [0, -32.4, 0], [0, -26, 0], 3.25, 3.25), cone('', [0, -27
 const laces = () => { const S = place(SHOE, null), top = (x, z) => { let y = 3; while (y > -6 && SHOE.reduce((d, q, i) => join(d, distance(S, i * SIZE, x, y, z), q.k ?? 1.6), 1e3) > 0) y -= 0.04; return [x, y + 0.08, z]; };
     return [2.9, 4.2, 5.5, 6.8].flatMap((z, i) => [-1, -0.33, 0.33].map(u => { const w = 1.7 + 0.1 * i, side = i % 2 ? 0.5 : -0.5; return cone('', top(u * w, z + side * u), top((u + 0.667) * w, z + side * (u + 0.667)), 0.27, 0.27); })); };
 const cut = s => ({ ...s, cut: true }), EYE = [2.55, 0.35, 5.15];
-const HEAD = [egg('', [0, 3, -1.2], [6.7, 7.8, 8.2]), egg('', [0, -4.6, 4.4], [3.1, 2.7, 2.6], 3), egg('', [0, -1.6, 2.2], [5.2, 6, 5]), egg('', [0, -7.7, 4.8], [2.3, 1.6, 1.9], 2.4), cone('', [0, 1.5, 6.4], [0, -2, 8], 0.6, 0.8, 1), egg('', [0, -2.15, 8.2], [0.92, 0.78, 0.92], 0.6),
-    ...both(s => [cone('', [3.75 * s, -5.4, -0.1], [1.5 * s, -7.8, 4.4], 1.4, 1.5, 3), cone('', [4.4 * s, -1.4, -0.9], [3.75 * s, -5.4, -0.1], 1.3, 1.4, 3), egg('', [3.1 * s, -2.3, 3.8], [2.1, 2.1, 2.1], 3), cone('', [0.9 * s, 2.1, 6.35], [4.1 * s, 2.2, 4.7], 0.75, 0.7, 1.1), egg('', [1.08 * s, -2.6, 7.1], [0.6, 0.66, 0.95], 0.4),
+const HEAD = [egg('', [0, 3, -1.2], [6.7, 7.8, 8.2]), egg('', [0, -4.6, 4.4], [3.1, 2.7, 2.6], 3), egg('', [0, -1.6, 2.2], [5.2, 6, 5]), egg('', [0, -7.5, 4.7], [2.05, 1.5, 1.75], 2.4), cone('', [0, 1.5, 6.4], [0, -2, 8], 0.6, 0.8, 1), egg('', [0, -2.15, 8.2], [0.92, 0.78, 0.92], 0.6),
+    ...both(s => [cone('', [3.55 * s, -5.6, -0.2], [1.4 * s, -7.5, 4.2], 1.35, 1.4, 3), cone('', [4.35 * s, -1.4, -0.9], [3.55 * s, -5.6, -0.2], 1.3, 1.35, 3), egg('', [3.1 * s, -2.3, 3.8], [2.1, 2.1, 2.1], 3), cone('', [0.9 * s, 2.1, 6.35], [4.1 * s, 2.2, 4.7], 0.75, 0.7, 1.1), egg('', [1.08 * s, -2.6, 7.1], [0.6, 0.66, 0.95], 0.4),
         cut(egg('', [2.55 * s, 0.35, 7], [1.9, 1.05, 1.5], 1.2)), cut(egg('', [0.62 * s, -3.05, 7.85], [0.35, 0.55, 0.62], 0.15))]), cone('', [0, -2.85, 7], [0, -2.72, 8.3], 0.28, 0.3, 0.3)];
 /** How far inside the hair a point of the head is (below 0: skin). The line goes over the forehead, down a sideburn, round the ear and to the neck. */
 function hairAt(x, y, z) {
@@ -74,7 +75,7 @@ const almond = open => (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.mi
 export const MAN = {
     name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, foot: 1, more: () => [],
     pec: [31.8, 6], upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
-    shirt: [3.5, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
+    shirt: [1.6, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
 };
 /** How far inside the shirt a point of the standing body is. The same is in view3d.js, for a sharp edge. */
 const shirtAt = (S, [x, y, z]) => Math.min(y - S[0], Math.hypot(x, 0.8 * Math.min(0, y - S[1] + clamp(z, -3, 0)), (z - 1.6) * 0.2) - S[2], (Math.hypot((Math.abs(x) - S[3]) / S[5], (y - S[4]) / S[6]) - 1) * S[5], S[7] - Math.abs(x) + Math.max(0, 22 - y));
@@ -165,7 +166,7 @@ const mirrored = g => ({ points: g.points.map((v, i) => i % 3 ? v : -v), normals
 
 /** The parts that don't bend: bone, look and shape. */
 export function parts(who = MAN) {
-    const { head: HEAD, hairAt, hairThick } = who, [hand, fist] = [HAND, FIST].map(h => sized(solid(h, 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand)), shoe = [
+    const { head: HEAD, hairAt, hairThick } = who, [hand, fist] = [HAND, FIST].map(h => sized(solid(h.map(q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q), 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand)), shoe = [
         ['shoe', solid(SHOE, 1.6, 0.4, [-5, -7.5, -7.5], [5, 3.5, 17], (d, x, y, z) => Math.max(d, -6 - y, y - 1.1 - 0.9 * smooth(-1, -4, z) - 1.2 * smooth(1, 3, z)))],
         ['sole', solid(SOLE, 1.5, 0.35, [-5.5, -8, -8], [5.5, -3.5, 17.5], (d, x, y, z) => Math.max(d, -7 + 0.9 * smooth(10.5, 16.5, z) - y, y + 5.1 - 0.7 * smooth(4, -4, z) - 0.6 * smooth(11, 16, z)))],
         ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]].map(([look, g]) => [look, sized(g, who.foot)]);
@@ -216,7 +217,7 @@ export class Body {
             this.nearAt[i + 1] = nears.length; this.pullAt[i + 1] = pulls.length;
             const side = p[0] > 0 ? 'L' : 'R', thigh = inBone(rest['thigh' + side], p);
             const wide = Math.abs(torso[0]), shirt = shirtAt(who.shirt, torso), shorts = who.shorts(torso, thigh, inBone(rest['shin' + side], p));
-            this.thick[i] = lerp(0.35, 1.1, smooth(9, 4, torso[1])) * smooth(-0.2, 1.6, shirt) + smooth(0, 0.9, shorts) * who.cloth(thigh);
+            this.thick[i] = lerp(0.35, 1.1, smooth(11, 4, torso[1])) * smooth(-1.4, 1.4, shirt) + smooth(0, 0.9, shorts) * who.cloth(thigh) * lerp(0.25, 1, smooth(3.5, -5, torso[1]));
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
             const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, '').replace(/waist|chest/, 'torso'), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
             this.where.push({ t: torso, a: arm, f: fore, l: thigh, c: inBone(rest['shin' + side], p), wide, of, s: p[0] > 0 ? 1 : -1 });

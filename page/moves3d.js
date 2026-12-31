@@ -1398,13 +1398,13 @@ export const MOVES = {
     17: { pose: kneeToWall, clock: [[1.6, 0, 1], [1, 1, 1], [1.6, 1, 0], [0.4, 0, 0]], best: [-112, 7], sway: 16, middle: 58, near: 1.05 },
     18: { pose: hipFlexor, clock: HOLD, isHeld: true, best: [-66, 8], sway: 22, middle: 44, near: 1.2 },
     19: { pose: legSwing, clock: steps(0.9), best: [-64, 7], sway: 20 },
-    20: { pose: catCow, clock: between(2.2, 0.6, 0.6), ...ON_KNEES },
+    20: { pose: catCow, clock: between(2.2, 0.6, 0.6), breath: 1, ...ON_KNEES },
     21: { pose: prone(true), clock: HOLD, isHeld: true, best: [-72, 12], sway: 22, middle: 18, near: 1.5 },
     22: { pose: sideways(true), clock: HOLD, isHeld: true, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
     23: { pose: (t, shoulders) => sideways(false)(1 - 1.05 * t, shoulders), clock: LOWER, best: [-78, 9], sway: 20, middle: 48, near: 1.25, front: -90 },
     24: { pose: heelTap, clock: eachSide(1.6, 0.2, 1.2), ...FLAT },
     25: { pose: curlUp, clock: RAISE, ...FLAT },
-    26: { pose: deadBug, clock: eachSide(1.8, 0.5, 1.5), ...FLAT },
+    26: { pose: deadBug, clock: eachSide(1.8, 0.5, 1.5), breath: 1, ...FLAT },
     27: { pose: legLower, clock: LOWER, ...FLAT, middle: 32, near: 1.3 },
     28: { pose: hollowHold, clock: HOLD, isHeld: true, ...FLAT },
     29: { pose: mountainClimber, clock: eachSide(0.5, 0.1, 0.5), best: [-68, 9], sway: 20, middle: 26, near: 1.35 },
@@ -1546,6 +1546,20 @@ export const MOVES = {
     165: { pose: boardTurn(180, 0.6), clock: turns(1), best: [50, 9], sway: 14 },
     166: { pose: boardTurn(360, 1), clock: turns(1.6), best: [30, 9], sway: 14 },
 };
+
+/**
+ * How far the chest is out after so many seconds, from 0 to 1, or null where the figure breathes calmly in a time of its own: in what is held, quick, even, or goes round.
+ * Air goes out with the effort and in on the way back. The effort is the shorter way: up from a squat, pushing from the floor, pulling to the bar. breath: 1 or -1 says which way it is
+ * where that is not so (1 is away from the beginning).
+ */
+export function breathAt(move, seconds) {
+    const { clock } = move, from0 = clock[0][1], way = ([, a, b]) => Math.sign(Math.abs(b - from0) - Math.abs(a - from0)), long = s => clock.reduce((sum, p) => sum + (way(p) === s ? p[0] : 0), 0);
+    const away = long(1), back = long(-1), times = clock.filter(p => way(p) === 1).length, effort = move.breath ?? (Math.abs(away - back) < 0.05 * away ? 0 : away < back ? 1 : -1);
+    if (move.isHeld || move.isRound || !effort || !back || (away + back) / times < 2) return null;
+    let left = seconds % clock.reduce((sum, [t]) => sum + t, 0), last = clock.map(way).filter(w => w).at(-1);
+    for (const p of clock) { const w = way(p); if (left <= p[0]) return w ? (w === effort ? 1 - ease(left / p[0]) : ease(left / p[0])) : last === effort ? 0 : 1; left -= p[0]; last = w || last; }
+    return 0;
+}
 
 /** Where a movement is after so many seconds. */
 export function when(move, seconds) {

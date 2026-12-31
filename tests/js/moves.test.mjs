@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Body, MAN } from '../../page/body3d.js';
-import { MOVES, SOLE, when } from '../../page/moves3d.js';
+import { MOVES, SOLE, breathAt, when } from '../../page/moves3d.js';
 import { WOMAN } from '../../page/woman3d.js';
 import { ARM, FORE, SHIN, THIGH, add, dot, sub } from '../../page/space3d.js';
 
@@ -52,3 +52,18 @@ for (const body of bodies) for (const [exercise, move] of Object.entries(MOVES))
         if (move.isRound) for (const [n, f] of Object.entries(pose(1))) assert.ok(far(f.o, pose(0)[n].o) < 0.1, `${n} is not where it began`);
     });
 }
+
+test('the breath goes out with the effort and in on the way back', () => {
+    const all = move => move.clock.reduce((sum, [long]) => sum + long, 0), chest = (n, t) => breathAt(MOVES[n], t);
+    for (const n of [6, 62, 109]) { // down slowly and up: full of air at the bottom, empty at the top
+        assert.ok(chest(n, 2.8) > 0.95 && chest(n, all(MOVES[n]) - 0.1) < 0.05, `exercise ${n}`);
+    }
+    for (const n of [9, 31, 104]) { // up first: empty at the top
+        assert.ok(chest(n, 0) > 0.95 && chest(n, MOVES[n].clock[0][0] + 0.1) < 0.05, `exercise ${n}`);
+    }
+    for (const n of [5, 14, 74, 85, 121, 155]) assert.equal(chest(n, 1), null, `exercise ${n} breathes in a time of its own`);
+    for (const [n, move] of Object.entries(MOVES)) {
+        let last = breathAt(move, 0);
+        for (let s = 0; s < 2 * all(move); s += 1 / 30) { const now = breathAt(move, s); assert.ok(now === null && last === null || now >= 0 && now <= 1 && Math.abs(now - last) < 0.08, `exercise ${n} after ${s.toFixed(2)}`); last = now; }
+    }
+});

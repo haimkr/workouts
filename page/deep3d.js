@@ -1,10 +1,11 @@
 // The figure in three dimensions, in the place of a flat drawing. It is loaded only when an exercise that has it is shown.
 // The flat drawing stays under it, unseen, and is its clock: whoever stops the drawing or moves it with a count does the same to the figure.
 import { view } from './view3d.js';
-import { MOVES, SOLE, when } from './moves3d.js';
+import { MOVES, SOLE, breathAt, when } from './moves3d.js';
 import { MAN } from './body3d.js';
 
 const VIEWS = { front: [0, 6], side: [-90, 5], back: [180, 8], above: [-35, 62] };
+const BREATH = 0.8, CALM = 4.2; // how far the chest comes out, and how many seconds a breath takes where the movement doesn't lead it
 const SWAY = 16000, REST = 4000; // milliseconds: once to and fro, and how long a figure that was turned by hand stays so
 
 const stages = [];
@@ -56,7 +57,7 @@ function stage(number) {
     const canvas = document.createElement('canvas'), scene = view(canvas, MOVES[number].pose, null, who, gift), calm = matchMedia('(prefers-reduced-motion: reduce)');
     const self = { canvas, svg: null, isHeld: false, turnedAt: -Infinity, closer: 1, moved: [0, 0, 0], isFull: false };
     const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
-    let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0, body = [], share = 0.9, word = null, tall = 0;
+    let lit = isMarked ? 1 : 0, swing = 0, from = null, isDragged = false, last = 0, move = null, was = 0, left = 0, body = [], share = 0.9, word = null, tall = 0, air = 0, blinkAt = 0, gaze = [0, 0], gazeAt = 0;
     /** To the right and up in the picture, and toward the eye. */
     const axes = () => { const r = scene.round * Math.PI / 180, h = scene.high * Math.PI / 180; return [[Math.cos(r), 0, -Math.sin(r)], [-Math.sin(h) * Math.sin(r), Math.cos(h), -Math.sin(h) * Math.cos(r)], [Math.cos(h) * Math.sin(r), Math.sin(h), Math.cos(h) * Math.cos(r)]]; };
     /** The size and the middle at which the whole movement is in the picture from here, and no nearer than the movement wants. */
@@ -111,6 +112,16 @@ function stage(number) {
         [scene.round, scene.high] = move.best;
         was = null;
     };
+    /** Breath, a blink every few seconds and a glance: what a person does also when standing still. Not for whoever asked for less motion. */
+    const live = (now, step) => {
+        if (calm.matches) { scene.life = [0, 0, 0, 0]; return; }
+        const led = self.isHeld ? null : breathAt(move, self.svg.getCurrentTime()), wanted = led ?? 0.5 - 0.5 * Math.cos(now / 1000 * 2 * Math.PI / CALM);
+        air += (wanted - air) * (1 - Math.exp(-7 * step));
+        if (now > blinkAt + 200) blinkAt = now + 2500 + 3500 * Math.random();
+        if (now > gazeAt) { gazeAt = now + 1800 + 3000 * Math.random(); gaze = Math.random() < 0.5 ? [0, 0] : [0.2 * Math.random() - 0.1, 0.1 * Math.random() - 0.05]; }
+        const shut = Math.max(0, 1 - Math.abs(now - blinkAt - 90) / 90), way = 1 - Math.exp(-25 * step), [, , x, y] = scene.life;
+        scene.life = [BREATH * air, Math.min(1, 1.4 * shut), x + (gaze[0] - x) * way, y + (gaze[1] - y) * way];
+    };
     const frame = now => {
         if (!canvas.isConnected) {
             self.isRunning = false;
@@ -143,6 +154,7 @@ function stage(number) {
             scene.high += (high - scene.high) * part;
         }
         // A new part of the workout begins its drawing from the beginning. The figure goes there from where it is, and doesn't jump.
+        live(now, step);
         const now3d = self.isHeld ? 1 : when(move, self.svg.getCurrentTime());
         if (move.isHeld) canvas.parentElement.dataset.hold = now3d < 1 ? 'Up' : 'Hold'; // the words of the drawing go round, and here there is one way up
         if (was === null) left = 0;
