@@ -159,7 +159,7 @@ export function editor({ workout, isNew, note, care, start, keep, share, minutes
             el('div', { class: 'buttons' }, buttons.start, buttons.save, sharing, el('a', { href: '#mine', class: 'button' }, t('back')))),
         el('section', {},
             el('h2', {}, t('choose')),
-            searchBox('', text => { written = text; pick(shownGroup); }),
+            searchBox('', text => { written = text; pick(shownGroup); }, 'searchExercises'),
             choices, found, picker));
     pick(firstGroup);
     changed();
