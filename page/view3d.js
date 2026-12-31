@@ -14,7 +14,7 @@ void main() {
 /** The colours and the shirt of a figure are written into the text. */
 const fragment = (look, shirt, knot) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform sampler2DShadow shadow; uniform sampler2D print; out vec4 seen; ${LIGHTS}
+in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform vec4 chestX, chestY; uniform sampler2DShadow shadow; uniform sampler2D print; out vec4 seen; ${LIGHTS}
 vec3 lit(vec3 base, vec3 n, vec3 v, vec3 l) {
     vec3 h = normalize(l + v); float nl = max(dot(n, l), 0.), nv = max(dot(n, v), .01), nh = max(dot(n, h), 0.), a = kind == 4 ? .015 : kind == 6 || kind == 8 ? .26 : .37, d = nh * nh * (a - 1.) + 1.;
     float g = .5 / (nl * sqrt(a + (1. - a) * nv * nv) + nv * sqrt(a + (1. - a) * nl * nl) + 1e-4);
@@ -91,8 +91,9 @@ void main() {
         float fold = vPlace.w * bare; // the armpit: darker and a little redder, with creases
         base *= mix(vec3(1.), vec3(.66, .52, .47), .8 * fold); n = bump(n, .16 * fold * noise(vec2(vPlace.y * 1.3 + abs(vPlace.x) * .6, vPlace.z * .3)));
         base = mix(base, muscle, .92 * max(marked * vMark, max(a * max(belly, flank), low * (1. - smoothstep(6., 10., vFibre.y)) * smoothstep(.2, .75, max(z * glow.x, -z * glow.y))))); // not at the neckline, where the shirt meets the skin
-        vec2 word = vec2(vPlace.x * (vPlace.z > 0. ? 1. : -1.), 29. - vPlace.y) / vec2(${number(shirt[3] * 1.5)}, ${number(shirt[3] * 0.75)}) + .5; // a greeting, on the chest and on the back
-        if (all(greaterThan(word, vec2(0.))) && all(lessThan(word, vec2(1.)))) base = mix(base, vec3(.93, .88, .78), a * .96 * texture(print, word).a);
+        vec2 word = vec2((dot(vWorld, chestX.xyz) + chestX.w) * (vPlace.z > 0. ? 1. : -1.), 29. - dot(vWorld, chestY.xyz) - chestY.w) / vec2(${number(shirt[3] * 1.5)}, ${number(shirt[3] * 0.75)}) + .5; // a greeting, on the chest and on the back; straight, also where the skin under it is stretched
+        float ink = texture(print, word).a; // read everywhere, and not only inside: at the edge of an if, a phone guesses the size wrong and draws a thin frame
+        if (all(greaterThan(word, vec2(.01))) && all(lessThan(word, vec2(.99)))) base = mix(base, vec3(.93, .88, .78), a * .96 * ink);
         n = bump(n, a * .5 * (1. - smoothstep(12., 26., vFibre.y)) * noise(vec2(vPlace.x * .2 + vPlace.y * .22, vPlace.y * .42 + vPlace.z * .1))); // folds at the waist
     }
     if (kind == 2) {
@@ -219,7 +220,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
     const program = gl.createProgram();
     for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment(LOOKS[who.name], who.shirt, who.knot)]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
     gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || gl.getAttachedShaders(program).map(s => gl.getShaderInfoLog(s)).join());
-    gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow', 'marked'].map(n => [n, u(n)]));
+    gl.useProgram(program); const u = n => gl.getUniformLocation(program, n), at = Object.fromEntries(['bone', 'camera', 'sun', 'shade', 'colour', 'eye', 'kind', 'glow', 'marked', 'chestX', 'chestY'].map(n => [n, u(n)]));
     const mesh = (bone, look, points, normals, index, made, fibre) => {
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         const [p, n] = [points, normals, made, fibre].map((data, i) => { if (!data) return; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, bone || i >= 2 ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); return b; });
@@ -268,6 +269,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
             const f = self.zoom / Math.tan(13 * Math.PI / 180), near = 10, end = 1500;
             gl.uniformMatrix4fv(at.camera, false, times([f * canvas.height / canvas.width, 0, 0, 0, 0, f, 0, 0, 0, 0, (end + near) / (near - end), -1, 0, 0, 2 * end * near / (near - end), 0], lookAt(eye, target)));
             gl.uniform3fv(at.eye, eye); gl.uniform4fv(at.glow, self.fine.map(f => f * self.lit)); gl.uniform1f(at.marked, self.lit);
+            const plane = (o, way) => [...way, -o.reduce((sum, v, i) => sum + v * way[i], 0)], { torso, chest = torso } = figure.bones; gl.uniform4fv(at.chestX, plane(chest.o, chest.x)); gl.uniform4fv(at.chestY, plane(chest.o, chest.y));
             for (const shade of [1, 0]) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
