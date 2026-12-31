@@ -193,6 +193,16 @@ function turnedOnLathe(profile, isOneEnded = false) {
     }
     return [new Float32Array(points), new Float32Array(normals), new Uint16Array(index)];
 }
+/** Five light spokes on each side of a wheel, so that one sees it turn. */
+function spokes() {
+    const points = [], normals = [], index = [];
+    for (const s of [1, -1]) for (let i = 0; i < 5; i++) {
+        const a = 2 * Math.PI * i / 5, [c, d] = [Math.cos(a), Math.sin(a)], k = points.length / 3;
+        for (const [far, wide] of [[1.6, -0.5], [1.6, 0.5], [5.2, 0.8], [5.2, -0.8]]) { points.push(far * c - wide * d, far * d + wide * c, 2.75 * s); normals.push(0, 0, s); }
+        index.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    return [new Float32Array(points), new Float32Array(normals), new Uint16Array(index)];
+}
 /** A ball of the size 1; its bone makes it as large as it is. */
 function globe() {
     const points = [], index = [], N = 28, M = 16;
@@ -263,6 +273,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
         ...['weightL', 'weightR', 'weightM'].flatMap(n => [mesh(n, 'bar', ...turnedOnLathe([[4.4, 1.05]])), mesh(n, 'pad', ...turnedOnLathe([[4.4, 1.05], [4.4, 3.4], [5, 4.1], [8.3, 4.1], [8.9, 3.4], [8.9, 0]]))]), mesh('step', 'step', ...box()), ...[1, 2, 3, 4, 5, 6].map(i => mesh('chair' + i, 'wood', ...box())),
         mesh('ball', 'ball', ...globe()), mesh('disc', 'board', ...turnedOnLathe([[1.6, 1], [3, 0.97], [4.5, 0.8], [4.5, 0]])), mesh('disc', 'board', ...bumps()),
         ...Array.from({ length: 6 }, (_, i) => mesh('pole' + (i + 1), 'bar', ...tube(1))), ...Array.from({ length: 14 }, (_, i) => mesh('loop' + (i + 1), 'band', ...tube(0.85))), ...Array.from({ length: 20 }, (_, i) => mesh('rope' + (i + 1), 'rope', ...tube(0.55))),
+        mesh('wheel', 'pad', ...turnedOnLathe([[1.9, 7.5], [2.6, 6.8], [2.6, 5.6]])), mesh('wheel', 'board', ...turnedOnLathe([[2.6, 5.6], [2.6, 0]])), mesh('wheel', 'bar', ...spokes()), mesh('wheel', 'pad', ...turnedOnLathe([[14.5, 1.4], [14.5, 0]])),
         mesh('tennis', 'tennis', ...globe()), mesh('roller', 'roller', ...turnedOnLathe([[0.96, 1], [1, 0.9], [1, 0]])), mesh('pack1', 'pack', ...cushion()), mesh('pack2', 'pocket', ...cushion()), mesh('pack3', 'pocket', ...cushion()),
         mesh('bottle', 'bottle', ...turnedOnLathe([[0, 0], [0, 3], [0.6, 3.5], [13, 3.5], [17, 1.5], [18, 1.5]], true)), mesh('bottle', 'cap', ...turnedOnLathe([[18, 1.8], [20, 1.8], [20, 0]], true))];
 
@@ -303,7 +314,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shade ? frame : null); gl.bindTexture(gl.TEXTURE_2D, shade ? null : map); gl.viewport(0, 0, shade ? SHADOW : canvas.width, shade ? SHADOW : canvas.height);
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
                 for (const m of all) {
-                    if (/^(board|step|ball|disc|tennis|roller|bottle|chair.|band.|weight.|fist.|pack.|pole.|loop..?|rope..?)$/.test(m.bone) && !figure.bones[m.bone] || m.bone.startsWith('hand') && figure.bones['fist' + m.bone.at(-1)]) continue;
+                    if (/^(board|step|ball|disc|tennis|roller|wheel|bottle|chair.|band.|weight.|fist.|pack.|pole.|loop..?|rope..?)$/.test(m.bone) && !figure.bones[m.bone] || m.bone.startsWith('hand') && figure.bones['fist' + m.bone.at(-1)]) continue;
                     if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !isBefore(figure.bones.wall, eye))) continue; // from behind it the wall would hide the person
                     const { o, x, y, z } = figure.bones[m.bone] ?? STILL;
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);

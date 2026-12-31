@@ -267,7 +267,7 @@ public static partial class Drawing
         }
 
         // A hand that holds something is a fist, one that leans lies flat, and the others go on from the forearm.
-        bool IsFist(P hand) => first.IsFromBehind || (first.Bag is { } bag && !first.IsBagInPalms && (bag[0] - hand).Length < 5) || (first.Rope is { } rope && (rope[0] - hand).Length < 5) || (first.Band is { } band && band.Any(p => (p - hand).Length < 1))
+        bool IsFist(P hand) => first.IsFromBehind || first.Wheel is not null || (first.Bag is { } bag && !first.IsBagInPalms && (bag[0] - hand).Length < 5) || (first.Rope is { } rope && (rope[0] - hand).Length < 5) || (first.Band is { } band && band.Any(p => (p - hand).Length < 1))
             || new[] { first.Weight, first.WeightF }.Any(w => w is not null && (Lerp(w[0], w[1], 0.5) - hand).Length < 12);
 
         void ArmOf(Func<Body, P> shoulder, Func<Body, P> elbow, Func<Body, P> hand, Func<Body, P?> palm, double k, bool isWorking, bool isUpper = true, bool isLower = true)
@@ -323,6 +323,11 @@ public static partial class Drawing
         if (first.Roller is not null)
         {
             Round(BallColour, 15, b => b.Roller!.Value);
+        }
+        if (first.Wheel is not null)
+        {
+            Round("#2c3338", 15, b => b.Wheel!.Value);
+            Round("#3b8fc4", 9, b => b.Wheel!.Value);
         }
         if (first.SmallBall is not null)
         {

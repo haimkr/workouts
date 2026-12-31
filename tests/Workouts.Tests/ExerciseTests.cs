@@ -18,7 +18,8 @@ public class ExerciseTests
         145 SitLegsOver, 146 SitOpenClose, 147 SitKneesIn, 148 SitCircles, 149 Boat,
         150 BandTurnOut, 151 BladePushUp, 152 BellySwim, 153 ArrowOnToes, 154 CrawlArms,
         155 JumpingJack, 156 StepJack, 157 SplitJack, 158 CrossJack, 159 StandingCross, 160 BearCrawl, 161 CrabWalk, 162 LizardCrawl,
-        163 BoardBalance, 164 BoardQuarterTurn, 165 BoardHalfTurn, 166 BoardSpin
+        163 BoardBalance, 164 BoardQuarterTurn, 165 BoardHalfTurn, 166 BoardSpin,
+        167 WheelHold, 168 WheelShort, 169 WheelRollout, 170 WheelDiagonal
         """;
 
     [Fact]

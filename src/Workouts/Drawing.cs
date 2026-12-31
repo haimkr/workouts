@@ -73,6 +73,8 @@ public static partial class Drawing
         /// <summary>The middle of a foam roller, seen from its end.</summary>
         public P? Roller { get; init; }
         public P? SmallBall { get; init; }
+        /// <summary>The middle of an ab wheel, which is between the hands.</summary>
+        public P? Wheel { get; init; }
         public P[]? Weight { get; init; }
         public P[]? WeightF { get; init; }
         public P[]? Band { get; init; }
@@ -680,6 +682,30 @@ public static partial class Drawing
         var (knee, foot) = (new P(71, 132), Short(new P(52, 134), new P(-7, 3)));
         return body with { Hip = hip, KneeN = knee, KneeF = knee, FootN = foot, FootF = foot };
     }
+
+    private const double WheelSize = 7.5;
+
+    /// <summary>
+    /// On the knees with an ab wheel: from the hips over the knees and the wheel under the shoulders (0) to one straight line, so many degrees over the floor (1).
+    /// Aside is how much lower the wheel is seen when it goes to the nearer side.
+    /// </summary>
+    private static Body OnWheel(double t, double kneeX, double low, double aside = 0)
+    {
+        var (knee, foot) = (new P(kneeX, 133), Short(new P(kneeX - 31.5, 134), new P(-13, 8)));
+        static P Along(double degrees, double length) => new(length * Math.Cos(Rad(degrees)), -length * Math.Sin(Rad(degrees)));
+        var back = Lerp(12, low, t);
+        var hip = knee + Along(Lerp(95, low, t), Thigh);
+        var shoulder = hip + Along(back, Torso);
+        var high = Floor - WheelSize + aside - shoulder.Y;
+        var hand = shoulder + new P(Math.Sqrt(Math.Max(0, (39.5 * 39.5) - (high * high))), high);
+        return new Body(shoulder + Along(back + 3, 17), shoulder, hip, knee, foot, knee, foot, Joint(shoulder, hand, Arm, Fore, -1), hand, Joint(shoulder, hand, Arm, Fore, -1), hand) { Wheel = hand };
+    }
+
+    private static Body WheelHold(double t) => OnWheel(t, 66, 31);
+    private static Body WheelShort(double t) => OnWheel(t, 62, 24);
+    private static Body WheelRollout(double t) => OnWheel(t, 58, 14);
+    /// <summary>1 is to the nearer side, and -1 to the other.</summary>
+    private static Body WheelDiagonal(double t) => OnWheel(Math.Abs(t), 58, 19, t > 0 ? 3 * t : 4 * t);
 
     private static readonly P LyingShoulder = new(52, 130), LyingHip = new(92, 131);
 
@@ -2066,6 +2092,8 @@ public static partial class Drawing
     private static readonly Phase[] Crunches = [new(1, 0, 1, MoveWord.Up), new(0.3, 1, 1, MoveWord.Up), new(1.5, 1, 0, MoveWord.DownSlowly), new(0.2, 0, 0)];
     /// <summary>The same with a weight, on a ball, hanging, or where the movement is small.</summary>
     private static readonly Phase[] SlowCrunches = [new(1.2, 0, 1, MoveWord.Up), new(0.5, 1, 1, MoveWord.Up), new(1.8, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)];
+    /// <summary>Slowly ahead with a wheel, and back.</summary>
+    private static readonly Phase[] RollOut = [new(2.4, 0, 1, MoveWord.Forward), new(0.3, 1, 1, MoveWord.Forward), new(1.6, 1, 0, MoveWord.Back), new(0.5, 0, 0)];
     private static readonly Phase[] RaiseAndLower = [new(1.4, 0, 1, MoveWord.Up), new(1, 1, 1, MoveWord.Hold), new(3, 1, 0, MoveWord.DownSlowly), new(0.4, 0, 0)];
     /// <summary>Up once, and it stays there: a hold that goes down again looks like another exercise.</summary>
     private static readonly Phase[] Hold = [new(1.6, 0, 1, MoveWord.Up), new(6, 1, 1, MoveWord.Hold)];
@@ -2244,6 +2272,10 @@ public static partial class Drawing
         ExerciseId.BoardQuarterTurn => new(BoardTurn, RoundAndBack(0.7), Legs.Near, FloorLine + TurnArrow(90)),
         ExerciseId.BoardHalfTurn => new(BoardTurn, RoundAndBack(1), Legs.Near, FloorLine + TurnArrow(180)),
         ExerciseId.BoardSpin => new(BoardTurn, RoundAndBack(1.5), Legs.Near, FloorLine + TurnArrow(330)),
+        ExerciseId.WheelHold => new(WheelHold, Hold, Legs.Near, Mat),
+        ExerciseId.WheelShort => new(WheelShort, RollOut, Legs.Near, Mat + Box(WheelShort(1).HandN.X + WheelSize, -24, 5, Floor + 26)),
+        ExerciseId.WheelRollout => new(WheelRollout, RollOut, Legs.Near, Mat),
+        ExerciseId.WheelDiagonal => new(WheelDiagonal, SideBySide(2.4, MoveWord.Forward, 0.3, 1.6, MoveWord.Back), Legs.Near, Mat),
         ExerciseId.BirdDog => new(BirdDog, SideBySide(1.6, MoveWord.Reach, 1.4, 1.8, MoveWord.Back), Legs.Near, Mat),
         _ => throw new ArgumentOutOfRangeException(nameof(exercise), exercise, "There is no drawing of this exercise."),
     };
@@ -2339,7 +2371,7 @@ public static partial class Drawing
     {
         var points = bodies.SelectMany(b => new[] { b.Shoulder, b.Hip, b.KneeN, b.KneeF, b.FootN.Toe, b.FootF.Toe, b.FootN.Heel, b.FootF.Heel, b.HandN, b.HandF, b.ElbowN, b.ElbowF }
             .Concat(b.Rope ?? []).Concat(b.Weight ?? []).Concat(b.WeightF ?? []).Concat(b.Band ?? []).Concat(b.Bag ?? []).SelectMany(p => Around(p, 10))
-            .Concat(Around(b.Head, 12)).Concat(b.Ball is { } ball ? Around(ball, 21) : []).Concat(b.Roller is { } roller ? Around(roller, 10) : [])).ToList();
+            .Concat(Around(b.Head, 12)).Concat(b.Ball is { } ball ? Around(ball, 21) : []).Concat(b.Roller is { } roller ? Around(roller, 10) : []).Concat(b.Wheel is { } wheel ? Around(wheel, WheelSize) : [])).ToList();
         var top = (int)Math.Floor(points.Min(p => p.Y)) - 3;
         if (behind != Mat && behind != FloorLine && !bodies[0].IsTurned)
         {

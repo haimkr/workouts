@@ -175,6 +175,10 @@ public enum ExerciseId
     BoardQuarterTurn = 164,
     BoardHalfTurn = 165,
     BoardSpin = 166,
+    WheelHold = 167,
+    WheelShort = 168,
+    WheelRollout = 169,
+    WheelDiagonal = 170,
 }
 
 public enum ExerciseGroup
@@ -218,6 +222,8 @@ public enum Equipment
     Backpack,
     /// <summary>A small curved board for one foot, that turns on a smooth floor.</summary>
     SpinBoard,
+    /// <summary>An ab wheel: a small wheel with a handle on each side.</summary>
+    Wheel,
 }
 
 public enum SideRule

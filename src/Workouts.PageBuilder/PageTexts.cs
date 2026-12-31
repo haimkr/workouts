@@ -115,6 +115,7 @@ public static class PageTexts
         ["needs-chair"] = new("Chair", "כיסא"),
         ["needs-roller"] = new("Release roller", "גליל שחרור"),
         ["needs-backpack"] = new("Backpack", "תיק גב"),
+        ["needs-wheel"] = new("Ab wheel", "גלגל בטן"),
         ["needs-spinboard"] = new("Spin board", "לוח סיבובים"),
         ["needs-pullupbar"] = new("Pull-up bar", "מוט מתח"),
         ["needs-parallelbars"] = new("Parallel bars", "מקבילים"),

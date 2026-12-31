@@ -877,6 +877,31 @@ const crossed = chest => s => ({ hand: inWorld(chest, [-6.5 * s, 29 + 2.5 * s, 1
 const walk = t => { const at = t - Math.floor(t); return at < 0.5 ? [1 - 4 * at, 0] : [-Math.cos(Math.PI * (2 * at - 1)), Math.sin(Math.PI * (2 * at - 1))]; };
 const inTheTurn = t => (1 - Math.cos(2 * Math.PI * t)) / 2;
 
+// ---- with an ab wheel ----
+
+const WHEEL = 7.5, WHEEL_ARM = 46.4; // its size, and from the shoulder to the handle in a closed hand
+/**
+ * On the knees with a wheel: from the hips over the knees and the wheel under the shoulders (0) to one line from the knees to the shoulders, so many degrees over the floor (1) (Drawing.cs, OnWheel).
+ * aside is how far to the left the wheel goes (to the right when negative), and the chest goes a part of it. knees is where they are.
+ */
+function onWheel(t, shoulders, low, knees, aside = 0) {
+    const along = (degrees, round = 0) => [Math.sin(rad(round)) * Math.cos(rad(degrees)), Math.sin(rad(degrees)), Math.cos(rad(round)) * Math.cos(rad(degrees))], wide = wideOf(shoulders);
+    const x = aside * t, heading = 0.5 * aside * smooth(0, 0.35, t), axle = [Math.cos(rad(heading)), 0, -Math.sin(rad(heading))];
+    const middle = add([0, 5.5, knees], along(lerp(95, low, t)), THIGH), up = along(lerp(22, low, t), 0.7 * x), chest = add(middle, up, TORSO); // the pelvis and the shoulders stay square
+    const handle = (z, s) => add([x, WHEEL, z], axle, 9.5 * s), shoulder = s => add(chest, [shoulders * s, 0, 0]), long = z => Math.max(...[1, -1].map(s => { const d = sub(handle(z, s), shoulder(s)); return Math.sqrt(dot(d, d)); }));
+    let [from, to] = [chest[2], chest[2] + WHEEL_ARM]; for (let i = 0; i < 24; i++) { const z = (from + to) / 2; if (long(z) < WHEEL_ARM) from = z; else to = z; } // as far as the longer arm reaches
+    const roll = from / WHEEL, [c, d] = [Math.cos(roll), Math.sin(roll)], ahead = [Math.sin(rad(heading)), 0, Math.cos(rad(heading))];
+    return { ...closed(person({
+        shoulders, middle, chest, head: add(add(chest, up, 17), [0, 0.6, 0]), look: unit(add(up, [0, 0.1, 0])), floor: MAT, leg: s => kneeling(8 * wide * s, knees),
+        arm: s => { const way = unit(sub(handle(from, s), shoulder(s))), palm = unit(cross(axle, way)); return holding(handle(from, s), way, palm[1] > 0 || palm[2] > 0.2 ? palm.map(v => -v) : palm, s, [0.6 * s, 0.2, -0.8]); },
+    })), wheel: { o: [x, WHEEL, from], x: [ahead[0] * c, -d, ahead[2] * c], y: [ahead[0] * d, c, ahead[2] * d], z: axle } };
+}
+const wheelHold = (t, shoulders = 14) => onWheel(t, shoulders, 31, -30);
+const wheelShort = (t, shoulders = 14) => ({ ...onWheel(t, shoulders, 24, -36), wall: { o: [0, 0, onWheel(1, shoulders, 24, -36).wheel.o[2] + WHEEL], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] } });
+const wheelRollout = (t, shoulders = 14) => onWheel(t, shoulders, 14, -42);
+/** To the left (1), the middle (a half) and the right (0). */
+const wheelDiagonal = Object.assign((u, shoulders = 14) => onWheel(Math.abs(2 * u - 1), shoulders, 19, -42, 15 * Math.sign(2 * u - 1)), { keys: 29 });
+
 // ---- stretches ----
 
 /** The left forearm on a wall beside the body, and the chest turns away from it (Drawing.cs, ChestStretchInSpace). */
@@ -1370,6 +1395,8 @@ const SMALL_UP = [[1.2, 0, 1], [0.5, 1, 1], [1.8, 1, 0], [0.3, 0, 0]], ON_BAR = 
 /** A stop, slowly down, a stop, and up with the help of the feet. */
 const DOWN_ONLY = [[0.5, 0, 0], [4, 0, 1 / 3], [0.5, 1 / 3, 1 / 3], [1.4, 1 / 3, 2 / 3], [0.4, 2 / 3, 1]];
 const AT_WALL = { best: [-112, 12], sway: 14, middle: 24, near: 1.35 }, SITTING = { best: [-60, 11], sway: 20, middle: 28, near: 1.3 };
+/** Slowly ahead with a wheel, and back. */
+const ROLL_OUT = [[2.4, 0, 1], [0.3, 1, 1], [1.6, 1, 0], [0.5, 0, 0]], ON_WHEEL = { best: [-66, 10], sway: 20, middle: 24, near: 1.25 };
 /** Up once, slowly, and held from then on: a figure that goes up and down again and again would look like a movement to do. */
 const HOLD = [[2.4, 0, 1]];
 
@@ -1545,6 +1572,10 @@ export const MOVES = {
     164: { pose: boardTurn(90, 0.35), clock: turns(0.7), best: [45, 9], sway: 14 },
     165: { pose: boardTurn(180, 0.6), clock: turns(1), best: [50, 9], sway: 14 },
     166: { pose: boardTurn(360, 1), clock: turns(1.6), best: [30, 9], sway: 14 },
+    167: { pose: wheelHold, clock: HOLD, isHeld: true, ...ON_WHEEL, near: 1.35 },
+    168: { pose: wheelShort, clock: ROLL_OUT, ...ON_WHEEL, best: [-112, 12], sway: 14 }, // from behind, where the wall is seen
+    169: { pose: wheelRollout, clock: ROLL_OUT, ...ON_WHEEL },
+    170: { pose: wheelDiagonal, clock: eachSide(2.4, 0.3, 1.6), ...ON_WHEEL, best: [-48, 20] },
 };
 
 /**

@@ -2,7 +2,8 @@
 
 Read this first in every session, and update it at the end of one.
 
-- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (165 exercises, the next free number is 167), all of them in three dimensions with a man and a woman, 137 ready workouts, 15 programs, two challenges (push-ups and plank), the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Where it stands:** steps 1 to 3 and 8 of [DESIGN.md](DESIGN.md) §10 are built: the library (169 exercises, the next free number is 171), all of them in three dimensions with a man and a woman, 139 ready workouts, 15 programs, two challenges (push-ups and plank), the code of a workout, and the first page, at https://haimkr.github.io/workouts/. An old link can be updated when an exercise changes.
+- **Not heard by a person yet:** the recordings of the four exercises with an ab wheel (167 to 170) and of their two workouts. They are on the listening page.
 - **Not checked yet on a real phone:** the breath, the blink and the new hair of the figures (2026-12-31). The site is used on an Android phone; an iPhone was never tried. The sound, the screen that stays on and the lock have to be tried on an iPhone and on Android, and the screen stays on only over https.
 - **Built from step 4:** making, changing, saving, sending and backing up workouts, and tabs for each exercise (how, why and for whom, easier or harder).
 - **Next, first of all:** listen to the rhythm routines on a real phone: is the count on the beat, does the voice sound free, and does the count down from eight after "Eight more" sound good (its 8, 7 and 6 are cut from the count up). The count is in `page/beat.js`, all its words in `page/sound/beat.mp3` with a table of times that has to change together with it.
@@ -124,3 +125,5 @@ Read this first in every session, and update it at the end of one.
 | 2026-12-31 | "Happy New Year" on the shirts of the figures from December 31 to January 2, by itself. A birthday link keeps its own greeting. |
 | 2026-12-31 | More life in both figures: skin, cloth and hair reflect light differently, a level hem, hair combed from the crown, rounder jaws, eyes that blink, and a chest that breathes with the exercise. |
 | 2026-12-31 | The Build page opens again (its search box had lost its text). A check opens every page of the built site in a real browser, in both languages, before each publish: `node tools/check-pages.mjs` after building the page. |
+| 2026-12-31 | An ab wheel in the list of equipment, and four exercises with it: a hold, a short rollout to a wall, a full one and a diagonal one, in three dimensions and with the voice. Two ready workouts for the belly with it. |
+| 2026-12-31 | Each small picture has a mark of its own in `page/strip/made-of.txt`, so `node tools/pictures/make.mjs` draws only the exercises whose movement or side of view changed. A change in the looks alone asks for no new pictures; `make.mjs all` draws all of them when it is wanted. |

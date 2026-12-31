@@ -2661,6 +2661,71 @@ public static class Exercises
             MakeEasier = new("Half turns.", "חצאי סיבוב."),
             MakeHarder = new("Two circles in a row.", "שני סיבובים ברצף."),
         },
+        new(ExerciseId.WheelHold, ExerciseGroup.Core, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 20, IsTime = true, IsHeld = true, Needs = [Equipment.Wheel], Easier = ExerciseId.KneePlank, Harder = ExerciseId.WheelShort,
+            Name = new("Hold with an ab wheel, on the knees", "החזקה עם גלגל בטן, על הברכיים"),
+            Why = new("Gets the belly and the shoulders used to a wheel that wants to roll away, before the rolling itself.", "מרגיל את הבטן והכתפיים לגלגל שרוצה לברוח, לפני הגלגול עצמו."),
+            Who = new("Those who hold a plank on the knees with ease. Needs an ab wheel and something soft under the knees.", "למי שמחזיקים פלאנק על הברכיים בקלות. צריך גלגל בטן ומשהו רך מתחת לברכיים."),
+            How =
+            [
+                new("Kneel, and hold the wheel by both handles under the shoulders.", "לכרוע על הברכיים, ולאחוז בשתי ידיות הגלגל, מתחת לכתפיים."),
+                new("Tighten the belly and the buttocks, and move the pelvis forward until there is a straight line from the shoulders to the knees. The wheel rolls a little ahead.", "לכווץ את הבטן ואת הישבן, ולהעביר את האגן קדימה עד שיש קו ישר מהכתפיים לברכיים. הגלגל מתגלגל מעט קדימה."),
+                new("Hold with straight arms, and keep breathing.", "להחזיק בידיים ישרות, ולהמשיך לנשום."),
+            ],
+            Watch = new("The lower back doesn't sink. If it does, come back and rest.", "הגב התחתון לא שוקע. אם הוא שוקע, חוזרים ונחים."),
+            MakeEasier = new("Keep the pelvis further back.", "להשאיר את האגן יותר אחורה."),
+            MakeHarder = new("Let the wheel go a little further ahead.", "לתת לגלגל להתקדם עוד מעט."),
+        },
+        new(ExerciseId.WheelShort, ExerciseGroup.Core, 3, SideRule.None)
+        {
+            Sets = 2, Amount = 6, Needs = [Equipment.Wheel], Easier = ExerciseId.WheelHold, Harder = ExerciseId.WheelRollout,
+            Name = new("Short rollout to a wall", "גלגול קצר עד הקיר"),
+            Why = new("Works the belly, which keeps the back from sinking while the arms go away. The wall stops the wheel in time.", "מפעיל את הבטן, ששומרת שהגב לא ישקע כשהידיים מתרחקות. הקיר עוצר את הגלגל בזמן."),
+            Who = new("Those who hold with the wheel for 20 seconds with a steady back. Needs an ab wheel, a wall and something soft under the knees.", "למי שמחזיקים עם הגלגל 20 שניות בגב יציב. צריך גלגל בטן, קיר ומשהו רך מתחת לברכיים."),
+            How =
+            [
+                new("Kneel facing a wall, so far from it that the wheel reaches it about halfway out.", "לכרוע על הברכיים מול קיר, במרחק שבו הגלגל מגיע אליו בערך באמצע הדרך."),
+                new("Tighten the belly and the buttocks, and roll slowly ahead with straight arms until the wheel touches the wall.", "לכווץ את הבטן ואת הישבן, ולגלגל לאט קדימה בידיים ישרות, עד שהגלגל נוגע בקיר."),
+                new("Pull the wheel back under the shoulders.", "למשוך את הגלגל חזרה, אל מתחת לכתפיים."),
+            ],
+            Watch = new("The pelvis moves ahead with the arms, and the lower back doesn't sink. If you feel it in the lower back, come nearer to the wall.", "האגן מתקדם יחד עם הידיים, והגב התחתון לא שוקע. אם מרגישים את זה בגב התחתון, מתקרבים לקיר."),
+            MakeEasier = new("Come nearer to the wall.", "להתקרב לקיר."),
+            MakeHarder = new("Move a little further from the wall.", "להתרחק מעט מהקיר."),
+        },
+        new(ExerciseId.WheelRollout, ExerciseGroup.Core, 4, SideRule.None)
+        {
+            Sets = 2, Amount = 6, Needs = [Equipment.Wheel], Easier = ExerciseId.WheelShort, Harder = ExerciseId.WheelDiagonal,
+            Name = new("Ab wheel rollout on the knees", "גלגול מלא על הברכיים"),
+            Why = new("Works the belly hard while the body is long, and with it the sides and the back muscles that pull the arms.", "מפעיל חזק את הבטן כשהגוף ארוך, ויחד איתה את הצדדים ואת שרירי הגב שמושכים את הידיים."),
+            Who = new("Those who do the short rollout with a steady back. Not when the shoulders or the lower back hurt. Needs an ab wheel and something soft under the knees.", "למי שעושים את הגלגול הקצר בגב יציב. לא כשהכתפיים או הגב התחתון כואבים. צריך גלגל בטן ומשהו רך מתחת לברכיים."),
+            How =
+            [
+                new("Kneel, and hold the wheel under the shoulders.", "לכרוע על הברכיים, ולאחוז בגלגל מתחת לכתפיים."),
+                new("Tighten the belly and the buttocks, and roll slowly ahead with straight arms.", "לכווץ את הבטן ואת הישבן, ולגלגל לאט קדימה בידיים ישרות."),
+                new("Go only as far as the back stays steady, with the body above the floor.", "להתרחק רק עד איפה שהגב נשאר יציב, כשהגוף מעל הרצפה."),
+                new("Pull the wheel back under the shoulders.", "למשוך את הגלגל חזרה, אל מתחת לכתפיים."),
+            ],
+            Watch = new("The lower back doesn't sink. The moment it does, that was too far.", "הגב התחתון לא שוקע. ברגע שהוא שוקע, הגעתם רחוק מדי."),
+            MakeEasier = new("A shorter way, with a wall that stops the wheel.", "דרך קצרה יותר, עם קיר שעוצר את הגלגל."),
+            MakeHarder = new("Stop for 2 seconds at the far end.", "לעצור 2 שניות בקצה."),
+        },
+        new(ExerciseId.WheelDiagonal, ExerciseGroup.Core, 5, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 4, Needs = [Equipment.Wheel], Easier = ExerciseId.WheelRollout,
+            Name = new("Diagonal rollout on the knees", "גלגול באלכסון על הברכיים"),
+            Why = new("Like the full rollout, with more work for the sides of the belly.", "כמו הגלגול המלא, עם יותר עבודה לצדי הבטן."),
+            Who = new("Those who do 8 full rollouts with a steady back. Not when the shoulders or the lower back hurt. Needs an ab wheel and something soft under the knees.", "למי שעושים 8 גלגולים מלאים בגב יציב. לא כשהכתפיים או הגב התחתון כואבים. צריך גלגל בטן ומשהו רך מתחת לברכיים."),
+            How =
+            [
+                new("Kneel, hold the wheel under the shoulders, and turn it a little to one side.", "לכרוע על הברכיים, לאחוז בגלגל מתחת לכתפיים, ולהפנות אותו מעט לצד אחד."),
+                new("Tighten the belly, and roll slowly ahead and to that side, with straight arms.", "לכווץ את הבטן, ולגלגל לאט קדימה ולאותו צד, בידיים ישרות."),
+                new("Pull the wheel back to the middle, and change sides.", "למשוך את הגלגל חזרה לאמצע, ולהחליף צד."),
+            ],
+            Watch = new("The pelvis stays level and doesn't twist, and the lower back doesn't sink.", "האגן נשאר ישר ולא מתפתל, והגב התחתון לא שוקע."),
+            MakeEasier = new("A shorter way, or straight ahead.", "דרך קצרה יותר, או ישר קדימה."),
+            MakeHarder = new("Stop for a moment at the far end.", "לעצור לרגע בקצה."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

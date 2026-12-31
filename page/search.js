@@ -34,7 +34,7 @@ const ALSO = [
 const TAGS = {
     'level1': 'קלה מתחילים beginner', 'level2': 'קלה מתחילים beginner', 'level3': 'בינונית', 'level4': 'מתקדמים advanced', 'level5': 'מתקדמים advanced',
     'sport-run': 'ריצה רץ running', 'sport-skate': 'החלקה סקייט skating', 'sport-swim': 'שחייה שחיין swimming', 'sport-aerobic': 'קרדיו cardio',
-    'needs-rope': 'דלגית skipping', 'needs-dumbbells': 'משקולת weights', 'needs-pullupbar': 'מתח', 'needs-None': 'ללא without', 'needs-spinboard': 'ספינר סיבוב spinner turning board',
+    'needs-rope': 'דלגית skipping', 'needs-dumbbells': 'משקולת weights', 'needs-pullupbar': 'מתח', 'needs-None': 'ללא without', 'needs-wheel': 'גלגלת גלגול roller rollout', 'needs-spinboard': 'ספינר סיבוב spinner turning board',
 };
 
 const FINAL = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
