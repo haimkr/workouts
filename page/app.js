@@ -34,7 +34,8 @@ const isKnown = number => Object.hasOwn(data.exercises, number);
 const changesHalfway = number => data.exercises[number].side === 'halfway';
 
 const oneOf = (value, allowed, otherwise) => allowed.includes(value) ? value : otherwise;
-setLanguage(oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
+const isDemo = !!globalThis.demoMode && window.top !== window; // the live guide, page/tour, which is in English for now
+setLanguage(isDemo ? 'en' : oneOf(load('language'), ['he', 'en'], /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en'));
 const LEVELS = ['1', '2', '3', '4', '5'];
 let level = oneOf(load('level5') ?? { 2: '3', 3: '4' }[load('level')], LEVELS, '2'); // until 2026-12-28 there were three, under another name
 let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready workouts
@@ -308,6 +309,8 @@ const footer = hasReport => {
         el('p', { class: 'small muted' }, t('counting')));
 };
 
+let guide = null; // page/tour, when it was asked for
+
 /** What a person may ask, each thing closed until it is wanted. */
 function helpPage() {
     const about = (title, ...inside) => el('details', { class: 'card question' }, el('summary', {}, el('h2', {}, title)), ...inside);
@@ -324,6 +327,7 @@ function helpPage() {
         el('section', { class: 'intro' }, el('h1', {}, t('help')), el('p', {}, t('helpAbout'))),
         note(),
         el('section', { class: 'card' }, el('h2', {}, t('look')), segments('look', t('look'), LOOKS.map(l => [l, t('look-' + l)]), look(), wear)),
+        guide?.card(el, language) ?? null,
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
         about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),
@@ -2092,4 +2096,10 @@ function countOpened() {
 const chosen = choice();
 message = chosen && t(chosen);
 show();
+if (isDemo || new URLSearchParams(location.search).has('tour')) { // a trial, only for who has its address
+    import('../tour/start.js').then(tour => {
+        guide = tour;
+        isDemo ? tour.begin(t, load) : tidy(location.hash) === 'help' && show();
+    }, error => console.warn(error));
+}
 setTimeout(countOpened, 3000); // not before a new version was looked for: loading it would count twice

@@ -76,6 +76,14 @@ public static class Page
         {
             File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
         }
+        // The live guide, a trial: a folder that no other file needs, and that isn't kept in the phone.
+        var guide = Path.Combine(source, "tour");
+        foreach (var file in Directory.Exists(guide) ? Directory.GetFiles(guide, "*", SearchOption.AllDirectories) : [])
+        {
+            var copy = Path.Combine(output, "tour", Path.GetRelativePath(guide, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy, overwrite: true);
+        }
         File.WriteAllText(Path.Combine(output, "sw.js"), WithVersion(Path.Combine("root", "sw.js")).Replace("{files}", JsonSerializer.Serialize(files.Keys), StringComparison.Ordinal).Replace("{pictures}", stripFolder, StringComparison.Ordinal));
         return version;
 

@@ -1,0 +1,20 @@
+// How to build a workout. Only data, so the site, the test and the video all read the same steps.
+export const STEPS = [
+    { id: 'open-1', chapter: { en: 'Open Build', he: 'פותחים' }, say: { en: 'Want a workout that fits you?', he: 'רוצים אימון שמתאים לכם?' } },
+    { id: 'open-2', say: { en: 'Open the Build page.', he: 'פותחים את הדף של בניית האימון.' }, press: 'nav a[href="#new"]', opens: '#new' },
+    { id: 'open-3', say: { en: 'Then choose a workout by questions.', he: 'ובוחרים אימון לפי שאלות.' }, press: 'main a[href="#build"]', opens: '#build' },
+    { id: 'kind-1', chapter: { en: 'Kind and time', he: 'סוג וזמן' }, say: { en: 'First, pick the kind of workout.', he: 'קודם בוחרים את סוג האימון.' }, press: { text: 'style-usual' }, opens: '#build.2' },
+    { id: 'kind-2', say: { en: 'Next, how much time you have.', he: 'אחר כך, כמה זמן יש.' }, press: { text: ['buildMinutes', 10] }, opens: '#build.3' },
+    { id: 'gear-1', chapter: { en: 'Equipment', he: 'ציוד' }, say: { en: 'Mark the equipment you have at home.', he: 'מסמנים איזה ציוד יש בבית.' }, press: { text: 'needs-chair' }, now: true },
+    { id: 'gear-2', say: { en: 'Nothing at home? That works too.', he: 'אין ציוד? גם זה בסדר.' }, press: 'main button.main', opens: '#build.4' },
+    { id: 'area-1', chapter: { en: 'Area and level', he: 'אזור ורמה' }, say: { en: 'Choose what to work on.', he: 'בוחרים על מה לעבוד.' }, press: { text: 'area-legs' }, opens: '#build.5' },
+    { id: 'area-2', say: { en: 'Not sure? The site can choose for you.', he: 'לא בטוחים? האתר יכול לבחור.' }, point: { text: 'buildAny' } },
+    { id: 'area-3', say: { en: "This time, let's keep it easy.", he: 'הפעם נבחר משהו קל.' }, press: { text: 'level2' }, opens: '#build.done' },
+    { id: 'result-1', chapter: { en: 'Your workout', he: 'האימון' }, say: { en: 'And here is your workout.', he: 'והנה האימון.' }, point: '#build-other' },
+    { id: 'result-2', say: { en: 'A moving figure shows every exercise.', he: 'דמות זזה מראה כל תרגיל.' }, point: 'main button.stage' },
+    { id: 'result-3', say: { en: 'Look through them before you start.', he: 'אפשר לעבור על התרגילים לפני שמתחילים.' }, press: 'main .nextExercise', now: true },
+    { id: 'change-3', say: { en: 'Or ask for another workout.', he: 'ואפשר לבקש אימון אחר.' }, press: '#build-other' },
+    { id: 'save-1', chapter: { en: 'Save it', he: 'שומרים' }, say: { en: 'Like it? Save it.', he: 'מוצא חן? שומרים.' }, press: { text: 'save' }, check: 'saved' },
+    { id: 'save-2', say: { en: "It's now in Mine, with all your workouts.", he: 'עכשיו הוא ב"שלי", עם כל האימונים שלכם.' }, press: 'nav a[href="#mine"]', opens: '#mine' },
+    { id: 'start-1', chapter: { en: 'Start', he: 'מתחילים' }, say: { en: 'Open it any time, and press Start.', he: 'פותחים אותו מתי שרוצים, ולוחצים על התחלה.' }, press: 'main ul.mine a', now: true, then: { text: 'start' } },
+];
