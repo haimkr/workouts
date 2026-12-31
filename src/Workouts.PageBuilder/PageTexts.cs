@@ -330,6 +330,7 @@ public static class PageTexts
         ["roundsOne"] = new("1 round, about {0} min", "סיבוב אחד, בערך {0} דק׳"),
         ["roundsMany"] = new("{0} rounds, about {1} min", "{0} סיבובים, בערך {1} דק׳"),
         ["start"] = new("Start", "להתחיל"),
+        ["starts"] = new("Workout:", "האימון:"),
         ["nextWorkout"] = new("Next workout", "האימון הבא"),
         ["previousWorkout"] = new("Previous workout", "האימון הקודם"),
         ["workoutOf"] = new("Workout {0} of {1}", "אימון {0} מתוך {1}"),

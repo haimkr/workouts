@@ -59,6 +59,10 @@ for (const language of ['en', 'he']) {
     await run(`location.hash = ''; ${settled}`);
     const home = await run(`return document.querySelector('main').innerText`);
     report(`home (${language})`, errors);
+    // The start buttons are in sight when the workout isn't, so they say which one they start, also after another choice.
+    errors = [];
+    const starts = await run(`const now = () => [document.querySelector('.actions .starts bdi')?.textContent, document.querySelector('.hero h2').textContent], first = now(); [...document.querySelectorAll('main .segments')][0].querySelectorAll('button, input')[1].click(); { ${settled} } const second = now(); [...document.querySelectorAll('main .segments')][0].querySelectorAll('button, input')[0].click(); { ${settled} } return [first, second];`);
+    report(`the name at the start buttons (${language})`, [...errors, ...(starts.some(([bar, title]) => !bar || bar !== title) || starts[0][0] === starts[1][0] ? [JSON.stringify(starts)] : [])]);
     for (const page of [...names, 'build', ...codes]) {
         errors = [];
         const [text, lang] = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [last, document.documentElement.lang];`);

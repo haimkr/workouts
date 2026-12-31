@@ -574,14 +574,15 @@ const words = (label, workout, about) => el('section', { class: 'card hero' },
     el('div', { class: 'buttons' }, share(workout, true), onPaper(workout), workout.program ? null : isOne(workout) ? toWorkout(workout.steps[0].exercise) : toProgram(workout)),
     care());
 
-/** A workout: its picture, right under it the buttons that start it, alone or with a voice, and then the words and what can be chosen. */
+/** A workout: its picture, the buttons that start it, alone or with a voice, and then the words and what can be chosen. The buttons are always in sight and the words aren't, so the name is above the buttons too. */
 function hero(label, workout, about, ...more) {
     const parts = isTimed(workout) ? timeline(workout, changesHalfway) : null;
     const chosen = more.filter(x => x);
     const { button, status, card } = parts && canSpeak(workout, parts) ? speaker(workout, parts) : { button: null, status: null, card: null };
     return [
         el('section', { class: 'card hero-top' }, stage(workout)),
-        parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start') },
+        parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start'), 'aria-describedby': 'starts' },
+            el('p', { class: 'starts', id: 'starts' }, el('span', { class: 'muted' }, t('starts')), ' ', el('bdi', {}, workout.name ?? t('defaultName')), el('span', { class: 'muted' }, el('span', { class: 'dot' }, '· '), t('about', minutesOf(workout)))),
             el('button', { type: 'button', class: button && isVoiceFirst(workout) ? null : 'main', onclick: () => start(workout) }, t('start')), button, status) : null,
         words(label, workout, about),
         card,
