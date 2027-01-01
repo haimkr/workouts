@@ -464,10 +464,10 @@ function handsAndToes(shoulders, down, armUp, legUp) {
 /** One arm goes ahead and the opposite leg a little up, and then the other two (Drawing.cs, PlankReach). */
 const plankReach = sided((u, shoulders = 14) => handsAndToes(shoulders, 0, s => part(u, s), s => part(u, -s)));
 /** A push-up, and at the top one arm and the opposite leg; a half of the way for each side (Drawing.cs, PushUpReach). */
-const pushUpReach = sided((u, shoulders = 14) => {
+const pushUpReach = Object.assign((u, shoulders = 14) => {
     const at = 2 * (u % 0.5), way = u % 1 < 0.5 ? 1 : -1, down = at < 0.4 ? 1 - Math.abs(at - 0.2) / 0.2 : 0, up = at > 0.4 ? 1 - Math.abs(at - 0.7) / 0.3 : 0;
     return handsAndToes(shoulders, down, s => s === way ? up : 0, s => s === way ? 0 : up);
-});
+}, { keys: 41 }); // one on each turn of the movement, so that the arm isn't cut between two of them
 /** Down, and one knee goes out to the side beside the elbow; then with the other one (Drawing.cs, KneeToElbowPushUp). */
 const kneeToElbow = sided((u, shoulders = 14) => {
     const base = pushUp(0.72 * Math.abs(2 * u - 1), shoulders), middle = base.torso.o, chest = add(middle, base.torso.y, TORSO), wide = wideOf(shoulders);
