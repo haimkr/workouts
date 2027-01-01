@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Body, MAN } from '../../page/body3d.js';
+import { Body, MAN, parts } from '../../page/body3d.js';
 import { MOVES, SOLE, breathAt, when } from '../../page/moves3d.js';
 import { WOMAN } from '../../page/woman3d.js';
 import { ARM, FORE, SHIN, THIGH, add, dot, sub } from '../../page/space3d.js';
@@ -65,5 +65,12 @@ test('the breath goes out with the effort and in on the way back', () => {
     for (const [n, move] of Object.entries(MOVES)) {
         let last = breathAt(move, 0);
         for (let s = 0; s < 2 * all(move); s += 1 / 30) { const now = breathAt(move, s); assert.ok(now === null && last === null || now >= 0 && now <= 1 && Math.abs(now - last) < 0.08, `exercise ${n} after ${s.toFixed(2)}`); last = now; }
+    }
+});
+
+test('a bent wrist is one piece: the shape of the hand begins inside the skin of the wrist and has no end that sticks out', () => {
+    for (const who of [MAN, WOMAN]) {
+        for (const [bone, , { points }] of parts(who)) if (/^(hand|fist)/.test(bone)) assert.ok(points.every((v, i) => i % 3 !== 1 || v < 1.5), `${who.name} ${bone}`);
+        assert.ok(new Body(who).where.some(at => at.of === 'hand'), who.name);
     }
 });

@@ -9,6 +9,8 @@ export const cone = (bone, a, b, ra, rb, k) => ({ bone, a, b, ra, rb, k }), egg 
 const NECK = cone('torso', [0, 37, -1.8], [0, 51.6, -1.5], 5, 4.4);
 /** The two muscles from the collarbones to behind the ears. Like the neck, they end at the head, wherever it is. */
 const THROAT = both(s => [cone('torso', [1.5 * s, 40.4, 3.1], [3.3 * s, 50, -0.6], 0.85, 0.85, 1.3)]);
+/** The skin goes on over the wrist and into the hand, whose own shape begins inside it, so that a bent wrist is one piece like a knee. */
+export const wrist = (bone, r, by) => [cone(bone, [0, 0, 0], [0, -2.6 * by, 0], r, r * 0.95, 1.6), egg(bone, [0, -4.1 * by, 0], [1.3 * by, 3.4 * by, 2.7 * by], 1.6)];
 const BODY = [
     egg('torso', [0, 26.5, 0], [12, 14, 7.6]), cone('torso', [-10, 35.8, -0.6], [10, 35.8, -0.6], 4.8, 4.8), egg('torso', [0, 13, 0.6], [10.4, 14, 6.9]), egg('torso', [0, 2, -0.6], [11.6, 8.5, 7.8]),
     ...both(s => [egg('torso', [9.6 * s, 26, -2], [4.2, 10.5, 5], 2.4), cone('torso', [2.9 * s, 8, -4.7], [3.4 * s, 28, -5.2], 2.4, 2.6, 1.8), egg('torso', [5.6 * s, 32, 3.9], [6.2, 5, 3.7], 2.4),
@@ -17,13 +19,13 @@ const BODY = [
         cone('torso', [1.5 * s, 43.4, -1.6], [11.5 * s, 39, -1], 3.7, 3.2), egg('torso', [5.8 * s, -1.5, -5], [6.4, 7.2, 6.4]),
         egg('arm' + n, [0.5 * s, -4.2, 0], [5, 7, 5.3], 2), cone('arm' + n, [0, -2.8, 0], [0, -20, 0], 3.4, 3), egg('arm' + n, [0, -11.6, 1.9], [3.2, 5.8, 3.2], 1.1), egg('arm' + n, [0.3 * s, -10.4, -1.9], [3.5, 6.8, 3.1], 1.1),
         cone('fore' + n, [0, 0, 0], [0, -20, 0], 3, 2.1), egg('fore' + n, [0.9 * s, -4.4, 0.9], [2.9, 6.4, 3.2], 1.2), egg('fore' + n, [-0.8 * s, -5.6, -0.8], [2.9, 6.6, 3], 1.2),
-        cone('thigh' + n, [0, 0, 0], [0, -32, 0], 7.2, 4.1), egg('thigh' + n, [2.8 * s, -15, 1.4], [4.6, 12.5, 5.6], 1.8), egg('thigh' + n, [0, -14, 3.9], [4, 12.5, 4.1], 1.6), egg('thigh' + n, [-2.7 * s, -23.4, 2], [2.9, 5.6, 3.7], 1.2),
+        ...wrist('hand' + n, 2.1, 1), cone('thigh' + n, [0, 0, 0], [0, -32, 0], 7.2, 4.1), egg('thigh' + n, [2.8 * s, -15, 1.4], [4.6, 12.5, 5.6], 1.8), egg('thigh' + n, [0, -14, 3.9], [4, 12.5, 4.1], 1.6), egg('thigh' + n, [-2.7 * s, -23.4, 2], [2.9, 5.6, 3.7], 1.2),
         egg('thigh' + n, [0, -15, -3.2], [5.3, 12, 4.4], 2), egg('thigh' + n, [0, -3, -3], [6.2, 8, 6]),
         cone('shin' + n, [0, 0, 0], [0, -32, 0], 4.1, 2.6), egg('shin' + n, [-1.8 * s, -9.4, -2.4], [3, 7.8, 3.6], 1.1), egg('shin' + n, [1.8 * s, -8.4, -2.2], [2.9, 7.2, 3.4], 1.1), egg('shin' + n, [0.9 * s, -10, 0.9], [2.7, 9, 2.7], 1.6), egg('shin' + n, [0, 0.4, 2.1], [2.5, 2.9, 2.9], 1.1), cone('shin' + n, [0, -3, 3], [0, -7, 2.3], 1, 1.1, 1.2),
     ]; }),
 ];
 // The left hand, hanging: the palm is to the body (x below 0), the thumb is ahead. Each finger has three parts and bends a little more in each.
-const WRIST = cone('', [0, 2, 0], [0, -2, 0], 2.1, 1.9, 1.6);
+const WRIST = cone('', [0, -0.9, 0], [0, -2, 0], 1.8, 1.8, 1.6); // inside the skin of the wrist
 const PALM = [egg('', [0, -4.2, 0], [1.4, 4.9, 3]), cone('', [0, -7.4, -2.2], [0, -7.7, 2.2], 0.95, 1, 1), egg('', [-0.5, -3.6, 1.8], [1.15, 2.7, 1.5], 1), WRIST];
 /** The same hand round a bar that lies along z, 2.3 before the palm and 6.6 from the wrist. */
 const FIST = [...PALM, ...[-2.4, -0.82, 0.8, 2.4].flatMap((z, i) => [[0, -7.6], [-1.5, -9.6], [-3.9, -8.9], [-4.3, -6.7], [-3.3, -5.3]].map(([x, y]) => [x, y, z * 1.02]).flatMap((p, q, all) => q ? [cone('', all[q - 1], p, [0.76, 0.86, 0.88, 0.8][i], [0.74, 0.84, 0.86, 0.78][i], q > 1 ? 0.12 : 0.4)] : [])),
@@ -203,7 +205,7 @@ const REGIONS = {
 export class Body {
     constructor(who = MAN) {
         this.who = who;
-        const BODY = spine(who.body), rest = this.neck(squat(0, who.shoulders, true)), { points, index } = surface(BODY, rest, K, 1.1, [-46, 4, -17], [46, 129, 17]), count = this.count = points.length / 3;
+        const BODY = spine(who.body), rest = this.neck(squat(0, who.shoulders, true)), { points, index } = surface(BODY, rest, K, 1.1, [-56, 4, -17], [56, 129, 17]), count = this.count = points.length / 3;
         const names = this.names = [...new Set(BODY.map(p => p.bone))], S = place(BODY, rest), ds = new Float64Array(BODY.length), owner = BODY.map(b => names.indexOf(b.bone)), nears = [], pulls = [];
         this.index = index; this.where = []; this.fibre = new Float32Array(3 * count); this.made = new Float32Array(3 * count); this.place = new Float32Array(4 * count); this.thick = new Float32Array(count); this.nearAt = new Uint32Array(count + 1); this.pullAt = new Uint32Array(count + 1);
         for (let i = 0; i < count; i++) {
@@ -221,8 +223,8 @@ export class Body {
             const front = smooth(-1, 4, thigh[2]) * smooth(-29, -22, thigh[1]) * smooth(1, -7, thigh[1]), seat = smooth(-3, -7, torso[2]) * smooth(-11, -6, torso[1]) * smooth(6, 1, torso[1]) * smooth(0, 2.5, Math.abs(p[0]));
             const of = names[least.indexOf(Math.min(...least))].replace(/[LR]$/, '').replace(/waist|chest/, 'torso'), arm = inBone(rest['arm' + side], p), fore = inBone(rest['fore' + side], p);
             this.where.push({ t: torso, a: arm, f: fore, l: thigh, c: inBone(rest['shin' + side], p), wide, of, s: p[0] > 0 ? 1 : -1 });
-            // Where it is on the standing body, and how much it is in the fold of the armpit.
-            this.place.set([...torso, smooth(2.8, 0, Math.abs(least[names.indexOf('arm' + side)] - Math.min(...['torso', 'waist', 'chest'].map(n => least[names.indexOf(n)])))) * smooth(-2.5, -6, arm[1])], 4 * i);
+            // Where it is on the standing body, and how much it is in the fold of the armpit. A hand is as low as the hem of the shirt, and is not part of it.
+            this.place.set([torso[0], of === 'hand' || of === 'fore' ? Math.max(12, torso[1]) : torso[1], torso[2], smooth(2.8, 0, Math.abs(least[names.indexOf('arm' + side)] - Math.min(...['torso', 'waist', 'chest'].map(n => least[names.indexOf(n)])))) * smooth(-2.5, -6, arm[1])], 4 * i);
             // Across and along the fibres of the muscle, and how far to the side in the belly.
             this.fibre.set(shirt > -0.5 ? [Math.atan2(torso[0], torso[2]) * 9, torso[1], torso[0]] : of === 'arm' || of === 'fore' ? [Math.atan2(arm[0], arm[2]) * 3.4, (of === 'arm' ? arm : fore)[1], 0] : seat > front ? [torso[1] * 0.75 + wide * 0.65, wide * 0.75 - torso[1] * 0.65, 0] : [Math.atan2(thigh[0], thigh[2]) * 6.5, thigh[1], 0], 3 * i);
             // For the muscles that are marked: in the shirt how far ahead the point is, and elsewhere the front of the thigh above 0 and the buttocks below it.
