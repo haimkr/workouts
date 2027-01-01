@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Body, MAN } from '../../page/body3d.js';
+import { Body, MAN, parts } from '../../page/body3d.js';
 import { MOVES, SOLE, breathAt, when } from '../../page/moves3d.js';
 import { WOMAN } from '../../page/woman3d.js';
 import { ARM, FORE, SHIN, THIGH, add, dot, sub } from '../../page/space3d.js';
@@ -66,4 +66,25 @@ test('the breath goes out with the effort and in on the way back', () => {
         let last = breathAt(move, 0);
         for (let s = 0; s < 2 * all(move); s += 1 / 30) { const now = breathAt(move, s); assert.ok(now === null && last === null || now >= 0 && now <= 1 && Math.abs(now - last) < 0.08, `exercise ${n} after ${s.toFixed(2)}`); last = now; }
     }
+});
+
+test('a bent wrist is one piece: the shape of the hand begins inside the skin of the wrist and has no end that sticks out', () => {
+    for (const who of [MAN, WOMAN]) {
+        for (const [bone, , { points }] of parts(who)) if (/^(hand|fist)/.test(bone)) assert.ok(points.every((v, i) => i % 3 !== 1 || v < 1.5), `${who.name} ${bone}`);
+        assert.ok(new Body(who).where.some(at => at.of === 'hand'), who.name);
+    }
+});
+
+test('an open hand is as long as a hand of people: from the heel of the hand to the fingertips, about a ninth of the height', () => {
+    for (const who of [MAN, WOMAN]) {
+        const made = parts(who), lowest = made.find(([bone]) => bone === 'handL')[2].points.reduce((low, v, i) => i % 3 === 1 ? Math.min(low, v) : low, 0), head = MOVES[173].pose(0, who.shoulders).head;
+        const height = head.o[1] + made.filter(([bone]) => bone === 'head').reduce((top, [, , { points }]) => points.reduce((high, v, i) => i % 3 === 1 ? Math.max(high, v) : high, top), 0), long = (who.wrist ? 1.65 : 2.1) - lowest;
+        assert.ok(long / height > 0.085 && long / height < 0.115, `${who.name} ${(long / height).toFixed(3)}`);
+    }
+});
+
+test('the open hand of the man is wider than that of the woman, and both are flat where they lie on the floor', () => {
+    const [man, woman] = [MAN, WOMAN].map(who => { const p = parts(who).find(([bone]) => bone === 'handL')[2].points, at = q => p.filter((_, i) => i % 3 === q); return { wide: Math.max(...at(2)) - Math.min(...at(2)), low: Math.min(...at(0)) }; });
+    assert.ok(man.wide > 1.15 * woman.wide, `${man.wide.toFixed(1)} and ${woman.wide.toFixed(1)}`);
+    for (const { low } of [man, woman]) assert.ok(low < -2.2 && low > -2.75, low.toFixed(2)); // the middle of the wrist is 2.6 over the floor
 });

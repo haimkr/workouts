@@ -953,11 +953,12 @@ function chestStretch(t, shoulders = 14) {
 
 /** The left arm straight ahead with the palm up; its fingers go down, and the right hand brings them toward the body (Drawing.cs, ForearmStretch). */
 function forearmStretch(t, shoulders = 14) {
-    const middle = [0, 70, 0], chest = add(middle, [0, 1, 0], TORSO), a = rad(lerp(0, 86, smooth(0, 0.7, t))), left = add(add(chest, [shoulders, 0, 0]), unit([-0.46, -0.02, 0.88]), 39.2), other = add(chest, [-shoulders, 0, 0]);
+    const turn = 24 * smooth(0.2, 1, t), X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], middle = [0, 70, 0], chest = add(middle, [0, 1, 0], TORSO), [near, far] = [add(chest, X, shoulders), add(chest, X, -shoulders)]; // the chest turns a little, so that the other hand gets there
+    const a = rad(lerp(0, 76, smooth(0, 0.7, t))), left = add(near, unit([-0.3, -0.02, 0.95]), 39.2), fingers = [0, -Math.sin(a), Math.cos(a)], k = smooth(0.35, 1, t), held = add(add(add(left, fingers, 8.2), [0, Math.cos(a), Math.sin(a)], 4.1 + 6 * Math.sin(Math.PI * k)), [-6.4, 0, 0]);
     return person({
-        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]), look: unit([0, 1, 0.04]), leg: stood(shoulders),
-        arm: s => s > 0 ? { hand: left, elbow: [0.3, -1, 0], fingers: [0, -Math.sin(a), Math.cos(a)], palm: [0, -Math.cos(a), -Math.sin(a)] }
-            : { hand: mix(add(other, [3, -25, 24]), add(left, [-9, -8.5, 2.6]), smooth(0.35, 1, t)), elbow: [-0.6, -1, -0.2], fingers: unit([1, 0, lerp(0.6, 0, t)]), palm: unit([lerp(0.6, 0, t), 0, -1]) },
+        shoulders, middle, chest, turn, head: add(chest, [0, 17.3, 1.4]), look: unit([0, 1, 0.04]), leg: stood(shoulders),
+        arm: s => s > 0 ? { hand: left, elbow: [0.3, -1, 0], fingers, palm: [0, -Math.cos(a), -Math.sin(a)] }
+            : { hand: mix(add(far, [3, -25, 24]), held, k), elbow: [-1, -0.7, -0.2], fingers: unit([1, 0.1, lerp(0.8, 0.25, k)]), palm: unit([lerp(0.8, 0.25, k), -Math.cos(a) * k, -lerp(1, Math.sin(a), k)]) }, // the fingers of the other hand lie across the palm
     });
 }
 

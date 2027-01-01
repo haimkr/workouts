@@ -13,7 +13,7 @@ void main() {
     vSun = sun * vec4(p.xyz + normalize(vNormal) * .7, 1.); gl_Position = (shade ? sun : camera) * p;
 }`;
 /** The colours and the shirt of a figure are written into the text. */
-const fragment = (look, { shirt, knot, open }) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
+const fragment = (look, { shirt, knot, open, flat, hand: fist }) => { const all = { ...SHARED, ...look }, paint = name => `vec3(${linear(all[name]).map(c => c.toFixed(4)).join()})`, S = shirt.map(s => s.toFixed(3)), number = n => n.toFixed(3); return `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow; uniform mat4 bone;
 in vec3 vNormal, vMade, vAt, vWorld, vFibre; in vec4 vSun, vPlace; in float vMark; uniform vec3 colour, eye; uniform float marked; uniform int kind; uniform vec4 glow; uniform bool shade; uniform vec4 life, waist, chestX, chestY; uniform sampler2DShadow shadow; uniform sampler2D print; out vec4 seen; ${LIGHTS}
 float rough = .37, gloss = 1.; // of the material: skin, cloth, hair and leather are not equally smooth
@@ -58,6 +58,21 @@ float letters(vec2 p) {
     float ring = o.x > .35 && o.y < -.35 ? 9. : abs(length(o) - 1.1);
     r = min(r, min(min(ring, abs(length(o) - .42)), min(stroke(o, vec2(.42, .42), vec2(.46, -.3)), stroke(o, vec2(.46, -.3), vec2(1.04, -.35)))));
     return min(r, min(stroke(d, vec2(1.25, .6), vec2(.7, 0)), stroke(d, vec2(.7, 0), vec2(0, 0))));
+}
+/** How high the skin of the back of the hand is, in centimetres: the tendons to the knuckles, the veins between them and the folds over the knuckles. p is across (the thumb is ahead) and along; the wrist is at 0 and the knuckles are at -7. */
+float veins(vec2 p) {
+    p += .5 * (vec2(noise(p * .9 + 3.), noise(p * .9 + 11.)) - .5); // no vein is straight
+    float d = min(min(stroke(p, vec2(1.7, -6.1), vec2(1.15, -4.3)), stroke(p, vec2(.1, -6.2), vec2(1.15, -4.3))), stroke(p, vec2(1.15, -4.3), vec2(.75, -2.)));
+    d = min(d, min(min(stroke(p, vec2(-1.7, -5.8), vec2(-1.25, -4.1)), stroke(p, vec2(.1, -6.2), vec2(-1.25, -4.1))), stroke(p, vec2(-1.25, -4.1), vec2(-1.1, -2.))));
+    return exp(-d * d / .035) * smoothstep(-6.3, -5.5, p.y) * (1. - smoothstep(-3.2, -2.2, p.y));
+}
+float back(vec2 p) {
+    float h = ${number(look.veins)} * veins(p), to = smoothstep(-7.1, -6.2, p.y) * (1. - smoothstep(-3.6, -2.2, p.y));
+    for (int i = 0; i < 4; i++) {
+        vec2 root = vec2(-2.6 + 1.73 * float(i), i == 0 ? -6.1 : i == 1 ? -6.8 : i == 2 ? -7. : -6.75), k = p - root; float d = stroke(p, root, vec2(.3 * root.x, -2.));
+        h += ${number(look.tendons)} * exp(-d * d / .09) * to + .022 * sin(k.y * 11. + 2.5 * noise(p * 1.6)) * exp(-dot(k, k) / .32);
+    }
+    return h;
 }
 /** How far inside the shirt a point of the standing body is, as in body3d.js. */
 float shirtAt(vec3 p) { float w = abs(p.x); return min(min(p.y - ${S[0]}, length(vec3(p.x, .8 * min(0., p.y - ${S[1]} + clamp(p.z, -3., 0.)), (p.z - 1.6) * .2)) - ${S[2]}), min((length(vec2((w - ${S[3]}) / ${S[5]}, (p.y - ${S[4]}) / ${S[6]})) - 1.) * ${S[5]}, ${S[7]} - w + max(0., 22. - p.y))); }
@@ -119,7 +134,23 @@ void main() {
         if (dot(comb, comb) > 0.) strand = mat3(bone) * comb; // along the hair: from the crown or to the knot
         strand = normalize(strand - n * dot(strand, n));
         base *= (.80 + .40 * hairs(way * vec2(1., .45))) * mix(.72, 1.2, hairs(way * vec2(2.3, .35) + 3.)) * mix(.85, 1.1, hairs(way * vec2(.3, .2) + 11.)); n = bump(n, ${look.sleek ? '.11' : '.07'} * hairs(way * 1.3)); ${look.shine ? `base = mix(base, ${paint('shine')}, .45 * smoothstep(.45, .9, hairs(way * vec2(.8, .5) + 7.))); ` : ''}}
-    if (kind == 8) base *= .95 + .1 * noise(vAt.yz * 1.3);
+    float nail = 0.;
+    if (kind == 9 || kind == 10) { // a hand, open or closed
+        vec2 p = vAt.zy * (kind == 9 ? vec2(${number(2.6 / (0.86 * flat.knuckles))}, ${number(7 / flat.palm)}) : vec2(1.08, .92) / ${number(fist)}); float s = vMade.x, a = vMade.y, over = smoothstep(.15, .65, vMade.z), hand = over * (1. - smoothstep(.05, .35, s)), even = 1. - smoothstep(1., 2., length(vec2(dFdx(s), dFdy(s))) / (length(dFdx(vAt)) + length(dFdy(vAt)) + 1e-6)), from = even * (1. - smoothstep(.06, .2, fwidth(vAt.y) + fwidth(vAt.z))); // from far only the large shapes are left, and nothing where one finger meets another
+        float h = back(p), e = .05; n = bend(n, vec2(back(p + vec2(e, 0.)) - h, back(p + vec2(0., e)) - h) / e * hand, p);
+        base *= mix(vec3(1.), vec3(.90, .95, .97), ${number(look.veins * 9)} * veins(p) * hand); // a vein is a little colder than the skin round it
+        float joint = exp(-pow((s - 1.) * 4.2, 2.)) + .75 * exp(-pow((s - 2.) * 5., 2.)), top = even * joint * over * smoothstep(-.1, .15, s), under = smoothstep(.1, .6, -vMade.z) * smoothstep(-.1, .1, s), knuckle = exp(-pow(s * 3.2, 2.)) * over * (1. - smoothstep(.5, 1.1, abs(a)));
+        base *= mix(vec3(1.), vec3(1.02, .86, .80), min(1., .55 * top + .5 * knuckle + .35 * smoothstep(2.3, 3., s))); // redder on the joints and at the fingertips
+        float folds = sin((s + .04 * a * a) * 46. + 1.5 * noise(vec2(a * 2., s * 3.))), crease = exp(-pow((s - 1.) * 22., 2.)) + exp(-pow((s - 2.) * 22., 2.)) + .8 * exp(-pow((s - .28) * 20., 2.));
+        base *= 1. - from * (.10 * top * smoothstep(.2, .9, folds) + .2 * under * crease);
+        // The lines of the palm: round the thumb, and two across.
+        float inner = smoothstep(.2, .6, -vMade.z) * (1. - smoothstep(-.1, .1, s)), line = min(min(stroke(p, vec2(2.5, -5.), vec2(1.1, -4.1)), stroke(p, vec2(1.1, -4.1), vec2(.5, -1.8))), min(min(stroke(p, vec2(2.5, -5.1), vec2(.2, -4.4)), stroke(p, vec2(.2, -4.4), vec2(-2., -3.3))), min(stroke(p, vec2(1.2, -6.2), vec2(-.4, -5.5)), stroke(p, vec2(-.4, -5.5), vec2(-2.9, -5.3)))));
+        base *= mix(vec3(1.), vec3(1.04, .93, .90), inner * .6) * (1. - .2 * from * inner * (1. - smoothstep(.02, .13, line)));
+        n = bump(n, from * (.03 * top * folds - .05 * under * crease + .016 * (noise(vec2(vAt.z * 6., vAt.y * 4.5)) + .6 * noise(vec2(vAt.z * 11. + vAt.y * 5., vAt.y * 9.)))));
+        float round = oval(a / .74, (s - 2.98) / .5), edge = fwidth(round) + .02; nail = (1. - smoothstep(1. - edge, 1. + edge, round)) * smoothstep(.1, .35, vMade.z) * (kind == 9 ? 1. : 0.);
+        base = mix(base * (1. - .22 * (1. - smoothstep(.02, .22, abs(round - 1.03))) * smoothstep(.1, .35, vMade.z) * (kind == 9 ? 1. : 0.)), mix(${paint('nail')}, vec3(.80, .68, .58), smoothstep(3.34, 3.42, s)), nail * .75);
+    }
+    if (kind == 8 || kind == 9 || kind == 10) base *= .95 + .1 * noise(vAt.yz * 1.3);
     if (kind == 6) { // redder where the blood is near, darker where little light comes, and pores from near
         float x = abs(vAt.x), y = vAt.y, z = vAt.z, red = exp(-(x - 3.7) * (x - 3.7) / 2.6 - (y + 2.) * (y + 2.) / 2.6) + .8 * exp(-x * x - (y + 2.1) * (y + 2.1)) * step(6., z);
         base *= mix(vec3(1.), vec3(1.04, .88, .86), .36 * red) * (.95 + .1 * noise(vAt.xy * .9 + z * .5));
@@ -145,9 +176,9 @@ void main() {
             shut = smoothstep(-.03, .03, vAt.y - edge); base = mix(base, mix(${paint('lashes')}, ${paint('skin')} * .9, smoothstep(.08, .14, vAt.y - edge)), shut); glint *= 1. - shut;
         }
     }
-    bool skin = kind == 6 || kind == 8 || kind == 1 && top < 0. && vMade.y < 0.;
+    bool skin = kind == 6 || kind == 8 || kind == 9 || kind == 10 || kind == 1 && top < 0. && vMade.y < 0.;
     bool cloth = kind == 1 && !skin;
-    if (kind == 4) { rough = shut > .5 ? .3 : .015; } else if (skin) { rough = .24; gloss = .85; } else if (cloth) { rough = .8; gloss = .35; } else if (kind == 7) gloss = .2;
+    if (kind == 4) { rough = shut > .5 ? .3 : .015; } else if (skin) { rough = mix(.24, .11, nail); gloss = .85; } else if (cloth) { rough = .8; gloss = .35; } else if (kind == 7) gloss = .2;
     vec3 s = vSun.xyz * .5 + .5; float light = 0.;
     for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) light += texture(shadow, vec3(s.xy + vec2(i, j) * .0008, s.z - .0012));
     vec3 all = vec3(1.0000, 0.9047, 0.7758) * 2.6 * light / 25. * lit(base, n, v, SUN) + vec3(0.7379, 0.8796, 1.0000) * 1.1 * lit(base, n, v, BACK) + base * 1.95 * mix(vec3(0.5041, 0.4560, 0.4152), vec3(1.), n.y * .5 + .5);
@@ -162,7 +193,7 @@ void main() {
 const times = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += b[4 * i + k] * a[4 * k + j]; return r; };
 const unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const lookAt = (eye, to) => { const z = unit(eye.map((v, i) => v - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-const colours = look => ({ skin: [look.skin, 8], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], petalPink: [0xe8648c, 0], petalWhite: [0xf6efe6, 0], petalYellow: [0xf4b63c, 0], heart: [0xc9781e, 0], leaf: [0x4f8a45, 0], board: [0x3b8fc4, 0], band: [0xd9583b, 0], pad: [0x2c3338, 0], bar: [0xb9c2c8, 0], step: [0x8fa9b5, 0], wood: [0xbf9463, 0], ball: [0x7f8fd0, 0], tennis: [0xc9d844, 0], roller: [0x3f9088, 0], rope: [0xd9583b, 0], pack: [0x3a6f94, 0], pocket: [0x2b5472, 0], bottle: [0x8cc6e4, 0], cap: [0x2f6fa8, 0], floor: [SHARED.floor, 0] });
+const colours = look => ({ skin: [look.skin, 8], hand: [look.skin, 9], fist: [look.skin, 10], face: [look.skin, 6], cloth: [look.skin, 1], shoe: [look.shoes, 2], sole: [look.soles, 5], sock: [look.socks, 0], eye: [0xffffff, 4], hair: [look.hair, 7], lash: [look.lashes, 0], mouth: [look.mouth, 0], tie: [look.tie, 0], petalPink: [0xe8648c, 0], petalWhite: [0xf6efe6, 0], petalYellow: [0xf4b63c, 0], heart: [0xc9781e, 0], leaf: [0x4f8a45, 0], board: [0x3b8fc4, 0], band: [0xd9583b, 0], pad: [0x2c3338, 0], bar: [0xb9c2c8, 0], step: [0x8fa9b5, 0], wood: [0xbf9463, 0], ball: [0x7f8fd0, 0], tennis: [0xc9d844, 0], roller: [0x3f9088, 0], rope: [0xd9583b, 0], pack: [0x3a6f94, 0], pocket: [0x2b5472, 0], bottle: [0x8cc6e4, 0], cap: [0x2f6fa8, 0], floor: [SHARED.floor, 0] });
 const STILL = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 /** A curved plate along z: from this height over the middle, so thick, and so wide and long to each side. */

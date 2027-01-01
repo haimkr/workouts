@@ -1,5 +1,5 @@
 // The woman: only what differs from the man. The movements, the light and the muscles are shared. Loaded only by whoever chooses her.
-import { cone, egg, both, solid } from './body3d.js';
+import { cone, egg, both, solid, wrist } from './body3d.js';
 import { smooth } from './space3d.js';
 
 /** A smooth curve through six points, as round shapes; w is how thick it is at each of them. */
@@ -20,7 +20,7 @@ const BODY = [
         cone('torso', [1.5 * s, 42.8, -1.6], [9.2 * s, 38.4, -1], 2.4, 2.3), egg('torso', [6 * s, -2, -4.4], [6.5, 7.6, 6.6]),
         egg('arm' + n, [0, -3.4, 0], [3.2, 5.6, 3.5], 2), cone('arm' + n, [0, -2.4, 0], [0, -20, 0], 2.45, 2.1), egg('arm' + n, [0, -11.4, 0.8], [2.3, 5.6, 2.3], 1.1), egg('arm' + n, [0.1 * s, -10.4, -0.9], [2.4, 6.4, 2.3], 1.1),
         cone('fore' + n, [0, 0, 0], [0, -20, 0], 2.15, 1.62), egg('fore' + n, [0.4 * s, -4.4, 0.4], [2.1, 6.2, 2.25], 1.2), egg('fore' + n, [-0.4 * s, -5.6, -0.4], [2.1, 6.4, 2.2], 1.2),
-        cone('thigh' + n, [-0.1 * s, 0, 0], [0, -32, 0], 5.6, 3.6), egg('thigh' + n, [0.9 * s, -12, 0.4], [4.7, 12.5, 5.2], 1.8), egg('thigh' + n, [-0.4 * s, -14, 2.9], [3.8, 12.5, 3.7], 1.6), egg('thigh' + n, [-2.5 * s, -23.4, 1.8], [2.7, 5.6, 3.4], 1.4),
+        ...wrist('hand' + n, s, 1.65, 0.82, 2.45), cone('thigh' + n, [-0.1 * s, 0, 0], [0, -32, 0], 5.6, 3.6), egg('thigh' + n, [0.9 * s, -12, 0.4], [4.7, 12.5, 5.2], 1.8), egg('thigh' + n, [-0.4 * s, -14, 2.9], [3.8, 12.5, 3.7], 1.6), egg('thigh' + n, [-2.5 * s, -23.4, 1.8], [2.7, 5.6, 3.4], 1.4),
         egg('thigh' + n, [-0.3 * s, -15, -3], [4.7, 12, 4.1], 2), egg('thigh' + n, [0, -3.4, -2.9], [5.7, 8.4, 5.9]),
         cone('shin' + n, [0, 0, 0], [0, -32, 0], 3.6, 2.2), egg('shin' + n, [-1.6 * s, -9.4, -2.2], [2.5, 7.6, 3], 1.4), egg('shin' + n, [1.6 * s, -8.4, -2], [2.4, 7, 2.9], 1.4), egg('shin' + n, [0.8 * s, -10, 0.7], [2.3, 9, 2.3], 1.8), egg('shin' + n, [0, 0.4, 1.8], [2.3, 2.7, 2.6], 1.3),
     ]; }),
@@ -42,7 +42,7 @@ const KNOT = [0, 6.6, -10.3], round = (a, r, out) => [KNOT[0] + r * Math.cos(a),
 const BUN = [egg('', round(0, 0, 0.3), [2.5, 2.5, 2.2]), ...Array.from({ length: 30 }, (_, i) => { const at = j => round(0.5 + j * 0.42, 2.35 - 1.75 * (j / 30) ** 1.4, 0.1 + 1.9 * j / 30), w = j => 1.25 - 0.4 * j / 30; return cone('', at(i), at(i + 1), w(i), w(i + 1), 0.22); })];
 
 export const WOMAN = {
-    name: 'woman', shoulders: 11.2, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 0.9, wrist: 1.72, foot: 0.94, knot: KNOT,
+    name: 'woman', shoulders: 11.2, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 0.9, flat: { heel: 2.05, knuckles: 2.5, palm: 6.2, thick: 0.97, fingers: [[4, 0.62], [5.2, 0.69], [5.7, 0.71], [5, 0.7]], thumb: 0.76 }, wrist: 1.5, foot: 0.94, knot: KNOT,
     pec: [34.5, 4.8], upper: [[0, -4.74], [0.55, -4.62], [1.35, -4.7], [2.3, -4.72]], lower: [[0, -5.74], [0.85, -5.64], [1.6, -5.3], [2.3, -4.76]], lash: 0.14, open: 1.2,
     more: () => [['head', 'hair', solid(BUN, 0.3, 0.2, [-5, 1, -15], [5, 13, -5])], ['head', 'tie', solid(Array.from({ length: 16 }, (_, i) => cone('', round(i * Math.PI / 8, 2.75, -0.75), round((i + 1) * Math.PI / 8, 2.75, -0.75), 0.42, 0.42)), 0.3, 0.2, [-5, 1, -13], [5, 12, -5])]],
     shirt: [1.6, 44.8, 5.8, 12.8, 37.3, 3.8, 7.5, 11.4], shorts: (torso, thigh, shin) => Math.min(3.5 - torso[1], shin[1] + 27.5), cloth: () => 0.25,
