@@ -33,7 +33,7 @@ const ALSO = [
 /** What people write for a tag, beside the words of the tag itself. */
 const TAGS = {
     'level1': 'קלה מתחילים beginner', 'level2': 'קלה מתחילים beginner', 'level3': 'בינונית', 'level4': 'מתקדמים advanced', 'level5': 'מתקדמים advanced',
-    'sport-run': 'ריצה רץ running', 'sport-skate': 'החלקה סקייט skating', 'sport-swim': 'שחייה שחיין swimming', 'sport-aerobic': 'קרדיו cardio',
+    'sport-run': 'ריצה רץ running', 'sport-skate': 'החלקה סקייט skating', 'sport-swim': 'שחייה שחיין swimming', 'sport-climb': 'טיפוס מטפס קיר climbing bouldering', 'sport-aerobic': 'קרדיו cardio',
     'needs-rope': 'דלגית skipping', 'needs-dumbbells': 'משקולת weights', 'needs-pullupbar': 'מתח', 'needs-None': 'ללא without', 'needs-wheel': 'גלגלת גלגול roller rollout', 'needs-spinboard': 'ספינר סיבוב spinner turning board',
 };
 

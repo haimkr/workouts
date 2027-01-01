@@ -451,6 +451,17 @@ const shoulderTap = sided((u, shoulders = 14) => {
     });
 });
 
+/** On the hands with the feet apart; one arm goes ahead and the opposite leg a little up, and then the other two (Drawing.cs, PlankReach). */
+const plankReach = sided((u, shoulders = 14) => {
+    const { torso } = pushUp(0, shoulders), chest = add(torso.o, torso.y, TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle: torso.o, chest, head: add(add(chest, torso.y, 17), [0, 1, 0]), look: unit(add(torso.y, [0, 0.14, 0])), floor: MAT,
+        leg: s => { const l = part(u, -s), x = lerp(13, 11, l) * wide * s, hip = add(torso.o, [hipsOf(shoulders) * s, 0, 0]), rest = below([13 * wide * s, 16.8, -65.5], 76), a = rad(lerp(12, -7, l)), up = add(hip, [x - hip[0], -Math.sin(a) * 63, -Math.cos(a) * 63]);
+            return { ball: l === 0 ? [13 * wide * s, 0, -70.6] : mix([13 * wide * s, 0, -70.6], below(up, 84), smooth(0, 1, l)), pitch: lerp(76, 84, l), knee: [0, -1, 0.1] }; },
+        arm: s => { const a = rad(96 * part(u, s)), from = add(chest, [shoulders * s, 0, 0]), down = sub([15 * wide * s, 2.6, chest[2] - 1], from), long = lerp(Math.sqrt(dot(down, down)), 39.2, part(u, s)); return { hand: add(from, [down[0] * Math.cos(a), -long * Math.cos(a), long * Math.sin(a)]), elbow: [0.7 * s, 0, -1], fingers: [0, 0, 1], palm: [0, s, 0] }; },
+    });
+});
+
 /** On the belly with the chest a little up: the arms from straight ahead, the elbows back to the ribs (Drawing.cs, PronePull). */
 const pronePull = (t, shoulders = 14) => onBelly(shoulders, 24, (s, shoulder) => ({ hand: add(shoulder, [lerp(1, 7, smooth(0, 0.6, t)) * s, lerp(-1, -4, t), lerp(39.2, 2, t)]), elbow: [0.5 * s, 0.4 * t, -1], fingers: [0, 0, 1], palm: [0, s, 0] }));
 
@@ -629,6 +640,15 @@ function hingeWeights(t, shoulders = 14) {
     return grasped(person({
         shoulders, middle, chest, head: add(add(chest, up, 17.3), [0, 0.8 * t, 0.8]), look: unit(add(up, [0, 0.12 * t, 0])), leg: stood(shoulders),
         arm: s => { const [x, z] = [Math.max(shoulders - 2.5, 10.9) * s, lerp(14, 16, t)], over = add(chest, [shoulders * s, 0, 0]); return { hand: [x, over[1] - Math.sqrt(39 ** 2 - (x - over[0]) ** 2 - (z - over[2]) ** 2), z], elbow: [s, 0, -0.4], fingers: [0, -1, 0], palm: [0, 0, s] }; },
+    }));
+}
+
+/** The forearms level and the palms down: only the hands go up and down, from the wrists (Drawing.cs, WristRaise). */
+function wristRaise(t, shoulders = 14) {
+    const middle = [0, 70, 0], chest = add(middle, [0, 1, 0], TORSO), a = rad(lerp(-48, 42, t));
+    return grasped(person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]), look: unit([0, 1, 0.05]), leg: stood(shoulders),
+        arm: s => { const elbow = add(add(chest, [shoulders * s, 0, 0]), unit([0.14 * s, -1, 0.02]), ARM); return { hand: add(elbow, [0, 0, 1], FORE), elbow: [0.1 * s, -1, -1], fingers: [0, Math.sin(a), Math.cos(a)], palm: [0, s * Math.cos(a), -s * Math.sin(a)] }; },
     }));
 }
 
@@ -913,6 +933,16 @@ function chestStretch(t, shoulders = 14) {
         leg: s => ({ ball: [9 * wideOf(shoulders) * s + 3, 0, 9 + 5 * s], out: -14 * s, knee: [-0.2, 0, 1] }),
         arm: s => s > 0 ? { hand, elbow: sub(elbow, add(shoulder, hand).map(v => v / 2)), fingers: [0, 1, 0.05], palm: [-1, 0, 0], side: [0, 0, -1] } : { hand: add(middle, add([-1.15 * shoulders * c, 10, 1.15 * shoulders * sn], [sn, 0, c])), elbow: [-c, 0, sn - 0.6], fingers: unit([0.25, -0.25, 1]) },
     }), wall: { o: [38, 0, 4], x: [0, 0, 1], y: [0, 1.1, 0], z: [1, 0, 0] } };
+}
+
+/** The left arm straight ahead with the palm up; its fingers go down, and the right hand brings them toward the body (Drawing.cs, ForearmStretch). */
+function forearmStretch(t, shoulders = 14) {
+    const middle = [0, 70, 0], chest = add(middle, [0, 1, 0], TORSO), a = rad(lerp(0, 86, smooth(0, 0.7, t))), left = add(add(chest, [shoulders, 0, 0]), unit([-0.46, -0.02, 0.88]), 39.2), other = add(chest, [-shoulders, 0, 0]);
+    return person({
+        shoulders, middle, chest, head: add(chest, [0, 17.3, 1.4]), look: unit([0, 1, 0.04]), leg: stood(shoulders),
+        arm: s => s > 0 ? { hand: left, elbow: [0.3, -1, 0], fingers: [0, -Math.sin(a), Math.cos(a)], palm: [0, -Math.cos(a), -Math.sin(a)] }
+            : { hand: mix(add(other, [3, -25, 24]), add(left, [-9, -8.5, 2.6]), smooth(0.35, 1, t)), elbow: [-0.6, -1, -0.2], fingers: unit([1, 0, lerp(0.6, 0, t)]), palm: unit([lerp(0.6, 0, t), 0, -1]) },
+    });
 }
 
 /** On hands and knees: the left hand from under the body (0) to the ceiling (1), and the chest with it (Drawing.cs, BackRotation). */
@@ -1576,6 +1606,9 @@ export const MOVES = {
     168: { pose: wheelShort, clock: ROLL_OUT, ...ON_WHEEL, best: [-112, 12], sway: 14 }, // from behind, where the wall is seen
     169: { pose: wheelRollout, clock: ROLL_OUT, ...ON_WHEEL },
     170: { pose: wheelDiagonal, clock: eachSide(2.4, 0.3, 1.6), ...ON_WHEEL, best: [-48, 20] },
+    171: { pose: plankReach, clock: eachSide(1.2, 0.8, 1.4), best: [-58, 9], sway: 20, middle: 28, near: 1.05 },
+    172: { pose: wristRaise, clock: WEIGHTS, best: [-58, 8], sway: 24, middle: 86, near: 1.15 },
+    173: { pose: forearmStretch, clock: HOLD, isHeld: true, best: [58, 8], sway: 20, middle: 86, near: 1.15 },
 };
 
 /**

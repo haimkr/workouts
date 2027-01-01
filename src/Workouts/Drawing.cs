@@ -1235,6 +1235,22 @@ public static partial class Drawing
         static Space Lerp(double k, Space a, Space b) => a + ((b - a) * k);
     }
 
+    /// <summary>The body in one line on the hands and the toes: one arm ahead and the opposite leg up, and then the other two.</summary>
+    private static Body PlankReach(double t)
+    {
+        var chest = new Space(104, 42, 0);
+        return AtWall(OnTheHands, new Trunk(new Space(65, 31, 0), chest, chest + new Space(23, 5, 0), new Space(0, 0, 1), new Space(1, 0, 0)), (side, _) =>
+        {
+            var up = 16 * Math.Max(0, t * -side);
+            var ankle = new Space(5 + (up / 8), 13 + up, 17 * side);
+            return (ankle, new Space(0, -1, 0), ankle + new Space(-7, 2, 0), ankle + new Space(4, -12, 0));
+        }, side =>
+        {
+            var a = Rad(88 * Math.Max(0, t * side));
+            return (new Space(104 + (38.5 * Math.Sin(a)), 42 - (38.5 * Math.Cos(a)), 15 * side), new Space(-0.5, -0.3, side));
+        }, shoulders: 14) with { Shade = null, Solid = null };
+    }
+
     private const double Ball = 19;
 
     private static Body BallLegCurl(double t)
@@ -1418,6 +1434,26 @@ public static partial class Drawing
         var elbow = body.Shoulder + new P(0, Arm);
         var hand = elbow + Up(Lerp(165, 32, t), Fore);
         return body with { ElbowN = elbow, HandN = hand, ElbowF = elbow, HandF = hand };
+    }
+
+    /// <summary>Standing from the side, the forearms level and the palms down: only the hands move, and the dumbbells with them.</summary>
+    private static Body WristRaise(double t)
+    {
+        var body = Curl(0);
+        var hand = body.ElbowN + new P(Fore, 1);
+        var way = Up(Lerp(140, 50, t), 1);
+        var weight = hand + (way * 2);
+        return body with { HandN = hand, HandF = hand, Palm = way, PalmF = way, Weight = [weight + new P(-7, 0), weight + new P(7, 0)] };
+    }
+
+    /// <summary>One arm straight ahead with the palm up; the fingers go down, and the other hand brings them toward the body.</summary>
+    private static Body ForearmStretch(double t)
+    {
+        var (near, far) = (OnToe(new P(114, Floor), 0), OnToe(new P(109, Floor), 0));
+        var body = Side(new P(100, 69), 2, near, far);
+        var hand = body.Shoulder + new P(38.5, 3);
+        var other = Lerp(body.Shoulder + new P(18, 31), hand + new P(-2, 13), t);
+        return body with { HandN = hand, ElbowN = Lerp(body.Shoulder, hand, 0.5), Palm = Up(Lerp(90, 185, t), 1), HandF = other, ElbowF = Joint(body.Shoulder, other, Arm, Fore, -1) };
     }
 
     private static Body BandCurl(double t)
@@ -2180,6 +2216,9 @@ public static partial class Drawing
         ExerciseId.KneePushUp => new(KneePushUp, LowerAndRise, Legs.Near, Mat),
         ExerciseId.PushUp => new(FullPushUp, LowerAndRise, Legs.Near, Mat),
         ExerciseId.ShoulderTap => new(ShoulderTap, SideBySide(0.8, MoveWord.Up, 0.3, 0.8, MoveWord.DownSlowly), Legs.Near, OnTheHands.MatOnly()),
+        ExerciseId.PlankReach => new(PlankReach, SideBySide(1.2, MoveWord.Reach, 0.8, 1.4, MoveWord.DownSlowly), Legs.Near, OnTheHands.MatOnly()),
+        ExerciseId.WristRaise => new(WristRaise, [new(1, 0, 1, MoveWord.Up), new(0.4, 1, 1, MoveWord.Up), new(2.2, 1, 0, MoveWord.DownSlowly), new(0.3, 0, 0)], Legs.Near, FloorLine),
+        ExerciseId.ForearmStretch => new(ForearmStretch, HoldAfter(2, MoveWord.Back), Legs.Near, FloorLine),
         ExerciseId.PronePull => new(PronePull, [new(1.2, 0, 1, MoveWord.Back), new(0.6, 1, 1, MoveWord.Back), new(2, 1, 0, MoveWord.Forward), new(0.4, 0, 0)], Legs.Near, Mat),
         ExerciseId.PikePushUp => new(PikePushUp, LowerAndRise, Legs.Near, Mat),
         ExerciseId.BandPullApart => new(BandPullApart, [new(1.2, 0, 1, MoveWord.Open), new(0.6, 1, 1, MoveWord.Open), new(2, 1, 0, MoveWord.Back), new(0.4, 0, 0)], Legs.Near, FloorLine),

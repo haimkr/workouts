@@ -327,6 +327,7 @@ public static class PageTexts
         ["sport-run"] = new("For runners", "לרצים"),
         ["sport-skate"] = new("For skaters", "למחליקים"),
         ["sport-swim"] = new("For swimmers", "לשחיינים"),
+        ["sport-climb"] = new("For climbers", "למטפסים"),
         ["level1"] = new("Very easy", "קל מאוד"),
         ["level2"] = new("Easy", "קל"),
         ["level3"] = new("Medium", "בינוני"),
