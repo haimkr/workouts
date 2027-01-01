@@ -8,11 +8,11 @@ const TEXTS = {
     he: { title: 'הדרכה: איך בונים אימון', about: 'האתר מראה את זה בעצמו, עם קול, בערך דקה. שום דבר בהדרכה לא נשמר.', now: 'כרגע ההדרכה באנגלית.', open: 'להראות לי', label: 'הדגמה. שום דבר כאן לא נשמר.', close: 'סגירה', failed: 'ההדרכה לא נפתחה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.' },
 };
 
-/** The card in the help, or alone on a page of its own (#guide). */
-export function card(el, language, isAlone = false) {
+/** The card in the help, or alone on a page of its own (#guide). When the guide fails, where it stopped is counted (tour-failed.html), but not in a browser that isn't counted. */
+export function card(el, language, isAlone, isUncounted) {
     const words = TEXTS[language], place = el('p', { role: 'status' });
     return el('section', { class: 'card', id: 'guide' }, el(isAlone ? 'h1' : 'h2', {}, words.title), el('p', {}, words.about), el('p', { class: 'small muted' }, words.now),
-        el('button', { type: 'button', class: 'main wide', onclick: () => { place.textContent = ''; openDemo('./?demo&at=en.0.0.0' /* from the first step: a list of one guide would only ask for another press */, { label: words.label, closeLabel: words.close, patience: 20000 /* a slow phone */, onFail: () => { place.textContent = words.failed; } }); } }, words.open), place);
+        el('button', { type: 'button', class: 'main wide', onclick: () => { place.textContent = ''; openDemo('./?demo&at=en.0.0.0' /* from the first step: a list of one guide would only ask for another press */, { label: words.label, closeLabel: words.close, patience: 20000 /* a slow phone */, onFail: () => { place.textContent = words.failed; }, report: isUncounted() ? null : 'tour/tour-failed.html' }); } }, words.open), place);
 }
 
 /** Inside the demonstration. t: the texts of the site, load: what is kept, which here is only in memory. */

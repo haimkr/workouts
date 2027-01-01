@@ -400,7 +400,7 @@ public static class PageTexts
         ["like"] = new("Do you like it? Give a like", "אהבתם? תנו לייק"),
         ["likeShort"] = new("Like", "לייק"),
         ["liked"] = new("Thank you!", "תודה!"),
-        ["counting"] = new("We count only how many times the page was opened and a workout was started, and once in each browser, that it is new here and that it gave a like. With Cloudflare, without cookies. No name is sent, nor which workout it was.", "אנחנו סופרים רק כמה פעמים נפתח האתר וכמה פעמים התחילו אימון, ופעם אחת בכל דפדפן: שהוא חדש כאן, ושנתנו בו לייק. בעזרת Cloudflare ובלי קוקיז. לא נשלחים שם או איזה אימון עשיתם."),
+        ["counting"] = new("We count only how many times the page was opened and a workout was started, and once in each browser, that it is new here and that it gave a like. When the guide fails, we also count at which step. With Cloudflare, without cookies. No name is sent, nor which workout it was.", "אנחנו סופרים רק כמה פעמים נפתח האתר וכמה פעמים התחילו אימון, ופעם אחת בכל דפדפן: שהוא חדש כאן, ושנתנו בו לייק. כשההדרכה נכשלת, נספר גם באיזה צעד. בעזרת Cloudflare ובלי קוקיז. לא נשלחים שם או איזה אימון עשיתם."),
         ["uncounted"] = new("Visits from this browser won't be counted.", "כניסות מהדפדפן הזה לא ייספרו."),
         ["countAgain"] = new("Visits from this browser aren't counted. To count them again, take off the mark \"Don't count this device\" on this page, under \"What is counted and kept\".", "כניסות מהדפדפן הזה לא נספרות. כדי שייספרו שוב, מורידים את הסימון \"לא לספור את המכשיר הזה\" בדף הזה, תחת \"מה נספר ומה נשמר\"."),
         ["help"] = new("Help and about", "עזרה ואודות"),

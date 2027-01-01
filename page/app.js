@@ -310,7 +310,7 @@ const footer = hasReport => {
 /** The live guide (page/tour). It is brought only when the help is opened, and isn't kept in the phone, so without a connection its card isn't there. */
 function guideCard(isAlone = false) {
     const place = el('div', { hidden: true });
-    import('../tour/start.js').then(tour => place.replaceWith(tour.card(el, language, isAlone)), error => {
+    import('../tour/start.js').then(tour => place.replaceWith(tour.card(el, language, isAlone, isUncounted)), error => {
         console.warn(error);
         isAlone && place.replaceWith(el('section', { class: 'card' }, el('p', { role: 'status' }, t('guideFailed'))));
     });
