@@ -134,3 +134,4 @@ Read this first in every session, and update it at the end of one.
 | 2027-01-01 | Behind the page are the figures in three dimensions instead of the flat drawings: the man at first, and the woman once she is chosen. Only the picture of the chosen figure is loaded. Not tried on a real phone. |
 | 2027-01-01 | The live guide is in the help for everybody, in English for now. Its video was taken off the site, and when the guide doesn't open a short text says so. |
 | 2027-01-01 | When the live guide fails, the step and what failed are counted with Cloudflare, without asking the person anything, and the text about what is counted says so. When a step fails, the guide says that it stopped. |
+| 2027-01-01 | A second live guide, the push-up challenge, open to everybody in the help and at `#guide`, in one list with the first one. The titles and the buttons are in the language of the page, and the voice is in English. Not tried on a real phone. |

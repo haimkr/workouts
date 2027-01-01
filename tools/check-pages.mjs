@@ -55,13 +55,14 @@ for (const language of ['en', 'he']) {
     await send('Page.navigate', { url: `${site}?${language}#uncounted` }); // a browser that is left out of the count of visits
     for (let i = 0; i < 60 && !await run(`return !!document.querySelector('main')`).catch(() => false); i++) await wait(250);
     await run(`if (document.documentElement.lang !== '${language}') [...document.querySelectorAll('button')].find(b => /^(English|עברית)$/.test(b.textContent.trim())).click(); ${settled}`);
-    // The live guide is in the help for everybody and at #guide, and its button opens the site in demo mode. It comes first: without a graphics card, the figures of the other pages slow this browser down.
-    for (const page of ['help', 'guide']) {
+    // The live guides are in the help for everybody and at #guide, and their buttons open the site in demo mode. It comes first: without a graphics card, the figures of the other pages slow this browser down.
+    for (const [page, number] of [['help', 0], ['guide', 1]]) {
         errors = [];
         const guide = await run(`location.hash = '${page}'; ${settled} const until = async test => { for (let i = 0; i < 250 && !test(); i++) await new Promise(r => setTimeout(r, 100)); return !!test(); };
             if (!await until(() => document.querySelector('#guide button'))) return 'it is not in the help';
             if (document.querySelector('#guide video')) return 'there is a video';
-            document.querySelector('#guide button').click();
+            if (document.querySelectorAll('#guide button').length !== 2) return 'there are not two guides';
+            [...document.querySelectorAll('#guide button')][${number}].click();
             const box = [...document.querySelectorAll('body > div')].map(d => d.shadowRoot?.querySelector('dialog')).find(d => d?.open), frame = box?.querySelector('iframe');
             const isOpen = frame && await until(() => !box.open || frame.style.visibility === '') && box.open && !!frame.contentWindow.demoMode;
             box?.close(); await until(() => !box?.isConnected); return isOpen ? '' : 'it did not open';`);
