@@ -3,6 +3,7 @@ import data from './data.js';
 import { addDone, addTest, advice, backTo, begin, CHALLENGES, IN_BLOCK, firstOther, isTestNext, lastTest, linesOf, minutesOf, nextGoal, otherOf, paceOf, parse, PULLS, SLOT, SPOKEN, stepsOf, withoutTest } from './challenge.js';
 import { count } from './count.js';
 import { bring, hush, isScreenKept, keepScreenOn, play, playSongs, speak, useBells, wakeSound } from './device.js';
+import { afterNotice } from './first.js';
 import { dayOf } from './log.js';
 import { bringFile, isRecorded, shuffled, titleOf } from './spoken.js';
 import { announce, el, icon, language, load, moving, nameOf, openBox, save, still, t } from './ui.js';
@@ -156,7 +157,9 @@ export function stopCounting() {
 }
 
 /** One stretch of time after the other: getting ready, work and rest. over gets how much was done in each step. */
-function run(steps, { pace, isQuiet, music, finish, title, over }) {
+const run = (steps, how) => afterNotice(() => runNow(steps, how));
+
+function runNow(steps, { pace, isQuiet, music, finish, title, over }) {
     wakeSound();
     useBells(true, bringFile);
     count('started');

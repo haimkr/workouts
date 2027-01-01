@@ -82,6 +82,23 @@ for (const language of ['en', 'he']) {
         const shown = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [...document.querySelectorAll('main ${place}')].slice(0, 2).map(b => b.textContent.trim() + (b.classList.contains('main') ? '*' : ''));`);
         report(`the start buttons of #${page} (${language})`, [...errors, ...(shown.join() === (language === 'en' ? 'Start with voice*,Bells only' : 'להתחיל עם קול*,רק עם צלצולים') ? [] : [shown.join()])]);
     }
+    // The notice before the first workout: every way to start opens it, closing it starts nothing, its button goes on, and then it doesn't come back.
+    errors = [];
+    const notice = await run(`localStorage.removeItem('workouts.notice'); const until = async test => { for (let i = 0; i < 50 && !test(); i++) await new Promise(r => setTimeout(r, 100)); return !!test(); };
+        const open = async page => { location.hash = page; ${settled} }, box = () => document.querySelector('.notice[open]'), player = () => document.querySelector('.player');
+        for (const [page, button] of [['challenge', '.actions .main'], [${JSON.stringify(codes[0])}, '.actions .main'], [${JSON.stringify(codes[0])}, '.actions button:not(.main)']]) {
+            await open(page); document.querySelector(button).click();
+            if (!box()) return 'it did not open at ' + page + ' ' + button;
+            box().querySelector('.sheet-top button').click(); await until(() => !box());
+            if (player() || document.querySelector('.is-preparing') || localStorage.getItem('workouts.notice')) return 'closing it went on at ' + page + ' ' + button;
+        }
+        document.querySelector('.actions button:not(.main)').click(); box().querySelector('.main').click();
+        if (!await until(player)) return 'its button started nothing';
+        [...document.querySelectorAll('.player .stop button')].at(-1)?.click(); await until(() => !player());
+        await open('challenge'); await open(${JSON.stringify(codes[0])}); document.querySelector('.actions button:not(.main)').click();
+        const again = !!box(), runs = await until(player); [...document.querySelectorAll('.player .stop button')].at(-1)?.click(); await until(() => !player());
+        return again ? 'it came back' : runs ? '' : 'the second time nothing started';`);
+    report(`the notice before the first workout (${language})`, [...errors, ...(notice ? [notice] : [])]);
     for (const page of [...names, 'build', ...codes]) {
         errors = [];
         const [text, lang] = await run(`location.hash = ${JSON.stringify(page)}; ${settled} return [last, document.documentElement.lang];`);
