@@ -451,14 +451,30 @@ const shoulderTap = sided((u, shoulders = 14) => {
     });
 });
 
-/** On the hands with the feet apart; one arm goes ahead and the opposite leg a little up, and then the other two (Drawing.cs, PlankReach). */
-const plankReach = sided((u, shoulders = 14) => {
-    const { torso } = pushUp(0, shoulders), chest = add(torso.o, torso.y, TORSO), wide = wideOf(shoulders);
+/** On the hands with the feet apart, so far down (0 to 1): how far each arm (s: 1 left, -1 right) is ahead and each leg up. */
+function handsAndToes(shoulders, down, armUp, legUp) {
+    const { torso } = pushUp(down, shoulders), chest = add(torso.o, torso.y, TORSO), wide = wideOf(shoulders);
     return person({
         shoulders, middle: torso.o, chest, head: add(add(chest, torso.y, 17), [0, 1, 0]), look: unit(add(torso.y, [0, 0.14, 0])), floor: MAT,
-        leg: s => { const l = part(u, -s), x = lerp(13, 11, l) * wide * s, hip = add(torso.o, [hipsOf(shoulders) * s, 0, 0]), rest = below([13 * wide * s, 16.8, -65.5], 76), a = rad(lerp(12, -7, l)), up = add(hip, [x - hip[0], -Math.sin(a) * 63, -Math.cos(a) * 63]);
-            return { ball: l === 0 ? [13 * wide * s, 0, -70.6] : mix([13 * wide * s, 0, -70.6], below(up, 84), smooth(0, 1, l)), pitch: lerp(76, 84, l), knee: [0, -1, 0.1] }; },
-        arm: s => { const a = rad(96 * part(u, s)), from = add(chest, [shoulders * s, 0, 0]), down = sub([15 * wide * s, 2.6, chest[2] - 1], from), long = lerp(Math.sqrt(dot(down, down)), 39.2, part(u, s)); return { hand: add(from, [down[0] * Math.cos(a), -long * Math.cos(a), long * Math.sin(a)]), elbow: [0.7 * s, 0, -1], fingers: [0, 0, 1], palm: [0, s, 0] }; },
+        leg: s => { const l = legUp(s), hip = add(torso.o, [hipsOf(shoulders) * s, 0, 0]), a = rad(lerp(12, -7, l)), up = add(hip, [11 * wide * s - hip[0], -Math.sin(a) * 63, -Math.cos(a) * 63]);
+            return { ball: mix([13 * wide * s, 0, -70.6], below(up, 84), smooth(0, 1, l)), pitch: lerp(76, 84, l), knee: [0, -1, 0.1] }; },
+        arm: s => { const k = armUp(s), a = rad(96 * k), from = add(chest, [shoulders * s, 0, 0]), down_ = sub([lerp(15 * wide, 18, down) * s, 2.6, lerp(chest[2] - 1, 38.5, down)], from), long = lerp(-down_[1], 39.2, k); return { hand: add(from, [down_[0] * Math.cos(a), -long * Math.cos(a), k > 0 ? long * Math.sin(a) : down_[2]]), elbow: [0.7 * s, 0.2 * down, -1], fingers: [0, 0, 1], palm: [0, s, 0] }; },
+    });
+}
+/** One arm goes ahead and the opposite leg a little up, and then the other two (Drawing.cs, PlankReach). */
+const plankReach = sided((u, shoulders = 14) => handsAndToes(shoulders, 0, s => part(u, s), s => part(u, -s)));
+/** A push-up, and at the top one arm and the opposite leg; a half of the way for each side (Drawing.cs, PushUpReach). */
+const pushUpReach = sided((u, shoulders = 14) => {
+    const at = 2 * (u % 0.5), way = u % 1 < 0.5 ? 1 : -1, down = at < 0.4 ? 1 - Math.abs(at - 0.2) / 0.2 : 0, up = at > 0.4 ? 1 - Math.abs(at - 0.7) / 0.3 : 0;
+    return handsAndToes(shoulders, down, s => s === way ? up : 0, s => s === way ? 0 : up);
+});
+/** Down, and one knee goes out to the side beside the elbow; then with the other one (Drawing.cs, KneeToElbowPushUp). */
+const kneeToElbow = sided((u, shoulders = 14) => {
+    const base = pushUp(0.72 * Math.abs(2 * u - 1), shoulders), middle = base.torso.o, chest = add(middle, base.torso.y, TORSO), wide = wideOf(shoulders);
+    return person({
+        shoulders, middle, chest, head: add(add(chest, base.torso.y, 17), [0, 1, 0]), look: unit(add(base.torso.y, [0, 0.14, 0])), floor: MAT,
+        leg: s => { const l = part(u, s), back = [7 * wide * s, 16.8, -65], ankle = add(mix(back, add(middle, [27 * s, -4, -11]), l), [3 * s, 1, 0], 6 * Math.sin(Math.PI * l)); return { ball: l === 0 ? [7 * wide * s, 0, -70.6] : mix([7 * wide * s, 0, -70.6], below(ankle, 66), smooth(0, 0.3, l)), pitch: lerp(76, 66, l), knee: mix([0.3 * s, -1, 0.1], [s, 0.15, 1], l) }; },
+        arm: s => ({ hand: [18 * s, 2.6, 38.5], elbow: [0.5 * s, 0.25, -1], fingers: unit([-0.05 * s, 0, 1]), palm: [0, s, 0] }),
     });
 });
 
@@ -1609,6 +1625,8 @@ export const MOVES = {
     171: { pose: plankReach, clock: eachSide(1.2, 0.8, 1.4), best: [-58, 9], sway: 20, middle: 28, near: 1.05 },
     172: { pose: wristRaise, clock: WEIGHTS, best: [-58, 8], sway: 24, middle: 86, near: 1.15 },
     173: { pose: forearmStretch, clock: HOLD, isHeld: true, best: [58, 8], sway: 20, middle: 86, near: 1.15 },
+    174: { pose: kneeToElbow, clock: eachSide(1.6, 0.3, 1.2), best: [-52, 16], sway: 20, middle: 24, near: 1.2 },
+    175: { pose: pushUpReach, clock: [[1.4, 0, 0.1], [1, 0.1, 0.2], [1, 0.2, 0.35], [0.6, 0.35, 0.35], [1, 0.35, 0.5], [1.4, 0.5, 0.6], [1, 0.6, 0.7], [1, 0.7, 0.85], [0.6, 0.85, 0.85], [1, 0.85, 1]], isRound: true, best: [-58, 9], sway: 20, middle: 28, near: 1.05 },
 };
 
 /**

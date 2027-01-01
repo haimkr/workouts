@@ -97,6 +97,8 @@ public static class Muscles
         ExerciseId.HamstringStretch => ([BodyPart.ThighBack], [BodyPart.Calves]),
         ExerciseId.ChildPose => ([BodyPart.LowerBack], [BodyPart.UpperBack, BodyPart.Buttocks]),
         ExerciseId.PlankReach => ([BodyPart.Belly, BodyPart.Shoulders], [BodyPart.Buttocks, BodyPart.LowerBack]),
+        ExerciseId.KneeToElbowPushUp => ([BodyPart.Chest, BodyPart.BackArm, BodyPart.Belly], [BodyPart.Shoulders, BodyPart.HipFront]),
+        ExerciseId.PushUpReach => ([BodyPart.Chest, BodyPart.BackArm, BodyPart.Belly], [BodyPart.Shoulders, BodyPart.Buttocks]),
         ExerciseId.WristRaise => ([BodyPart.Forearm], [BodyPart.FrontArm]),
         ExerciseId.ForearmStretch => ([BodyPart.Forearm], []),
         ExerciseId.ChestStretch => ([BodyPart.Chest], [BodyPart.Shoulders]),

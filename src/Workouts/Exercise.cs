@@ -182,6 +182,8 @@ public enum ExerciseId
     PlankReach = 171,
     WristRaise = 172,
     ForearmStretch = 173,
+    KneeToElbowPushUp = 174,
+    PushUpReach = 175,
 }
 
 public enum ExerciseGroup
