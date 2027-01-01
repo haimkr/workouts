@@ -36,6 +36,7 @@ public enum Sport
     /// <summary>On wheels or on ice.</summary>
     Skate,
     Swim,
+    Climb,
 }
 
 /// <param name="Workout">Without a name: whoever shows it knows the language.</param>
@@ -277,6 +278,8 @@ public static class ReadyWorkouts
             new(ExerciseId.AnkleRock, 60), new(ExerciseId.HipFlexor, 60), new(ExerciseId.HamstringStretch, 60), ExerciseId.CatCow, ExerciseId.ChildPose) with { Sports = [Sport.Run] },
         Of(WorkoutGoal.Release, new("Shoulders and chest", "כתפיים וחזה"), new("Stretches and turns for the upper body, standing and then on the floor.", "מתיחות וסיבובים לגוף העליון, בעמידה ואחר כך על הרצפה."), 45, 10, 1,
             ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.BackRotation, 60), ExerciseId.CatCow, ExerciseId.ChildPose) with { Sports = [Sport.Swim] },
+        Of(WorkoutGoal.Release, new("After climbing", "אחרי הטיפוס"), new("Forearms, shoulders, chest, the sides of the body and the hips.", "אמות, כתפיים, חזה, צדי הגוף ואגן."), 45, 10, 1,
+            new(ExerciseId.ForearmStretch, 60), ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.BackRotation, 60), new(ExerciseId.HipFlexor, 60), ExerciseId.InnerThighStretch, ExerciseId.ChildPose) with { Sports = [Sport.Climb] },
         Of(WorkoutGoal.Release, new("A break from sitting", "הפסקה מישיבה"), new("All standing, beside a wall. No mat is needed.", "הכול בעמידה, ליד קיר. לא צריך מזרן."), 45, 10, 1,
             ExerciseId.WallSlide, new(ExerciseId.ChestStretch, 60), new(ExerciseId.SideStretch, 60), new(ExerciseId.LegSwing, 60), new(ExerciseId.CalfStretch, 60), new(ExerciseId.ThighFrontStretch, 60)),
         Of(WorkoutGoal.Release, new("Range of movement, whole body", "טווח תנועה לכל הגוף"), new("From the shoulders to the calves, standing and then on the floor.", "מהכתפיים ועד השוקיים, בעמידה ואחר כך על הרצפה."), 45, 10, 1,
@@ -337,6 +340,14 @@ public static class ReadyWorkouts
             ExerciseId.BandTurnOut, ExerciseId.BandPullApart, ExerciseId.BladePushUp, ExerciseId.BellySwim, ExerciseId.BandRow) with { Sports = [Sport.Swim] },
         Of(WorkoutGoal.Upper, new("Swimmers' challenge", "אתגר שחיינים"), new("Push-ups, swimming on the belly and a long hold, without equipment.", "שכיבות סמיכה, שחייה על הבטן והחזקה ארוכה, בלי ציוד."), 45, 15, 2,
             ExerciseId.CrawlArms, ExerciseId.PushUp, ExerciseId.BellySwim, ExerciseId.HollowHold, ExerciseId.BladePushUp) with { Sports = [Sport.Swim] },
+        Of(WorkoutGoal.Upper, new("Climbers' basics", "בסיס למטפסים"), new("A wall is mostly pulling. Here are pushing, shoulder blades and the middle, without equipment.", "הקיר הוא בעיקר משיכה. כאן יש דחיפה, שכמות וליבה, בלי ציוד."), 30, 15, 2,
+            ExerciseId.BladePushUp, ExerciseId.ProneRaise, ExerciseId.KneePushUp, ExerciseId.DeadBug, ExerciseId.PronePull, new(ExerciseId.SidePlank, 60), new(ExerciseId.SingleLegBridge, 60)) with { Sports = [Sport.Climb] },
+        Of(WorkoutGoal.Upper, new("Climbers with a bar", "מטפסים עם מתח"), new("Shoulder blades and slow ways down on a bar, and pushing between them. Long rests.", "שכמות וירידות איטיות על המוט, ודחיפה ביניהן. מנוחות ארוכות."), 30, 45, 2,
+            new(ExerciseId.ScapularPull, 20), ExerciseId.PushUp, new(ExerciseId.NegativePullUp, 20), ExerciseId.DeadBug, ExerciseId.ProneRaise) with { Sports = [Sport.Climb] },
+        Of(WorkoutGoal.Upper, new("Climbers with dumbbells", "מטפסים עם משקולות"), new("The back of the forearms, the shoulders and the chest, with light dumbbells.", "גב האמות, הכתפיים והחזה, עם משקולות קלות."), 30, 25, 2,
+            ExerciseId.WristRaise, ExerciseId.FloorPress, ExerciseId.SideRaise, ExerciseId.BladePushUp, ExerciseId.ProneRaise) with { Sports = [Sport.Climb] },
+        Of(WorkoutGoal.Whole, new("Flow for climbers", "תנועה זורמת למטפסים"), new("An arm and the opposite leg move together: animal walks and slow balance on the floor.", "יד ורגל נגדית זזות יחד: הליכות של חיות, ושיווי משקל איטי על הרצפה."), 30, 15, 2,
+            ExerciseId.BirdDog, ExerciseId.BearCrawl, ExerciseId.PlankReach, ExerciseId.CrabWalk, ExerciseId.BellySwim, new(ExerciseId.LizardCrawl, 20)) with { Sports = [Sport.Climb] },
         Of(WorkoutGoal.WarmUp, new("Short warm-up", "חימום קצר"), new("A little of the whole body, before any workout.", "קצת מכל הגוף, לפני כל אימון."), 30, 10, 1,
             ExerciseId.MarchInPlace, ExerciseId.HeelRaiseBoth, ExerciseId.Squat, new(ExerciseId.LegSwing, 40), ExerciseId.WallPushUp, ExerciseId.HipHingeTwo, ExerciseId.JogInPlace),
         Of(WorkoutGoal.WarmUp, new("Warm-up for the arms", "חימום לידיים ולכתפיים"), new("Before push-ups, bars or dumbbells.", "לפני שכיבות סמיכה, מתח או משקולות."), 30, 10, 1,

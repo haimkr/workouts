@@ -2726,6 +2726,85 @@ public static class Exercises
             MakeEasier = new("A shorter way, or straight ahead.", "דרך קצרה יותר, או ישר קדימה."),
             MakeHarder = new("Stop for a moment at the far end.", "לעצור לרגע בקצה."),
         },
+        new(ExerciseId.PlankReach, ExerciseGroup.Core, 4, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 6, Easier = ExerciseId.ShoulderTap,
+            Name = new("Plank with opposite arm and leg", "פלאנק עם יד ורגל נגדיות"),
+            Why = new("Works the belly and the shoulders, which keep the body from turning when only one hand and one foot are on the floor.", "מפעיל את הבטן ואת הכתפיים, ששומרות שהגוף לא יסתובב כשרק יד אחת ורגל אחת על הרצפה."),
+            Who = new("Those who do shoulder taps with ease, and the same movement on hands and knees. Needs only a mat.", "למי שעושים נגיעות כתף בקלות, וגם את אותה תנועה על ידיים וברכיים. צריך רק מזרן."),
+            How =
+            [
+                new("Stand on the hands and toes, hands under the shoulders and feet wide.", "לעמוד על כפות הידיים והאצבעות, ידיים מתחת לכתפיים ורגליים בפיסוק."),
+                new("Lift one arm ahead and the opposite leg a little off the floor, slowly.", "להרים לאט יד אחת קדימה, ואת הרגל הנגדית מעט מהרצפה."),
+                new("Hold for a moment, put both back quietly, and change sides.", "להחזיק רגע, להחזיר את שתיהן בשקט, ולהחליף צד."),
+            ],
+            Watch = new("The pelvis stays level and the lower back doesn't sink. When it does, stop.", "האגן נשאר ישר והגב התחתון לא שוקע. כשהוא שוקע, עוצרים."),
+            MakeEasier = new("Only an arm or only a leg, or on hands and knees.", "רק יד או רק רגל, או על ידיים וברכיים."),
+            MakeHarder = new("Hold for 3 seconds at the top.", "להחזיק 3 שניות למעלה."),
+        },
+        new(ExerciseId.WristRaise, ExerciseGroup.Upper, 2, SideRule.None)
+        {
+            Sets = 2, Amount = 12, Needs = [Equipment.Dumbbells],
+            Name = new("Wrist raises with dumbbells", "הרמת כפות הידיים עם משקולות"),
+            Why = new("Works the back of the forearm, the side that gripping uses less.", "מחזק את גב האמה, הצד שעובד פחות באחיזה."),
+            Who = new("Those who grip a lot, such as climbers, and want to work the other side of the forearm too. Needs two light dumbbells.", "למי שאוחזים הרבה, כמו מטפסים, ורוצים לעבוד גם על הצד השני של האמה. צריך שתי משקולות קלות."),
+            How =
+            [
+                new("Stand with the elbows bent and close to the ribs, a light dumbbell in each hand and the palms down.", "לעמוד במרפקים כפופים וקרובים לצלעות, משקולת קלה בכל יד וכפות הידיים למטה."),
+                new("Lift only the hands, from the wrists. The forearms stay still.", "להרים רק את כפות הידיים, מפרק כף היד. האמות לא זזות."),
+                new("Go down slowly, as far as is comfortable.", "לרדת לאט, עד כמה שנוח."),
+            ],
+            Watch = new("A light weight and a slow way down. Stop if the wrist or the elbow hurts.", "משקל קל וירידה איטית. עוצרים אם כואב בפרק כף היד או במרפק."),
+            MakeEasier = new("Without a weight, or with a small bottle of water.", "בלי משקל, או עם בקבוק מים קטן."),
+            MakeHarder = new("Go down in 4 seconds.", "לרדת ב-4 שניות."),
+        },
+        new(ExerciseId.ForearmStretch, ExerciseGroup.Mobility, 1, SideRule.Halfway)
+        {
+            Sets = 1, Amount = 60, IsTime = true, IsHeld = true,
+            Name = new("Forearm stretch", "מתיחת אמה"),
+            Why = new("Stretches the inner side of the forearm, where the muscles that close the fingers are.", "מותח את הצד הפנימי של האמה, שבו השרירים שסוגרים את האצבעות."),
+            Who = new("Those who grip or type a lot, and want a short stretch after it. Nothing is needed.", "למי שאוחזים או מקלידים הרבה, ורוצים מתיחה קצרה אחרי זה. לא צריך שום דבר."),
+            How =
+            [
+                new("Hold one arm straight ahead, with the palm up.", "להושיט יד אחת ישרה קדימה, כף היד למעלה."),
+                new("Let the fingers drop toward the floor, and with the other hand bring them gently toward the body.", "להוריד את האצבעות לכיוון הרצפה, ובעזרת היד השנייה לקרב אותן בעדינות לגוף."),
+                new("Stay at a light stretch and keep breathing. Change sides in the middle.", "להישאר במתיחה קלה ולהמשיך לנשום. באמצע מחליפים צד."),
+            ],
+            Watch = new("A light stretch, not pain in the wrist. If the fingers tingle, let go a little.", "מתיחה קלה, לא כאב בפרק כף היד. אם מרגישים נימול באצבעות, משחררים קצת."),
+            MakeEasier = new("Bend the elbow a little.", "לכופף מעט את המרפק."),
+        },
+        new(ExerciseId.KneeToElbowPushUp, ExerciseGroup.Upper, 4, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 4, Easier = ExerciseId.PushUp,
+            Name = new("Push-up with a knee to the elbow", "שכיבות סמיכה עם ברך למרפק"),
+            Why = new("Works the chest and the arms together with the belly and the front of the hip, on one foot.", "מפעיל את החזה והידיים יחד עם הבטן וקדמת הירך, על רגל אחת."),
+            Who = new("Those who do ten full push-ups with ease and want movement in them. It is also called a Spiderman push-up.", "למי שעושים בקלות עשר שכיבות סמיכה מלאות ורוצים להוסיף להן תנועה. קוראים לזה גם שכיבת סמיכה ספיידרמן."),
+            How =
+            [
+                new("Stand on the hands and toes, the body in one line.", "לעמוד על כפות הידיים והאצבעות, והגוף בקו ישר."),
+                new("Go down slowly, and on the way bring one knee out to the side, toward the elbow.", "לרדת לאט, ותוך כדי הירידה להביא ברך אחת הצידה, לכיוון המרפק."),
+                new("Push up, put the foot back, and change sides.", "לעלות, להחזיר את הרגל, ולהחליף צד."),
+            ],
+            Watch = new("The lower back doesn't sink, and the pelvis hardly turns. The knee goes only as far as is comfortable.", "הגב התחתון לא שוקע, והאגן כמעט לא מסתובב. הברך מגיעה רק עד כמה שנוח."),
+            MakeEasier = new("Bring the knee to the side without going down.", "להביא את הברך הצידה בלי לרדת."),
+            MakeHarder = new("Stop for 2 seconds at the bottom.", "לעצור 2 שניות למטה."),
+        },
+        new(ExerciseId.PushUpReach, ExerciseGroup.Upper, 4, SideRule.Alternate)
+        {
+            Sets = 2, Amount = 4, Easier = ExerciseId.PushUp,
+            Name = new("Push-up, then opposite arm and leg", "שכיבת סמיכה ואז יד ורגל נגדיות"),
+            Why = new("Works the chest and the arms, and then the belly and the shoulders, which keep the body from turning.", "מפעיל את החזה והידיים, ואחר כך את הבטן והכתפיים, ששומרות שהגוף לא יסתובב."),
+            Who = new("Those who do full push-ups with ease, and also the plank with opposite arm and leg.", "למי שעושים בקלות שכיבות סמיכה מלאות, וגם פלאנק עם יד ורגל נגדיות."),
+            How =
+            [
+                new("Do one slow push-up, the feet apart.", "לעשות שכיבת סמיכה אחת, לאט, ברגליים בפיסוק."),
+                new("At the top, lift one arm ahead and the opposite leg a little off the floor, and hold for a moment.", "למעלה, להרים יד אחת קדימה ואת הרגל הנגדית מעט מהרצפה, ולהחזיק רגע."),
+                new("Put both back quietly, and change sides the next time.", "להחזיר את שתיהן בשקט, ובפעם הבאה להחליף צד."),
+            ],
+            Watch = new("The pelvis stays level. When it turns or the lower back sinks, stop.", "האגן נשאר ישר. כשהוא מסתובב או שהגב התחתון שוקע, עוצרים."),
+            MakeEasier = new("On the knees, and lift only an arm.", "על הברכיים, ולהרים רק יד."),
+            MakeHarder = new("Hold the arm and the leg up for 3 seconds.", "להחזיק את היד והרגל למעלה 3 שניות."),
+        },
     ];
 
     private static readonly Dictionary<ExerciseId, Exercise> ById = All.ToDictionary(e => e.Id);

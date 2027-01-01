@@ -291,10 +291,11 @@ public static partial class Drawing
             }
             var isFist = IsFist(hand(first));
             P? Flat(Body b) => palm(b) ?? (hand(b).Y >= 134 && hand(b).Y - elbow(b).Y > 0.5 * (hand(b) - elbow(b)).Length ? new P(Math.Sign(b.Shoulder.X - b.Hip.X), 0) : null);
-            var isFlat = !isFist && bodies.Any(b => Flat(b) is not null);
+            var isBent = isFist && first.Weight is not null && palm(first) is not null; // the wrist bends, and the fist with it
+            var isFlat = isBent || (!isFist && bodies.Any(b => Flat(b) is not null));
             P Wrist(Body b) => Flat(b) is { } way ? hand(b) - (way * 2) + (way.X == 0 ? new P(0, 0) : new P(0, -1 * Math.Abs(way.X))) : Lerp(elbow(b), hand(b), 0.8);
             Bone(elbow, isFlat ? Wrist : hand, isFlat ? Fore * 0.8 : Fore,
-                (isFist
+                (isFist && !isBent
                     ? Path(skin, "M0-3.5C5-4.3 11-3 16-2.4C17.4-4.4 21.6-4.8 23.4-3C24.8-1.4 24.8 1.6 23.4 3.2C21.4 4.8 17.4 4.4 16 2.4C11 3.4 5 4.3 0 3.5A3.5 3.5 0 0 1 0-3.5Z", edge) + Crease(edge, "M18.6-1.8L22.8-1.6M18.8.2L23.2.4M18.6 2.1L22.6 2.3", .8)
                     : isFlat ? Path(skin, "M0-3.5C5-4.3 11-3 16-2.3A2.3 2.3 0 0 1 16 2.3C11 3.4 5 4.3 0 3.5A3.5 3.5 0 0 1 0-3.5Z", edge)
                     : Path(skin, "M0-3.5C5-4.3 11-3 16-2.2C18-3.6 20-3.2 22-2.6C24.6-2 25.4-.4 25 1C24.4 2.8 20 3.2 16 2.3C11 3.4 5 4.3 0 3.5A3.5 3.5 0 0 1 0-3.5Z", edge) + Crease(edge, "M16-2.1Q17 0 16 2.2M19 .5Q21.4 1.5 23.4.4", .9))
@@ -303,7 +304,8 @@ public static partial class Drawing
             if (isFlat)
             {
                 Bone(Wrist, b => Wrist(b) + (Flat(b) ?? (hand(b) - elbow(b)) * (1 / Math.Max(0.001, (hand(b) - elbow(b)).Length))), 1,
-                    Path(skin, "M-1.6-2.2C1-3.6 4-3 6-2C8.6-1 9.4.6 9 1.8C8.6 2.7 4 2.9-1 2.6C-2.8 1.6-3-1-1.6-2.2Z", edge) + Crease(edge, "M2.6.6Q5 1.4 7.4.8", .9));
+                    isBent ? Path(skin, "M-2-2.3C-.6-4.6 3.6-4.8 5.4-3C6.8-1.4 6.8 1.6 5.4 3.2C3.4 4.8-.6 4.4-2 2.3Z", edge) + Crease(edge, "M.6-1.8L4.8-1.6M.8.2L5.2.4M.6 2.1L4.6 2.3", .8)
+                    : Path(skin, "M-1.6-2.2C1-3.6 4-3 6-2C8.6-1 9.4.6 9 1.8C8.6 2.7 4 2.9-1 2.6C-2.8 1.6-3-1-1.6-2.2Z", edge) + Crease(edge, "M2.6.6Q5 1.4 7.4.8", .9));
             }
             Bend(shoulder, elbow, hand, Oval(Light(skin, .8), 0, 1.4, 2.4, 1.7) + Crease(edge, "M-2.4.4Q0-1 2.4.4"));
         }

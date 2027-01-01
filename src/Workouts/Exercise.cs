@@ -179,6 +179,11 @@ public enum ExerciseId
     WheelShort = 168,
     WheelRollout = 169,
     WheelDiagonal = 170,
+    PlankReach = 171,
+    WristRaise = 172,
+    ForearmStretch = 173,
+    KneeToElbowPushUp = 174,
+    PushUpReach = 175,
 }
 
 public enum ExerciseGroup
