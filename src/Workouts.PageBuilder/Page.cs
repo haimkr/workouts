@@ -52,7 +52,7 @@ public static class Page
 
         if (Directory.Exists(output))
         {
-            foreach (var old in Directory.GetDirectories(output, "?-*").Concat(Directory.GetDirectories(output, "sounds")))
+            foreach (var old in Directory.GetDirectories(output, "?-*").Concat(Directory.GetDirectories(output, "sounds")).Concat(Directory.GetDirectories(output, "tour")))
             {
                 Directory.Delete(old, recursive: true);
             }
@@ -87,7 +87,7 @@ public static class Page
         {
             File.Copy(file, Path.Combine(output, Path.GetFileName(file)), overwrite: true);
         }
-        // The live guide, a trial: a folder that no other file needs, and that isn't kept in the phone.
+        // The live guide: a folder that no other file needs, and that isn't kept in the phone.
         var guide = Path.Combine(source, "tour");
         foreach (var file in Directory.Exists(guide) ? Directory.GetFiles(guide, "*", SearchOption.AllDirectories) : [])
         {

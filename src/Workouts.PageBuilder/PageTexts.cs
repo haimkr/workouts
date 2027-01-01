@@ -404,6 +404,7 @@ public static class PageTexts
         ["uncounted"] = new("Visits from this browser won't be counted.", "כניסות מהדפדפן הזה לא ייספרו."),
         ["countAgain"] = new("Visits from this browser aren't counted. To count them again, take off the mark \"Don't count this device\" on this page, under \"What is counted and kept\".", "כניסות מהדפדפן הזה לא נספרות. כדי שייספרו שוב, מורידים את הסימון \"לא לספור את המכשיר הזה\" בדף הזה, תחת \"מה נספר ומה נשמר\"."),
         ["help"] = new("Help and about", "עזרה ואודות"),
+        ["guideFailed"] = new("The guide needs a connection. Check it, and open this page again.", "ההדרכה צריכה חיבור לאינטרנט. כדאי לבדוק אותו ולפתוח את הדף שוב."),
         ["helpAbout"] = new("Short workouts with a clock, moving drawings and a voice. Free, with no account and no advertisements. A tap on a question opens it.", "אימונים קצרים עם שעון, ציורים שזזים וקול שמלווה. בחינם, בלי הרשמה ובלי פרסומות. לחיצה על שאלה פותחת אותה."),
         ["look"] = new("Light or dark", "בהיר או כהה"),
         ["look-auto"] = new("As the phone", "כמו הטלפון"),

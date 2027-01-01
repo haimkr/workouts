@@ -153,7 +153,7 @@ function show() {
         code = list;
         history.replaceState(null, '', '#' + list);
     }
-    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, new: () => edit(null) };
+    const pages = { '': daily, ready: readyWorkouts, exercises: exercisesPage, programs: programsPage, newprogram: () => editProgram(null), mine, family: familyPage, news: newsPage, help: helpPage, guide: guidePage, new: () => edit(null) };
     const isEditor = isEditing(code);
     const challenge = idOf(code), page = challenge ? () => challengePage(challenge, { note, segments, care, sendLink, songs: () => SONGS.filter(name => !silent.has(name)), show, finish }) : Object.hasOwn(pages, code) ? pages[code] : isBuilding(code) ? () => buildPage(code) : isEditor ? () => edit(code.slice(5)) : () => isProgram(code) ? followed(code) : sent(code);
     document.body.classList.add('has-menu');
@@ -307,7 +307,18 @@ const footer = hasReport => {
         el('p', { class: 'small muted' }, t('counting')));
 };
 
-let guide = null; // page/tour, when it was asked for
+/** The live guide (page/tour). It is brought only when the help is opened, and isn't kept in the phone, so without a connection its card isn't there. */
+function guideCard(isAlone = false) {
+    const place = el('div', { hidden: true });
+    import('../tour/start.js').then(tour => place.replaceWith(tour.card(el, language, isAlone)), error => {
+        console.warn(error);
+        isAlone && place.replaceWith(el('section', { class: 'card' }, el('p', { role: 'status' }, t('guideFailed'))));
+    });
+    return place;
+}
+
+/** The address #guide, for a link that was sent: only the guide. It needs one press, because a browser lets no page sound by itself. */
+const guidePage = () => el('main', {}, guideCard(true), el('a', { class: 'button wide', href: '#help' }, t('help')));
 
 /** What a person may ask, each thing closed until it is wanted. */
 function helpPage() {
@@ -325,7 +336,7 @@ function helpPage() {
         el('section', { class: 'intro' }, el('h1', {}, t('help')), el('p', {}, t('helpAbout'))),
         note(),
         el('section', { class: 'card' }, el('h2', {}, t('look')), segments('look', t('look'), LOOKS.map(l => [l, t('look-' + l)]), look(), wear)),
-        guide?.card(el, language) ?? null,
+        isDemo ? null : guideCard(),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
         about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),
@@ -2104,10 +2115,7 @@ function countOpened() {
 const chosen = choice();
 message = chosen && t(chosen);
 show();
-if (isDemo || new URLSearchParams(location.search).has('tour')) { // a trial, only for who has its address
-    import('../tour/start.js').then(tour => {
-        guide = tour;
-        isDemo ? tour.begin(t, load) : tidy(location.hash) === 'help' && show();
-    }, error => console.warn(error));
+if (isDemo) {
+    import('../tour/start.js').then(tour => tour.begin(t, load), error => console.warn(error));
 }
 setTimeout(countOpened, 3000); // not before a new version was looked for: loading it would count twice
