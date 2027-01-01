@@ -19,8 +19,11 @@ function markOf(move, who) {
 /** The marks as they should be now: Map of 'man-6' to its mark. */
 export const marks = (moves = MOVES, figures = FIGURES) => new Map(Object.keys(figures).flatMap(name => Object.keys(moves).map(n => [`${name}-${n}`, markOf(moves[n], figures[name])])));
 
+/** The exercises behind the page (backdrop.mjs). */
+export const ON_THE_BACKDROP = [6, 149, 62, 44, 15, 5, 35, 7, 29, 9];
+
 /** The marks of the pictures that there are. */
-export const saved = () => new Map(readFileSync(FILE, 'utf8').split(/\r?\n/).filter(Boolean).map(line => line.split(' ')));
+export const saved = (file = FILE) => new Map(readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map(line => line.split(' ')));
 
 /** The file of the marks, a line for each picture, so that a change in one exercise is a change in its lines only. */
 export const written = all => [...all].map(line => line.join(' ')).sort(new Intl.Collator('en', { numeric: true }).compare).join('\n') + '\n';

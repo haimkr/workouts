@@ -295,7 +295,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
         life: [0, 0, 0, 0], fine: [0, 0, 0, 0],
         /** Marks these muscles, by the names of Muscles.cs. The first four are drawn finer, in the shader. */
         mark(names) { self.fine = ['thighfront', 'buttocks', 'belly', 'sides'].map(n => Number(names.includes(n))); gl.bindBuffer(gl.ARRAY_BUFFER, marks); gl.bufferSubData(gl.ARRAY_BUFFER, 0, body.marks(names)); },
-        round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1,
+        hasFloor: true, round: -35, high: 10, far: 365, target: [0, 66, 0], zoom: 1,
         /** Another movement of the same body. */
         take(movement) { figure = figureOf(movement); },
         prepare() { figure.prepare(); },
@@ -315,7 +315,7 @@ export function view(canvas, movement, background = [0xe4, 0xee, 0xf0], who = MA
                 gl.clearColor(...(background ? [...background.map(v => v / 255), 1] : [0, 0, 0, 0])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1i(at.shade, shade);
                 for (const m of all) {
                     if (/^(board|step|ball|disc|tennis|roller|wheel|bottle|chair.|band.|weight.|fist.|pack.|pole.|loop..?|rope..?)$/.test(m.bone) && !figure.bones[m.bone] || m.bone.startsWith('hand') && figure.bones['fist' + m.bone.at(-1)]) continue;
-                    if (shade && m.bone === 'floor' || m.bone === 'wall' && (shade || !isBefore(figure.bones.wall, eye))) continue; // from behind it the wall would hide the person
+                    if (m.bone === 'floor' && (shade || !self.hasFloor) || m.bone === 'wall' && (shade || !isBefore(figure.bones.wall, eye))) continue; // from behind it the wall would hide the person
                     const { o, x, y, z } = figure.bones[m.bone] ?? STILL;
                     gl.uniformMatrix4fv(at.bone, false, [...x, 0, ...y, 0, ...z, 0, ...o, 1]); gl.uniform3fv(at.colour, m.colour); gl.uniform1i(at.kind, m.kind);
                     gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);

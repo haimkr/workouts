@@ -91,7 +91,11 @@ export function greet(words, figure = null, flowers = false) {
         given = figure; // the page may be drawn again after another one was chosen
     }
     [greeting, hasFlowers] = [words, flowers];
+    showBehind();
 }
+
+/** The figure behind the page is the one that is chosen. */
+const showBehind = () => ['man', 'woman'].forEach(name => document.documentElement.classList.toggle('is-' + name, name === figureNow()));
 
 async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
@@ -141,6 +145,7 @@ const figureButtons = () => ['man', 'woman'].map(name => el('button', {
         given = null;
         save('figure', name);
         choosePictures(name);
+        showBehind();
         document.querySelectorAll('[data-figure]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.figure === name)));
         import('./deep3d.js').then(figure => figure.choose(name)).then(() => [...document.querySelectorAll('[data-deep]')].reverse().forEach(deepen), () => {}); // first the one that is on top
     },

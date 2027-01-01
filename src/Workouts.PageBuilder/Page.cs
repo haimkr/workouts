@@ -13,7 +13,7 @@ public static class Page
 
     public static string Build(string source, string output)
     {
-        var files = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["data.js"] = Data(), ["backdrop.svg"] = Drawing.Backdrop(), ["style.css"] = Drawing.Css.ReplaceLineEndings("\n") + Read("style.css") };
+        var files = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["data.js"] = Data(), ["style.css"] = Drawing.Css.ReplaceLineEndings("\n") + Read("style.css") };
         foreach (var script in Directory.GetFiles(source, "*.js"))
         {
             files.Add(Path.GetFileName(script), Read(Path.GetFileName(script)));
@@ -41,6 +41,13 @@ public static class Page
         {
             hash.AppendData(Encoding.UTF8.GetBytes(name + "\0" + text + "\0"));
         }
+        // What is behind the page, one for each figure. Only that of the figure that was chosen is asked for (style.css).
+        var backdrops = Directory.GetFiles(Path.Combine(source, "backdrop"), "*.webp").Order(StringComparer.Ordinal).ToDictionary(f => "backdrop-" + Path.GetFileName(f), File.ReadAllBytes);
+        foreach (var (name, picture) in backdrops)
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(name + "\0"));
+            hash.AppendData(picture);
+        }
         var version = Convert.ToHexStringLower(hash.GetHashAndReset())[..10];
 
         if (Directory.Exists(output))
@@ -54,6 +61,10 @@ public static class Page
         foreach (var (name, text) in files)
         {
             File.WriteAllText(Path.Combine(folder, name), text);
+        }
+        foreach (var (name, picture) in backdrops)
+        {
+            File.WriteAllBytes(Path.Combine(folder, name), picture);
         }
         foreach (var (name, content) in sounds)
         {
