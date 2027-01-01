@@ -16,6 +16,7 @@ export function afterNotice(go) {
         el('p', {}, el('strong', {}, t('noticeChest'))),
         el('p', {}, t('noticeStop')),
         el('p', {}, t('noticeAsk')),
+        el('p', {}, t('noticeDoubt')),
         el('p', {}, t('noticeRisk')),
         el('button', {
             type: 'button', class: 'main wide', autofocus: true, onclick: () => {
@@ -27,4 +28,5 @@ export function afterNotice(go) {
         }, t('noticeStart')),
         el('details', {}, el('summary', {}, t('noticeMore')), el('p', {}, t('safety')), el('p', {}, t('responsibility'))));
     box.classList.add('notice');
+    box.scrollTop = 0; // on a small screen the focus on the button scrolls past the first lines
 }
