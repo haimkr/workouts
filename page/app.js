@@ -11,6 +11,7 @@ import { listOf, readFound, writeFound } from './found.js';
 import { newYear, readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
+import { afterNotice } from './first.js';
 import { add as addDone, parse as parseDone, week } from './log.js';
 import { look, LOOKS, wear } from './look.js';
 import { inARow, isSet, SECONDS, TIMES, together, warmUpOf } from './order.js';
@@ -339,7 +340,7 @@ function helpPage() {
         isDemo ? null : guideCard(),
         first,
         about(t('helpVoice'), ...says('speakerHelp', 'helpVoiceSongs', 'helpVoiceSlow', 'sound', 'speakerAi')),
-        about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'doneWhere')),
+        about(t('helpOwn'), ...says('helpOwnMake', 'helpProgram', 'helpOwnKept', 'helpOwnShare', 'helpOwnWhat', 'helpOwnCoach', 'doneWhere')),
         about(t('tips'), el('ul', { class: 'tips' }, ...data.tips.map(tip => el('li', {}, say(tip.about)))),
             el('label', { class: 'choice' }, el('input', { type: 'checkbox', checked: load('tips') !== 'off', onchange: e => save('tips', e.target.checked ? 'on' : 'off') }), el('span', {}, t('tipDaily')))),
         about(t('helpTv'), ...says('tvAny')),
@@ -1554,7 +1555,9 @@ function edit(code) {
 
 // ---- the clock ----
 
-function start(workout) {
+const start = workout => afterNotice(() => startNow(workout));
+
+function startNow(workout) {
     wakeSound();
     useBells(!isCalm(workout), bringFile);
     count('started');
@@ -1668,7 +1671,7 @@ function openPlayer() {
 function voiceButton(workout, parts, { choose = null, back = show } = {}) {
     const status = el('p', { class: 'small', role: 'status' });
     const button = el('button', {
-        type: 'button', class: 'main', onclick: async () => {
+        type: 'button', class: 'main', onclick: () => afterNotice(async () => {
             const audio = openPlayer();
             keepScreenOn(true);
             choose && (choose.disabled = true);
@@ -1708,7 +1711,7 @@ function voiceButton(workout, parts, { choose = null, back = show } = {}) {
             } finally {
                 choose && (choose.disabled = false);
             }
-        },
+        }),
     }, icon('sound'), t('speakerStart'));
     return { button, status };
 }

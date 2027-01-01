@@ -43,8 +43,8 @@ The exercises were first made for a private training program. Along the way it b
 - **No professional has checked this.** So far no doctor, physiotherapist, fitness trainer or other expert was consulted.
 - The content was collected from studies and other information available online, with the help of AI tools. Studies were mostly read as summaries. The levels, the times and the choice of exercises for each day are our own judgement.
 - Among what was read about core training: a [small trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC6407754/) and a [review of trials with athletes](https://pmc.ncbi.nlm.nih.gov/articles/PMC9952339/). They are not proof that the workouts here do the same.
-- The exercises are for healthy adults. Stop at a sharp pain, chest pain, dizziness or unusual breathlessness. If you are pregnant, injured, after recent surgery or have a medical condition, ask a professional first.
-- This is not medical or professional advice. You use the library, the page and the workouts at your own responsibility.
+- The workouts are general examples for healthy adults (18+), not personal advice. **Chest pain or pressure? Stop and get emergency medical help right away**, [without waiting](https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack). Also stop at a sharp pain, dizziness, feeling faint or unusual breathlessness. Pregnant, recently gave birth or had surgery, injured, or have a medical condition? Ask a healthcare professional first.
+- This is not medical or professional advice. You train unsupervised and at your own risk, as far as the law allows.
 
 ## Other people's work
 
