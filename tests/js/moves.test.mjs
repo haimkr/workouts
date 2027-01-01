@@ -74,3 +74,11 @@ test('a bent wrist is one piece: the shape of the hand begins inside the skin of
         assert.ok(new Body(who).where.some(at => at.of === 'hand'), who.name);
     }
 });
+
+test('an open hand is as long as a hand of people: from the heel of the hand to the fingertips, about a ninth of the height', () => {
+    for (const who of [MAN, WOMAN]) {
+        const made = parts(who), lowest = made.find(([bone]) => bone === 'handL')[2].points.reduce((low, v, i) => i % 3 === 1 ? Math.min(low, v) : low, 0), head = MOVES[173].pose(0, who.shoulders).head;
+        const height = head.o[1] + made.filter(([bone]) => bone === 'head').reduce((top, [, , { points }]) => points.reduce((high, v, i) => i % 3 === 1 ? Math.max(high, v) : high, top), 0), long = (who.wrist ? 1.65 : 2.1) - lowest;
+        assert.ok(long / height > 0.085 && long / height < 0.115, `${who.name} ${(long / height).toFixed(3)}`);
+    }
+});

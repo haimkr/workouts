@@ -954,7 +954,7 @@ function chestStretch(t, shoulders = 14) {
 /** The left arm straight ahead with the palm up; its fingers go down, and the right hand brings them toward the body (Drawing.cs, ForearmStretch). */
 function forearmStretch(t, shoulders = 14) {
     const turn = 16 * smooth(0.2, 1, t), X = [Math.cos(rad(turn)), 0, -Math.sin(rad(turn))], middle = [0, 70, 0], chest = add(middle, [0, 1, 0], TORSO), [near, far] = [add(chest, X, shoulders), add(chest, X, -shoulders)]; // the chest turns a little, so that the other hand gets there
-    const a = rad(lerp(0, 76, smooth(0, 0.7, t))), left = add(near, unit([-0.3, -0.02, 0.95]), 39.2), fingers = [0, -Math.sin(a), Math.cos(a)], k = smooth(0.35, 1, t), held = add(add(left, fingers, 9), [-7.5, 0, 2.2]);
+    const a = rad(lerp(0, 76, smooth(0, 0.7, t))), left = add(near, unit([-0.3, -0.02, 0.95]), 39.2), fingers = [0, -Math.sin(a), Math.cos(a)], k = smooth(0.35, 1, t), held = add(add(left, fingers, 7.6), [-6.4, 0, 2.2]);
     return person({
         shoulders, middle, chest, turn, head: add(chest, [0, 17.3, 1.4]), look: unit([0, 1, 0.04]), leg: stood(shoulders),
         arm: s => s > 0 ? { hand: left, elbow: [0.3, -1, 0], fingers, palm: [0, -Math.cos(a), -Math.sin(a)] }

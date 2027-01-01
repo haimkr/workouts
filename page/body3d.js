@@ -10,7 +10,7 @@ const NECK = cone('torso', [0, 37, -1.8], [0, 51.6, -1.5], 5, 4.4);
 /** The two muscles from the collarbones to behind the ears. Like the neck, they end at the head, wherever it is. */
 const THROAT = both(s => [cone('torso', [1.5 * s, 40.4, 3.1], [3.3 * s, 50, -0.6], 0.85, 0.85, 1.3)]);
 /** The skin goes on over the wrist and into the hand, whose own shape begins inside it, so that a bent wrist is one piece like a knee. */
-export const wrist = (bone, r, by) => [cone(bone, [0, 0, 0], [0, -2.6 * by, 0], r, r * 0.95, 1.6), egg(bone, [0, -4.1 * by, 0], [1.3 * by, 3.4 * by, 2.7 * by], 1.6)];
+export const wrist = (bone, r, by) => [cone(bone, [0, 0, 0], [0, -2.6 * by, 0], r, r * 0.95, 1.6), egg(bone, [0, -3.5 * by, 0], [1.3 * by, 2.9 * by, 2.7 * by], 1.6)];
 const BODY = [
     egg('torso', [0, 26.5, 0], [12, 14, 7.6]), cone('torso', [-10, 35.8, -0.6], [10, 35.8, -0.6], 4.8, 4.8), egg('torso', [0, 13, 0.6], [10.4, 14, 6.9]), egg('torso', [0, 2, -0.6], [11.6, 8.5, 7.8]),
     ...both(s => [egg('torso', [9.6 * s, 26, -2], [4.2, 10.5, 5], 2.4), cone('torso', [2.9 * s, 8, -4.7], [3.4 * s, 28, -5.2], 2.4, 2.6, 1.8), egg('torso', [5.6 * s, 32, 3.9], [6.2, 5, 3.7], 2.4),
@@ -72,10 +72,11 @@ const almond = open => (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.mi
 
 /**
  * What makes one figure: the shoulders from the middle, the shapes of the body and the head (neck and throat are those that end at the head, wherever it is), the hair, the lips and the clothes.
+ * hand is the size of the hand and long the length of an open one, so that from the heel of the hand to the fingertips it is about a ninth of the height, as people are.
  * shirt: its lower edge, the height and the size of the neckline, the middle (x, y) and the size (x, y) of the armhole, and how far to the side it goes at the chest. pec is the height and the size of the marked muscle of the chest. shorts gives how far inside them a point is.
  */
 export const MAN = {
-    name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, foot: 1, more: () => [],
+    name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, long: 0.82, foot: 1, more: () => [],
     pec: [31.8, 6], upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
     shirt: [1.6, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
 };
@@ -164,11 +165,13 @@ export function solid(shapes, k, cell, min, max, change) {
     return { points, normals, index };
 }
 const sized = (g, by) => by === 1 ? g : { ...g, points: g.points.map(v => v * by) };
+/** Shorter along y and as thick as before. */
+const shorter = (g, by) => { const normals = g.normals.slice(); for (let i = 0; i < normals.length; i += 3) normals.set(unit([normals[i], normals[i + 1] / by, normals[i + 2]]), i); return { ...g, points: g.points.map((v, i) => i % 3 === 1 ? v * by : v), normals }; };
 const mirrored = g => ({ points: g.points.map((v, i) => i % 3 ? v : -v), normals: g.normals.map((v, i) => i % 3 ? v : -v), index: g.index.slice().reverse() });
 
 /** The parts that don't bend: bone, look and shape. */
 export function parts(who = MAN) {
-    const { head: HEAD, hairAt, hairThick } = who, [hand, fist] = [HAND, FIST].map(h => sized(solid(h.map(q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q), 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand)), shoe = [
+    const { head: HEAD, hairAt, hairThick } = who, [open, fist] = [HAND, FIST].map(h => sized(solid(h.map(q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q), 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand)), hand = shorter(open, who.long), shoe = [
         ['shoe', solid(SHOE, 1.6, 0.4, [-5, -7.5, -7.5], [5, 3.5, 17], (d, x, y, z) => Math.max(d, -6 - y, y - 1.1 - 0.9 * smooth(-1, -4, z) - 1.2 * smooth(1, 3, z)))],
         ['sole', solid(SOLE, 1.5, 0.35, [-5.5, -8, -8], [5.5, -3.5, 17.5], (d, x, y, z) => Math.max(d, -7 + 0.9 * smooth(10.5, 16.5, z) - y, y + 5.1 - 0.7 * smooth(4, -4, z) - 0.6 * smooth(11, 16, z)))],
         ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]].map(([look, g]) => [look, sized(g, who.foot)]);

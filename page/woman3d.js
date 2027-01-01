@@ -42,7 +42,7 @@ const KNOT = [0, 6.6, -10.3], round = (a, r, out) => [KNOT[0] + r * Math.cos(a),
 const BUN = [egg('', round(0, 0, 0.3), [2.5, 2.5, 2.2]), ...Array.from({ length: 30 }, (_, i) => { const at = j => round(0.5 + j * 0.42, 2.35 - 1.75 * (j / 30) ** 1.4, 0.1 + 1.9 * j / 30), w = j => 1.25 - 0.4 * j / 30; return cone('', at(i), at(i + 1), w(i), w(i + 1), 0.22); })];
 
 export const WOMAN = {
-    name: 'woman', shoulders: 11.2, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 0.9, wrist: 1.5, foot: 0.94, knot: KNOT,
+    name: 'woman', shoulders: 11.2, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 0.9, long: 0.84, wrist: 1.5, foot: 0.94, knot: KNOT,
     pec: [34.5, 4.8], upper: [[0, -4.74], [0.55, -4.62], [1.35, -4.7], [2.3, -4.72]], lower: [[0, -5.74], [0.85, -5.64], [1.6, -5.3], [2.3, -4.76]], lash: 0.14, open: 1.2,
     more: () => [['head', 'hair', solid(BUN, 0.3, 0.2, [-5, 1, -15], [5, 13, -5])], ['head', 'tie', solid(Array.from({ length: 16 }, (_, i) => cone('', round(i * Math.PI / 8, 2.75, -0.75), round((i + 1) * Math.PI / 8, 2.75, -0.75), 0.42, 0.42)), 0.3, 0.2, [-5, 1, -13], [5, 12, -5])]],
     shirt: [1.6, 44.8, 5.8, 12.8, 37.3, 3.8, 7.5, 11.4], shorts: (torso, thigh, shin) => Math.min(3.5 - torso[1], shin[1] + 27.5), cloth: () => 0.25,
