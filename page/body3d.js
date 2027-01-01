@@ -10,7 +10,7 @@ const NECK = cone('torso', [0, 37, -1.8], [0, 51.6, -1.5], 5, 4.4);
 /** The two muscles from the collarbones to behind the ears. Like the neck, they end at the head, wherever it is. */
 const THROAT = both(s => [cone('torso', [1.5 * s, 40.4, 3.1], [3.3 * s, 50, -0.6], 0.85, 0.85, 1.3)]);
 /** The skin goes on over the wrist and into the hand, whose own shape begins inside it, so that a bent wrist is one piece like a knee. */
-export const wrist = (bone, s, r, by, wide) => [cone(bone, [0, 0, 0], [-0.6 * s, -3 * by, 0], r, by, 1.2), egg(bone, [-0.6 * s * by, -1.5 * by, 0], [1.35 * by, 2.1 * by, wide], 1.2)];
+export const wrist = (bone, s, r, by, wide) => [cone(bone, [0, 0, 0], [-0.6 * s, -3 * by, 0], r, by, 1.2), egg(bone, [-0.75 * s * by, -1.3 * by, 0], [1.5 * by, 2.5 * by, wide], 1.2)];
 const BODY = [
     egg('torso', [0, 26.5, 0], [12, 14, 7.6]), cone('torso', [-10, 35.8, -0.6], [10, 35.8, -0.6], 4.8, 4.8), egg('torso', [0, 13, 0.6], [10.4, 14, 6.9]), egg('torso', [0, 2, -0.6], [11.6, 8.5, 7.8]),
     ...both(s => [egg('torso', [9.6 * s, 26, -2], [4.2, 10.5, 5], 2.4), cone('torso', [2.9 * s, 8, -4.7], [3.4 * s, 28, -5.2], 2.4, 2.6, 1.8), egg('torso', [5.6 * s, 32, 3.9], [6.2, 5, 3.7], 2.4),
@@ -34,14 +34,37 @@ const FIST = [...PALM, ...[-2.4, -0.82, 0.8, 2.4].flatMap((z, i) => [[0, -7.6], 
 const UNDER = 2.4;
 /**
  * The left hand, open and almost flat, so that it lies on a floor or a wall from its heel to the fingertips. heel and knuckles are half of its width there, palm is how far the knuckles are,
- * fingers are the length and the thickness from the little one to the first, and thumb is its thickness; thick is half of the thickness at the knuckles. The palm is flat and the thumb goes out to the side; a round palm that is higher in the middle looks like a foot.
+ * fingers are the length and the thickness from the little one to the first, and thumb is its thickness; thick is half of the thickness at the knuckles. The palm is flat and the thumb goes out to the side; a round palm
+ * that is higher in the middle looks like a foot. A finger is thinner between its joints and toward its tip: one that is even looks like a sausage. chains are the joints of each finger, for marked.
  */
 const openHand = ({ heel, knuckles, palm, thick: deep, fingers, thumb }) => {
     const roots = [-0.86, -0.29, 0.29, 0.86].map((side, i) => [deep - UNDER, -palm + [0.9, 0.2, 0, 0.25][i], side * knuckles]), splay = [-11, -3, 3, 9];
-    return [WRIST, ...roots.map(p => cone('', [1.1 - UNDER + 0.3, -1.8, p[2] * heel / knuckles], p, 1.1, deep, 1.3)), egg('', [-1.05, -3.1, 0.62 * heel], [1.15, 2.6, 1.5], 1), egg('', [-0.95, -3.2, -0.66 * heel], [1.15, 2.7, 1.3], 1),
-        ...fingers.flatMap(([long, thick], i) => { let p = [thick - UNDER, ...roots[i].slice(1)], bend = 0; return [0.46, 0.3, 0.24].map((part, q) => { const from = p, a = rad(splay[i]), b = rad(bend += [1, 3, 3][q]); p = add(p, [-Math.sin(b), -Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a)], long * part); return cone('', from, p, thick * (1 - 0.08 * q), thick * (0.92 - 0.08 * q), q ? 0.12 : 0.5); }); }),
-        cone('', [-0.95, -1.9, 0.6 * heel], [-1.3, -4.3, knuckles + 1.1], 1.25 * thumb, thumb, 1.1), cone('', [-1.3, -4.3, knuckles + 1.1], [-1.4, -6.2, knuckles + 2.2], thumb * 0.98, thumb * 0.9, 0.2), cone('', [-1.4, -6.2, knuckles + 2.2], [-1.4, -7.5, knuckles + 2.6], thumb * 0.9, thumb * 0.72, 0.15)];
+    const chains = fingers.map(([long, thick], i) => { const list = [[thick - UNDER, ...roots[i].slice(1)]], a = rad(splay[i]); let bend = 0; [0.46, 0.29, 0.25].forEach((part, q) => { const b = rad(bend += [1, 3, 3][q]); list.push(add(list[q], [-Math.sin(b), -Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a)], long * part)); }); return { points: list, thick }; });
+    const first = { points: [[-0.95, -1.9, 0.6 * heel], [-1.3, -4.3, knuckles + 1.05], [-1.4, -6.1, knuckles + 2.1], [-1.4, -7.6, knuckles + 2.6]], thick: thumb, back: unit([0.85, 0.1, 0.5]) };
+    const shapes = [WRIST, ...roots.map(p => cone('', [1.1 - UNDER + 0.3, -1.8, p[2] * heel / knuckles], p, 1.1, deep * 0.94, 1.3)), egg('', [-1.05, -3.1, 0.62 * heel], [1.15, 2.6, 1.5], 1), egg('', [-0.95, -3.2, -0.66 * heel], [1.15, 2.7, 1.3], 1),
+        ...chains.flatMap(({ points: p, thick: w }, i) => [egg('', add(roots[i], [deep * 0.3, 0.1, 0]), [deep * 0.84, 0.8, 0.66 * w / 0.8], 0.7), ...finger(p[0], p[1], w, 0.86 * w, 0.97 * w, 0.5), ...finger(p[1], p[2], 0.95 * w, 0.8 * w, 0.86 * w, 0.16), cone('', p[2], p[3], 0.84 * w, 0.68 * w, 0.16)]),
+        cone('', first.points[0], first.points[1], 1.25 * thumb, 0.98 * thumb, 1.1), ...finger(first.points[1], first.points[2], 0.96 * thumb, 0.84 * thumb, 0.97 * thumb, 0.2), cone('', first.points[2], first.points[3], 0.95 * thumb, 0.74 * thumb, 0.16)];
+    return { shapes, chains: [...chains, first] };
 };
+/** One part of a finger, thinner in its middle than at the joints. */
+const finger = (a, b, from, middle, to, k) => { const m = a.map((v, i) => (v + b[i]) / 2); return [cone('', a, m, from, middle, k), cone('', m, b, middle, to, 0.3)]; };
+/** What the shader needs to draw the skin of a hand: how far along its finger each point is (0 the knuckle, 1 and 2 the joints, 3 near the tip), how far across it, and how much it looks to the back of the hand. */
+function marked(g, chains) {
+    const out = new Float32Array(g.points.length), at = [0, 0, 0];
+    for (let i = 0; i < out.length; i += 3) {
+        for (let q = 0; q < 3; q++) at[q] = g.points[i + q];
+        let best = 1e9;
+        for (const { points, thick, back, steps = [0, 1, 2, 3] } of chains) for (let q = 1; q < points.length; q++) {
+            const d = sub(points[q], points[q - 1]), long = Math.sqrt(dot(d, d)), way = unit(d), from = sub(at, points[q - 1]), t = dot(from, way) / long, k = clamp(t, q === 1 ? -9 : 0, q === points.length - 1 ? 9 : 1), off = add(from, d, -clamp(k, 0, 1)), far = Math.sqrt(dot(off, off)) - thick;
+            if (far >= best) continue;
+            best = far; const up = unit(back ? add(back, way, -dot(back, way)) : [-way[1], way[0], 0]), side = cross(way, up);
+            out[i] = steps[q - 1] + k * (steps[q] - steps[q - 1]); out[i + 1] = dot(from, side) / thick; out[i + 2] = g.normals[i] * up[0] + g.normals[i + 1] * up[1] + g.normals[i + 2] * up[2];
+        }
+    }
+    return { ...g, made: out };
+}
+/** The same for the closed hand. */
+const CLOSED = [-2.4, -0.82, 0.8, 2.4].map((z, i) => ({ points: [[0, -7.6], [-1.5, -9.6], [-3.9, -8.9], [-4.3, -6.7], [-3.3, -5.3]].map(([x, y]) => [x, y, z * 1.02]), thick: [0.76, 0.86, 0.88, 0.8][i], steps: [0, 1, 1.5, 2, 3] })).concat({ points: [[-0.5, -2.6, 2.3], [-2.3, -4.1, 4.1], [-4.5, -6.3, 3.6]], thick: 0.92, back: unit([0.3, -0.6, 0.75]), steps: [0, 1.6, 3] });
 // The left shoe: x goes outward, and the big toe is on the inner side.
 const SHOE = [egg('', [0, -2.8, -2.4], [3, 4.6, 3.5]), cone('', [0, -2, 0.6], [-0.2, -4, 7.5], 3, 2.8), egg('', [-0.4, -4.7, 10.2], [3.6, 2.6, 5]), cone('', [0, -1, -1], [0, 2, -1], 3.1, 3.2, 1.6), cone('', [0, 1.1, 2.3], [-0.2, -1.5, 6], 1.3, 1.3, 1)];
 const SOLE = [cone('', [0, -5.8, -2.6], [0.1, -5.8, 2.5], 3.6, 3.2), cone('', [0.1, -5.8, 2.5], [-0.3, -5.8, 9], 3.2, 4), egg('', [-0.5, -5.8, 10.8], [3.9, 3.6, 5.2])];
@@ -84,7 +107,7 @@ const almond = open => (d, x, y, z) => { return z > EYE[2] ? Math.max(d, Math.mi
  * shirt: its lower edge, the height and the size of the neckline, the middle (x, y) and the size (x, y) of the armhole, and how far to the side it goes at the chest. pec is the height and the size of the marked muscle of the chest. shorts gives how far inside them a point is.
  */
 export const MAN = {
-    name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, flat: { heel: 2.6, knuckles: 3.15, palm: 6.9, thick: 1.15, fingers: [[4.3, 0.84], [5.4, 0.93], [5.9, 0.96], [5.2, 0.95]], thumb: 1.02 }, foot: 1, more: () => [],
+    name: 'man', shoulders: 14, body: BODY, neck: NECK, throat: THROAT, head: HEAD, hairAt, hairThick, locks: LOCKS, hand: 1, flat: { heel: 2.6, knuckles: 3.15, palm: 6.9, thick: 1.15, fingers: [[4.5, 0.68], [5.7, 0.77], [6.2, 0.8], [5.5, 0.79]], thumb: 0.92 }, foot: 1, more: () => [],
     pec: [31.8, 6], upper: [[0, -4.88], [0.5, -4.78], [1.2, -4.92], [2.2, -5.02]], lower: [[0, -5.66], [0.8, -5.6], [1.5, -5.38], [2.2, -5.06]], lash: 0.09, open: 1,
     shirt: [1.6, 45.3, 6.4, 15, 35, 5.4, 10.5, 14.6], shorts: (torso, thigh) => Math.min(3.5 - torso[1], thigh[1] + 20), cloth: thigh => lerp(0.7, 1.5, smooth(-6, -20, thigh[1])),
 };
@@ -173,11 +196,11 @@ export function solid(shapes, k, cell, min, max, change) {
     return { points, normals, index };
 }
 const sized = (g, by) => by === 1 ? g : { ...g, points: g.points.map(v => v * by) };
-const mirrored = g => ({ points: g.points.map((v, i) => i % 3 ? v : -v), normals: g.normals.map((v, i) => i % 3 ? v : -v), index: g.index.slice().reverse() });
+const mirrored = g => ({ ...g, points: g.points.map((v, i) => i % 3 ? v : -v), normals: g.normals.map((v, i) => i % 3 ? v : -v), index: g.index.slice().reverse() });
 
 /** The parts that don't bend: bone, look and shape. */
 export function parts(who = MAN) {
-    const { head: HEAD, hairAt, hairThick } = who, fist = sized(solid(FIST.map(q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q), 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), who.hand), hand = solid(openHand(who.flat).map(q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q), 0.9, 0.24, [-5, -16, -6.5], [3, 3, 9]), shoe = [
+    const { head: HEAD, hairAt, hairThick } = who, narrow = q => q === WRIST && who.wrist ? { ...q, ra: who.wrist, rb: who.wrist } : q, { shapes, chains } = openHand(who.flat), fist = sized(marked(solid(FIST.map(narrow), 0.9, 0.24, [-6, -16.5, -4.5], [3, 4.5, 6.5]), CLOSED), who.hand), hand = marked(solid(shapes.map(narrow), 0.9, 0.2, [-5, -16, -6.5], [3, 3, 9]), chains), shoe = [
         ['shoe', solid(SHOE, 1.6, 0.4, [-5, -7.5, -7.5], [5, 3.5, 17], (d, x, y, z) => Math.max(d, -6 - y, y - 1.1 - 0.9 * smooth(-1, -4, z) - 1.2 * smooth(1, 3, z)))],
         ['sole', solid(SOLE, 1.5, 0.35, [-5.5, -8, -8], [5.5, -3.5, 17.5], (d, x, y, z) => Math.max(d, -7 + 0.9 * smooth(10.5, 16.5, z) - y, y + 5.1 - 0.7 * smooth(4, -4, z) - 0.6 * smooth(11, 16, z)))],
         ['sock', solid(SOCK, 0.5, 0.4, [-4, -1, -5], [4, 5, 5.5], (d, x, y) => Math.max(d, y - 1.9))], ['sock', solid(laces(), 0.1, 0.17, [-3, -5, 1.5], [3, 3, 8.5])]].map(([look, g]) => [look, sized(g, who.foot)]);
@@ -187,7 +210,7 @@ export function parts(who = MAN) {
     return [['shinL', 'sock', cuff], ['shinR', 'sock', cuff], ['head', 'face', face], ['head', 'skin', solid(LIDS, 0.01, 0.13, [-4.3, -1.3, 4.8], [4.3, 2, 7.1], almond(who.open))], ['head', 'eye', solid(EYES, 0.01, 0.2, [-4.2, -1.2, 4.2], [4.2, 1.9, 7])],
         ['head', 'hair', solid(HEAD, 2, 0.28, [-9, -7, -11.5], [9, 15, 11], (d, x, y, z) => locks(d - hairThick(x, y, z), x, y, z))], ['head', 'skin', ear], ['head', 'skin', mirrored(ear)],
         ['head', 'lash', solid(lashes(who.lash, who.open), 0.05, 0.09, [-4.2, 0, 4.8], [4.2, 1.3, 6.9])], ['head', 'mouth', solid(lips(who), 0.12, 0.1, [-3.2, -6.9, 4], [3.2, -3.6, 8.6])],
-        ['handL', 'skin', hand], ['handR', 'skin', mirrored(hand)], ['fistL', 'skin', fist], ['fistR', 'skin', mirrored(fist)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]]), ...who.more()];
+        ['handL', 'hand', hand], ['handR', 'hand', mirrored(hand)], ['fistL', 'fist', fist], ['fistR', 'fist', mirrored(fist)], ...shoe.flatMap(([look, g]) => [['footL', look, g], ['footR', look, mirrored(g)]]), ...who.more()];
 }
 
 /**
