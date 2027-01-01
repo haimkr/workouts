@@ -82,3 +82,9 @@ test('an open hand is as long as a hand of people: from the heel of the hand to 
         assert.ok(long / height > 0.085 && long / height < 0.115, `${who.name} ${(long / height).toFixed(3)}`);
     }
 });
+
+test('the open hand of the man is wider than that of the woman, and both are flat where they lie on the floor', () => {
+    const [man, woman] = [MAN, WOMAN].map(who => { const p = parts(who).find(([bone]) => bone === 'handL')[2].points, at = q => p.filter((_, i) => i % 3 === q); return { wide: Math.max(...at(2)) - Math.min(...at(2)), low: Math.min(...at(0)) }; });
+    assert.ok(man.wide > 1.15 * woman.wide, `${man.wide.toFixed(1)} and ${woman.wide.toFixed(1)}`);
+    for (const { low } of [man, woman]) assert.ok(low < -2.2 && low > -2.75, low.toFixed(2)); // the middle of the wrist is 2.6 over the floor
+});
