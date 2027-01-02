@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { begin, minutes, next, timeline, view } from '../../page/clock.js';
-import { placeInCycle } from '../../page/day.js';
+import { nearest, placeInCycle } from '../../page/day.js';
 
 const step = (exercise, amount, rest = 20) => ({ exercise, unit: 's', amount, rest });
 const workout = { rounds: 2, steps: [step(14, 40), step(15, 45, 30)] };
@@ -100,4 +100,14 @@ test('the day of the cycle is by the local date', () => {
     for (let i = 0; i < 400; i++) { // over both changes of the summer clock
         assert.equal(placeInCycle(new Date(2027, 0, 1 + i), 6), (739_981 + i) % 6);
     }
+});
+
+test('a level without workouts gives the easier ones, and harder ones only when there is nothing easier', () => {
+    const levels = (all, level) => nearest(all.map(l => ({ level: l })), level).map(r => r.level);
+    assert.deepEqual(levels([1, 1, 3, 3, 4], 2), [1, 1]);
+    assert.deepEqual(levels([1, 2, 2, 3], 2), [2, 2]);
+    assert.deepEqual(levels([1, 2, 3, 3], 2), [1, 2]);
+    assert.deepEqual(levels([3, 3, 4], 1), [3, 3]);
+    assert.deepEqual(levels([2, 4, 4], 3), [2, 4, 4]);
+    assert.deepEqual(levels([4], 1), [4]);
 });

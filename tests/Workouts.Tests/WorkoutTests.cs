@@ -110,6 +110,11 @@ public class WorkoutTests
         Assert.True(ReadyWorkouts.All.Select(w => w.Level).Distinct().Count() == 5);
     }
 
+    /// <summary>It is what a new visitor sees, at the level that the page begins with (page/app.js).</summary>
+    [Fact]
+    public void The_whole_body_at_an_easy_level_is_never_a_harder_workout() =>
+        Assert.All(Enumerable.Range(0, 30), i => Assert.True(ReadyWorkouts.On(new DateOnly(2027, 1, 1).AddDays(i), WorkoutGoal.Whole, WorkoutLevel.Easy).Level <= WorkoutLevel.Easy));
+
     /// <summary>The tag promises that nobody lies down or needs a mat.</summary>
     [Fact]
     public void What_is_done_standing_begins_on_the_feet()

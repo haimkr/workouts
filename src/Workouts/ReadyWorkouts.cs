@@ -356,16 +356,17 @@ public static class ReadyWorkouts
             ExerciseId.CatCow, ExerciseId.BirdDog, ExerciseId.Bridge, ExerciseId.HeelTap, ExerciseId.KneeTuck, new(ExerciseId.KneeSidePlank, 40)),
     ];
 
-    /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without enough of that level gives the nearest ones, and one that always needs equipment gives a workout with it.</summary>
+    /// <summary>The proposed workout of a day: those that need no equipment, in turn. A goal without enough of that level gives the nearest ones, the easier before the harder, and one that always needs equipment gives a workout with it.</summary>
     /// <param name="day">The day by the person's own clock.</param>
     public static ReadyWorkout On(DateOnly day, WorkoutGoal goal, WorkoutLevel level)
     {
         var all = All.Where(w => w.Goal == goal && w.Needs.Count == 0).ToList();
         all = all.Count > 0 ? all : [.. All.Where(w => w.Goal == goal)];
         List<ReadyWorkout> fitting = [];
-        for (var far = 0; fitting.Count < Math.Min(2, all.Count); far++) // two at least, so that tomorrow has another one
+        for (var step = 1; fitting.Count < Math.Min(2, all.Count); step++) // two at least, so that tomorrow has another one
         {
-            fitting = all.FindAll(w => Math.Abs(w.Level - level) <= far);
+            int down = step / 2, up = (step - 1) / 2; // one level down, then one up, and so on, as nearest in page/day.js
+            fitting = all.FindAll(w => w.Level - level >= -down && w.Level - level <= up);
         }
         return fitting[day.DayNumber % fitting.Count];
     }

@@ -76,6 +76,10 @@ for (const language of ['en', 'he']) {
         return data.ready.filter(r => difficulty(readCode(r.code, () => true).workout, n => data.exercises[n].level) !== r.level).map(r => r.name.en);`);
     report(`the level of every ready workout (${language})`, levels);
     await run(`location.hash = ''; ${settled}`);
+    if (language === 'en') { // the first visit: nothing was chosen yet
+        const first = await run(`const box = [...document.querySelectorAll('main .segments')][0]; return box.querySelector('[aria-pressed="true"], [aria-checked="true"], input:checked')?.closest('button, label')?.textContent ?? box.outerHTML;`);
+        report('the goal at the first visit', first === 'Whole body' ? [] : [first]);
+    }
     const home = await run(`return document.querySelector('main').innerText`);
     report(`home (${language})`, errors);
     // The start buttons are in sight when the workout isn't, so they say which one they start, also after another choice.

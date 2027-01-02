@@ -6,7 +6,7 @@ import { begin, beginning, hintAt, minutes, next, place, place as momentOf, time
 import { builder } from './build-page.js';
 import { challengeCards, challengePage, idOf, isCounting, nextInChallenge, pauseCounting, stopCounting } from './challenge-page.js';
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
-import { placeInCycle } from './day.js';
+import { nearest, placeInCycle } from './day.js';
 import { listOf, readFound, writeFound } from './found.js';
 import { FLAGS, newYear, readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
@@ -44,7 +44,7 @@ let order = oneOf(load('order'), ['row', 'rounds'], 'row'); // of the ready work
 let times = oneOf(load('times'), TIMES, 'auto');
 let seconds = oneOf(load('seconds'), SECONDS, '45');
 let warm = oneOf(load('warm'), WARM, 'none'); // before the ready workouts and those of a program
-let goal = oneOf(load('goal') === 'skate' ? 'legs' : load('goal'), /* its name until 2026-12-28 */ Object.keys(data.goals), Object.keys(data.goals)[0]);
+let goal = oneOf(load('goal') === 'skate' ? 'legs' : load('goal'), /* its name until 2026-12-28 */ Object.keys(data.goals), 'whole');
 const silent = new Set((load('songsOff') ?? 'drive').split(',').filter(name => SONGS.includes(name))); // so a song that is new is heard
 const calmOn = new Set((load('calmSongs') ?? CALM).split(',').filter(name => name === CALM || SONGS.includes(name)));
 /** In a routine what pushes is marked at first: trance, and club and techno. */
@@ -708,23 +708,13 @@ const stepper = (at, count) => {
     return el('div', { class: 'turns' }, turn('previousWorkout', -1), el('p', { class: 'label' }, at === 0 ? t('today') : t('workoutOf', at + 1, count)), turn('nextWorkout', 1));
 };
 
-/** Those of the chosen level, and where there is hardly any, also those that are the nearest to it: two at least, so that tomorrow has another one. */
-function nearest(all) {
-    for (let far = 0; ; far++) {
-        const some = all.filter(r => Math.abs(r.level - level) <= far);
-        if (some.length >= Math.min(2, all.length)) {
-            return some;
-        }
-    }
-}
-
 function daily() {
     // Without equipment, because nobody said what there is; but who chooses a gym in a park is there, and all of its workouts need it.
     const ofGoal = data.ready.filter(r => r.goal === goal);
     const without = ofGoal.filter(r => needsOf(readyWorkout(r)).length === 0);
     const plain = without.length > 0 ? without : ofGoal;
     const hasLevels = new Set(plain.map(r => r.level)).size > 1;
-    const all = hasLevels ? nearest(plain) : plain;
+    const all = hasLevels ? nearest(plain, Number(level)) : plain;
     const at = ((shift % all.length) + all.length) % all.length; // from that of today
     const place = (placeInCycle(new Date(), all.length) + at) % all.length;
     const workout = readyWorkout(all[place]);
