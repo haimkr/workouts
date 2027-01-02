@@ -1,5 +1,6 @@
 // What the pages share: texts, elements, an exercise, and what is kept in this browser.
 import data from './data.js';
+import { FLAGS } from './gift.js';
 import { choosePictures, movingPicture } from './moving.js';
 import { countedAt } from './order.js';
 
@@ -101,7 +102,7 @@ async function deepen(box) {
     if (viewNow() === 'flat' || box.classList.contains('is-deep')) return;
     try {
         const figure = await import('./deep3d.js');
-        await figure.greet(greeting, hasFlowers);
+        await (greeting ? figure.greet(greeting, hasFlowers) : figure.greet(FLAGS?.[language], false, true)); // a greeting keeps its own words, on a plain shirt
         await figure.choose(figureNow());
         figure.look(viewNow());
         figure.mark(hasMarks());

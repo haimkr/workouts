@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isGiftName, newYear, readGift, wordsFor, writeGift } from '../../page/gift.js';
+import { FLAGS, isGiftName, newYear, readGift, wordsFor, writeGift } from '../../page/gift.js';
 
 test('a greeting is read as it was written', () => {
     for (const name of ['פלונית', 'אבי־נועם', 'Friend', 'Mary Ann']) {
@@ -26,4 +26,12 @@ test('only a short name of letters goes on the shirt', () => {
 test('the greeting of the new year comes and goes by itself', () => {
     for (const day of [[2026, 11, 31], [2027, 0, 1], [2027, 0, 2, 23, 59]]) assert.deepEqual(newYear(new Date(...day)), ['Happy', 'New Year'], String(day));
     for (const day of [[2026, 11, 30, 23, 59], [2027, 0, 3], [2027, 1, 1], [2027, 10, 31]]) assert.equal(newYear(new Date(...day)), null, String(day));
+});
+
+test('the words on the shirt with the flags are in both languages, or there is no such shirt', () => {
+    if (FLAGS === null) return;
+    assert.deepEqual(Object.keys(FLAGS).sort(), ['en', 'he']);
+    for (const lines of Object.values(FLAGS)) assert.equal(lines.length, 2);
+    assert.match(FLAGS.he.join(' '), /^[\u05D0-\u05EA ]+$/);
+    assert.match(FLAGS.en.join(' '), /^[A-Za-z ]+$/);
 });

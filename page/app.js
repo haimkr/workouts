@@ -8,7 +8,7 @@ import { challengeCards, challengePage, idOf, isCounting, nextInChallenge, pause
 import { choice, count, countOnce, isUncounted, leaveOut } from './count.js';
 import { placeInCycle } from './day.js';
 import { listOf, readFound, writeFound } from './found.js';
-import { newYear, readGift, wordsFor, writeGift } from './gift.js';
+import { FLAGS, newYear, readGift, wordsFor, writeGift } from './gift.js';
 import { isScreenKept, keepScreenOn, play, useBells, wakeSound } from './device.js';
 import { editor } from './editor.js';
 import { afterNotice } from './first.js';
@@ -142,7 +142,7 @@ function show() {
     shownDay = new Date().toDateString();
     const asked = tidy(location.hash);
     gift = readGift(asked);
-    greet(gift ? wordsFor(gift.name) : newYear(new Date()), gift?.isWoman ? 'woman' : null, !!gift);
+    greet(gift ? wordsFor(gift.name) : FLAGS ? null : newYear(new Date()), gift?.isWoman ? 'woman' : null, !!gift);
     let code = gift ? gift.code : asked;
     if (code.startsWith('1.') && renew(code) !== code) {
         code = renew(code); // an old link: the address becomes the short one, which is also what is sent on

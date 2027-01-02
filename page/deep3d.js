@@ -25,12 +25,12 @@ export async function choose(name) {
     leave();
 }
 
-let gift = null; // {words, wreath}
-/** The figures have these lines on the shirt, and flowers on the head if wanted, or nothing. */
-export async function greet(words, hasFlowers = true) {
+let gift = null; // {words, wreath, cloth}
+/** The figures have these lines on the shirt, and flowers on the head if wanted, or nothing. With flags the whole shirt is printed (flags3d.js). */
+export async function greet(words, hasFlowers = true, hasFlags = false) {
     const isSame = () => String(words ?? '') === String(gift?.words ?? '');
     if (isSame()) return;
-    const made = words && { words, wreath: hasFlowers ? (await import('./wreath3d.js')).wreath : () => [] };
+    const made = words && { words, wreath: hasFlowers ? (await import('./wreath3d.js')).wreath : () => [], cloth: hasFlags ? await import('./flags3d.js') : null };
     if (isSame()) return;
     gift = made;
     leave();
@@ -148,7 +148,7 @@ function stage(number) {
         if (!self.svg.animationsPaused()) swing += step * 1000; // whoever stops the movement wants to look at one place
         if (!from && now - self.turnedAt > (self.isFull ? Infinity : REST)) {
             const { best, sway, front = 0 } = move, side = chosen === 'above' && move.near ? [-90 - front, 62] : VIEWS[chosen]; // a long body is seen across
-            const [round, high] = side ? [side[0] + front, side[1]] : [best[0] * (gift && !move.near ? 0.45 : 1) + (calm.matches ? 0 : sway * Math.sin(swing / SWAY * 2 * Math.PI)), best[1]];
+            const [round, high] = side ? [side[0] + front, side[1]] : [best[0] * (gift && !gift.cloth && !move.near ? 0.45 : 1) + (calm.matches ? 0 : sway * Math.sin(swing / SWAY * 2 * Math.PI)), best[1]];
             const part = calm.matches ? 1 : 1 - Math.exp(-4 * step), way = ((round - scene.round) % 360 + 540) % 360 - 180;
             scene.round += way * part;
             scene.high += (high - scene.high) * part;
