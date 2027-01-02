@@ -272,6 +272,7 @@ function newsPage() {
                 el('div', { class: 'buttons' }, ready ? link('#' + writeCode(readyWorkout(ready)), t('newsWorkout')) : null,
                     page === 'standing' ? link('#ready', t('newsStanding'), onlyStanding) : null,
                     page === 'challenge' ? link('#challenge', t('newsChallenge')) : null,
+                    page === 'guide' ? link('#guide', t('newsGuide')) : null,
                     exercise ? link('#' + writeCode(workoutOf(exercise)), t('newsExercise')) : null));
         }),
         el('section', { class: 'card' }, reportLink(true)));
