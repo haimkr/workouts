@@ -65,10 +65,16 @@ for (const language of ['en', 'he']) {
             [...document.querySelectorAll('#guide button')][${number}].click();
             const box = [...document.querySelectorAll('body > div')].map(d => d.shadowRoot?.querySelector('dialog')).find(d => d?.open), frame = box?.querySelector('iframe');
             const isOpen = frame && await until(() => !box.open || frame.style.visibility === '') && box.open && !!frame.contentWindow.demoMode;
+            const top = box?.querySelector('.top').textContent ?? '';
+            if (isOpen && !top.includes(document.querySelectorAll('#guide button')[${number}].textContent.slice(3))) return 'its name is not at the top: ' + top;
             box?.close(); await until(() => !box?.isConnected); return isOpen ? '' : 'it did not open';`);
         report(`the live guide in #${page} (${language})`, [...errors, ...(guide ? [guide] : [])]);
     }
     const codes = await run(`const at = [...document.scripts].map(s => s.src).find(s => /\\/v-/.test(s)).replace(/[^/]*$/, ''), data = (await import(at + 'data.js')).default; return [data.ready[0].code, data.ready.find(w => w.goal === 'beat').code];`);
+    // The level at the start buttons is worked out here, and that of a ready workout in C#: the same sum.
+    const levels = await run(`const at = [...document.scripts].map(s => s.src).find(s => /\\/v-/.test(s)).replace(/[^/]*$/, ''), data = (await import(at + 'data.js')).default, { difficulty } = await import(at + 'difficulty.js'), { readCode } = await import(at + 'code.js');
+        return data.ready.filter(r => difficulty(readCode(r.code, () => true).workout, n => data.exercises[n].level) !== r.level).map(r => r.name.en);`);
+    report(`the level of every ready workout (${language})`, levels);
     await run(`location.hash = ''; ${settled}`);
     const home = await run(`return document.querySelector('main').innerText`);
     report(`home (${language})`, errors);
