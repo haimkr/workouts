@@ -337,7 +337,7 @@ dialog{overflow:hidden;overflow:clip}.top,.place{touch-action:none}dialog[open]{
     // All of it stays in what the phone really shows, also with an open keyboard or a page that was enlarged: else the top or the buttons could be out of sight.
     const seen = window.visualViewport, fit = () => {
         const isLarge = seen.scale > 1.01;
-        Object.assign(box.style, { top: `${seen.offsetTop}px`, height: `${seen.height}px`, left: isLarge ? `${seen.offsetLeft}px` : '', width: isLarge ? `${seen.width}px` : '' });
+        Object.assign(box.style, { top: `${seen.offsetTop}px`, height: `${seen.height}px`, left: isLarge ? `${seen.offsetLeft}px` : '', right: isLarge ? 'auto' : '' /* in a page from right to left it would win over left */, width: isLarge ? `${seen.width}px` : '' });
     };
     for (const name of ['resize', 'scroll']) seen?.addEventListener(name, fit);
     box.addEventListener('wheel', e => e.preventDefault(), { passive: false }); // the page behind it stays where it was
