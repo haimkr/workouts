@@ -11,16 +11,16 @@ const GUIDES = [
 ];
 
 const TEXTS = {
-    en: { title: 'Guides', about: 'The site shows each one by itself, with a voice, in about a minute. Nothing in them is saved.', now: 'The voice and its text are in English for now.', label: 'A demonstration. Nothing here is saved.', close: 'Close', failed: "The guide didn't open. Check the connection, and try again." },
-    he: { title: 'הדרכות', about: 'האתר מראה כל אחת מהן בעצמו, עם קול, בערך דקה. שום דבר בהדרכות לא נשמר.', now: 'כרגע הקול והכיתוב שלו באנגלית.', label: 'הדגמה. שום דבר כאן לא נשמר.', close: 'סגירה', failed: 'ההדרכה לא נפתחה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.' },
+    en: { title: 'Guides', about: 'The site shows each one by itself, with a voice, in about a minute. Nothing in them is saved.', now: 'The voice and its text are in English for now.', label: 'The site presses by itself. Nothing is saved.', badge: 'Demo', pressed: 'A demo: taps do nothing. Close it to use the site.', close: 'Close', failed: "The guide didn't open. Check the connection, and try again." },
+    he: { title: 'הדרכות', about: 'האתר מראה כל אחת מהן בעצמו, עם קול, בערך דקה. שום דבר בהדרכות לא נשמר.', now: 'כרגע הקול והכיתוב שלו באנגלית.', label: 'האתר לוחץ בעצמו. שום דבר לא נשמר.', badge: 'הדגמה', pressed: 'זו הדגמה, ולחיצות לא פועלות בה. כדי להשתמש באתר, סוגרים אותה.', close: 'סגירה', failed: 'ההדרכה לא נפתחה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.' },
 };
 
 /** The card in the help, or alone on a page of its own (#guide). When a guide fails, where it stopped is counted (tour-failed.html), but not in a browser that isn't counted. */
 export function card(el, language, isAlone, isUncounted) {
     const words = TEXTS[language], place = el('p', { role: 'status' });
-    const open = id => { place.textContent = ''; openDemo(`./?demo&around=${language}&at=${id}.0.0.0` /* from its first step: the list is here */, { label: words.label, closeLabel: words.close, patience: 20000 /* a slow phone */, onFail: () => { place.textContent = words.failed; }, report: isUncounted() ? null : 'tour/tour-failed.html' }); };
+    const open = ({ id, title }) => { place.textContent = ''; openDemo(`./?demo&around=${language}&at=${id}.0.0.0` /* from its first step: the list is here */, { label: words.label, badge: words.badge, title: title[language], pressed: words.pressed, closeLabel: words.close, patience: 20000 /* a slow phone */, onFail: () => { place.textContent = words.failed; }, report: isUncounted() ? null : 'tour/tour-failed.html' }); };
     return el('section', { class: 'card', id: 'guide' }, el(isAlone ? 'h1' : 'h2', {}, words.title), el('p', {}, words.about), el('p', { class: 'small muted' }, words.now),
-        ...GUIDES.flatMap((guide, i) => [el('button', { type: 'button', class: 'main wide', onclick: () => open(guide.id) }, `${i + 1}. ${guide.title[language]}`), el('p', { class: 'small' }, guide.about[language])]), place);
+        ...GUIDES.flatMap((guide, i) => [el('button', { type: 'button', class: 'main wide', onclick: () => open(guide) }, `${i + 1}. ${guide.title[language]}`), el('p', { class: 'small' }, guide.about[language])]), place);
 }
 
 /** Inside the demonstration. t: the texts of the site, load: what is kept, which here is only in memory. */

@@ -5,7 +5,7 @@ namespace Workouts.PageBuilder;
 /// </summary>
 /// <param name="Id">Goes up by one and never changes: the browser keeps the last one that was seen.</param>
 /// <param name="Workout">The English name of a ready workout to open.</param>
-/// <param name="Page">A page of the site to open; "standing" is the ready workouts with that filter on, and "challenge" the push-up challenge.</param>
+/// <param name="Page">A page of the site to open; "standing" is the ready workouts with that filter on, "challenge" the push-up challenge, and "guide" the live guides.</param>
 /// <param name="Exercise">An exercise to open alone, by its number.</param>
 public sealed record NewsItem(int Id, DateOnly Day, Text Title, Text About, string? Workout = null, string? Page = null, ExerciseId? Exercise = null);
 
@@ -14,6 +14,9 @@ public static class News
     /// <summary>The newest first.</summary>
     public static IReadOnlyList<NewsItem> All { get; } =
     [
+        new(6, new(2027, 1, 2), new("New: live guides", "חדש: הדרכות חיות"),
+            new("The site shows by itself, with a voice, how it is done. There are two for now: building your workout, and the push-up challenge. Their voice and its text are in English, and more will come later. They are always in the help too, behind the question mark.", "האתר מראה בעצמו, עם קול, איך עושים את זה. כרגע יש שתיים: איך בונים אימון, ואתגר שכיבות סמיכה. הקול והכיתוב שלו באנגלית, ועוד הדרכות יבואו בהמשך. הן נמצאות תמיד גם בעזרה, מאחורי סימן השאלה."),
+            Page: "guide"),
         new(5, new(2026, 12, 31), new("Every exercise is now in three dimensions", "כל התרגילים עכשיו בתלת־\u2060ממד"),
             new("All 165 of them, the last 68 from today: with a jump rope, on a pull-up bar and on parallel bars, on a roller, with a small ball, with a backpack, and all the stretches. Turn the figure with a finger to see each one from every side.", "כל ה־165, ו־68 האחרונים מהיום: בחבל קפיצה, על מתח ועל מקבילים, על גליל, עם כדור קטן, עם תרמיל, וכל המתיחות. מסובבים את הדמות באצבע ורואים כל תרגיל מכל צד."),
             Exercise: ExerciseId.PullUp),

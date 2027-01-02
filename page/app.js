@@ -21,6 +21,7 @@ import { complete, fits as isNamed, fitsTags, suggest } from './search.js';
 import { tvScreen } from './tv.js';
 import { installButton, installRow } from './install.js';
 import { loadUpdate, lookForUpdate } from './update.js';
+import { difficulty } from './difficulty.js';
 import { apart, attachedOf, choicesOf, WARM, withWarm } from './warm.js';
 import { wavHeader } from './track.js';
 import { versionIn } from './version.js';
@@ -76,6 +77,8 @@ let running = null; // {parts, state, timer, show}
 // ---- the pages ----
 
 const isTimed = workout => workout.steps.every(s => s.unit === 's');
+/** Of the workout itself, without a warm-up that was put before it. */
+const levelOf = workout => difficulty(apart(workout).workout, n => data.exercises[n].level);
 const minutesOf = workout => minutes(timeline(workout, changesHalfway));
 /** A ready workout in the order that was chosen, with its name in the language of the page. */
 const readyWorkout = (ready, inOrder = order, howMany = times, forSeconds = seconds, before = warm) => {
@@ -269,6 +272,7 @@ function newsPage() {
                 el('div', { class: 'buttons' }, ready ? link('#' + writeCode(readyWorkout(ready)), t('newsWorkout')) : null,
                     page === 'standing' ? link('#ready', t('newsStanding'), onlyStanding) : null,
                     page === 'challenge' ? link('#challenge', t('newsChallenge')) : null,
+                    page === 'guide' ? link('#guide', t('newsGuide')) : null,
                     exercise ? link('#' + writeCode(workoutOf(exercise)), t('newsExercise')) : null));
         }),
         el('section', { class: 'card' }, reportLink(true)));
@@ -592,7 +596,7 @@ function hero(label, workout, about, ...more) {
     return [
         el('section', { class: 'card hero-top' }, stage(workout)),
         parts ? el('div', { class: 'actions', role: 'group', 'aria-label': t('start'), 'aria-describedby': 'starts' },
-            el('p', { class: 'starts', id: 'starts' }, el('span', { class: 'muted' }, t('starts')), ' ', el('bdi', {}, workout.name ?? t('defaultName')), el('span', { class: 'muted' }, el('span', { class: 'dot' }, '· '), t('about', minutesOf(workout)))),
+            el('p', { class: 'starts', id: 'starts' }, el('span', { class: 'muted' }, t('starts')), ' ', el('bdi', {}, workout.name ?? t('defaultName')), el('span', { class: 'muted' }, el('span', { class: 'dot' }, '· '), t('level' + levelOf(workout))), el('span', { class: 'muted' }, el('span', { class: 'dot' }, '· '), t('about', minutesOf(workout)))),
             button, el('button', { type: 'button', class: button ? null : 'main', onclick: () => start(workout) }, t('bellsOnly')), status) : null,
         words(label, workout, about),
         card,

@@ -323,6 +323,7 @@ public static class PageTexts
         ["newsNew"] = new("New", "חדש"),
         ["newsWorkout"] = new("To the workout", "לאימון"),
         ["newsStanding"] = new("All the standing ones", "כל האימונים בעמידה"),
+        ["newsGuide"] = new("To the guides", "להדרכות"),
         ["newsExercise"] = new("To the exercise", "לתרגיל"),
         ["sport-run"] = new("For runners", "לרצים"),
         ["sport-skate"] = new("For skaters", "למחליקים"),
