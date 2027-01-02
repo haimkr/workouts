@@ -26,5 +26,8 @@ export const writeGift = (name, code, isWoman = false) => isGiftName(name)
 /** The two lines on the shirt, in the language of the name. */
 export const wordsFor = name => /[\u05D0-\u05EA]/.test(name) ? ['מזל טוב', `ל${name}`] : ['Mazal tov', name];
 
+/** For a while (since 2027-01-02) the shirts are two flags with a handshake and these words, by the language of the page (flags3d.js). null brings the plain shirt back. */
+export const FLAGS = { he: ['ברית', 'אמת'], en: ['Covenant', 'of Truth'] };
+
 /** What everybody's shirt says around the new year, from December 31 to January 2 on this device, and null on every other day. */
 export const newYear = day => day.getMonth() === 11 && day.getDate() === 31 || day.getMonth() === 0 && day.getDate() <= 2 ? ['Happy', 'New Year'] : null;
